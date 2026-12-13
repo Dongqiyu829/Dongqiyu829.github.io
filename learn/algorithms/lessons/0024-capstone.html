@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 24 课：Capstone：用四件套写完一道匹配算法题 · COMP3711H 预习</title>
+  <meta name="description" content="答案不是“用最大流”四个字。这一题从建模一直写到取回配对，并检查你的证明有没有真正闭合。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261213a">
+  <link rel="stylesheet" href="../assets/short-lesson.css?v=20261213a">
+  <link rel="stylesheet" href="../assets/study-path.css?v=20261213a">
+  <script defer src="../assets/quiz.js?v=20261213a"></script>
+  <script defer src="../assets/reflection.js?v=20261213a"></script>
+  <script defer src="../assets/study-path.js?v=20261213a"></script>
+<!-- course-data:start -->
+<script type="application/json" data-course-manifest>{"schemaVersion":1,"release":"20261213a","planning":{"topicCount":24,"route":"reference/course-route.html"},"lessons":[{"id":"lesson-0001","topicId":"binary-search-invariant","path":"lessons/0001-binary-search-loop-invariant.html","title":"二分搜索：为什么这半边可以丢？","published":true},{"id":"lesson-0002","topicId":"quadratic-tight-bound","path":"lessons/0002-asymptotic-analysis.html","title":"数清工作量，再写 Θ(n²)","published":true},{"id":"lesson-0003","topicId":"geometric-sum","path":"lessons/0003-doubling-work-sum.html","title":"两层循环，为什么只有 Θ(n)？","published":true},{"id":"lesson-0004","topicId":"merge-sort-recursion-tree","path":"lessons/0004-merge-sort-recursion-tree.html","title":"Merge Sort：递归树怎样算出总工作量？","published":true},{"id":"lesson-0005","topicId":"master-theorem","path":"lessons/0005-master-theorem.html","title":"递归树为什么有时由根决定，有时由叶子决定？","published":true},{"id":"lesson-0006","topicId":"counting-inversions","path":"lessons/0006-counting-inversions.html","title":"Counting Inversions：怎样跳过逐对枚举？","published":true},{"id":"lesson-0007","topicId":"quickselect","path":"lessons/0007-quickselect.html","title":"Quickselect：找第 k 小，为什么只走一边？","published":true},{"id":"lesson-0008","topicId":"heap-priority-queue","path":"lessons/0008-heap-priority-queue.html","title":"Heap：队首走了，谁来补位？","published":true},{"id":"lesson-0009","topicId":"union-find","path":"lessons/0009-union-find.html","title":"Union–Find：接上这条线，会成环吗？","published":true},{"id":"lesson-0010","topicId":"interval-scheduling","path":"lessons/0010-interval-scheduling.html","title":"Interval Scheduling：先结束的为什么能放心选？","published":true},{"id":"lesson-0011","topicId":"greedy-counterexample","path":"lessons/0011-greedy-counterexample.html","title":"Greedy：怎样亲手造出一个反例？","published":true},{"id":"lesson-0012","topicId":"dynamic-programming","path":"lessons/0012-dynamic-programming.html","title":"Dynamic Programming：到同一级台阶，只记一个数够吗？","published":true},{"id":"lesson-0013","topicId":"weighted-intervals","path":"lessons/0013-weighted-intervals.html","title":"Weighted Interval Scheduling：这一场接还是不接？","published":true},{"id":"lesson-0014","topicId":"string-dp","path":"lessons/0014-string-dp.html","title":"字符串动态规划：同一张表，为什么一个取大、一个取小？","published":true},{"id":"lesson-0015","topicId":"dfs-order","path":"lessons/0015-dfs-order.html","title":"DFS 与拓扑排序：为什么要把退出顺序倒过来？","published":true},{"id":"lesson-0016","topicId":"strongly-connected-components","path":"lessons/0016-strongly-connected-components.html","title":"强连通分量（SCC）：为什么第二遍 DFS 必须反着走？","published":true},{"id":"lesson-0017","topicId":"dijkstra-shortest-paths","path":"lessons/0017-dijkstra-shortest-paths.html","title":"Dijkstra 最短路：见过一个点，为什么还不能定案？","published":true},{"id":"lesson-0018","topicId":"mst-cut-property","path":"lessons/0018-mst-cut-property.html","title":"最小生成树（MST）：Prim 和 Kruskal 怎么会都选对？","published":true},{"id":"lesson-0019","topicId":"network-flow","path":"lessons/0019-network-flow.html","title":"网络流（Network Flow）：为什么要允许把流量退回去？","published":true},{"id":"lesson-0020","topicId":"randomized-quicksort","path":"lessons/0020-randomized-quicksort.html","title":"Randomized Quicksort：两个数什么时候会直接比较？","published":true},{"id":"lesson-0021","topicId":"np-completeness","path":"lessons/0021-np-completeness.html","title":"NP-completeness：为什么归约箭头要从已知难题出发？","published":true},{"id":"lesson-0022","topicId":"approximation","path":"lessons/0022-approximation.html","title":"Approximation：不求最优，怎么保证不会差太远？","published":true},{"id":"lesson-0023","topicId":"linear-programming","path":"lessons/0023-linear-programming.html","title":"Linear Programming：怎么把“最多赚多少”变成模型？","published":true},{"id":"lesson-0024","topicId":"capstone","path":"lessons/0024-capstone.html","title":"Capstone：用四件套写完一道匹配算法题","published":true}]}</script>
+<!-- course-data:end -->
+</head>
+<body>
+<nav class="course-nav" aria-label="课程导航">
+  <a href="../index.html#part-24">← 算法课程</a>
+  <span class="crumb">第 24 课 · 进阶与综合</span>
+  <a href="../reference/course-route.html">全部路线</a>
+</nav>
+<main>
+  <header class="hero">
+    <p class="eyebrow">COMP3711H Prep · Lesson 24</p>
+    <h1>Capstone：用四件套写完一道匹配算法题</h1>
+    <p class="lede">答案不是“用最大流”四个字。这一题从建模一直写到取回配对，并检查你的证明有没有真正闭合。</p>
+    <nav class="study-map" aria-label="跳到本课部分"><a href="#example">试一题</a><a href="#trace">逐步推演</a><a href="#method">算法与证明</a><a href="#transfer">自己试</a></nav>
+  </header>
+  <section id="recall" data-recall>
+    <h2>先想一分钟</h2>
+    <p>为什么残量图（residual graph）里会出现反向边？走反向边等于原图里多了一条可走的路吗？</p>
+    <details><summary>核对起点</summary><p>不等于。反向边代表可以撤回原边上一部分旧流量，把已作出的分配挪给另一条路径。</p></details>
+  </section>
+  <section id="example">
+    <h2>最大匹配 · 先试一题</h2>
+    <p>实验室任务 u、v 各最多分给一人；同学 x 能做 u 或 v，y 只会做 u。每个同学至多做一项。一般输入是左边同学、右边任务、允许配对的边列表。请设计求最多配对、并输出实际配对的算法。</p><p><strong>先计时 15 分钟。</strong>在纸上写出核心思路、精确算法、复杂度和正确性证明，独立尝试后再看下方推演。</p>
+    <div class="exercise" data-activity="prediction" data-quiz>
+      <p><strong>如果开头把 u 给了 x，还能不能得到两对？</strong></p>
+      <div data-choices>
+        <button type="button" data-answer="correct" data-message="对。这就是残量图增广重新分配的含义。" aria-pressed="false">能，先撤销 x—u，再配 x—v 和 y—u</button>
+        <button type="button" data-answer="incorrect" data-message="题目只限制最终每人、每任务至多出现一次，没有要求保留中间选择。" aria-pressed="false">不能，已选过的配对不得更改</button>
+        <button type="button" data-answer="incorrect" data-message="任务不能重复使用。必须先解除 x—u，才能把 u 交给 y。" aria-pressed="false">能，把 u 同时分给 x 和 y，再分配 v</button>
+      </div>
+      <p class="feedback" data-feedback-output aria-live="polite"></p>
+      <noscript><details><summary>核对预测</summary><p>能，先撤销 x—u，再配 x—v 和 y—u。对。这就是残量图增广重新分配的含义。</p></details></noscript>
+    </div>
+  </section>
+  <section id="trace" data-activity="exploration" data-walk>
+    <h2>最大匹配 · 逐步推演</h2>
+    <div data-controls hidden>
+      <button type="button" data-prev>上一步</button>
+      <button type="button" data-next>下一步</button>
+      <button type="button" data-all aria-pressed="false">看全部</button>
+      <span data-position></span>
+    </div>
+    <ol aria-live="polite">
+        <li><strong>01 · 搭网络</strong><p data-state>s → {x,y} → {u,v} → t；每条容量 1</p><p>中间只加允许的三条边 x→u、x→v、y→u。s 是源点，t 是汇点。</p></li>
+        <li><strong>02 · 先做一对</strong><p data-state>增广 s → x → u → t    配对：{x—u}</p><p>三条边各加一单位流。残量图里多出反向通道 u→x。</p></li>
+        <li><strong>03 · 找第二条增广路</strong><p data-state>s → y → u → x → v → t</p><p>u→x 是反向边：撤掉原来 x→u 的流，再让 x→v 接上。</p></li>
+        <li><strong>04 · 取回最终配对</strong><p data-state>{y—u, x—v}    |    共 2 对</p><p>扫描原来的允许边，只输出流量为 1 的边。两位同学都已配对，不可能再多。</p></li>
+    </ol>
+  </section>
+  <section id="method">
+    <h2>最大匹配 · 换一组输入怎么做？</h2>
+      <p>下面按四项核对你的答案，尤其要解释为什么算法会找到最大配对，而不只是找到一份合法配对。</p>
+      <p>①把一对匹配看作从源点经过一个人、一个任务流向汇点的一单位流。用容量 1 限制不能重复使用的人和任务。</p>
+      <p>②建有向边 s→左侧顶点、右侧顶点→t；中间每条允许边朝右，全部容量 1。每条边同时存残量和对应反向边的索引。初始流为 0。每轮用广度优先搜索（Breadth-First Search，BFS）走正残量边，记前驱并扫完可达点。若 t 不可达就停止；否则沿前驱路，把所走边的残量减 1、其配对反向边的残量加 1。最后只扫描原中间边，收集流量为 1 的配对。</p>
+      <p>③定义 n 为两侧顶点总数、m 为允许边数，再分析一轮的代价和最多成功轮数。④从匹配到流、从整数流到匹配均要说明；只画样例不算正确性证明。</p>
+    <details><summary>为什么这样做一定对？</summary>
+      <p>任意 k 对匹配都能沿 k 条 s→人→任务→t 路径各送 1。匹配不重复使用人或任务，所以所有容量约束和流量守恒都满足。由此最大流值至少等于最大配对数。</p>
+      <p>反过来，算法始终从整数流出发，每次沿增广路加 1，终止时仍是整数流。任一同学只从 s 得到至多 1 单位；任一任务只向 t 送出至多 1 单位。流量守恒使每侧每个顶点至多有一条流量为 1 的允许边。所以抽出的边构成匹配，数量等于流值。</p>
+      <p>每次找不到增广路时，依据最大流最小割定理的增广路刻画，当前流已最大；结合前两段，抽出的匹配也最大。</p>
+    </details>
+    <h3>时间与规模</h3>
+    <p>建立双向残量邻接表 Θ(n+m)。一轮 BFS 最多 O(n+m)，至多 k 次成功和 1 次失败，k 为最大配对数，故总时间 O((k+1)(n+m))，空间 Θ(n+m)。两侧各有 q 个点且允许任意配对时，前 q 轮从未配对的左点可达全部两侧顶点；按上述扫完 BFS 的做法确有 Θ(q³) 最坏时间，而非每个输入都要如此。</p>
+    <p class="callout"><strong>易错点：</strong>只看网络容量不能推出任意可行流都是整数；整数性来自从零开始、每次整数增广。也别把流值当作实际配对交回：还需扫描中间边。</p>
+  </section>
+  <section id="transfer" data-activity="transfer">
+    <h2>最大匹配 · 自己试</h2>
+    <p>左侧有 x、y、z，右侧有 u、v、w；允许 x—u、x—v、y—u、z—v、z—w。已经配 x—u、z—v，画出一条增广路并写出最后三对。</p>
+    <div data-reflection data-exercise-id="capstone" class="independent-work">
+      <label for="response">你的推导</label>
+      <textarea id="response" rows="5" placeholder="先写第一步和理由，再写结论。"></textarea>
+      <button type="button" data-copy-response>复制我的回答</button>
+      <p data-reflection-status role="status">自行对照参考解，不会自动发送或评分。</p>
+    </div>
+    <details><summary>给我一点提示</summary><p>从未配对的 y 出发。u 已被 x 用掉，在残量图中尝试从 u 返回 x，再找下一项。</p></details>
+    <details><summary>参考解 · 写完再看</summary>
+      <p>可增广 s→y→u→x→v→z→w→t。u→x 与 v→z 是反向边，分别撤回 x—u 与 z—v。</p>
+      <p>最后匹配是 y—u、x—v、z—w，共 3 对。已经每人、每任务都用到一次，再增加不可能。</p>
+    </details>
+  </section>
+  <section class="self-check" aria-label="自检" data-learning-outcome>
+    <h2>合上答案，能做到吗？</h2>
+    <label><input type="checkbox">闭卷复述：建网络、找增广路、数轮数、双向证明、抽取配对。缺一环，就回去补那一环。</label>
+    <button type="button" data-complete-lesson="lesson-0024" aria-pressed="false">标记本课已完成</button>
+    <p class="editor-note" data-completion-status aria-live="polite">标记只存在本浏览器。</p>
+  </section>
+  <p class="sources">个人预习短课，非校方讲义。<a href="../reference/course-route.html#sources">课程依据</a> · <a href="../reference/algorithm-answer-template.html">算法设计题答题卡</a></p>
+  <nav class="lesson-nav" aria-label="课程切换">
+    <a href="0023-linear-programming.html">← 第 23 课 · 线性规划</a>
+    <a href="../index.html">课程目录</a>
+    <a class="lesson-nav-next" href="../reference/course-route.html">回到课程路线 →</a>
+  </nav>
+</main>
+</body>
+</html>

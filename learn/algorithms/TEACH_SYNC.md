@@ -1,7 +1,7 @@
 # COMP3711H Teaching Sync
 
-Updated: 2026-10-27 (Asia/Shanghai)
-Release: 20261027b
+Updated: 2026-12-13 (Asia/Shanghai)
+Release: 20261213a
 Repository: Dongqiyu829/Dongqiyu829.github.io, main, learn/algorithms/
 
 This file is a repository handoff, not an automatic connection to ChatGPT.
@@ -23,7 +23,13 @@ Student answers, completion marks and mastery are not synchronized with a teache
 - Lesson 04: lessons/0004-merge-sort-recursion-tree.html — concrete 8-element array, recursive calls/base case, linear merge, depth-by-depth tree, power-of-two counting then arbitrary-n two-sided proof. Main path 20–25 minutes; optional coding and comparison-count challenge. Transfer: split into 1 and m-1, derive quadratic work. No Master Theorem in this lesson.
 - Lesson 05: lessons/0005-master-theorem.html — diagnose node/level/tree, compare own work m/m²/1 with leaf cost 1, derive equal/root/leaf concentration, then classic Master Theorem conditions and limits. 20–25 minute path; strict proof, transfer 4T(n/2)+n and optional C++/Python counter. The counter computes work totals; its own runtime is not the modeled algorithm runtime. No learner mastery is inferred.
 - Lesson 06: lessons/0006-counting-inversions.html — design from quadratic enumeration to left/right/cross partition; sorted right head below left head contributes all remaining left elements at once. Strict correctness, general-n time bounds and C++/Python are optional layers. Independent transfer diagnoses equality; 1–3 minute layer-work recall is used directly in the analysis.
-- assets/course-manifest.json is the source for published lesson IDs/paths, topic IDs, planned topic count and release. There are currently 6 published lessons and 24 planned topics; topics need not map one-to-one to pages. Research pages are excluded from lessons and completion counts.
+- Lessons 07–09: randomized Quickselect with duplicate keys, binary heaps as priority queues, disjoint sets with a doubling argument.
+- Lessons 10–14: interval scheduling by exchange, greedy counterexample, minimal state, weighted scheduling, common subsequence vs edit distance.
+- Lessons 15–19: depth-first search and topological order, Kosaraju, Dijkstra, cut property for minimum spanning trees, residual flow and optimality certificates.
+- Lessons 20–24: pairwise comparison probability in randomized Quicksort, reduction direction, approximation bounds, linear programming, matching capstone.
+- The new lessons are independent practice pages for the site's planned topics, not an official syllabus or coverage promise. The walkthroughs are hand-worked snapshots (not live solvers); 07/13/17/20 also offer adjustable examples. New lessons are not external code labs.
+- All lessons remain readable without scripts. Run node scripts/course-interaction-test.cjs for navigation, walkthroughs, changed inputs, transfer and no-script checks on the new pages, alongside the existing checks. Browser viewports do not constitute a physical phone or third-party editor test.
+- assets/course-manifest.json is the source for published lesson IDs/paths, topic IDs, planned topic count and release. The current manifest has 24 open lessons covering 24 planned topics; topics need not map one-to-one to pages. Research pages are excluded from lessons and completion counts.
 - References: reference/binary-search-boundaries.html, reference/asymptotic-bounds.html, reference/doubling-sums.html, reference/merge-sort-tree.html, reference/master-theorem.html, reference/counting-inversions.html and reference/algorithm-answer-template.html.
 - Previous interval-scheduling discussion previewed earliest-finish exchange reasoning: replacing F by E is safe when end(E)<=end(F)<=start(next). Do not infer full mastery from this preview or skip the foundations.
 
@@ -81,7 +87,7 @@ Student answers, completion marks and mastery are not synchronized with a teache
 
 See docs/TEACHING_STANDARD.md for lesson structure, misconception checklist, progress semantics, editor failure handling and the minimum acceptance matrix.
 Lesson 04 is published and verified; no student mastery is inferred from publication or automated tests.
-Next teaching decision: use the student's actual explanations of remaining-left counting and equality counterexamples to choose reinforcement or Randomized Quickselect. Earlier unbalanced-split/node-layer-tree diagnoses remain useful if those prerequisites are unclear; no new student response or mastery has been recorded by development.
+Prior October teaching decision: use the student's actual explanations of remaining-left counting and equality counterexamples to choose reinforcement or Randomized Quickselect. Earlier unbalanced-split/node-layer-tree diagnoses remain useful if those prerequisites are unclear; no new student response or mastery has been recorded by development.
 Fifth-lesson design is preserved in [docs/LESSON05_PLAN.md](docs/LESSON05_PLAN.md) and implemented under the user's 2026-10-27 request. The page explicitly asks for node/layer/tree diagnosis, offers a return to Lesson 04 and keeps rigorous depth optional. We still have no new student answer: use actual explanations to decide reinforcement or deeper follow-up; publication is not a passed diagnosis and never an access gate.
 
 ## Research Frontiers (2026-10-27)

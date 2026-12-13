@@ -1,6 +1,6 @@
 (function(){
   'use strict';
-  function parseNumber(raw){const s=String(raw).trim(),p=s.split('/');if(!s)return NaN;if(p.length===1)return Number(s);if(p.length===2&&p.every(n=>n.trim()!==''&&Number.isFinite(Number(n)))&&Number(p[1])!==0)return Number(p[0])/Number(p[1]);return NaN;}
+  function parseNumber(raw){const s=String(raw).normalize('NFKC').replace(/−/g,'-').trim(),p=s.split('/');if(!s)return NaN;if(p.length===1)return Number(s);if(p.length===2&&p.every(n=>n.trim()!==''&&Number.isFinite(Number(n)))&&Number(p[1])!==0)return Number(p[0])/Number(p[1]);return NaN;}
   function transition(state,event){
     if(event.type==='mode')return {mode:event.mode,revealed:false,selected:null};
     if(event.type==='change'||event.type==='retry')return {...state,revealed:false,selected:null};
@@ -15,7 +15,7 @@
   function challenge(lab,config){
     let state={mode:'explore',revealed:false,selected:null},asked='';
     const box=document.createElement('div');box.className='study-mode';
-    box.innerHTML='<div role="group" aria-label="学习方式"><button type="button" data-study-mode="explore" aria-pressed="true">自由探索</button><button type="button" data-study-mode="challenge" aria-pressed="false">可选挑战模式</button></div><div data-study-panel hidden><p data-study-question></p><p>先判断，再提交；答错也会显示解释，随时可返回自由探索。</p><div data-study-choices role="group" aria-label="我的预测"></div>'+(config.numeric?'<label class="control">'+config.numeric+'<input type="text" inputmode="decimal" aria-label="挑战预测数值" data-study-number></label>':'')+'<button type="button" data-study-submit disabled>'+(config.submitLabel||'提交预测，显示结果')+'</button><button type="button" data-study-retry>重新预测</button><p class="feedback" data-study-feedback aria-live="polite"></p></div>';
+    box.innerHTML='<div role="group" aria-label="学习方式"><button type="button" data-study-mode="explore" aria-pressed="true">自由探索</button><button type="button" data-study-mode="challenge" aria-pressed="false">可选挑战模式</button></div><div data-study-panel hidden><p data-study-question></p><p>先判断，再提交；答错也会显示解释，随时可返回自由探索。</p><div data-study-choices role="group" aria-label="我的预测"></div>'+(config.numeric?'<label class="control">'+config.numeric+'<input type="text" spellcheck="false" aria-label="挑战预测数值" data-study-number></label>':'')+'<button type="button" data-study-submit disabled>'+(config.submitLabel||'提交预测，显示结果')+'</button><button type="button" data-study-retry>重新预测</button><p class="feedback" data-study-feedback aria-live="polite"></p></div>';
     lab.querySelector('.lab-head').append(box);
     const choices=box.querySelector('[data-study-choices]'),feedback=box.querySelector('[data-study-feedback]');
     config.choices.forEach(([value,label])=>{const button=document.createElement('button');button.type='button';button.dataset.studyChoice=value;button.textContent=label;button.setAttribute('aria-pressed','false');button.addEventListener('click',()=>{state=transition(state,{type:'select',value});sync();});choices.append(button);});

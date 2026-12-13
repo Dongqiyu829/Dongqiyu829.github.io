@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><script defer src="../assets/learning-modes.js?v=20261025i"></script><script defer src="../assets/transfer-practice.js?v=20261025i"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="线性代数第04课：动手学习矩阵加法、数乘、转置、单位矩阵和矩阵乘法"><title>第 04 课 · 矩阵操作</title><link rel="stylesheet" href="../assets/course.css?v=20261025i"><script defer src="../assets/course.js?v=20261025i"></script><script defer src="../assets/vector-lab.js?v=20261025i"></script><script defer src="../assets/matrix-labs.js?v=20261025i"></script></head><body>
+<html lang="zh-CN"><head><script defer src="../assets/learning-modes.js?v=20261213"></script><script defer src="../assets/transfer-practice.js?v=20261025i"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="线性代数第04课：动手学习矩阵加法、数乘、转置、单位矩阵和矩阵乘法"><title>第 04 课 · 矩阵操作</title><link rel="stylesheet" href="../assets/course.css?v=20261025i"><script defer src="../assets/course.js?v=20261213"></script><script defer src="../assets/vector-lab.js?v=20261025i"></script><script defer src="../assets/matrix-labs.js?v=20261025i"></script></head><body>
 
 <nav class="course-nav"><a href="../index.html">← 线性代数主页</a><span class="crumb">第 04 课 · 矩阵操作</span>
 </nav><main>
@@ -83,7 +83,7 @@
 </p>
 <div class="formula"><span class="math-line">A · <span class="column-vector"><span>1</span><span>0</span></span> = <span class="column-vector"><span>2</span><span>1</span></span>， A · <span class="column-vector"><span>1</span><span>1</span></span> = <span class="column-vector"><span>3</span><span>3</span></span></span><span class="math-line">AB = <span class="matrix"><span>2</span><span>3</span><span>1</span><span>3</span></span></span>
 </div>
-<p>这也给出手算规则：<strong>结果第 i 行第 j 列 = 左矩阵第 i 行与右矩阵第 j 列对应相乘再相加。</strong>例如 AB 右上格是 <code>2×1+1×1=3</code>。BA 则是另一顺序：<span class="matrix"><span>3</span><span>3</span><span>1</span><span>2</span></span>，通常不等于 AB。只有“左矩阵的列数 = 右矩阵的行数”才能相乘；2×3 乘 3×4 得到 2×4。
+<p>这也给出手算规则：<strong>结果第 i 行第 j 列 = 左矩阵第 i 行与右矩阵第 j 列对应相乘再相加。</strong>例如 AB 右上格是 <code>2×1+1×1=3</code>。BA 则是另一顺序：<span class="matrix"><span>3</span><span>3</span><span>1</span><span>2</span></span>，通常不等于 AB。只有“左矩阵的列数 = 右矩阵的行数”才能相乘；2×3 乘 3×4 得到 2×4。为什么中间的两个数必须对上？用一个 4 格输入试一遍：右边的矩阵先把它变成 3 格，左边恰好接收 3 格，再输出 2 格。若倒过来，左边输出 2 格，右边却要吃进 4 格，连相乘都做不到。
 </p>
 <p class="term-note"><strong>乘法不是对应位置相乘。</strong>AB 的右上格取 A 的第一行和 B 的第二列，算出 3；若只算两个右上格相乘，会错误地得到 1。后者是另一种运算，不是这里的矩阵乘法。</p>
 <div class="operation-guide" data-matrix-demo data-operation-guide>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 15 课：DFS 与拓扑排序：为什么要把退出顺序倒过来？ · COMP3711H 预习</title>
+  <meta name="description" content="做项目时，一个任务会解锁多个后续任务。怎样只扫一遍依赖，就写出一份合法的开工顺序？">
+  <link rel="stylesheet" href="../assets/course.css?v=20261213a">
+  <link rel="stylesheet" href="../assets/short-lesson.css?v=20261213a">
+  <link rel="stylesheet" href="../assets/study-path.css?v=20261213a">
+  <script defer src="../assets/quiz.js?v=20261213a"></script>
+  <script defer src="../assets/reflection.js?v=20261213a"></script>
+  <script defer src="../assets/study-path.js?v=20261213a"></script>
+<!-- course-data:start -->
+<script type="application/json" data-course-manifest>{"schemaVersion":1,"release":"20261213a","planning":{"topicCount":24,"route":"reference/course-route.html"},"lessons":[{"id":"lesson-0001","topicId":"binary-search-invariant","path":"lessons/0001-binary-search-loop-invariant.html","title":"二分搜索：为什么这半边可以丢？","published":true},{"id":"lesson-0002","topicId":"quadratic-tight-bound","path":"lessons/0002-asymptotic-analysis.html","title":"数清工作量，再写 Θ(n²)","published":true},{"id":"lesson-0003","topicId":"geometric-sum","path":"lessons/0003-doubling-work-sum.html","title":"两层循环，为什么只有 Θ(n)？","published":true},{"id":"lesson-0004","topicId":"merge-sort-recursion-tree","path":"lessons/0004-merge-sort-recursion-tree.html","title":"Merge Sort：递归树怎样算出总工作量？","published":true},{"id":"lesson-0005","topicId":"master-theorem","path":"lessons/0005-master-theorem.html","title":"递归树为什么有时由根决定，有时由叶子决定？","published":true},{"id":"lesson-0006","topicId":"counting-inversions","path":"lessons/0006-counting-inversions.html","title":"Counting Inversions：怎样跳过逐对枚举？","published":true},{"id":"lesson-0007","topicId":"quickselect","path":"lessons/0007-quickselect.html","title":"Quickselect：找第 k 小，为什么只走一边？","published":true},{"id":"lesson-0008","topicId":"heap-priority-queue","path":"lessons/0008-heap-priority-queue.html","title":"Heap：队首走了，谁来补位？","published":true},{"id":"lesson-0009","topicId":"union-find","path":"lessons/0009-union-find.html","title":"Union–Find：接上这条线，会成环吗？","published":true},{"id":"lesson-0010","topicId":"interval-scheduling","path":"lessons/0010-interval-scheduling.html","title":"Interval Scheduling：先结束的为什么能放心选？","published":true},{"id":"lesson-0011","topicId":"greedy-counterexample","path":"lessons/0011-greedy-counterexample.html","title":"Greedy：怎样亲手造出一个反例？","published":true},{"id":"lesson-0012","topicId":"dynamic-programming","path":"lessons/0012-dynamic-programming.html","title":"Dynamic Programming：到同一级台阶，只记一个数够吗？","published":true},{"id":"lesson-0013","topicId":"weighted-intervals","path":"lessons/0013-weighted-intervals.html","title":"Weighted Interval Scheduling：这一场接还是不接？","published":true},{"id":"lesson-0014","topicId":"string-dp","path":"lessons/0014-string-dp.html","title":"字符串动态规划：同一张表，为什么一个取大、一个取小？","published":true},{"id":"lesson-0015","topicId":"dfs-order","path":"lessons/0015-dfs-order.html","title":"DFS 与拓扑排序：为什么要把退出顺序倒过来？","published":true},{"id":"lesson-0016","topicId":"strongly-connected-components","path":"lessons/0016-strongly-connected-components.html","title":"强连通分量（SCC）：为什么第二遍 DFS 必须反着走？","published":true},{"id":"lesson-0017","topicId":"dijkstra-shortest-paths","path":"lessons/0017-dijkstra-shortest-paths.html","title":"Dijkstra 最短路：见过一个点，为什么还不能定案？","published":true},{"id":"lesson-0018","topicId":"mst-cut-property","path":"lessons/0018-mst-cut-property.html","title":"最小生成树（MST）：Prim 和 Kruskal 怎么会都选对？","published":true},{"id":"lesson-0019","topicId":"network-flow","path":"lessons/0019-network-flow.html","title":"网络流（Network Flow）：为什么要允许把流量退回去？","published":true},{"id":"lesson-0020","topicId":"randomized-quicksort","path":"lessons/0020-randomized-quicksort.html","title":"Randomized Quicksort：两个数什么时候会直接比较？","published":true},{"id":"lesson-0021","topicId":"np-completeness","path":"lessons/0021-np-completeness.html","title":"NP-completeness：为什么归约箭头要从已知难题出发？","published":true},{"id":"lesson-0022","topicId":"approximation","path":"lessons/0022-approximation.html","title":"Approximation：不求最优，怎么保证不会差太远？","published":true},{"id":"lesson-0023","topicId":"linear-programming","path":"lessons/0023-linear-programming.html","title":"Linear Programming：怎么把“最多赚多少”变成模型？","published":true},{"id":"lesson-0024","topicId":"capstone","path":"lessons/0024-capstone.html","title":"Capstone：用四件套写完一道匹配算法题","published":true}]}</script>
+<!-- course-data:end -->
+</head>
+<body>
+<nav class="course-nav" aria-label="课程导航">
+  <a href="../index.html#part-19">← 算法课程</a>
+  <span class="crumb">第 15 课 · 图与网络流</span>
+  <a href="../reference/course-route.html">全部路线</a>
+</nav>
+<main>
+  <header class="hero">
+    <p class="eyebrow">COMP3711H Prep · Lesson 15</p>
+    <h1>DFS 与拓扑排序：为什么要把退出顺序倒过来？</h1>
+    <p class="lede">做项目时，一个任务会解锁多个后续任务。怎样只扫一遍依赖，就写出一份合法的开工顺序？</p>
+    <nav class="study-map" aria-label="跳到本课部分"><a href="#example">试一题</a><a href="#trace">逐步推演</a><a href="#method">算法与证明</a><a href="#transfer">自己试</a></nav>
+  </header>
+  <section id="recall" data-recall>
+    <h2>先想一分钟</h2>
+    <p>回想 Merge Sort：递归函数刚进入一个子问题，和它执行完、返回到上一层，是同一时刻吗？</p>
+    <details><summary>核对起点</summary><p>不是。进入只是开始处理，返回前还可能进入多个更小的子问题。今天要给图上的这两个时刻分别记号。</p></details>
+  </section>
+  <section id="example">
+    <h2>拓扑排序 · 先试一题</h2>
+    <p>有四个任务 A、B、C、D。有向边 u→v 表示 u 必须先于 v。边是 A→B、A→C、C→B、B→D。请给出一个满足所有边的任务顺序，并解释为什么你的算法适用于任意无环依赖图。跟算时从 A 开始，先看 A 的邻居 B，再看 C；时钟从 0 开始，每次进入或退出加 1。</p>
+    <div class="exercise" data-activity="prediction" data-quiz>
+      <p><strong>先猜：深度优先搜索最先进入 A、B、D。把进入顺序直接交上去，行不行？</strong></p>
+      <div data-choices>
+        <button type="button" data-answer="incorrect" data-message="B 比 C 先进入，但边 C→B 要求 C 先做。搜索到达顺序不是依赖顺序。" aria-pressed="false">行，先到的顶点就是先做的任务</button>
+        <button type="button" data-answer="correct" data-message="对。B 先被搜到，只说明 A→B 先被扫描，不说明 B 的所有前置任务都就绪。" aria-pressed="false">不行，边 C→B 被违反</button>
+        <button type="button" data-answer="incorrect" data-message="A 没有前置任务，从它开始没问题。真正的冲突在于 B 和 C 的相对顺序。" aria-pressed="false">不行，因为搜索不能从 A 开始</button>
+      </div>
+      <p class="feedback" data-feedback-output aria-live="polite"></p>
+      <noscript><details><summary>核对预测</summary><p>不行，边 C→B 被违反。对。B 先被搜到，只说明 A→B 先被扫描，不说明 B 的所有前置任务都就绪。</p></details></noscript>
+    </div>
+  </section>
+  <section id="trace" data-activity="exploration" data-walk>
+    <h2>拓扑排序 · 逐步推演</h2>
+    <div data-controls hidden>
+      <button type="button" data-prev>上一步</button>
+      <button type="button" data-next>下一步</button>
+      <button type="button" data-all aria-pressed="false">看全部</button>
+      <span data-position></span>
+    </div>
+    <ol aria-live="polite">
+        <li><strong>01 · 从 A 深挖</strong><p data-state>进入 A：1 → 进入 B：2</p><p>深度优先搜索（Depth-First Search，DFS）先沿邻边往深处走，暂时不扫 A 的下一条边。</p></li>
+        <li><strong>02 · 走到尽头</strong><p data-state>进入 D：3 → 退出 D：4</p><p>D 没有出边；记录退出时间 4，回到调用它的 B。</p></li>
+        <li><strong>03 · 退回 A</strong><p data-state>退出 B：5；当前退出表 D、B</p><p>B 的所有出边均已处理，退出。回到 A 继续扫。</p></li>
+        <li><strong>04 · 扫描 C</strong><p data-state>进入 C：6 → 退出 C：7</p><p>C 指向 B，但 B 已退出。无需重搜 B，也不能据此断言有环。</p></li>
+        <li><strong>05 · 倒读退出表</strong><p data-state>退出 A：8；结果 A、C、B、D</p><p>退出表原来是 D、B、C、A。倒过来后检查四条依赖，全部是左边先于右边。</p></li>
+    </ol>
+  </section>
+  <section id="method">
+    <h2>拓扑排序 · 换一组输入怎么做？</h2>
+      <p>拓扑顺序（topological order）就是让每条有向边 u→v 的起点排在终点前面。能排出这种顺序的图必须是有向无环图（Directed Acyclic Graph）：有向环会迫使某个任务排在自己前面。</p>
+      <p>每个点记三种状态：未访问、处理中、已完成。调用 visit(u) 时把 u 改成处理中并记录进入时间。沿每条 u→v 扫一次：v 未访问就递归；v 处理中就报告有环；v 已完成则直接继续。全部扫完后记录退出时间，把 u 放到退出表末尾并标为已完成。</p>
+      <p>外层遍历所有顶点，任何没访问的点都要启动一次 DFS；只从一个起点出发可能漏掉别的分支。没发现环就逆序输出退出表。广度优先搜索（Breadth-First Search，BFS）则用队列逐层发现顶点，适合求无权最短路，但直接输出 BFS 到达顺序不能保证符合依赖。本例 BFS 也会先到 B 再到 C。</p>
+    <details><summary>为什么这样做一定对？</summary>
+      <p>看任意一条边 u→v。扫描时如果 v 未访问，visit(v) 整个调用必在 visit(u) 退出前结束；如果 v 已完成，v 也早于 u 退出。两种情况都得到退出时间 f(v)＜f(u)，倒读时 u 在 v 前。</p>
+      <p>如果 v 正处理中，v 一定还在当前递归调用链上；从 v 沿这条链已能到 u，再接 u→v 就有环。反过来，如果整次 DFS 都没遇到这类边，则每条边都满足 f(v)＜f(u)。沿任意环一圈，退出时间会严格下降后回到原值，不可能。算法既能识别环，也能在无环时给出合法顺序。</p>
+    </details>
+    <h3>时间与规模</h3>
+    <p>V 个顶点、E 条有向边，用邻接表时，每个顶点进出一次，每条边扫描一次，时间 Θ(V＋E)，额外空间 O(V)（状态、时间、结果与最深递归栈，不含输入图）。</p>
+    <p class="callout"><strong>易错点：</strong>别把“指向已访问点”写成有环；本例 C→B 指向已完成点，图无环。要检查的是指向仍在递归栈中的点。</p>
+  </section>
+  <section id="transfer" data-activity="transfer">
+    <h2>拓扑排序 · 自己试</h2>
+    <p>保留原来的图，再加入 D→C。按原顺序做 DFS，哪条边首次证明有环？请写出环，并解释为什么不能把退出表倒过来硬交答案。</p>
+    <div data-reflection data-exercise-id="dfs-order" class="independent-work">
+      <label for="response">你的推导</label>
+      <textarea id="response" rows="5" placeholder="先写第一步和理由，再写结论。"></textarea>
+      <button type="button" data-copy-response>复制我的回答</button>
+      <p data-reflection-status role="status">自行对照参考解，不会自动发送或评分。</p>
+    </div>
+    <details><summary>给我一点提示</summary><p>沿最先探索的路径 A→B→D 再走 D→C；此时 B 的函数调用退出了吗？</p></details>
+    <details><summary>参考解 · 写完再看</summary>
+      <p>访问路径是 A→B→D→C。扫描 C→B 时，B 还在处理，且递归链上已有 B→D→C，所以发现环 B→D→C→B。</p>
+      <p>若存在拓扑顺序，B 必须在 D 前、D 在 C 前、C 又在 B 前。三条边无法同时满足；倒读退出表也不能修复这个矛盾。</p>
+    </details>
+  </section>
+  <section class="self-check" aria-label="自检" data-learning-outcome>
+    <h2>合上答案，能做到吗？</h2>
+    <label><input type="checkbox">我能用“扫到终点时是未访问、处理中还是已完成”解释 DFS 拓扑排序，而不是只背“倒序”。</label>
+    <button type="button" data-complete-lesson="lesson-0015" aria-pressed="false">标记本课已完成</button>
+    <p class="editor-note" data-completion-status aria-live="polite">标记只存在本浏览器。</p>
+  </section>
+  <p class="sources">个人预习短课，非校方讲义。<a href="../reference/course-route.html#sources">课程依据</a> · <a href="../reference/algorithm-answer-template.html">算法设计题答题卡</a></p>
+  <nav class="lesson-nav" aria-label="课程切换">
+    <a href="0014-string-dp.html">← 第 14 课 · 子序列与编辑距离</a>
+    <a href="../index.html">课程目录</a>
+    <a class="lesson-nav-next" href="0016-strongly-connected-components.html">第 16 课 · 强连通分量 →</a>
+  </nav>
+</main>
+</body>
+</html>

@@ -212,7 +212,7 @@ function mockHTML(echo=true){return '<pre id="code"></pre><script>window.message
     }
     const validator=new HtmlValidate({extends:['html-validate:recommended'],rules:{'attribute-boolean-style':'off'}});assert((await validator.validateString((await page.content()).replace(/\sstyle=""/g,''))).valid);
     await page.locator('[data-complete-lesson]').click();await page.locator('a[href="../index.html"]').first().click();await page.waitForFunction(n=>document.querySelector('[data-course-progress]').textContent==='1 / '+n,publishedCount);
-    await page.locator('[data-lesson-id="lesson-0005"] a').click();await page.locator('.lesson-nav-next').click();assert(page.url().endsWith(l6));await page.locator('.lesson-nav-next').click();assert(page.url().endsWith('/reference/course-route.html'));await context.close();
+    await page.locator('[data-lesson-id="lesson-0005"] a').click();await page.locator('.lesson-nav-next').click();assert(page.url().endsWith(l6));await page.locator('.lesson-nav-next').click();assert(page.url().endsWith('/'+manifest.lessons[6].path));await context.close();
   });
   await test('drafts opt-in save/load/delete, page isolation, no auto-load or completion mutation',async()=>{
     const {context,page}=await open();await page.goto(origin+l6);const box=page.locator('[data-reflection]');const before='["lesson-0001","future-id"]';await page.evaluate(({key,before})=>localStorage.setItem(key,before),{key,before});

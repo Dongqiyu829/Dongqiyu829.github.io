@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 19 课：网络流（Network Flow）：为什么要允许把流量退回去？ · COMP3711H 预习</title>
+  <meta name="description" content="排班时先把某人送到一个岗位，可能挡住只能去那里的另一个人。怎样保留撤销旧选择的机会？">
+  <link rel="stylesheet" href="../assets/course.css?v=20261213a">
+  <link rel="stylesheet" href="../assets/short-lesson.css?v=20261213a">
+  <link rel="stylesheet" href="../assets/study-path.css?v=20261213a">
+  <script defer src="../assets/quiz.js?v=20261213a"></script>
+  <script defer src="../assets/reflection.js?v=20261213a"></script>
+  <script defer src="../assets/study-path.js?v=20261213a"></script>
+<!-- course-data:start -->
+<script type="application/json" data-course-manifest>{"schemaVersion":1,"release":"20261213a","planning":{"topicCount":24,"route":"reference/course-route.html"},"lessons":[{"id":"lesson-0001","topicId":"binary-search-invariant","path":"lessons/0001-binary-search-loop-invariant.html","title":"二分搜索：为什么这半边可以丢？","published":true},{"id":"lesson-0002","topicId":"quadratic-tight-bound","path":"lessons/0002-asymptotic-analysis.html","title":"数清工作量，再写 Θ(n²)","published":true},{"id":"lesson-0003","topicId":"geometric-sum","path":"lessons/0003-doubling-work-sum.html","title":"两层循环，为什么只有 Θ(n)？","published":true},{"id":"lesson-0004","topicId":"merge-sort-recursion-tree","path":"lessons/0004-merge-sort-recursion-tree.html","title":"Merge Sort：递归树怎样算出总工作量？","published":true},{"id":"lesson-0005","topicId":"master-theorem","path":"lessons/0005-master-theorem.html","title":"递归树为什么有时由根决定，有时由叶子决定？","published":true},{"id":"lesson-0006","topicId":"counting-inversions","path":"lessons/0006-counting-inversions.html","title":"Counting Inversions：怎样跳过逐对枚举？","published":true},{"id":"lesson-0007","topicId":"quickselect","path":"lessons/0007-quickselect.html","title":"Quickselect：找第 k 小，为什么只走一边？","published":true},{"id":"lesson-0008","topicId":"heap-priority-queue","path":"lessons/0008-heap-priority-queue.html","title":"Heap：队首走了，谁来补位？","published":true},{"id":"lesson-0009","topicId":"union-find","path":"lessons/0009-union-find.html","title":"Union–Find：接上这条线，会成环吗？","published":true},{"id":"lesson-0010","topicId":"interval-scheduling","path":"lessons/0010-interval-scheduling.html","title":"Interval Scheduling：先结束的为什么能放心选？","published":true},{"id":"lesson-0011","topicId":"greedy-counterexample","path":"lessons/0011-greedy-counterexample.html","title":"Greedy：怎样亲手造出一个反例？","published":true},{"id":"lesson-0012","topicId":"dynamic-programming","path":"lessons/0012-dynamic-programming.html","title":"Dynamic Programming：到同一级台阶，只记一个数够吗？","published":true},{"id":"lesson-0013","topicId":"weighted-intervals","path":"lessons/0013-weighted-intervals.html","title":"Weighted Interval Scheduling：这一场接还是不接？","published":true},{"id":"lesson-0014","topicId":"string-dp","path":"lessons/0014-string-dp.html","title":"字符串动态规划：同一张表，为什么一个取大、一个取小？","published":true},{"id":"lesson-0015","topicId":"dfs-order","path":"lessons/0015-dfs-order.html","title":"DFS 与拓扑排序：为什么要把退出顺序倒过来？","published":true},{"id":"lesson-0016","topicId":"strongly-connected-components","path":"lessons/0016-strongly-connected-components.html","title":"强连通分量（SCC）：为什么第二遍 DFS 必须反着走？","published":true},{"id":"lesson-0017","topicId":"dijkstra-shortest-paths","path":"lessons/0017-dijkstra-shortest-paths.html","title":"Dijkstra 最短路：见过一个点，为什么还不能定案？","published":true},{"id":"lesson-0018","topicId":"mst-cut-property","path":"lessons/0018-mst-cut-property.html","title":"最小生成树（MST）：Prim 和 Kruskal 怎么会都选对？","published":true},{"id":"lesson-0019","topicId":"network-flow","path":"lessons/0019-network-flow.html","title":"网络流（Network Flow）：为什么要允许把流量退回去？","published":true},{"id":"lesson-0020","topicId":"randomized-quicksort","path":"lessons/0020-randomized-quicksort.html","title":"Randomized Quicksort：两个数什么时候会直接比较？","published":true},{"id":"lesson-0021","topicId":"np-completeness","path":"lessons/0021-np-completeness.html","title":"NP-completeness：为什么归约箭头要从已知难题出发？","published":true},{"id":"lesson-0022","topicId":"approximation","path":"lessons/0022-approximation.html","title":"Approximation：不求最优，怎么保证不会差太远？","published":true},{"id":"lesson-0023","topicId":"linear-programming","path":"lessons/0023-linear-programming.html","title":"Linear Programming：怎么把“最多赚多少”变成模型？","published":true},{"id":"lesson-0024","topicId":"capstone","path":"lessons/0024-capstone.html","title":"Capstone：用四件套写完一道匹配算法题","published":true}]}</script>
+<!-- course-data:end -->
+</head>
+<body>
+<nav class="course-nav" aria-label="课程导航">
+  <a href="../index.html#part-19">← 算法课程</a>
+  <span class="crumb">第 19 课 · 图与网络流</span>
+  <a href="../reference/course-route.html">全部路线</a>
+</nav>
+<main>
+  <header class="hero">
+    <p class="eyebrow">COMP3711H Prep · Lesson 19</p>
+    <h1>网络流（Network Flow）：为什么要允许把流量退回去？</h1>
+    <p class="lede">排班时先把某人送到一个岗位，可能挡住只能去那里的另一个人。怎样保留撤销旧选择的机会？</p>
+    <nav class="study-map" aria-label="跳到本课部分"><a href="#example">试一题</a><a href="#trace">逐步推演</a><a href="#method">算法与证明</a><a href="#transfer">自己试</a></nav>
+  </header>
+  <section id="recall" data-recall>
+    <h2>先想一分钟</h2>
+    <p>上一课用一条新边换掉旧边，使树仍然有效。遇到一个已分配的岗位，能不能同样撤销一部分旧决定，再找到更好的整体安排？</p>
+    <details><summary>核对起点</summary><p>可以，但净流量要仍然满足每条边的容量及中间点的守恒。残量图就用反向边表示可以撤销多少。</p></details>
+  </section>
+  <section id="example">
+    <h2>最大流 · 先试一题</h2>
+    <p>有向图的边为 s→a、s→b、a→x、a→y、b→x、x→t、y→t，每条容量都是 1。s 是源点、t 是汇点；中间点流入等于流出，边的流量不能超过容量。求从 s 送到 t 的最大流。请故意先走 s→a→x→t，再看看能否送第二单位。</p>
+    <div class="exercise" data-activity="prediction" data-quiz>
+      <p><strong>第一单位占用了 x→t，b 只能去 x。下一轮还能把总量变成 2 吗？</strong></p>
+      <div data-choices>
+        <button type="button" data-answer="incorrect" data-message="只看原方向会卡死，但现有的 a→x 能撤销，x→a 可以作为残量边使用。" aria-pressed="false">不能，b 到 x 后已无可用的原方向出口</button>
+        <button type="button" data-answer="incorrect" data-message="x→t 已满，绝不能再装入一单位。增广是在容量约束内重排。" aria-pressed="false">能，可以再让一单位通过容量为 1 的 x→t</button>
+        <button type="button" data-answer="correct" data-message="对。残量路径里的 x→a 正好撤销旧的 a→x 流量，其余段按正向增加。" aria-pressed="false">能，让原来用 x 的 a 改用 y，x 留给 b</button>
+      </div>
+      <p class="feedback" data-feedback-output aria-live="polite"></p>
+      <noscript><details><summary>核对预测</summary><p>能，让原来用 x 的 a 改用 y，x 留给 b。对。残量路径里的 x→a 正好撤销旧的 a→x 流量，其余段按正向增加。</p></details></noscript>
+    </div>
+  </section>
+  <section id="trace" data-activity="exploration" data-walk>
+    <h2>最大流 · 逐步推演</h2>
+    <div data-controls hidden>
+      <button type="button" data-prev>上一步</button>
+      <button type="button" data-next>下一步</button>
+      <button type="button" data-all aria-pressed="false">看全部</button>
+      <span data-position></span>
+    </div>
+    <ol aria-live="polite">
+        <li><strong>01 · 从零开始</strong><p data-state>所有边流量 0；总量 0</p><p>此时只能沿原边正向增加，任何边都还没有可撤销的旧流量。</p></li>
+        <li><strong>02 · 首次增广</strong><p data-state>s→a→x→t 各加 1；总量 1</p><p>这条路径的剩余容量最小值是 1。每个中间点同时多流进、多流出一单位，守恒不变。</p></li>
+        <li><strong>03 · 找出反向余量</strong><p data-state>x→a 有反向余量 1</p><p>这不表示图上新开了反向管道，而是原边 a→x 上的一单位可以取消。</p></li>
+        <li><strong>04 · 第二次增广</strong><p data-state>s→b→x→a→y→t；总量 2</p><p>正向边加 1，遇到反向 x→a 则令原边 a→x 减 1。路径上的最小余量仍是 1。</p></li>
+        <li><strong>05 · 还原实际流并验上界</strong><p data-state>s→a→y→t 与 s→b→x→t，各 1</p><p>真实流量不走反边。源点的两条出口已满，所以任何方案都送不出超过 2。</p></li>
+    </ol>
+  </section>
+  <section id="method">
+    <h2>最大流 · 换一组输入怎么做？</h2>
+      <p>流（flow）是每条原边上的非负数 f(u,v)，不超过容量 c(u,v)。中间点净流量为 0，流值是源点净流出（流出减去流入）。残量图（residual graph）对每条原边提供两种动作：正向还能加 c−f，反向可以退 f；余量为 0 的动作不考虑。</p>
+      <p>从零流开始，在残量图找一条 s 到 t 的路径，也叫增广路（augmenting path）。取沿途最小余量 Δ，再沿路径正向加 Δ、反向在对应原边减 Δ。更新余量，找不到路就停止。若原图有两条彼此反向的边，每条边的增、减动作各自追踪，不把撤销一条和增加另一条混为同一个操作。</p>
+      <p>切分（cut）将 s 与 t 分到两侧。容量只求从源点一侧 S 指向另一侧的原边容量之和，不是求两向，也不是看有多少条边。用流量守恒，源点的净流出等于穿过切分的净流量，因此流值不会超过该容量。</p>
+    <details><summary>为什么这样做一定对？</summary>
+      <p>每轮增广都可行：步长取最小余量，任何原边都不会超过容量或降到零以下。沿增广路的每段正加或反减，都让前一个顶点净流出增加 Δ、后一个顶点净流出减少 Δ；中间点各受到一次增和一次减，合为零。因而流值增加 Δ。</p>
+      <p>停止时令 S 为残量图里从 s 能到的所有点，t 不在 S。从 S 向外的每条原边都必须满，否则还能走向外；从外向 S 的每条原边都必须是零流，否则它的反向残量边也能让我们走向外。</p>
+      <p>因此这道切分的净流量恰是切分容量。任何流都不能超过任何切分容量，而本流已达到其中一道切分的上界，所以本流最大，这道切分也最小。这就是最大流最小割（max-flow min-cut）的核心证据。</p>
+    </details>
+    <h3>时间与规模</h3>
+    <p>若容量为非负整数，用邻接表找一条增广路花 O(V＋E)。每次至少增加 1，若最大流值为 F，则至多 F 次增广，包含最后一次检查的总时间 O((V＋E)(F＋1))。整数界依赖流值大小，不等于对容量的二进制输入长度给出多项式界。</p>
+    <p class="callout"><strong>易错点：</strong>没有正向可用路不等于完成，要查的是完整的残量图。找到一条残量反边也不等于违反容量；它只撤销原边上已有的流。</p>
+  </section>
+  <section id="transfer" data-activity="transfer">
+    <h2>最大流 · 自己试</h2>
+    <p>把原题中 s→a 和 y→t 的容量都升到 2，其余保持 1。两个端点的总出口、总入口容量都变成 3。最大流能到 3 吗？请找一道既不是 S={s} 也不是 S=除 t 外所有点的切分，证明你的答案。</p>
+    <div data-reflection data-exercise-id="network-flow" class="independent-work">
+      <label for="response">你的推导</label>
+      <textarea id="response" rows="5" placeholder="先写第一步和理由，再写结论。"></textarea>
+      <button type="button" data-copy-response>复制我的回答</button>
+      <p data-reflection-status role="status">自行对照参考解，不会自动发送或评分。</p>
+    </div>
+    <details><summary>给我一点提示</summary><p>试让 S 包含 s、a、b、x，把 y 与 t 放在外面。列出所有从 S 指向外面的边，不要重算源点的出口。</p></details>
+    <details><summary>参考解 · 写完再看</summary>
+      <p>原题的两条一单位路径 s→a→y→t 与 s→b→x→t 在新容量下仍可行，总量至少 2。</p>
+      <p>取 S={s,a,b,x}，S 的外面是 {y,t}。跨向外侧的只有 a→y 与 x→t，容量各 1，合计 2；所以任何流都不超过 2。结合可行流，最大值恰为 2。</p>
+    </details>
+  </section>
+  <section class="self-check" aria-label="自检" data-learning-outcome>
+    <h2>合上答案，能做到吗？</h2>
+    <label><input type="checkbox">我能把反向增广翻译成撤销旧流，并用一个等值切分证明“已经最大”。</label>
+    <button type="button" data-complete-lesson="lesson-0019" aria-pressed="false">标记本课已完成</button>
+    <p class="editor-note" data-completion-status aria-live="polite">标记只存在本浏览器。</p>
+  </section>
+  <p class="sources">个人预习短课，非校方讲义。<a href="../reference/course-route.html#sources">课程依据</a> · <a href="../reference/algorithm-answer-template.html">算法设计题答题卡</a></p>
+  <nav class="lesson-nav" aria-label="课程切换">
+    <a href="0018-mst-cut-property.html">← 第 18 课 · 最小生成树</a>
+    <a href="../index.html">课程目录</a>
+    <a class="lesson-nav-next" href="0020-randomized-quicksort.html">第 20 课 · 随机快速排序 →</a>
+  </nav>
+</main>
+</body>
+</html>

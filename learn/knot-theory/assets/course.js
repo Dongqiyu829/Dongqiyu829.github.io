@@ -90,12 +90,18 @@
     buttons.forEach(function (button) { button.addEventListener("click", function () { render(button.dataset.poly); }); }); render("unknot");
   }
 
+  function readNumber(field) {
+    const raw = field.value.normalize("NFKC").replace(/−/g, "-").trim();
+    return /^[+-]?(?:[0-9]+(?:[.][0-9]*)?|[.][0-9]+)$/.test(raw) ? Number(raw) : NaN;
+  }
+
   function initDerivativePractice(doc, progress) {
     const box = doc.querySelector("[data-derivative-practice]"); if (!box) return;
     const first = box.querySelector("[data-derivative-first]"); const second = box.querySelector("[data-derivative-second]"); const feedback = box.querySelector("[data-derivative-feedback]");
+    box.addEventListener("input", () => clearFeedback(feedback));
     box.querySelector("[data-check-derivative]").addEventListener("click", function () {
-      const outcome = checkDerivativePractice(first.value === "" ? NaN : Number(first.value), second.value === "" ? NaN : Number(second.value));
-      const messages = { missing: "请先填两个空。建议把每个单项式的一阶、二阶贡献分别写在纸上，再求和。", first: "一阶还不对。2x⁻³ 的贡献是 2·(−3)=−6，−x⁴ 的贡献是 −4，常数贡献 0；请把三项相加后再试。", second: "一阶已经对了，二阶还需检查。负幂项用 2·(−3)·(−4)=24；−x⁴ 的贡献是 −4·3=−12。不要把 n(n−1) 写成 n²。", correct: "正确：g′(1)=−10，g″(1)=12。你已正确处理负幂、负系数和常数项。" };
+      const outcome = checkDerivativePractice(readNumber(first), readNumber(second));
+      const messages = { missing: "请在两格里填写数字，负号可用 - 或 −。建议把每个单项式的一阶、二阶贡献分别写在纸上，再求和。", first: "一阶还不对。2x⁻³ 的贡献是 2·(−3)=−6，−x⁴ 的贡献是 −4，常数贡献 0；请把三项相加后再试。", second: "一阶已经对了，二阶还需检查。负幂项用 2·(−3)·(−4)=24；−x⁴ 的贡献是 −4·3=−12。不要把 n(n−1) 写成 n²。", correct: "正确：g′(1)=−10，g″(1)=12。你已正确处理负幂、负系数和常数项。" };
       setFeedback(feedback, outcome.correct, messages[outcome.reason]); if (outcome.correct) progress.mark("derivative");
     });
     box.querySelector("[data-reset-derivative]").addEventListener("click", function () { first.value = ""; second.value = ""; clearFeedback(feedback); first.focus(); });
@@ -135,10 +141,10 @@
   function initComprehensive(doc, progress) {
     const box = doc.querySelector("[data-comprehensive-exercise]"); if (!box) return;
     const fields = { a: box.querySelector("[data-answer-a]"), b: box.querySelector("[data-answer-b]"), s: box.querySelector("[data-answer-s]"), difference: box.querySelector("[data-answer-difference]"), conclusion: box.querySelector("[data-answer-conclusion]") }; const feedback = box.querySelector("[data-comprehensive-feedback]");
-    function readNumber(field) { return field.value === "" ? NaN : Number(field.value); }
+    box.addEventListener("input", () => clearFeedback(feedback));
     box.querySelector("[data-check-comprehensive]").addEventListener("click", function () {
       const values = { a: readNumber(fields.a), b: readNumber(fields.b), s: readNumber(fields.s), difference: readNumber(fields.difference), conclusion: fields.conclusion.value }; const outcome = checkComprehensive(values);
-      const messages = { missing: "还有空没有填写。按 a、b → 代入 S″ → 与 16 作差 → 选择逻辑结论的顺序完成。", a: "a 是第一分量 J₋ 的二阶数据。回看逐项表：6+42−72=−24。", b: "b 来自第二分量 U。fU=1 是常数，所以一、二阶导数都为 0。", s: "a、b 已对，但 S″ 代入有误：16+8(−24+0)=16−192=−176。", difference: "前面的值已对。题目规定顺序是 S″L−S″L′，所以应算 −176−16，而不是取绝对值或倒序。", conclusion: "二阶数值不同能推出两个 S 多项式不相等；但这并没有解决所有 Jones 多项式碰撞。请选择恰好由本题数据支持的结论。", correct: "整题正确：a=−24，b=0，S″L=−176，差为 −192，因此两个 S 多项式不相等。" };
+      const messages = { missing: "请填完每个数字，负号可用 - 或 −。按 a、b → 代入 S″ → 与 16 作差 → 选择逻辑结论的顺序完成。", a: "a 是第一分量 J₋ 的二阶数据。回看逐项表：6+42−72=−24。", b: "b 来自第二分量 U。fU=1 是常数，所以一、二阶导数都为 0。", s: "a、b 已对，但 S″ 代入有误：16+8(−24+0)=16−192=−176。", difference: "前面的值已对。题目规定顺序是 S″L−S″L′，所以应算 −176−16，而不是取绝对值或倒序。", conclusion: "二阶数值不同能推出两个 S 多项式不相等；但这并没有解决所有 Jones 多项式碰撞。请选择恰好由本题数据支持的结论。", correct: "整题正确：a=−24，b=0，S″L=−176，差为 −192，因此两个 S 多项式不相等。" };
       setFeedback(feedback, outcome.correct, messages[outcome.reason]); if (outcome.correct) progress.mark("comprehensive");
     });
     box.querySelector("[data-reset-comprehensive]").addEventListener("click", function () { Object.keys(fields).forEach(function (key) { fields[key].value = ""; }); clearFeedback(feedback); fields.a.focus(); });
@@ -148,7 +154,7 @@
     const progress = createProgressTracker(doc); initDerivativeLab(doc); initDerivativePractice(doc, progress); initCorrectionLab(doc, progress); initStepper(doc, progress); initQuizzes(doc, progress); initFinalCalculator(doc); initComprehensive(doc, progress);
   }
 
-  const api = { POLYNOMIALS, PRODUCT_STEPS, STUDY_KEYS, evaluateAtOne, correctionLab, finalInvariant, checkDerivativePractice, checkComprehensive, init };
+  const api = { POLYNOMIALS, PRODUCT_STEPS, STUDY_KEYS, evaluateAtOne, correctionLab, finalInvariant, checkDerivativePractice, checkComprehensive, readNumber, init };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   root.KnotLesson = api;
   if (typeof document !== "undefined") { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { init(document); }); else init(document); }

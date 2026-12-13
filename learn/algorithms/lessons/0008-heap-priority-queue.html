@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 8 课：Heap：队首走了，谁来补位？ · COMP3711H 预习</title>
+  <meta name="description" content="挂号台不断有新病人加入。只想知道下一位是谁，每次都要把整张名单重排吗？">
+  <link rel="stylesheet" href="../assets/course.css?v=20261213a">
+  <link rel="stylesheet" href="../assets/short-lesson.css?v=20261213a">
+  <link rel="stylesheet" href="../assets/study-path.css?v=20261213a">
+  <script defer src="../assets/quiz.js?v=20261213a"></script>
+  <script defer src="../assets/reflection.js?v=20261213a"></script>
+  <script defer src="../assets/study-path.js?v=20261213a"></script>
+<!-- course-data:start -->
+<script type="application/json" data-course-manifest>{"schemaVersion":1,"release":"20261213a","planning":{"topicCount":24,"route":"reference/course-route.html"},"lessons":[{"id":"lesson-0001","topicId":"binary-search-invariant","path":"lessons/0001-binary-search-loop-invariant.html","title":"二分搜索：为什么这半边可以丢？","published":true},{"id":"lesson-0002","topicId":"quadratic-tight-bound","path":"lessons/0002-asymptotic-analysis.html","title":"数清工作量，再写 Θ(n²)","published":true},{"id":"lesson-0003","topicId":"geometric-sum","path":"lessons/0003-doubling-work-sum.html","title":"两层循环，为什么只有 Θ(n)？","published":true},{"id":"lesson-0004","topicId":"merge-sort-recursion-tree","path":"lessons/0004-merge-sort-recursion-tree.html","title":"Merge Sort：递归树怎样算出总工作量？","published":true},{"id":"lesson-0005","topicId":"master-theorem","path":"lessons/0005-master-theorem.html","title":"递归树为什么有时由根决定，有时由叶子决定？","published":true},{"id":"lesson-0006","topicId":"counting-inversions","path":"lessons/0006-counting-inversions.html","title":"Counting Inversions：怎样跳过逐对枚举？","published":true},{"id":"lesson-0007","topicId":"quickselect","path":"lessons/0007-quickselect.html","title":"Quickselect：找第 k 小，为什么只走一边？","published":true},{"id":"lesson-0008","topicId":"heap-priority-queue","path":"lessons/0008-heap-priority-queue.html","title":"Heap：队首走了，谁来补位？","published":true},{"id":"lesson-0009","topicId":"union-find","path":"lessons/0009-union-find.html","title":"Union–Find：接上这条线，会成环吗？","published":true},{"id":"lesson-0010","topicId":"interval-scheduling","path":"lessons/0010-interval-scheduling.html","title":"Interval Scheduling：先结束的为什么能放心选？","published":true},{"id":"lesson-0011","topicId":"greedy-counterexample","path":"lessons/0011-greedy-counterexample.html","title":"Greedy：怎样亲手造出一个反例？","published":true},{"id":"lesson-0012","topicId":"dynamic-programming","path":"lessons/0012-dynamic-programming.html","title":"Dynamic Programming：到同一级台阶，只记一个数够吗？","published":true},{"id":"lesson-0013","topicId":"weighted-intervals","path":"lessons/0013-weighted-intervals.html","title":"Weighted Interval Scheduling：这一场接还是不接？","published":true},{"id":"lesson-0014","topicId":"string-dp","path":"lessons/0014-string-dp.html","title":"字符串动态规划：同一张表，为什么一个取大、一个取小？","published":true},{"id":"lesson-0015","topicId":"dfs-order","path":"lessons/0015-dfs-order.html","title":"DFS 与拓扑排序：为什么要把退出顺序倒过来？","published":true},{"id":"lesson-0016","topicId":"strongly-connected-components","path":"lessons/0016-strongly-connected-components.html","title":"强连通分量（SCC）：为什么第二遍 DFS 必须反着走？","published":true},{"id":"lesson-0017","topicId":"dijkstra-shortest-paths","path":"lessons/0017-dijkstra-shortest-paths.html","title":"Dijkstra 最短路：见过一个点，为什么还不能定案？","published":true},{"id":"lesson-0018","topicId":"mst-cut-property","path":"lessons/0018-mst-cut-property.html","title":"最小生成树（MST）：Prim 和 Kruskal 怎么会都选对？","published":true},{"id":"lesson-0019","topicId":"network-flow","path":"lessons/0019-network-flow.html","title":"网络流（Network Flow）：为什么要允许把流量退回去？","published":true},{"id":"lesson-0020","topicId":"randomized-quicksort","path":"lessons/0020-randomized-quicksort.html","title":"Randomized Quicksort：两个数什么时候会直接比较？","published":true},{"id":"lesson-0021","topicId":"np-completeness","path":"lessons/0021-np-completeness.html","title":"NP-completeness：为什么归约箭头要从已知难题出发？","published":true},{"id":"lesson-0022","topicId":"approximation","path":"lessons/0022-approximation.html","title":"Approximation：不求最优，怎么保证不会差太远？","published":true},{"id":"lesson-0023","topicId":"linear-programming","path":"lessons/0023-linear-programming.html","title":"Linear Programming：怎么把“最多赚多少”变成模型？","published":true},{"id":"lesson-0024","topicId":"capstone","path":"lessons/0024-capstone.html","title":"Capstone：用四件套写完一道匹配算法题","published":true}]}</script>
+<!-- course-data:end -->
+</head>
+<body>
+<nav class="course-nav" aria-label="课程导航">
+  <a href="../index.html#part-9">← 算法课程</a>
+  <span class="crumb">第 08 课 · 分治与数据结构</span>
+  <a href="../reference/course-route.html">全部路线</a>
+</nav>
+<main>
+  <header class="hero">
+    <p class="eyebrow">COMP3711H Prep · Lesson 08</p>
+    <h1>Heap：队首走了，谁来补位？</h1>
+    <p class="lede">挂号台不断有新病人加入。只想知道下一位是谁，每次都要把整张名单重排吗？</p>
+    <nav class="study-map" aria-label="跳到本课部分"><a href="#example">试一题</a><a href="#trace">逐步推演</a><a href="#method">算法与证明</a><a href="#transfer">自己试</a></nav>
+  </header>
+  <section id="recall" data-recall>
+    <h2>先想一分钟</h2>
+    <p>编号从 0 开始的数组 [2, 5, 3, 9, 8, 7]，下标 1 和 2 的元素分别是多少？</p>
+    <details><summary>核对起点</summary><p>5 和 3。把数组按每层 1、2、4 个位置画成树，它们正是根 2 的左右孩子。</p></details>
+  </section>
+  <section id="example">
+    <h2>堆序 · 先试一题</h2>
+    <p>数字越小越优先。当前最小堆（min-heap）用数组 [2, 5, 3, 9, 8, 7] 表示，每个父节点都不大于孩子。取走最小值 2，用最后的 7 暂时补到根，要求恢复最小堆。</p>
+    <div class="exercise" data-activity="prediction" data-quiz>
+      <p><strong>此时根 7 下方是 5 和 3。第一步怎么换？</strong></p>
+      <div data-choices>
+        <button type="button" data-answer="incorrect" data-message="换后根 5 仍大于孩子 3，根处的违规没有修复。" aria-pressed="false">和 5 换</button>
+        <button type="button" data-answer="incorrect" data-message="此时查看队首会得到 7，但真正最小值是 3。" aria-pressed="false">不动，等下一个人来</button>
+        <button type="button" data-answer="correct" data-message="对。让较小的孩子升上来，新的根同时不大于它的两个孩子。" aria-pressed="false">和 3 换</button>
+      </div>
+      <p class="feedback" data-feedback-output aria-live="polite"></p>
+      <noscript><details><summary>核对预测</summary><p>和 3 换。对。让较小的孩子升上来，新的根同时不大于它的两个孩子。</p></details></noscript>
+    </div>
+  </section>
+  <section id="trace" data-activity="exploration" data-walk>
+    <h2>堆序 · 逐步推演</h2>
+    <div data-controls hidden>
+      <button type="button" data-prev>上一步</button>
+      <button type="button" data-next>下一步</button>
+      <button type="button" data-all aria-pressed="false">看全部</button>
+      <span data-position></span>
+    </div>
+    <ol aria-live="polite">
+        <li><strong>01 · 读出队首</strong><p data-state>[2, 5, 3, 9, 8, 7]</p><p>根到任一点沿途都不下降，故 2 不大于任何元素。</p></li>
+        <li><strong>02 · 末尾补根</strong><p data-state>[7, 5, 3, 9, 8]</p><p>删去最后一个位置，树形仍然从左往右填满。现在只需检查 7。</p></li>
+        <li><strong>03 · 选小孩子</strong><p data-state>7 ↔ 3   →   [3, 5, 7, 9, 8]</p><p>把 3 提到根后，3 ≤ 5 且 3 ≤ 7。7 已无孩子，结束。</p></li>
+        <li><strong>04 · 又来一个 1</strong><p data-state>[3, 5, 7, 9, 8, 1]</p><p>先补在末尾。下标 5 的父下标是 ⌊(5−1)/2⌋=2，那里是 7。</p></li>
+        <li><strong>05 · 向上交换两次</strong><p data-state>[3,5,1,9,8,7] → [1,5,3,9,8,7]</p><p>1 先越过 7，再越过 3。新队首是 1，不需要把其余元素排好。</p></li>
+    </ol>
+  </section>
+  <section id="method">
+    <h2>堆序 · 换一组输入怎么做？</h2>
+      <p>优先队列（priority queue）规定可以插入、查看最小值和取走最小值。二叉堆（binary heap）是实现这种接口的一种办法。</p>
+      <p>n 个元素从下标 0 连续存放。位置 i 的孩子是 2i+1、2i+2，只看小于 n 的位置；非根的父节点是 ⌊(i−1)/2⌋，即向下取整。</p>
+      <p>插入：追加到末尾，若比父节点小就交换并继续向上。取最小值：空堆报空，只有一个就直接取走；否则末尾补根，选择较小的孩子，若它比当前值小就换并继续向下。两孩子相等时任选。</p>
+    <details><summary>为什么这样做一定对？</summary>
+      <p>下沉开始时，左右子树本身都是堆，只有根可能大于孩子。选小孩子上来后，它不大于另一孩子，也不大于被换下去的数。其余边没有改变，只有换下去的数与它的新孩子之间可能违规。</p>
+      <p>这样每次把问题向下推一层，直到没有孩子或堆序恢复。上浮同理：原来父节点不大于其后代，下移一层不会比下面的孩子大，唯一待查的边是新值与上方父节点。</p>
+    </details>
+    <h3>时间与规模</h3>
+    <p>树高 ⌊log₂ n⌋（非空），查看队首 Θ(1)，插入与删除最坏 Θ(log n)，按已有容量算。若一次拿到全部元素，从末位非叶子反向下沉建堆，每个高度至少 h 的节点数至多 n/2ʰ，故总下沉步数至多 n/2+n/4+…&lt;n，连同扫描为 Θ(n)。</p>
+    <p class="callout"><strong>易错点：</strong>堆不要求兄弟有序，所以第二小不能固定读下标 1。要支持任意值查找，可考虑平衡搜索树（balanced search tree）：它还规定左小右大，并限制树高；堆没有这个查找方向。</p>
+  </section>
+  <section id="transfer" data-activity="transfer">
+    <h2>堆序 · 自己试</h2>
+    <p>从 [1,4,2,9,6,7,3] 取走最小值。写出末尾补根和最终数组；再说明 4 为什么可以比 3 靠前。</p>
+    <div data-reflection data-exercise-id="heap-priority-queue" class="independent-work">
+      <label for="response">你的推导</label>
+      <textarea id="response" rows="5" placeholder="先写第一步和理由，再写结论。"></textarea>
+      <button type="button" data-copy-response>复制我的回答</button>
+      <p data-reflection-status role="status">自行对照参考解，不会自动发送或评分。</p>
+    </div>
+    <details><summary>给我一点提示</summary><p>3 与 4、2 中的谁换？然后继续看 3 的孩子。</p></details>
+    <details><summary>参考解 · 写完再看</summary>
+      <p>末位 3 补到根得 [3,4,2,9,6,7]。与 2 换，得到 [2,4,3,9,6,7]。</p>
+      <p>3 只有一个孩子 7，已经有序。4 与 3 是兄弟，堆序不比较它们。</p>
+    </details>
+  </section>
+  <section class="self-check" aria-label="自检" data-learning-outcome>
+    <h2>合上答案，能做到吗？</h2>
+    <label><input type="checkbox">能只沿一条路径修好堆，并说出为什么交换时一定选择较小的孩子。</label>
+    <button type="button" data-complete-lesson="lesson-0008" aria-pressed="false">标记本课已完成</button>
+    <p class="editor-note" data-completion-status aria-live="polite">标记只存在本浏览器。</p>
+  </section>
+  <p class="sources">个人预习短课，非校方讲义。<a href="../reference/course-route.html#sources">课程依据</a> · <a href="../reference/algorithm-answer-template.html">算法设计题答题卡</a></p>
+  <nav class="lesson-nav" aria-label="课程切换">
+    <a href="0007-quickselect.html">← 第 07 课 · 名次与分区</a>
+    <a href="../index.html">课程目录</a>
+    <a class="lesson-nav-next" href="0009-union-find.html">第 09 课 · 连通性 →</a>
+  </nav>
+</main>
+</body>
+</html>

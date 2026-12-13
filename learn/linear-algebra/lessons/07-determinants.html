@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="zh-CN"><head><script defer src="../assets/learning-modes.js?v=20261025i"></script><script defer src="../assets/transfer-practice.js?v=20261025i"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="拖动矩阵两列，理解行列式的有向面积、计算与可逆性。"><title>第 07 课 · 行列式：面积与方向</title><link rel="stylesheet" href="../assets/course.css?v=20261025i"><script defer src="../assets/course.js?v=20261025i"></script><script defer src="../assets/determinant-lab.js?v=20261025i"></script></head><body>
+<html lang="zh-CN"><head><script defer src="../assets/learning-modes.js?v=20261213"></script><script defer src="../assets/transfer-practice.js?v=20261025i"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="拖动矩阵两列，理解行列式的有向面积、计算与可逆性。"><title>第 07 课 · 行列式：面积与方向</title><link rel="stylesheet" href="../assets/course.css?v=20261025i"><script defer src="../assets/course.js?v=20261213"></script><script defer src="../assets/determinant-lab.js?v=20261025i"></script></head><body>
 <nav class="course-nav"><a href="../index.html">← 线性代数主页</a><span class="crumb">第 07 课 · 行列式</span></nav><main>
-<header class="hero"><p class="eyebrow">Lesson 07 · Determinants</p><h1>一块面积，能告诉我们什么？</h1><p class="lede">上课我们把平面压成了线。这次给“压扁了没有”一个数值信号：拖动两列，观察面积消失、恢复、翻面，再读懂行列式。</p><div class="meta"><span>约 35–45 分钟</span><span>面积与方向实验</span><span>先预测，再计算</span></div></header>
+<header class="hero"><p class="eyebrow">Lesson 07 · Determinants</p><h1>一块面积，能告诉我们什么？</h1><p class="lede">上一课我们把平面压成了线。这次给“压扁了没有”一个数值信号：拖动两列，观察面积消失、恢复、翻面，再读懂行列式。</p><div class="meta"><span>约 35–45 分钟</span><span>面积与方向实验</span><span>先预测，再计算</span></div></header>
 <section class="win"><strong>学完应当能：</strong>解释二维行列式的大小、正负和零；算出 2×2 行列式；把面积消失与不可逆联系起来；区分普通面积与有向面积。先修：列向量、线性变换、秩与可逆性（03–06）。</section>
 
 <section><p class="eyebrow">01 · A Square Becomes a Parallelogram</p><h2>先看一块单位正方形怎样变形</h2>
@@ -19,6 +19,7 @@
 <div class="guided-task"><h3>动手完成三次预测</h3><ol><li>先猜：剪切把方框推斜，会不会改变面积？点“单位矩阵 I”再点“剪切”：面积都是 1，形状却不同。</li><li>点 A，记录面积；再“交换两列”。金色区域不变，但 u、v 的先后次序变了，读数由 3 变成 −3。</li><li>点“压成线”，再将 d 从 2 调成 2.5：两列从共线变为不共线，面积从 0 恢复为 0.5。用滑块核对，别只凭眼睛猜。</li></ol></div></section>
 
 <section><p class="eyebrow">02 · Signed Area</p><h2>普通面积不可能为负，那 −3 是什么？</h2>
+<p>先在纸上从原点向右走 3 格、再向上走 1 格。把两条边的顺序对调，先上后右，围出的还是同一个面积为 3 的长方形。但从第一支箭头转向第二支，前一次逆时针，后一次顺时针。记成 +3 和 −3，就能把这个差别也保留下来。</p>
 <p><strong>行列式（determinant）</strong>是由一个方阵算出的<strong>一个数</strong>，记作 det(M)。方阵是行数与列数相等的矩阵；本课专讲 2×2。对二维线性变换，它记录<strong>单位正方形变换后的有向面积</strong>。</p>
 <p>“有向”是在普通面积上另加方向记号：按顶点 <strong>0 → u → u+v → v → 0</strong> 绕一圈，逆时针记正，顺时针记负。这里的坐标约定是 x 向右、y 向上。交换两列会反转这个次序，所以符号反转，普通面积不变。它不是说整个图形一定在旋转；判断的是方向次序是否翻转。</p>
 <div class="callout"><strong>一定分开读：</strong>det(M)=−3 表示普通面积为 3、方向翻转；det(M)=0 表示面积消失。普通面积 = |det(M)|，竖线在这里表示<strong>绝对值</strong>，即去掉数的负号。输入一块面积 S 的区域，输出普通面积为 |det(M)|S；因此 |det(M)| 是面积缩放倍数，不是每条边的长度倍数。</div>

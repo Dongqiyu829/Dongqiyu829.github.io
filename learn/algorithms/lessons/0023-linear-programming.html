@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 23 课：Linear Programming：怎么把“最多赚多少”变成模型？ · COMP3711H 预习</title>
+  <meta name="description" content="把自然语言变成变量、约束和目标；再用一条上界证明求解器交回的答案没有更优的。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261213a">
+  <link rel="stylesheet" href="../assets/short-lesson.css?v=20261213a">
+  <link rel="stylesheet" href="../assets/study-path.css?v=20261213a">
+  <script defer src="../assets/quiz.js?v=20261213a"></script>
+  <script defer src="../assets/reflection.js?v=20261213a"></script>
+  <script defer src="../assets/study-path.js?v=20261213a"></script>
+<!-- course-data:start -->
+<script type="application/json" data-course-manifest>{"schemaVersion":1,"release":"20261213a","planning":{"topicCount":24,"route":"reference/course-route.html"},"lessons":[{"id":"lesson-0001","topicId":"binary-search-invariant","path":"lessons/0001-binary-search-loop-invariant.html","title":"二分搜索：为什么这半边可以丢？","published":true},{"id":"lesson-0002","topicId":"quadratic-tight-bound","path":"lessons/0002-asymptotic-analysis.html","title":"数清工作量，再写 Θ(n²)","published":true},{"id":"lesson-0003","topicId":"geometric-sum","path":"lessons/0003-doubling-work-sum.html","title":"两层循环，为什么只有 Θ(n)？","published":true},{"id":"lesson-0004","topicId":"merge-sort-recursion-tree","path":"lessons/0004-merge-sort-recursion-tree.html","title":"Merge Sort：递归树怎样算出总工作量？","published":true},{"id":"lesson-0005","topicId":"master-theorem","path":"lessons/0005-master-theorem.html","title":"递归树为什么有时由根决定，有时由叶子决定？","published":true},{"id":"lesson-0006","topicId":"counting-inversions","path":"lessons/0006-counting-inversions.html","title":"Counting Inversions：怎样跳过逐对枚举？","published":true},{"id":"lesson-0007","topicId":"quickselect","path":"lessons/0007-quickselect.html","title":"Quickselect：找第 k 小，为什么只走一边？","published":true},{"id":"lesson-0008","topicId":"heap-priority-queue","path":"lessons/0008-heap-priority-queue.html","title":"Heap：队首走了，谁来补位？","published":true},{"id":"lesson-0009","topicId":"union-find","path":"lessons/0009-union-find.html","title":"Union–Find：接上这条线，会成环吗？","published":true},{"id":"lesson-0010","topicId":"interval-scheduling","path":"lessons/0010-interval-scheduling.html","title":"Interval Scheduling：先结束的为什么能放心选？","published":true},{"id":"lesson-0011","topicId":"greedy-counterexample","path":"lessons/0011-greedy-counterexample.html","title":"Greedy：怎样亲手造出一个反例？","published":true},{"id":"lesson-0012","topicId":"dynamic-programming","path":"lessons/0012-dynamic-programming.html","title":"Dynamic Programming：到同一级台阶，只记一个数够吗？","published":true},{"id":"lesson-0013","topicId":"weighted-intervals","path":"lessons/0013-weighted-intervals.html","title":"Weighted Interval Scheduling：这一场接还是不接？","published":true},{"id":"lesson-0014","topicId":"string-dp","path":"lessons/0014-string-dp.html","title":"字符串动态规划：同一张表，为什么一个取大、一个取小？","published":true},{"id":"lesson-0015","topicId":"dfs-order","path":"lessons/0015-dfs-order.html","title":"DFS 与拓扑排序：为什么要把退出顺序倒过来？","published":true},{"id":"lesson-0016","topicId":"strongly-connected-components","path":"lessons/0016-strongly-connected-components.html","title":"强连通分量（SCC）：为什么第二遍 DFS 必须反着走？","published":true},{"id":"lesson-0017","topicId":"dijkstra-shortest-paths","path":"lessons/0017-dijkstra-shortest-paths.html","title":"Dijkstra 最短路：见过一个点，为什么还不能定案？","published":true},{"id":"lesson-0018","topicId":"mst-cut-property","path":"lessons/0018-mst-cut-property.html","title":"最小生成树（MST）：Prim 和 Kruskal 怎么会都选对？","published":true},{"id":"lesson-0019","topicId":"network-flow","path":"lessons/0019-network-flow.html","title":"网络流（Network Flow）：为什么要允许把流量退回去？","published":true},{"id":"lesson-0020","topicId":"randomized-quicksort","path":"lessons/0020-randomized-quicksort.html","title":"Randomized Quicksort：两个数什么时候会直接比较？","published":true},{"id":"lesson-0021","topicId":"np-completeness","path":"lessons/0021-np-completeness.html","title":"NP-completeness：为什么归约箭头要从已知难题出发？","published":true},{"id":"lesson-0022","topicId":"approximation","path":"lessons/0022-approximation.html","title":"Approximation：不求最优，怎么保证不会差太远？","published":true},{"id":"lesson-0023","topicId":"linear-programming","path":"lessons/0023-linear-programming.html","title":"Linear Programming：怎么把“最多赚多少”变成模型？","published":true},{"id":"lesson-0024","topicId":"capstone","path":"lessons/0024-capstone.html","title":"Capstone：用四件套写完一道匹配算法题","published":true}]}</script>
+<!-- course-data:end -->
+</head>
+<body>
+<nav class="course-nav" aria-label="课程导航">
+  <a href="../index.html#part-24">← 算法课程</a>
+  <span class="crumb">第 23 课 · 进阶与综合</span>
+  <a href="../reference/course-route.html">全部路线</a>
+</nav>
+<main>
+  <header class="hero">
+    <p class="eyebrow">COMP3711H Prep · Lesson 23</p>
+    <h1>Linear Programming：怎么把“最多赚多少”变成模型？</h1>
+    <p class="lede">把自然语言变成变量、约束和目标；再用一条上界证明求解器交回的答案没有更优的。</p>
+    <nav class="study-map" aria-label="跳到本课部分"><a href="#example">试一题</a><a href="#trace">逐步推演</a><a href="#method">算法与证明</a><a href="#transfer">自己试</a></nav>
+  </header>
+  <section id="recall" data-recall>
+    <h2>先想一分钟</h2>
+    <p>若两条已经成立的不等式左边分别是 u 和 v，能否把两式直接相加？</p>
+    <details><summary>核对起点</summary><p>可以：u≤a、v≤b 推出 u+v≤a+b。乘上非负系数也保持方向，因此可以用约束的非负组合造出一个上界。</p></details>
+  </section>
+  <section id="example">
+    <h2>线性规划 · 先试一题</h2>
+    <p>工作室可以做甲、乙两种产品。各做一单位都用 1 单位材料；甲另用 2 小时、乙另用 1 小时。共有 4 单位材料与 6 小时。甲、乙每单位利润分别为 3 和 2。允许做分数单位，也可不生产。求最大利润和产量。</p>
+    <div class="exercise" data-activity="prediction" data-quiz>
+      <p><strong>哪一句能证明利润 10 已经最优，而不只是找到一个利润 10 的生产计划？</strong></p>
+      <div data-choices>
+        <button type="button" data-answer="incorrect" data-message="同样把材料用完，(甲,乙)=(0,4) 的利润只有 8。资源用完不等于目标最大。" aria-pressed="false">材料都用完了，所以利润最高</button>
+        <button type="button" data-answer="incorrect" data-message="满足约束只证明可行。要排除更高利润，仍需比较所有可行解，或给一个上界。" aria-pressed="false">(2,2) 满足两条约束，所以利润最高</button>
+        <button type="button" data-answer="correct" data-message="对。这个上界对每个可行解都有效，并且 (2,2) 取到了上界。" aria-pressed="false">两条资源约束相加，利润至多 10；(2,2) 达到 10</button>
+      </div>
+      <p class="feedback" data-feedback-output aria-live="polite"></p>
+      <noscript><details><summary>核对预测</summary><p>两条资源约束相加，利润至多 10；(2,2) 达到 10。对。这个上界对每个可行解都有效，并且 (2,2) 取到了上界。</p></details></noscript>
+    </div>
+  </section>
+  <section id="trace" data-activity="exploration" data-walk>
+    <h2>线性规划 · 逐步推演</h2>
+    <div data-controls hidden>
+      <button type="button" data-prev>上一步</button>
+      <button type="button" data-next>下一步</button>
+      <button type="button" data-all aria-pressed="false">看全部</button>
+      <span data-position></span>
+    </div>
+    <ol aria-live="polite">
+        <li><strong>01 · 定义变量</strong><p data-state>x = 甲产量；y = 乙产量；x,y ≥ 0</p><p>允许分数意味着 x、y 是实数，不主动加整数约束。</p></li>
+        <li><strong>02 · 翻译资源</strong><p data-state>材料：x+y≤4    时间：2x+y≤6</p><p>左边是使用量，右边是可用量。允许剩余，所以不是等号。</p></li>
+        <li><strong>03 · 写目标和候选</strong><p data-state>最大化 3x+2y；交点 (2,2) 利润 10</p><p>两条约束取等式，相减得 x=2，再代回得 y=2；这组产量可行。</p></li>
+        <li><strong>04 · 给所有候选同一上界</strong><p data-state>(x+y)+(2x+y) ≤ 4+6    →    3x+2y≤10</p><p>左边恰是利润，证明没有任何可行解利润大于 10。</p></li>
+    </ol>
+  </section>
+  <section id="method">
+    <h2>线性规划 · 换一组输入怎么做？</h2>
+      <p>线性规划（Linear Programming，LP）就是在线性约束下，优化线性目标。先写每个变量的意义、单位和允许范围；逐行翻译上限、最低要求或等量关系；最后写清楚最大化还是最小化。</p>
+      <p>二维小题可画可行区域：从一个简单测试点确定每个不等式保留的半平面，再画公共区域。像本例这样的非空有界多边形，线性目标总能在某个角点达到最优；也可能整条边同为最优。角点要逐个检查是否满足所有约束。</p>
+      <p>变量多时，把目标系数、约束与变量范围交给线性规划求解器。先读求解状态：最优、不可行、无界并非同一件事；再把结果代回原题的单位和限制。需要整数时，写成整数规划，不能只把连续解四舍五入。</p>
+    <details><summary>为什么这样做一定对？</summary>
+      <p>任何合法生产计划都给出一个非负 (x,y)，其材料和时间使用量不超过库存；反过来，任何满足这些不等式的 (x,y) 都定义出合法计划。「计划」与「可行点」的利润公式相同。</p>
+      <p>对任意可行点，把两条资源不等式逐项相加，得到利润上界 10。这不是只在边界上成立，而是整个可行域都成立。</p>
+      <p>(2,2) 满足 x+y=4、2x+y=6 且非负，利润 3×2+2×2=10。所以不需要相信某个求解器，也不需要枚举所有格点；这对上界与可行解本身就构成最优性证明。</p>
+    </details>
+    <h3>时间与规模</h3>
+    <p>本题有 2 个变量、2 条资源约束，手算只要常数次运算。一般模型报变量数、约束数和非零系数；不要把二维枚举角点的方法或复杂度照搬到高维。</p>
+    <p class="callout"><strong>易错点：</strong>“最优解在角点”不是说只有角点能最优。也别把允许分数改成“先求实数解再四舍五入”：舍入可能违反约束。</p>
+  </section>
+  <section id="transfer" data-activity="transfer">
+    <h2>线性规划 · 自己试</h2>
+    <p>最大化 x+y，约束 2x+y≤7、x+2y≤7、x,y≥0。用两式相加的上界求连续最优值，然后求 x、y 必须为整数时的最优值。</p>
+    <div data-reflection data-exercise-id="linear-programming" class="independent-work">
+      <label for="response">你的推导</label>
+      <textarea id="response" rows="5" placeholder="先写第一步和理由，再写结论。"></textarea>
+      <button type="button" data-copy-response>复制我的回答</button>
+      <p data-reflection-status role="status">自行对照参考解，不会自动发送或评分。</p>
+    </div>
+    <details><summary>给我一点提示</summary><p>两个资源约束相加，左边是 3(x+y)。先试 x=y；整数版则用 x+y 必须是整数。</p></details>
+    <details><summary>参考解 · 写完再看</summary>
+      <p>相加给出 x+y≤14/3。在 x=y=7/3 时两式同时取等，且非负，所以连续最优值是 14/3。</p>
+      <p>整数版 x+y≤4。取 (2,2)，两条约束左边都为 6，满足上限 7，达到 4。连续最优解的目标值不等于整数最优值。</p>
+    </details>
+  </section>
+  <section class="self-check" aria-label="自检" data-learning-outcome>
+    <h2>合上答案，能做到吗？</h2>
+    <label><input type="checkbox">先检查变量、单位、约束和目标；要证最优，再找能被某个可行点取到的上界。</label>
+    <button type="button" data-complete-lesson="lesson-0023" aria-pressed="false">标记本课已完成</button>
+    <p class="editor-note" data-completion-status aria-live="polite">标记只存在本浏览器。</p>
+  </section>
+  <p class="sources">个人预习短课，非校方讲义。<a href="../reference/course-route.html#sources">课程依据</a> · <a href="../reference/algorithm-answer-template.html">算法设计题答题卡</a></p>
+  <nav class="lesson-nav" aria-label="课程切换">
+    <a href="0022-approximation.html">← 第 22 课 · 近似保证</a>
+    <a href="../index.html">课程目录</a>
+    <a class="lesson-nav-next" href="0024-capstone.html">第 24 课 · 最大匹配 →</a>
+  </nav>
+</main>
+</body>
+</html>

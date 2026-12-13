@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 12 课：Dynamic Programming：到同一级台阶，只记一个数够吗？ · COMP3711H 预习</title>
+  <meta name="description" content="通往同一级台阶的路线有很多。把到这里更贵的路线都扔掉，会错过最后的最优解吗？">
+  <link rel="stylesheet" href="../assets/course.css?v=20261213a">
+  <link rel="stylesheet" href="../assets/short-lesson.css?v=20261213a">
+  <link rel="stylesheet" href="../assets/study-path.css?v=20261213a">
+  <script defer src="../assets/quiz.js?v=20261213a"></script>
+  <script defer src="../assets/reflection.js?v=20261213a"></script>
+  <script defer src="../assets/study-path.js?v=20261213a"></script>
+<!-- course-data:start -->
+<script type="application/json" data-course-manifest>{"schemaVersion":1,"release":"20261213a","planning":{"topicCount":24,"route":"reference/course-route.html"},"lessons":[{"id":"lesson-0001","topicId":"binary-search-invariant","path":"lessons/0001-binary-search-loop-invariant.html","title":"二分搜索：为什么这半边可以丢？","published":true},{"id":"lesson-0002","topicId":"quadratic-tight-bound","path":"lessons/0002-asymptotic-analysis.html","title":"数清工作量，再写 Θ(n²)","published":true},{"id":"lesson-0003","topicId":"geometric-sum","path":"lessons/0003-doubling-work-sum.html","title":"两层循环，为什么只有 Θ(n)？","published":true},{"id":"lesson-0004","topicId":"merge-sort-recursion-tree","path":"lessons/0004-merge-sort-recursion-tree.html","title":"Merge Sort：递归树怎样算出总工作量？","published":true},{"id":"lesson-0005","topicId":"master-theorem","path":"lessons/0005-master-theorem.html","title":"递归树为什么有时由根决定，有时由叶子决定？","published":true},{"id":"lesson-0006","topicId":"counting-inversions","path":"lessons/0006-counting-inversions.html","title":"Counting Inversions：怎样跳过逐对枚举？","published":true},{"id":"lesson-0007","topicId":"quickselect","path":"lessons/0007-quickselect.html","title":"Quickselect：找第 k 小，为什么只走一边？","published":true},{"id":"lesson-0008","topicId":"heap-priority-queue","path":"lessons/0008-heap-priority-queue.html","title":"Heap：队首走了，谁来补位？","published":true},{"id":"lesson-0009","topicId":"union-find","path":"lessons/0009-union-find.html","title":"Union–Find：接上这条线，会成环吗？","published":true},{"id":"lesson-0010","topicId":"interval-scheduling","path":"lessons/0010-interval-scheduling.html","title":"Interval Scheduling：先结束的为什么能放心选？","published":true},{"id":"lesson-0011","topicId":"greedy-counterexample","path":"lessons/0011-greedy-counterexample.html","title":"Greedy：怎样亲手造出一个反例？","published":true},{"id":"lesson-0012","topicId":"dynamic-programming","path":"lessons/0012-dynamic-programming.html","title":"Dynamic Programming：到同一级台阶，只记一个数够吗？","published":true},{"id":"lesson-0013","topicId":"weighted-intervals","path":"lessons/0013-weighted-intervals.html","title":"Weighted Interval Scheduling：这一场接还是不接？","published":true},{"id":"lesson-0014","topicId":"string-dp","path":"lessons/0014-string-dp.html","title":"字符串动态规划：同一张表，为什么一个取大、一个取小？","published":true},{"id":"lesson-0015","topicId":"dfs-order","path":"lessons/0015-dfs-order.html","title":"DFS 与拓扑排序：为什么要把退出顺序倒过来？","published":true},{"id":"lesson-0016","topicId":"strongly-connected-components","path":"lessons/0016-strongly-connected-components.html","title":"强连通分量（SCC）：为什么第二遍 DFS 必须反着走？","published":true},{"id":"lesson-0017","topicId":"dijkstra-shortest-paths","path":"lessons/0017-dijkstra-shortest-paths.html","title":"Dijkstra 最短路：见过一个点，为什么还不能定案？","published":true},{"id":"lesson-0018","topicId":"mst-cut-property","path":"lessons/0018-mst-cut-property.html","title":"最小生成树（MST）：Prim 和 Kruskal 怎么会都选对？","published":true},{"id":"lesson-0019","topicId":"network-flow","path":"lessons/0019-network-flow.html","title":"网络流（Network Flow）：为什么要允许把流量退回去？","published":true},{"id":"lesson-0020","topicId":"randomized-quicksort","path":"lessons/0020-randomized-quicksort.html","title":"Randomized Quicksort：两个数什么时候会直接比较？","published":true},{"id":"lesson-0021","topicId":"np-completeness","path":"lessons/0021-np-completeness.html","title":"NP-completeness：为什么归约箭头要从已知难题出发？","published":true},{"id":"lesson-0022","topicId":"approximation","path":"lessons/0022-approximation.html","title":"Approximation：不求最优，怎么保证不会差太远？","published":true},{"id":"lesson-0023","topicId":"linear-programming","path":"lessons/0023-linear-programming.html","title":"Linear Programming：怎么把“最多赚多少”变成模型？","published":true},{"id":"lesson-0024","topicId":"capstone","path":"lessons/0024-capstone.html","title":"Capstone：用四件套写完一道匹配算法题","published":true}]}</script>
+<!-- course-data:end -->
+</head>
+<body>
+<nav class="course-nav" aria-label="课程导航">
+  <a href="../index.html#part-14">← 算法课程</a>
+  <span class="crumb">第 12 课 · 贪心与动态规划</span>
+  <a href="../reference/course-route.html">全部路线</a>
+</nav>
+<main>
+  <header class="hero">
+    <p class="eyebrow">COMP3711H Prep · Lesson 12</p>
+    <h1>Dynamic Programming：到同一级台阶，只记一个数够吗？</h1>
+    <p class="lede">通往同一级台阶的路线有很多。把到这里更贵的路线都扔掉，会错过最后的最优解吗？</p>
+    <nav class="study-map" aria-label="跳到本课部分"><a href="#example">试一题</a><a href="#trace">逐步推演</a><a href="#method">算法与证明</a><a href="#transfer">自己试</a></nav>
+  </header>
+  <section id="recall" data-recall>
+    <h2>先想一分钟</h2>
+    <p>两条路都已到台阶 2，分别花 1 元和 5 元。如果此后可选的走法完全相同，还有必要保留贵的那条吗？</p>
+    <details><summary>核对起点</summary><p>不必。便宜那条接上同一段后续，仍便宜 4 元。关键是“两条路可接的后续完全相同”。</p></details>
+  </section>
+  <section id="example">
+    <h2>台阶费用 · 先试一题</h2>
+    <p>从第 0 级出发，每步只准上 1 或 2 级，落在第 1–5 级分别付 4、1、2、6、1 元。起点免费，必须恰好到第 5 级。求最低总费用和一条达到它的路径。</p>
+    <div class="exercise" data-activity="prediction" data-quiz>
+      <p><strong>最后一步到第 5 级，前一步可能在哪些位置？</strong></p>
+      <div data-choices>
+        <button type="button" data-answer="incorrect" data-message="跨两级也允许，从第 3 级可直接到第 5 级。" aria-pressed="false">只在第 4 级</button>
+        <button type="button" data-answer="incorrect" data-message="从 2 到 5 要跨三级，不在允许的步长里。" aria-pressed="false">第 2、3、4 级</button>
+        <button type="button" data-answer="correct" data-message="对。每条完整走法的最后一步只能来自这两级。" aria-pressed="false">第 3 或第 4 级</button>
+      </div>
+      <p class="feedback" data-feedback-output aria-live="polite"></p>
+      <noscript><details><summary>核对预测</summary><p>第 3 或第 4 级。对。每条完整走法的最后一步只能来自这两级。</p></details></noscript>
+    </div>
+  </section>
+  <section id="trace" data-activity="exploration" data-walk>
+    <h2>台阶费用 · 逐步推演</h2>
+    <div data-controls hidden>
+      <button type="button" data-prev>上一步</button>
+      <button type="button" data-next>下一步</button>
+      <button type="button" data-all aria-pressed="false">看全部</button>
+      <span data-position></span>
+    </div>
+    <ol aria-live="polite">
+        <li><strong>01 · 写下状态的含义</strong><p data-state>D[0]=0   ·   D[1]=4</p><p>D[i] 是到达 i 时已经付过落脚费的最低总费用。第 1 级只能从 0 来。</p></li>
+        <li><strong>02 · 第 2 级</strong><p data-state>D[2] = 1 + min(4,0) = 1</p><p>从 1 走来已经花了 4；从 0 跨来起步费用是 0。选 0，记下前驱 0。</p></li>
+        <li><strong>03 · 第 3 级</strong><p data-state>D[3] = 2 + min(1,4) = 3</p><p>从 2 来更便宜，前驱为 2。</p></li>
+        <li><strong>04 · 第 4 级</strong><p data-state>D[4] = 6 + min(3,1) = 7</p><p>从 2 跨来更便宜，前驱为 2。注意 6 是落脚费，不是到达总价。</p></li>
+        <li><strong>05 · 第 5 级</strong><p data-state>D[5] = 1 + min(7,3) = 4</p><p>选第 3 级作前驱，最低总价 4 元。</p></li>
+        <li><strong>06 · 逆推路线</strong><p data-state>5 ← 3 ← 2 ← 0</p><p>倒过来走 0→2→3→5，费用 1+2+1=4。</p></li>
+    </ol>
+  </section>
+  <section id="method">
+    <h2>台阶费用 · 换一组输入怎么做？</h2>
+      <p>动态规划（Dynamic Programming）把许多历史压缩成状态（state）。本题状态是所在台阶 i。D[i] 存这个状态下的最佳值，不是台阶本身的费用 c[i]。</p>
+      <p>设 n 为终点。先填 D[0]=0，若 n≥1 再填 D[1]=c[1]。从 i=2 到 n，逐个算 D[i]=c[i]+min(D[i−1],D[i−2])。</p>
+      <p>把给出较小费用的前一级记为 prev[i]，相等任选；prev[1]=0。由 n 沿 prev 退回 0，再反转顺序。n=0 时路径只有 0。</p>
+    <details><summary>为什么这样做一定对？</summary>
+      <p>归纳假设：所有较小下标的表项已正确。任一到 i 的路径，最后一步来自 i−1 或 i−2。到那个前驱的实际花费不低于相应表值，再加 c[i]，所以任何路径费用都不低于递推式。</p>
+      <p>反过来，取到达较便宜前驱的最优路径，再走一步到 i，恰好取得递推值。上下界相合。起点和第 1 级可直接验证，归纳完成。</p>
+    </details>
+    <h3>时间与规模</h3>
+    <p>n+1 个状态，每个只比两项；填表与回溯合计 Θ(n) 时间。存全部前驱需要 Θ(n) 空间。若只求最低费用，保留最近两项就够，额外空间 Θ(1)。</p>
+    <p class="callout"><strong>易错点：</strong>若规则改成“不能连续跨两级”，到达同一级的不同历史不再等价。丢掉贵的那条前，先问它是否保留了便宜那条没有的后续选择。</p>
+  </section>
+  <section id="transfer" data-activity="transfer">
+    <h2>台阶费用 · 自己试</h2>
+    <p>加上不能连续跨两级的规则。给出到第 3 级的两条路线，说明为什么只记位置不够；然后写一个足够的状态。</p>
+    <div data-reflection data-exercise-id="dynamic-programming" class="independent-work">
+      <label for="response">你的推导</label>
+      <textarea id="response" rows="5" placeholder="先写第一步和理由，再写结论。"></textarea>
+      <button type="button" data-copy-response>复制我的回答</button>
+      <p data-reflection-status role="status">自行对照参考解，不会自动发送或评分。</p>
+    </div>
+    <details><summary>给我一点提示</summary><p>比较 0→1→3 和 0→2→3，下一步能不能直达 5？</p></details>
+    <details><summary>参考解 · 写完再看</summary>
+      <p>0→1→3 最后跨两级，不能再跨去 5；0→2→3 最后一步只走一级，可以直达 5。</p>
+      <p>可用 D[i,b]，b 表示最后一步是否跨两级。走一级可以来自前一级两种状态；跨两级只能从 D[i−2,否] 来。起点 D[0,否]=0，不可能的状态记为正无穷。</p>
+    </details>
+  </section>
+  <section class="self-check" aria-label="自检" data-learning-outcome>
+    <h2>合上答案，能做到吗？</h2>
+    <label><input type="checkbox">能用一句话定义表中每一格，并检查这格是否保留了决定下一步所需的信息。</label>
+    <button type="button" data-complete-lesson="lesson-0012" aria-pressed="false">标记本课已完成</button>
+    <p class="editor-note" data-completion-status aria-live="polite">标记只存在本浏览器。</p>
+  </section>
+  <p class="sources">个人预习短课，非校方讲义。<a href="../reference/course-route.html#sources">课程依据</a> · <a href="../reference/algorithm-answer-template.html">算法设计题答题卡</a></p>
+  <nav class="lesson-nav" aria-label="课程切换">
+    <a href="0011-greedy-counterexample.html">← 第 11 课 · 反例</a>
+    <a href="../index.html">课程目录</a>
+    <a class="lesson-nav-next" href="0013-weighted-intervals.html">第 13 课 · 带权活动 →</a>
+  </nav>
+</main>
+</body>
+</html>

@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 17 课：Dijkstra 最短路：见过一个点，为什么还不能定案？ · COMP3711H 预习</title>
+  <meta name="description" content="导航第一次找到去某个路口的路线时，可能还有更便宜的走法。什么时刻才能确定不会再变短？">
+  <link rel="stylesheet" href="../assets/course.css?v=20261213a">
+  <link rel="stylesheet" href="../assets/short-lesson.css?v=20261213a">
+  <link rel="stylesheet" href="../assets/study-path.css?v=20261213a">
+  <script defer src="../assets/quiz.js?v=20261213a"></script>
+  <script defer src="../assets/reflection.js?v=20261213a"></script>
+  <script defer src="../assets/study-path.js?v=20261213a"></script>
+<!-- course-data:start -->
+<script type="application/json" data-course-manifest>{"schemaVersion":1,"release":"20261213a","planning":{"topicCount":24,"route":"reference/course-route.html"},"lessons":[{"id":"lesson-0001","topicId":"binary-search-invariant","path":"lessons/0001-binary-search-loop-invariant.html","title":"二分搜索：为什么这半边可以丢？","published":true},{"id":"lesson-0002","topicId":"quadratic-tight-bound","path":"lessons/0002-asymptotic-analysis.html","title":"数清工作量，再写 Θ(n²)","published":true},{"id":"lesson-0003","topicId":"geometric-sum","path":"lessons/0003-doubling-work-sum.html","title":"两层循环，为什么只有 Θ(n)？","published":true},{"id":"lesson-0004","topicId":"merge-sort-recursion-tree","path":"lessons/0004-merge-sort-recursion-tree.html","title":"Merge Sort：递归树怎样算出总工作量？","published":true},{"id":"lesson-0005","topicId":"master-theorem","path":"lessons/0005-master-theorem.html","title":"递归树为什么有时由根决定，有时由叶子决定？","published":true},{"id":"lesson-0006","topicId":"counting-inversions","path":"lessons/0006-counting-inversions.html","title":"Counting Inversions：怎样跳过逐对枚举？","published":true},{"id":"lesson-0007","topicId":"quickselect","path":"lessons/0007-quickselect.html","title":"Quickselect：找第 k 小，为什么只走一边？","published":true},{"id":"lesson-0008","topicId":"heap-priority-queue","path":"lessons/0008-heap-priority-queue.html","title":"Heap：队首走了，谁来补位？","published":true},{"id":"lesson-0009","topicId":"union-find","path":"lessons/0009-union-find.html","title":"Union–Find：接上这条线，会成环吗？","published":true},{"id":"lesson-0010","topicId":"interval-scheduling","path":"lessons/0010-interval-scheduling.html","title":"Interval Scheduling：先结束的为什么能放心选？","published":true},{"id":"lesson-0011","topicId":"greedy-counterexample","path":"lessons/0011-greedy-counterexample.html","title":"Greedy：怎样亲手造出一个反例？","published":true},{"id":"lesson-0012","topicId":"dynamic-programming","path":"lessons/0012-dynamic-programming.html","title":"Dynamic Programming：到同一级台阶，只记一个数够吗？","published":true},{"id":"lesson-0013","topicId":"weighted-intervals","path":"lessons/0013-weighted-intervals.html","title":"Weighted Interval Scheduling：这一场接还是不接？","published":true},{"id":"lesson-0014","topicId":"string-dp","path":"lessons/0014-string-dp.html","title":"字符串动态规划：同一张表，为什么一个取大、一个取小？","published":true},{"id":"lesson-0015","topicId":"dfs-order","path":"lessons/0015-dfs-order.html","title":"DFS 与拓扑排序：为什么要把退出顺序倒过来？","published":true},{"id":"lesson-0016","topicId":"strongly-connected-components","path":"lessons/0016-strongly-connected-components.html","title":"强连通分量（SCC）：为什么第二遍 DFS 必须反着走？","published":true},{"id":"lesson-0017","topicId":"dijkstra-shortest-paths","path":"lessons/0017-dijkstra-shortest-paths.html","title":"Dijkstra 最短路：见过一个点，为什么还不能定案？","published":true},{"id":"lesson-0018","topicId":"mst-cut-property","path":"lessons/0018-mst-cut-property.html","title":"最小生成树（MST）：Prim 和 Kruskal 怎么会都选对？","published":true},{"id":"lesson-0019","topicId":"network-flow","path":"lessons/0019-network-flow.html","title":"网络流（Network Flow）：为什么要允许把流量退回去？","published":true},{"id":"lesson-0020","topicId":"randomized-quicksort","path":"lessons/0020-randomized-quicksort.html","title":"Randomized Quicksort：两个数什么时候会直接比较？","published":true},{"id":"lesson-0021","topicId":"np-completeness","path":"lessons/0021-np-completeness.html","title":"NP-completeness：为什么归约箭头要从已知难题出发？","published":true},{"id":"lesson-0022","topicId":"approximation","path":"lessons/0022-approximation.html","title":"Approximation：不求最优，怎么保证不会差太远？","published":true},{"id":"lesson-0023","topicId":"linear-programming","path":"lessons/0023-linear-programming.html","title":"Linear Programming：怎么把“最多赚多少”变成模型？","published":true},{"id":"lesson-0024","topicId":"capstone","path":"lessons/0024-capstone.html","title":"Capstone：用四件套写完一道匹配算法题","published":true}]}</script>
+<!-- course-data:end -->
+</head>
+<body>
+<nav class="course-nav" aria-label="课程导航">
+  <a href="../index.html#part-19">← 算法课程</a>
+  <span class="crumb">第 17 课 · 图与网络流</span>
+  <a href="../reference/course-route.html">全部路线</a>
+</nav>
+<main>
+  <header class="hero">
+    <p class="eyebrow">COMP3711H Prep · Lesson 17</p>
+    <h1>Dijkstra 最短路：见过一个点，为什么还不能定案？</h1>
+    <p class="lede">导航第一次找到去某个路口的路线时，可能还有更便宜的走法。什么时刻才能确定不会再变短？</p>
+    <nav class="study-map" aria-label="跳到本课部分"><a href="#example">试一题</a><a href="#trace">逐步推演</a><a href="#method">算法与证明</a><a href="#transfer">自己试</a></nav>
+  </header>
+  <section id="recall" data-recall>
+    <h2>先想一分钟</h2>
+    <p>无权图上 BFS（广度优先搜索）先到某个顶点，就用最少的边到达它。路程是边权总和时，边数最少还够不够？</p>
+    <details><summary>核对起点</summary><p>不够。一条长度 10 的边比两条长度 1 的边更贵。今天用“目前最短路程”选择下一点，而非只按走了几条边排序。</p></details>
+  </section>
+  <section id="example">
+    <h2>最短路 · 先试一题</h2>
+    <p>有向图的边权如下：s→a 为 4，s→b 为 1，b→a 为 2，a→t 为 1，b→t 为 6，均非负。从起点 s 求各顶点的最短距离；不可达记作 ∞。请给出到 t 的一条最短路径。并列时可任选。</p>
+    <div class="exercise" data-activity="prediction" data-quiz>
+      <p><strong>扫描 s 时，先看到 s→a，得到到 a 的候选距离 4。此时怎样处理 a？</strong></p>
+      <div data-choices>
+        <button type="button" data-answer="correct" data-message="对。4 是目前找到的长度，不一定是真正的最短距离。" aria-pressed="false">先记 4，稍后可能用 s→b→a 更新为 3</button>
+        <button type="button" data-answer="incorrect" data-message="扫描 b 后能得到 1＋2＝3，直接冻结 4 会挡掉更短路径。" aria-pressed="false">立刻冻结为 4，因为已经发现 a</button>
+        <button type="button" data-answer="incorrect" data-message="需要记录目前找到的路长，才能选择下一位。可修改的候选值不等于最终答案。" aria-pressed="false">先不给 a 距离，因为不知道最终答案</button>
+      </div>
+      <p class="feedback" data-feedback-output aria-live="polite"></p>
+      <noscript><details><summary>核对预测</summary><p>先记 4，稍后可能用 s→b→a 更新为 3。对。4 是目前找到的长度，不一定是真正的最短距离。</p></details></noscript>
+    </div>
+  </section>
+  <section id="trace" data-activity="exploration" data-walk>
+    <h2>最短路 · 逐步推演</h2>
+    <div data-controls hidden>
+      <button type="button" data-prev>上一步</button>
+      <button type="button" data-next>下一步</button>
+      <button type="button" data-all aria-pressed="false">看全部</button>
+      <span data-position></span>
+    </div>
+    <ol aria-live="polite">
+        <li><strong>01 · 初始化</strong><p data-state>d(s)=0；d(a)=d(b)=d(t)=∞</p><p>d 是目前找到的路径长度。只有起点有已知的零步路线。</p></li>
+        <li><strong>02 · 取出 s</strong><p data-state>a: ∞→4（来自 s）；b: ∞→1（来自 s）</p><p>用 s 的距离加出边长度，发现两条候选路径。</p></li>
+        <li><strong>03 · 取出 b</strong><p data-state>a: 4→3（来自 b）；t: ∞→7（来自 b）</p><p>剩余候选最小的是 b 的 1。经过 b 到 a 花 1＋2，到 t 花 1＋6。</p></li>
+        <li><strong>04 · 取出 a</strong><p data-state>t: 7→4（来自 a）；a 的距离固定为 3</p><p>经过 a 到 t 花 3＋1，优于经过 b 直接到 t 的 7。</p></li>
+        <li><strong>05 · 取出 t，回溯</strong><p data-state>d(t)=4；t ← a ← b ← s</p><p>沿前驱倒着走，到 s 停；顺着读得到 s→b→a→t。</p></li>
+    </ol>
+  </section>
+  <aside data-change="distance" class="win" hidden>
+    <label for="change">试试另一个输入</label>
+    <output for="change"></output>
+    <input type="range" id="change">
+    <p data-result role="status"></p>
+    <button type="button">恢复原值</button>
+  </aside>
+  <section id="method">
+    <h2>最短路 · 换一组输入怎么做？</h2>
+      <p>候选距离 d(v) 不是估出来的数字。只要有限，它一定来自某条实际路径。松弛（relaxation）一条边 u→v，就是比较 d(v) 与 d(u)＋w(u,v)，只在后者更小时改距离及前驱。</p>
+      <p>将 d(s) 设 0，其余设 ∞。每轮从未定案的点中取 d 最小的 u；若最小值是 ∞ 就可停，因为剩下不可达。把 u 定为已处理，再用 u 的所有出边尝试更新。若只问一个终点，也应等终点被取出后再停。</p>
+      <p>优先队列（priority queue）用距离做键，便于找最小值。对每个仍未定案的顶点维护一个条目，缩短距离时更新它的键；回溯路径靠前驱，不靠队列。</p>
+    <details><summary>为什么这样做一定对？</summary>
+      <p>归纳证明每次取出的 u 都正确。起点 s 的 0 显然最短（边权非负）。假设已有定案的点都正确，考虑一条从 s 到当前 u 的真正最短路径。令 y 是路径上第一个未定案的点，x 是它的前一个点；x 已经定案。</p>
+      <p>处理 x 时已松弛 x→y，所以 d(y) 不超过路径从 s 走到 y 的长度。因为 u 是所有未定案点中候选值最小的，有 d(u)≤d(y)。又因为从 y 继续到 u 的边权非负，前半段的长度不超过这条最短路的总长度。</p>
+      <p>于是 d(u) 不超过真正的最短距离；同时 d(u) 来自一条实际路径，不可能比最短距离更小。两侧夹住，d(u) 恰等于最短距离。若剩余最小值是 ∞ 但仍有可达顶点，它的一条路上第一个未定案点会在处理其前驱时得到有限候选值，矛盾。</p>
+    </details>
+    <h3>时间与规模</h3>
+    <p>用支持降低优先级数值（decrease-key）的二叉堆和邻接表，最多 V 次取最小、E 次松弛，时间 O((V＋E) log(V＋1))，额外空间 O(V)，不计图本身。线性扫描找最小则是 O(V²＋E)。</p>
+    <p class="callout"><strong>易错点：</strong>不许拿“没有负环”替代“边权非负”。即使图根本没有环，一条负边也能让算法过早定案。</p>
+  </section>
+  <section id="transfer" data-activity="transfer">
+    <h2>最短路 · 自己试</h2>
+    <p>改成三点 s、a、b，边 s→a 为 2、s→b 为 5、b→a 为 −4，没有任何环。Dijkstra 会什么时候定下 a？实际距离多少？证明的哪一步被破坏？</p>
+    <div data-reflection data-exercise-id="dijkstra-shortest-paths" class="independent-work">
+      <label for="response">你的推导</label>
+      <textarea id="response" rows="5" placeholder="先写第一步和理由，再写结论。"></textarea>
+      <button type="button" data-copy-response>复制我的回答</button>
+      <p data-reflection-status role="status">自行对照参考解，不会自动发送或评分。</p>
+    </div>
+    <details><summary>给我一点提示</summary><p>经过 s→b 到 b 的前半段花 5，继续沿负边后是变长还是变短？</p></details>
+    <details><summary>参考解 · 写完再看</summary>
+      <p>取出 s 后得 d(a)=2、d(b)=5，算法先取出 a 并定为 2。实际走 s→b→a 花 5−4＝1。</p>
+      <p>真正最短路的第一个未定案点是 b；走到 b 的前缀长 5，大于整条最短路的 1。非负边权保证的正是“前缀长不超过全程”，此处已失效。</p>
+    </details>
+  </section>
+  <section class="self-check" aria-label="自检" data-learning-outcome>
+    <h2>合上答案，能做到吗？</h2>
+    <label><input type="checkbox">我能区分发现、更新和定案，并在证明中指出非负边权用了哪一步。</label>
+    <button type="button" data-complete-lesson="lesson-0017" aria-pressed="false">标记本课已完成</button>
+    <p class="editor-note" data-completion-status aria-live="polite">标记只存在本浏览器。</p>
+  </section>
+  <p class="sources">个人预习短课，非校方讲义。<a href="../reference/course-route.html#sources">课程依据</a> · <a href="../reference/algorithm-answer-template.html">算法设计题答题卡</a></p>
+  <nav class="lesson-nav" aria-label="课程切换">
+    <a href="0016-strongly-connected-components.html">← 第 16 课 · 强连通分量</a>
+    <a href="../index.html">课程目录</a>
+    <a class="lesson-nav-next" href="0018-mst-cut-property.html">第 18 课 · 最小生成树 →</a>
+  </nav>
+</main>
+</body>
+</html>

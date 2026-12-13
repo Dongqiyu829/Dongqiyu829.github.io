@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><script defer src="../assets/learning-modes.js?v=20261025i"></script><script defer src="../assets/transfer-practice.js?v=20261025i"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="线性代数第01课：向量、线性组合与Ax=b"><title>第 01 课 · 向量与变换</title><link rel="stylesheet" href="../assets/course.css?v=20261025i"><script defer src="../assets/course.js?v=20261025i"></script><script defer src="../assets/vector-lab.js?v=20261025i"></script></head>
+<html lang="zh-CN"><head><script defer src="../assets/learning-modes.js?v=20261213"></script><script defer src="../assets/transfer-practice.js?v=20261025i"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="线性代数第01课：向量、线性组合与Ax=b"><title>第 01 课 · 向量与变换</title><link rel="stylesheet" href="../assets/course.css?v=20261025i"><script defer src="../assets/course.js?v=20261213"></script><script defer src="../assets/vector-lab.js?v=20261025i"></script></head>
 <body><nav class="course-nav"><a href="../index.html">← 线性代数主页</a><span class="crumb">第 01 课 · 向量与变换</span></nav><main>
 <header class="hero"><p class="eyebrow">Lesson 01 · Vectors & Transformations</p><h1>把两条方程，写成一个矩阵等式</h1><p class="lede">先弄清向量怎样写、怎样相加，再把上一课的两个未知数装成列向量。最后逐项算出矩阵乘法到底做了什么。</p><div class="meta"><span>约 30 分钟</span><span>互动向量加法</span><span>计算训练</span></div></header>
 <section class="win"><strong>本课胜利条件：</strong>你能把二维向量画出来并做加法与数乘；能把 Lesson 00 的方程组逐项写成 A<span class="vector-name">x</span> = <span class="vector-name">b</span>，说清每个符号和矩阵乘法的结果。</section>
@@ -28,7 +28,8 @@
 <div class="stepper" data-equation-bridge><h3>同一件事，五种逐步写法</h3><p>先在纸上圈出每行的 x 项，再点下一步。青色追踪 x，金色追踪 y；旁边始终保留原来的两条方程。</p><div data-bridge-output aria-live="polite"></div><button type="button" data-bridge-prev>上一步</button><button type="button" data-bridge-next>下一步：只换写法</button><button type="button" data-bridge-reset>回到原方程</button></div>
 </section>
 
-<section><p class="eyebrow">03 · Matrix Notation</p><h2>矩阵把列向量装进一个盒子</h2>
+<section><p class="eyebrow">03 · Matrix Notation</p><h2>一行是一张账单，一列是一种商品</h2>
+<p>第 00 课的两张账单里，茶的数量从上到下是 2、1，蛋糕的数量是 1、2。横着读能看到每张账单买了什么；竖着读能看到同一种商品分别买了多少。</p>
 <p><strong>矩阵</strong>是按行、列排好的数字表。把刚才的两支列向量并排，就得到一个两行两列的矩阵 A；它的第一列是 <code>(2,1)</code>，第二列是 <code>(1,2)</code>。把未知数上下排成列向量 <span class="vector-name">x</span>，把两条等式右边的数上下排成列向量 <span class="vector-name">b</span>：</p>
 <div class="formula"><span class="math-line">A = <span class="matrix"><span>2</span><span>1</span><span>1</span><span>2</span></span>，<span class="vector-name">x</span> = <span class="column-vector"><span>x</span><span>y</span></span>，<span class="vector-name">b</span> = <span class="column-vector"><span>5</span><span>4</span></span></span><span class="math-line">A<span class="vector-name">x</span> = <span class="vector-name">b</span></span></div>
 <p>这里的粗体 <span class="vector-name">x</span> 是整支输入列向量；普通字母 <code>x</code>、<code>y</code> 是它的两个数字分量。<strong>A<span class="vector-name">x</span> 表示矩阵乘列向量，顺序是 A 在左、列向量在右。</strong>它不是把 A 与横排的 <code>(x,y)</code> 直接相乘。</p>
