@@ -19,6 +19,18 @@ document.addEventListener("DOMContentLoaded", () => {
       const status = card.querySelector("[data-lesson-status]");
       if (status) status.textContent = done ? "已完成" : "可直接开始";
     });
+    const next = document.querySelector("[data-next-core]");
+    if (next) {
+      const cards = [...document.querySelectorAll("[data-lesson-id]")];
+      const firstOpen = cards.find(card => !completed.includes(card.dataset.lessonId));
+      const link = (firstOpen || document.querySelector("[data-core-review-card]"))?.querySelector("a");
+      if (link) {
+        next.href = link.href;
+        const id = firstOpen?.dataset.lessonId.replace("linear-", "").toUpperCase();
+        next.textContent = !id ? "进入核心综合复习 →" :
+          id === "00" ? "从第 00 课开始 →" : "继续第 " + id + " 课 →";
+      }
+    }
     document.querySelectorAll("button[data-complete-lesson]").forEach((button) => {
       const done = completed.includes(button.dataset.completeLesson);
       button.textContent = done ? "取消完成标记" : "标记本课已完成";
@@ -53,12 +65,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.querySelectorAll("[data-number-check]").forEach((exercise) => {
     const fields = [...exercise.querySelectorAll("input[data-expected]")];
+    // A phone's decimal keypad may have neither “−” nor “/”. Keep the full
+    // keyboard available for typed answers; leave all lab controls alone.
+    fields.forEach(field => {
+      field.type = "text";
+      field.removeAttribute("inputmode");
+      field.spellcheck = false;
+    });
     const output = exercise.querySelector("[data-check-output]");
     exercise.querySelector("[data-check-values]").addEventListener("click", () => {
       const incomplete = fields.some((field) => !field.value.trim() || !Number.isFinite(number(field.value)));
       if (incomplete) {
         output.className = "feedback incorrect";
-        output.textContent = "先填完每一格再核对；空白和 0 不同。请用有限数字；文字框还可填 1/2 这样的分数，分母不能为 0。";
+        output.textContent = "请填完每一格。空白和 0 不同；可填负数或分数，如 −1/2，分母不能为 0。";
         return;
       }
       const wrong = fields.filter((field) => Math.abs(number(field.value)-Number(field.dataset.expected)) > 1e-8);
@@ -82,4 +101,5 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
   renderProgress();
+  window.addEventListener("pageshow", event => { if (event.persisted) renderProgress(); });
 });

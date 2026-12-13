@@ -1,9 +1,14 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Introduction to Linear Algebra Lesson 00–13 互动课程路线"><title>课程路线 · Introduction to Linear Algebra</title><link rel="stylesheet" href="../assets/course.css?v=20261025i"></head><body>
 <nav class="course-nav" aria-label="课程导航"><a href="../index.html">← 线性代数主页</a><span class="crumb">Lesson 00–13 · 互动路线</span></nav>
 <main>
-<header class="hero"><p class="eyebrow">Interactive Course Route</p><h1>先把核心概念学稳，再走向工程矩阵</h1><p class="lede">原 00–13 编号保留，04 与 05 之间恢复独立 Trace 短课 04T，不破坏旧链接。00–11 与 04T 已开放；12–13 是自愿学习的工程进阶。本轮巩固已开放课程的独立计算与迁移。</p></header>
-<section class="win"><h2>与原定核心大纲的对应</h2><p>原来的“Matrix: general”对应现 05，“Invertible Matrices, Rank and Null Space”对应 06，“Determinant”对应 07；前移的 04 是补充矩阵操作，独立 Trace 为 04T。原来的内积 08、09、特征分解 10、正定性 11 保持不变。12、13 不是入门必修，也不作为前面课程的先修条件。</p><p>零基础推荐顺序：00→01→02→03→04→04T→05→06→07，再学 08、09、10、11。若一个术语不清楚，回到具体例子重做一次，不必以完成标记解锁。</p></section>
-<section class="win"><strong>每课的互动闭环：</strong>先预测结果 → 操作图像或数值 → 解释变化 → 做一次小计算 → 收到即时反馈。计算机负责重复运算，学习者负责判断“算出来的东西是什么意思”。</section>
+<header class="hero"><p class="eyebrow">Interactive Course Route</p><h1>先把核心概念学稳，再走向工程矩阵</h1><p class="lede">第一步是从两张账单算出茶和蛋糕的单价。之后每多学一件工具，就回头多问一句：为什么能算出来？换一组数字还行吗？如果根本没有精确答案，怎样找到最接近的那个？</p></header>
+<section class="win"><h2>你现在能独立做到哪一步？</h2>
+<ul>
+<li><strong>会解一元一次方程：</strong>从<a href="../lessons/00-systems-of-linear-equations.html">两张账单</a>开始。00–03 先学会解题，再解释“够不够用”和“是否唯一”。</li>
+<li><strong>能把 (3,1) 写成 2(1,1)+(1,−1)：</strong>试试<a href="../lessons/04-matrix-operations.html">矩阵乘法</a>。04T 是 04 和 05 之间的短课，讲怎样取迹。</li>
+<li><strong>已经能判断矩阵可不可逆：</strong>接着学<a href="../lessons/08-euclidean-inner-product.html">投影</a>。例如在直线 y=x 上，哪一点离 (2,1) 最近？</li>
+</ul><p>零基础推荐顺序：00→01→02→03→04→04T→05→06→07，再学 08、09、10、11。12、13 是可选进阶，全部课程都能直接进入。</p></section>
+<section class="win"><strong>每课可以这样练：</strong>先预测结果 → 操作图像或数值 → 解释变化 → 做一次小计算 → 收到即时反馈。计算机负责重复运算，学习者负责判断“算出来的东西是什么意思”。</section>
 <section><h2>阶段一 · 从方程到空间（00–03，已开放）</h2>
 <div class="route">
 <div class="route-item"><div><strong>方程组</strong><p>会消元，并判断两条直线的交点是一个、没有还是无穷多个。</p><p class="route-action">现有互动：拖动两条直线的把手、改变斜率，联动显示公共点与消元结果；可查看视野外的交点。</p></div><span class="status-tag">已开放</span></div>
@@ -27,7 +32,7 @@
 </div></section>
 <section class="win"><h2>核心综合复习 · Core Linear Algebra Review</h2><p><a href="core-review.html">独立复习 00–11 与 04T →</a>：13 道计算、6 道解释与反例，检查从方程到地形的跨课迁移。自由参加，可分五次完成，不计入核心单元数量，也不作为 12–13 的门槛。</p></section>
 <section><h2>阶段四 · 工程进阶（12–13 已开放，非主线考核）</h2><div class="route" style="counter-reset:route 11">
-<div class="route-item" id="lesson-12"><div><strong>SVD、最小二乘与伪逆</strong><p>三个可独立进入的阶段：<a href="../lessons/12-svd-least-squares-pseudoinverse.html#svd">12A · 两套正交方向与非负缩放</a>，<a href="../lessons/12-svd-least-squares-pseudoinverse.html#least-squares">12B · 最近可达输出与拟合</a>，<a href="../lessons/12-svd-least-squares-pseudoinverse.html#pseudoinverse">12C · 最小范数代表与伪逆</a>。衔接 06、08–11 的概念，不以微积分为先修。</p><p class="route-action"><a href="../lessons/12-svd-least-squares-pseudoinverse.html">已实现：单位圆与椭圆、坐标步进、3–5 点拟合、零空间解族，以及内置灰度矩阵的 rank-k 重建 →</a>。每阶段含独立计算、提示、反馈与解析；保持 13 个核心进度单元。</p></div><span class="status-tag">可选 · 已开放</span></div>
+<div class="route-item" id="lesson-12"><div><strong>奇异值分解（SVD）、最小二乘与伪逆</strong><p>三个可独立进入的阶段：<a href="../lessons/12-svd-least-squares-pseudoinverse.html#svd">12A · 两套正交方向与非负缩放</a>，<a href="../lessons/12-svd-least-squares-pseudoinverse.html#least-squares">12B · 最近可达输出与拟合</a>，<a href="../lessons/12-svd-least-squares-pseudoinverse.html#pseudoinverse">12C · 最小范数代表与伪逆</a>。衔接 06、08–11 的概念，不以微积分为先修。</p><p class="route-action"><a href="../lessons/12-svd-least-squares-pseudoinverse.html">已实现：单位圆与椭圆、坐标步进、3–5 点拟合、零空间解族，以及内置灰度矩阵的 rank-k 重建 →</a>。每阶段含独立计算、提示、反馈与解析；保持 13 个核心进度单元。</p></div><span class="status-tag">可选 · 已开放</span></div>
 <div class="route-item" id="lesson-13"><div><strong>Jordan 形、矩阵指数与动态系统</strong><p>先看不能凑齐独立特征向量的剪切例子，再理解 Jordan 链：普通特征向量不够时，需要补上的一串关联方向。用矩阵反复作用或连续时间演化解释工程系统；不把手算大型 Jordan 形当目标。</p><p class="route-action"><a href="../lessons/13-jordan-matrix-exponential-dynamics.html">已实现：普通与广义方向数值核对、离散 Jⁿ 与连续 eᵗᴶ 双时钟、同特征值的轨迹与长度对照 →</a>。<a href="../lessons/13-jordan-matrix-exponential-dynamics.html#jordan">13A 补链</a>、<a href="../lessons/13-jordan-matrix-exponential-dynamics.html#exponential">13B 矩阵指数</a>、<a href="../lessons/13-jordan-matrix-exponential-dynamics.html#dynamics">13C 暂态放大</a>可独立进入，含迁移题与三阶选学。</p></div><span class="status-tag">可选 · 已开放</span></div>
 </div></section>
 <section class="win"><strong>发布标准：</strong>每课至少包含可操作图像、预测问题、计算训练、即时自测、带解析答案，以及独立折叠的 Beyond the Course。已开放课程可直接进入，完成记录始终自愿；会继续根据试学反馈完善讲解与互动。</section>

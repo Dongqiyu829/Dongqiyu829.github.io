@@ -6,7 +6,7 @@
   <meta name="description" content="中文互动自学课：从结与链环、Laurent 多项式负幂求导，逐步走到局部系三叶结的二阶排除法。">
   <title>局部系三叶结的二阶排除法 · 互动自学课</title>
   <link rel="stylesheet" href="assets/course.css?v=20261107b">
-  <script defer src="assets/course.js?v=20261107b"></script>
+  <script defer src="assets/course.js?v=20261213"></script>
 </head>
 <body>
   <nav class="course-nav" aria-label="课程导航">
@@ -54,11 +54,13 @@
     <section id="question">
       <p class="eyebrow">Part 1 · Why This Problem?</p>
       <h2>我们究竟想区分什么？</h2>
-      <p>设 <span class="math">H=H₁∪H₂</span> 是一个<strong>两个分量各自均为平凡结、且 <span class="math">lk(H)=0</span></strong> 的二分量链环。我们在一个不碰 <span class="math">H₂</span> 的小球里，给第一分量局部系上一个三叶结，得到 <span class="math">L=H#₁J<sub>±</sub></span>。研究中要比较它与另一类候选 <span class="math">L′</span>：后者的两个分量也分别都是平凡结，且 <span class="math">lk(L′)=0</span>。</p>
+      <p><strong>先想象两个分开的绳圈。</strong>在第一个圈的一小段上打一个三叶结，不碰第二个圈。两个圈之间的缠绕没变，但第一个圈本身变了。一个只数两圈之间交叉的指标，能看出这个变化吗？</p>
+      <p>把每个圈叫作一个<strong>分量</strong>。下面用 <span class="math">lk</span> 记录两个分量之间的带符号缠绕，用 <span class="math">S</span> 表示一个还会用到各分量自身信息的多项式。我们要找一个数，证明打结前后这两类对象的 <span class="math">S</span> 不可能相同。</p>
+      <p>设 <span class="math">H=H₁∪H₂</span> 是一个<strong>两个分量各自均为平凡结、且 <span class="math">lk(H)=0</span></strong> 的二分量链环。我们在一个不碰 <span class="math">H₂</span> 的小球里，给第一分量局部系上一个三叶结，得到 <span class="math">L=H#₁J<sub>±</sub></span>。这里 #₁ 表示只在第一个分量上系结，± 表示三叶结及其镜像二选一。研究中要比较它与另一类候选 <span class="math">L′</span>：后者的两个分量也分别都是平凡结，且 <span class="math">lk(L′)=0</span>。</p>
       <div class="question-flow" role="group" aria-label="研究问题的推理路线">
         <div><span>对象</span><strong>L 与 L′</strong><small>它们可能看起来都很复杂</small></div>
-        <div><span>比较</span><strong>S<sub>L</sub> 与 S<sub>L′</sub></strong><small>某个 Laurent 多项式组合</small></div>
-        <div><span>便宜检测</span><strong>只算 S″(1)</strong><small>不同即可排除多项式相等</small></div>
+        <div><span>比较</span><strong>S<sub>L</sub> 与 S<sub>L′</sub></strong><small>比较两个多项式是否相等</small></div>
+        <div><span>快速检验</span><strong>比较二阶导数 S″(1)</strong><small>不同即可排除多项式相等</small></div>
       </div>
       <div class="win"><strong>本课的直接目标：</strong>在上述完整假设下证明两类候选的 <span class="math">S</span> 多项式不相等。固定本课的定向与归一化后，<span class="math">S</span> 是链环不变量，因此不同的 <span class="math">S</span> 也能排除相应同痕；但本课不尝试完整分类，更不解决所有 Jones 多项式碰撞。</div>
     </section>
@@ -133,7 +135,7 @@
         <li><strong>归一化值简单：</strong>本课所用 Jones 归一化在 1 处给出结的值 1、二分量链环的值 −2。</li>
         <li><strong>一阶已经有明确含义：</strong>对二分量链环，稍后会推出 <span class="math">f′(1)=−6lk</span>。当 <span class="math">lk=0</span> 时一阶看不出区别，于是查看下一层——二阶。</li>
       </ul>
-      <div class="note"><strong>不是因为二阶能分类链环。</strong>二阶只是本题中第一个能排除候选的便宜检测量。</div>
+      <div class="note"><strong>不是因为二阶能分类链环。</strong>二阶只是本题中第一个能排除候选的导数值。</div>
 
       <h3>手算例子 · 负幂也用同一条幂法则</h3>
       <div class="formula">
@@ -151,8 +153,8 @@
         <h3>轮到你 2 · 先算再核对</h3>
         <p>设 <span class="math">g(x)=2x<sup>−3</sup>−x⁴+5</span>。先逐项写出在 1 处的贡献，再填总和。</p>
         <div class="input-grid">
-          <label><span class="math">g′(1)=</span><input type="number" inputmode="numeric" data-derivative-first aria-label="g 在 1 处的一阶导数"></label>
-          <label><span class="math">g″(1)=</span><input type="number" inputmode="numeric" data-derivative-second aria-label="g 在 1 处的二阶导数"></label>
+          <label><span class="math">g′(1)=</span><input type="text" spellcheck="false" data-derivative-first aria-label="g 在 1 处的一阶导数"></label>
+          <label><span class="math">g″(1)=</span><input type="text" spellcheck="false" data-derivative-second aria-label="g 在 1 处的二阶导数"></label>
         </div>
         <button type="button" class="primary" data-check-derivative>核对计算</button><button type="button" data-reset-derivative>重置</button>
         <p class="feedback" data-derivative-feedback aria-live="polite"></p>
@@ -199,7 +201,7 @@
           <li><strong>归一化：</strong><span class="math">δ=−(x+x<sup>−1</sup>)</span>，<span class="math">f<sub>U</sub>=1</span>；在 <span class="math">x=1</span>，结的值为 1，二分量链环的值为 −2。</li>
           <li><strong>Jones skein 关系：</strong><span class="math">x<sup>−2</sup>f<sub>+</sub>−x²f<sub>−</sub>=(x−x<sup>−1</sup>)f<sub>0</sub></span>。这里三幅链环图在一个小球外完全相同；球内 <span class="math">M₊</span>、<span class="math">M₋</span> 分别放同一处正、负交叉，<span class="math">M₀</span> 则按箭头方向重新接线，称为定向平滑。记 <span class="math">f₊=f<sub>M₊</sub>(x)</span>、<span class="math">f₋=f<sub>M₋</sub>(x)</span>、<span class="math">f₀=f<sub>M₀</sub>(x)</span>。</li>
           <li><strong>分离乘法公式：</strong>若两个分量分离，则 <span class="math">f<sub>split</sub>=δf<sub>K₁</sub>f<sub>K₂</sub></span>。</li>
-          <li><strong>换叉路径：</strong>只改混合交叉可以把两个分量分离，且不改变两个分量各自的结型。</li>
+          <li><strong>换叉路径：</strong>任意一个结都能通过有限次自交叉变更化成平凡结。对二分量链环，只改混合交叉可以把两个分量分离，且不改变两个分量各自的结型。例如，让第一个分量在每个混合交叉都从上方通过，就能把它整体抬离第二个分量。</li>
         </ol>
         <p>若被平滑的是一个结的自交叉，沿方向重接会把一个分量拆成两个；若是二分量链环的混合交叉，重接会把两个分量接成一个结。下文记 <span class="math">F=f₊(1)=f₋(1)</span>；符号 <span class="math">|₁</span> 表示“求完导后代入 <span class="math">x=1</span>”。为缩短公式，未写自变量的 <span class="math">f₀、f′₀</span> 等也都指在 1 处的取值。</p>
         <p>这些是本证明的输入，不在本页从零证明。本页做的是对它们求导、代数整理并应用到指定候选。</p>
@@ -215,10 +217,16 @@
       <p>右边没有 <span class="math">f′₀</span>，因为乘它的因子 <span class="math">x−x<sup>−1</sup></span> 在 1 处等于 0。整理得到：</p>
       <div class="formula"><span class="math">f′<sub>+</sub>−f′<sub>−</sub>=4F+2f₀</span></div>
       <div class="two-column">
-        <article class="panel"><h3>自交叉</h3><p>原对象是结，<span class="math">F=1</span>；定向平滑后是二分量链环，<span class="math">f₀=−2</span>。</p><p>变化量 <span class="math">4−4=0</span>。最终所有结都有 <span class="math">f′<sub>K</sub>(1)=0</span>。</p></article>
-        <article class="panel"><h3>混合交叉</h3><p>原对象是二分量链环，<span class="math">F=−2</span>；定向平滑后是结，<span class="math">f₀=1</span>。</p><p>从负交叉改正交叉使 <span class="math">lk</span> 加 1，而 <span class="math">f′</span> 改变 −6，因此 <span class="math">f′<sub>M</sub>(1)=−6lk(M)</span>。</p></article>
+        <article class="panel"><h3>自交叉</h3><p>原对象是结，<span class="math">F=1</span>；定向平滑后是二分量链环，<span class="math">f₀=−2</span>。</p><p>变化量 <span class="math">4−4=0</span>。沿换叉路径走到平凡结 U，每一步的一阶导数都不变。又因为 <span class="math">f<sub>U</sub>=1</span> 是常数，所有结都有 <span class="math">f′<sub>K</sub>(1)=0</span>。</p></article>
+        <article class="panel"><h3>混合交叉</h3><p>原对象是二分量链环，<span class="math">F=−2</span>；定向平滑后是结，<span class="math">f₀=1</span>。</p><p>负交叉改成正交叉，符号和增加 2，除以 2 后 <span class="math">lk</span> 增加 1。与此同时，一阶导数改变 <span class="math">4×(−2)+2×1=−6</span>。</p><p>所以 <span class="math">f′(1)+6lk</span> 每次变化为 <span class="math">−6+6=0</span>。反过来换也不变。</p></article>
       </div>
 
+      <div class="example-cycle">
+        <h3>变化量为零，为什么这个量本身也是零？</h3>
+        <p>还差一个起点。把两个分量分离后，<span class="math">lk=0</span>，且 <span class="math">f<sub>split</sub>=δf<sub>K₁</sub>f<sub>K₂</sub></span>。三个因子在 1 处的一阶导数分别为：</p>
+        <ul><li><span class="math">δ′(1)=−1+1=0</span>；</li><li>另两个因子各对应一个结，刚才已证明它们的一阶导数都是 0。</li></ul>
+        <p>乘积求导的每一项都含有其中一个零，所以 <span class="math">f′<sub>split</sub>(1)=0</span>。因此分离端的 <span class="math">f′(1)+6lk=0</span>。沿原路换回来，这个和不变，故 <span class="math">f′<sub>M</sub>(1)=−6lk(M)</span>。</p>
+      </div>
       <h3>学习循环 B · 二阶换叉与校正量</h3>
       <p><strong>为什么需要：</strong>原始 <span class="math">f″</span> 在混合换叉下会随中途的 linking number 改变。我们要加一个恰好抵消变化的项，才能安全走到分离端。</p>
       <details class="deep-dive">
@@ -231,8 +239,19 @@
         <p>整理后：<span class="math">f″<sub>+</sub>−f″<sub>−</sub>=4(f′<sub>+</sub>+f′<sub>−</sub>)−4F−2f₀+4f′₀</span>。</p>
       </details>
       <p>对混合交叉，<span class="math">F=−2</span>，平滑后是结，所以 <span class="math">f₀=1,f′₀=0</span>。若负交叉状态的 <span class="math">lk=k</span>，正交叉状态的 <span class="math">lk=k+1</span>，代入 <span class="math">f′=−6lk</span> 得：</p>
-      <div class="formula"><span class="math">Δf″=f″<sub>+</sub>−f″<sub>−</sub>=−48k−18</span></div>
+      <div class="formula"><span class="line">Δf″=f″<sub>+</sub>−f″<sub>−</sub></span>
+        <span class="line">=4[−6(k+1)−6k]−4(−2)−2×1+4×0</span>
+        <span class="line">=−48k−24+8−2=−48k−18</span></div>
       <div class="example-cycle">
+        <h3>先试 k=0：为什么需要校正？</h3>
+        <p>从 0 变成 1 时，原二阶项少了 18，要找一项恰好多出 18。但从 1 变成 2 时，原二阶项少了 66，所以每步只补同一个常数行不通。</p>
+        <details class="deep-dive">
+          <summary>24 和 −6 是怎样算出来的？</summary>
+          <p>记 <span class="math">Δ</span> 为“正交叉状态的值减去负交叉状态的值”。需要抵消的变化量是 <span class="math">48k+18</span>。因为 <span class="math">(k+1)²−k²=2k+1</span>，先试一个平方项，再用一次项修正常数。</p>
+          <div class="formula"><span class="line">C(k)=A k²+B k</span><span class="line">ΔC=C(k+1)−C(k)</span><span class="line">=2A k+(A+B)</span></div>
+          <p>比较 k 的系数：2A=48，所以 A=24。再比常数：A+B=18，所以 B=−6。选 <span class="math">C(0)=0</span>，分离端就不需要额外修正。</p>
+        </details>
+        <p>因此校正项取 <span class="math">C(k)=24k²−6k</span>。每次换叉都把原二阶项的变化、平方项的变化和一次项的变化相加。</p>
         <h3>手算三个具体 k</h3>
         <ul><li><span class="math">k=−1</span>：原二阶项变化 30，平方校正变化 −24，线性校正变化 −6，总变化 0。</li><li><span class="math">k=0</span>：<span class="math">−18+24−6=0</span>。</li><li><span class="math">k=1</span>：<span class="math">−66+72−6=0</span>。</li></ul>
         <p>“总变化为 0”指<strong>校正后的量不随这次换叉改变</strong>，不是说校正量本身等于 0。</p>
@@ -320,12 +339,13 @@
       <div class="practice-card" data-comprehensive-exercise>
         <p class="mini-label">Final Practice</p>
         <h3>轮到你 6 · 不看例题，完成整条计算</h3>
-        <p>一个二分量链环满足 <span class="math">lk=0</span>。第一分量局部系上 <span class="math">J₋</span>，第二分量仍为 <span class="math">U</span>。另一个候选的两个分量都是 <span class="math">U</span> 且 <span class="math">lk=0</span>。</p>
+        <p>从两个分量都是平凡结 U、且 <span class="math">lk=0</span> 的链环出发。在不碰第二个分量的小球内，只给第一分量系上 <span class="math">J₋</span>，得到 L。另一个候选 L′ 的两个分量都是 U，且 <span class="math">lk(L′)=0</span>。</p>
+        <p>按 L 的第一、第二分量，分别填入它们各自的 Jones 多项式在 1 处的二阶导数 a、b。再求 L 的二阶检测值，最后用 L 的值减去 L′ 的值。</p><p>可直接用 <span class="math">f<sub>U</sub>(x)=1</span> 和 <span class="math">f<sub>J₋</sub>(x)=x<sup>−2</sup>+x<sup>−6</sup>−x<sup>−8</sup></span>。负数可输入 - 或 −。</p>
         <div class="input-grid four">
-          <label><span class="math">a=</span><input type="number" data-answer-a aria-label="第一分量二阶数据 a"></label>
-          <label><span class="math">b=</span><input type="number" data-answer-b aria-label="第二分量二阶数据 b"></label>
-          <label><span class="math">S″<sub>L</sub>(1)=</span><input type="number" data-answer-s aria-label="局部系结候选的 S 二阶值"></label>
-          <label><span class="math">S″<sub>L</sub>−S″<sub>L′</sub>=</span><input type="number" data-answer-difference aria-label="两个二阶值的差"></label>
+          <label><span class="math">a=</span><input type="text" spellcheck="false" data-answer-a aria-label="第一分量二阶数据 a"></label>
+          <label><span class="math">b=</span><input type="text" spellcheck="false" data-answer-b aria-label="第二分量二阶数据 b"></label>
+          <label><span class="math">S″<sub>L</sub>(1)=</span><input type="text" spellcheck="false" data-answer-s aria-label="局部系结候选的 S 二阶值"></label>
+          <label><span class="math">S″<sub>L</sub>−S″<sub>L′</sub>=</span><input type="text" spellcheck="false" data-answer-difference aria-label="两个二阶值的差"></label>
         </div>
         <label class="select-label">由这些数值能推出什么？
           <select data-answer-conclusion><option value="">请选择</option><option value="same-link">两个链环是同一个链环</option><option value="different-polynomial">两个 S 多项式不相等</option><option value="all-collisions">已经解决所有 Jones 多项式碰撞</option></select>

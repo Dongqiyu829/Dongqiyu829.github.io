@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 22 课：Approximation：不求最优，怎么保证不会差太远？ · COMP3711H 预习</title>
+  <meta name="description" content="“我没找到更好的答案”不是保证。要知道算法最多多付多少，先给最优值找一个下界。">
+  <link rel="stylesheet" href="../assets/course.css?v=20261213a">
+  <link rel="stylesheet" href="../assets/short-lesson.css?v=20261213a">
+  <link rel="stylesheet" href="../assets/study-path.css?v=20261213a">
+  <script defer src="../assets/quiz.js?v=20261213a"></script>
+  <script defer src="../assets/reflection.js?v=20261213a"></script>
+  <script defer src="../assets/study-path.js?v=20261213a"></script>
+<!-- course-data:start -->
+<script type="application/json" data-course-manifest>{"schemaVersion":1,"release":"20261213a","planning":{"topicCount":24,"route":"reference/course-route.html"},"lessons":[{"id":"lesson-0001","topicId":"binary-search-invariant","path":"lessons/0001-binary-search-loop-invariant.html","title":"二分搜索：为什么这半边可以丢？","published":true},{"id":"lesson-0002","topicId":"quadratic-tight-bound","path":"lessons/0002-asymptotic-analysis.html","title":"数清工作量，再写 Θ(n²)","published":true},{"id":"lesson-0003","topicId":"geometric-sum","path":"lessons/0003-doubling-work-sum.html","title":"两层循环，为什么只有 Θ(n)？","published":true},{"id":"lesson-0004","topicId":"merge-sort-recursion-tree","path":"lessons/0004-merge-sort-recursion-tree.html","title":"Merge Sort：递归树怎样算出总工作量？","published":true},{"id":"lesson-0005","topicId":"master-theorem","path":"lessons/0005-master-theorem.html","title":"递归树为什么有时由根决定，有时由叶子决定？","published":true},{"id":"lesson-0006","topicId":"counting-inversions","path":"lessons/0006-counting-inversions.html","title":"Counting Inversions：怎样跳过逐对枚举？","published":true},{"id":"lesson-0007","topicId":"quickselect","path":"lessons/0007-quickselect.html","title":"Quickselect：找第 k 小，为什么只走一边？","published":true},{"id":"lesson-0008","topicId":"heap-priority-queue","path":"lessons/0008-heap-priority-queue.html","title":"Heap：队首走了，谁来补位？","published":true},{"id":"lesson-0009","topicId":"union-find","path":"lessons/0009-union-find.html","title":"Union–Find：接上这条线，会成环吗？","published":true},{"id":"lesson-0010","topicId":"interval-scheduling","path":"lessons/0010-interval-scheduling.html","title":"Interval Scheduling：先结束的为什么能放心选？","published":true},{"id":"lesson-0011","topicId":"greedy-counterexample","path":"lessons/0011-greedy-counterexample.html","title":"Greedy：怎样亲手造出一个反例？","published":true},{"id":"lesson-0012","topicId":"dynamic-programming","path":"lessons/0012-dynamic-programming.html","title":"Dynamic Programming：到同一级台阶，只记一个数够吗？","published":true},{"id":"lesson-0013","topicId":"weighted-intervals","path":"lessons/0013-weighted-intervals.html","title":"Weighted Interval Scheduling：这一场接还是不接？","published":true},{"id":"lesson-0014","topicId":"string-dp","path":"lessons/0014-string-dp.html","title":"字符串动态规划：同一张表，为什么一个取大、一个取小？","published":true},{"id":"lesson-0015","topicId":"dfs-order","path":"lessons/0015-dfs-order.html","title":"DFS 与拓扑排序：为什么要把退出顺序倒过来？","published":true},{"id":"lesson-0016","topicId":"strongly-connected-components","path":"lessons/0016-strongly-connected-components.html","title":"强连通分量（SCC）：为什么第二遍 DFS 必须反着走？","published":true},{"id":"lesson-0017","topicId":"dijkstra-shortest-paths","path":"lessons/0017-dijkstra-shortest-paths.html","title":"Dijkstra 最短路：见过一个点，为什么还不能定案？","published":true},{"id":"lesson-0018","topicId":"mst-cut-property","path":"lessons/0018-mst-cut-property.html","title":"最小生成树（MST）：Prim 和 Kruskal 怎么会都选对？","published":true},{"id":"lesson-0019","topicId":"network-flow","path":"lessons/0019-network-flow.html","title":"网络流（Network Flow）：为什么要允许把流量退回去？","published":true},{"id":"lesson-0020","topicId":"randomized-quicksort","path":"lessons/0020-randomized-quicksort.html","title":"Randomized Quicksort：两个数什么时候会直接比较？","published":true},{"id":"lesson-0021","topicId":"np-completeness","path":"lessons/0021-np-completeness.html","title":"NP-completeness：为什么归约箭头要从已知难题出发？","published":true},{"id":"lesson-0022","topicId":"approximation","path":"lessons/0022-approximation.html","title":"Approximation：不求最优，怎么保证不会差太远？","published":true},{"id":"lesson-0023","topicId":"linear-programming","path":"lessons/0023-linear-programming.html","title":"Linear Programming：怎么把“最多赚多少”变成模型？","published":true},{"id":"lesson-0024","topicId":"capstone","path":"lessons/0024-capstone.html","title":"Capstone：用四件套写完一道匹配算法题","published":true}]}</script>
+<!-- course-data:end -->
+</head>
+<body>
+<nav class="course-nav" aria-label="课程导航">
+  <a href="../index.html#part-24">← 算法课程</a>
+  <span class="crumb">第 22 课 · 进阶与综合</span>
+  <a href="../reference/course-route.html">全部路线</a>
+</nav>
+<main>
+  <header class="hero">
+    <p class="eyebrow">COMP3711H Prep · Lesson 22</p>
+    <h1>Approximation：不求最优，怎么保证不会差太远？</h1>
+    <p class="lede">“我没找到更好的答案”不是保证。要知道算法最多多付多少，先给最优值找一个下界。</p>
+    <nav class="study-map" aria-label="跳到本课部分"><a href="#example">试一题</a><a href="#trace">逐步推演</a><a href="#method">算法与证明</a><a href="#transfer">自己试</a></nav>
+  </header>
+  <section id="recall" data-recall>
+    <h2>先想一分钟</h2>
+    <p>最少点覆盖所有边时，两条没有共同端点的边，能不能靠同一个点一起覆盖？</p>
+    <details><summary>核对起点</summary><p>不能。它们的四个端点都不同，所以覆盖这两条边至少要选两个点。这是真正的下界，与算法如何选无关。</p></details>
+  </section>
+  <section id="example">
+    <h2>近似保证 · 先试一题</h2>
+    <p>两道最少选择问题：① 星形图 c 连向 a、b、d，目标是最少顶点覆盖全部边。② 集合覆盖（Set Cover）：全集 {1,2,3,4,5,6}，候选 A={1,2,3,4}、B={1,2,5}、C={3,4,6}，目标是最少选几个集合覆盖全集。所有点、集合成本为 1。</p>
+    <div class="exercise" data-activity="prediction" data-quiz>
+      <p><strong>对集合题，每次拿“覆盖最多未覆盖元素”的集合。它选几个，最优选几个？</strong></p>
+      <div data-choices>
+        <button type="button" data-answer="incorrect" data-message="A 第一个选，而没有任何剩余集合同时包含 5 与 6，还要各选一次。" aria-pressed="false">选 2 个，最优 2 个</button>
+        <button type="button" data-answer="correct" data-message="对。A 之后 5、6 需要分开补；直接选 B、C 就够。" aria-pressed="false">选 3 个，最优 2 个</button>
+        <button type="button" data-answer="incorrect" data-message="B、C 的并集包含全集。所以 3 是算法给出的解，不是最优值。" aria-pressed="false">选 3 个，最优 3 个</button>
+      </div>
+      <p class="feedback" data-feedback-output aria-live="polite"></p>
+      <noscript><details><summary>核对预测</summary><p>选 3 个，最优 2 个。对。A 之后 5、6 需要分开补；直接选 B、C 就够。</p></details></noscript>
+    </div>
+  </section>
+  <section id="trace" data-activity="exploration" data-walk>
+    <h2>近似保证 · 逐步推演</h2>
+    <div data-controls hidden>
+      <button type="button" data-prev>上一步</button>
+      <button type="button" data-next>下一步</button>
+      <button type="button" data-all aria-pressed="false">看全部</button>
+      <span data-position></span>
+    </div>
+    <ol aria-live="polite">
+        <li><strong>01 · 先做顶点覆盖</strong><p data-state>选择边 c—a  →  取顶点 c、a</p><p>先取边的两个端点，再忽略已覆盖的边。此时三条边均被 c 覆盖。</p></li>
+        <li><strong>02 · 给它找下界</strong><p data-state>算法选 2 个点；最优至少 1 个</p><p>任选一条边必须覆盖。取 c 一个点确实足够，本例恰好达到 2 倍。</p></li>
+        <li><strong>03 · 改成集合覆盖</strong><p data-state>首轮：A 新盖 4 个，B、C 各新盖 3 个</p><p>贪心选 A。还未覆盖的只有 5、6。</p></li>
+        <li><strong>04 · 继续贪心，再检查最优</strong><p data-state>A → B → C，共 3；B ∪ C，共 2</p><p>B 只补 5，C 只补 6。一个集合不够，B 与 C 合用证明最优是 2。</p></li>
+    </ol>
+  </section>
+  <section id="method">
+    <h2>近似保证 · 换一组输入怎么做？</h2>
+      <p>对最小化问题，若算法返回可行解且成本不超过 ρ × OPT，就叫 ρ-approximation；OPT 是任何可行解中的最低成本。保证是对所有合法输入，不要求每次都恰好差 ρ 倍。</p>
+      <p>无权 Vertex Cover：找一条目前未覆盖的边，加入它的两个端点。再找未覆盖边，重复，直到没有。也可以按任意顺序扫边；到达某条边时若两端都没被选，就选两个。</p>
+      <p>无权 Set Cover：维护尚未覆盖的元素。每次计算每个候选集合能新覆盖多少元素，选最大的；若全集还没盖住但最大新增为 0，说明输入无解。本课只给全集可覆盖时的近似保证。</p>
+    <details><summary>为什么这样做一定对？</summary>
+      <p>Vertex Cover：每条被选的边两端都未被选过，所以选边两两端点不交。假设选了 q 条边，任意覆盖至少要拿 q 个不同点。算法花 2q，且扫描结束没有漏边，所以成本 ≤ 2 × OPT。</p>
+      <p>Set Cover：一轮新增 r 个元素，把这次选集合的成本 1 均摊到这 r 个元素，每个记 1/r。所有元素记账之和，就是算法选的集合数。</p>
+      <p>任挑一个最优集合，其中本轮前有 h 个还没盖到。贪心至少新盖 h 个，所以该集合本轮刚盖到的元素，各记账至多 1/h。按被盖顺序，为该集合 k 个元素记账，依次上界 1/k、1/(k−1)、…、1；同一轮一并盖到也不影响上界。因此它的记账总和 ≤ Hₖ。最优集合覆盖全部元素，叠加它们的账至多 OPT × Hₙ，即使有重复计入，也不会低于算法的真实成本。</p>
+    </details>
+    <h3>时间与规模</h3>
+    <p>顶点覆盖一次扫边，用布尔表记录已选点，Θ(n+m)。集合覆盖每轮用 m 个候选集合与 n 个元素重新数交集，最多 n 轮，朴素 O(mn²)。Hₙ=1+1/2+…+1/n≤1+ln n。</p>
+    <p class="callout"><strong>易错点：</strong>Set Cover 的规则并不总给最优解；Vertex Cover 的 2 倍保证，也不能直接套给任意集合大小，更不能直接套给各点成本不同的版本。</p>
+  </section>
+  <section id="transfer" data-activity="transfer">
+    <h2>近似保证 · 自己试</h2>
+    <p>顶点覆盖输入换成路径 a—b—c—d—e。如果算法先取边 b—c，再处理未覆盖边，它给几个点？这张图的最优值是多少？</p>
+    <div data-reflection data-exercise-id="approximation" class="independent-work">
+      <label for="response">你的推导</label>
+      <textarea id="response" rows="5" placeholder="先写第一步和理由，再写结论。"></textarea>
+      <button type="button" data-copy-response>复制我的回答</button>
+      <p data-reflection-status role="status">自行对照参考解，不会自动发送或评分。</p>
+    </div>
+    <details><summary>给我一点提示</summary><p>写出四条边。用两条端点不交的边做下界，再试着找同样大小的覆盖。</p></details>
+    <details><summary>参考解 · 写完再看</summary>
+      <p>先取 {b,c}，前三条边已有端点被选，却没盖住 d—e。再加入 d、e，算法共取 4 点。</p>
+      <p>a—b 与 d—e 端点不交，至少要取 2 点。{b,d} 已盖住四条边，所以下界取到，最优是 2。</p>
+    </details>
+  </section>
+  <section class="self-check" aria-label="自检" data-learning-outcome>
+    <h2>合上答案，能做到吗？</h2>
+    <label><input type="checkbox">找出近似证明里真正卡住最优值的下界；别把“算法用了多少”当成下界。</label>
+    <button type="button" data-complete-lesson="lesson-0022" aria-pressed="false">标记本课已完成</button>
+    <p class="editor-note" data-completion-status aria-live="polite">标记只存在本浏览器。</p>
+  </section>
+  <p class="sources">个人预习短课，非校方讲义。<a href="../reference/course-route.html#sources">课程依据</a> · <a href="../reference/algorithm-answer-template.html">算法设计题答题卡</a></p>
+  <nav class="lesson-nav" aria-label="课程切换">
+    <a href="0021-np-completeness.html">← 第 21 课 · 问题归约</a>
+    <a href="../index.html">课程目录</a>
+    <a class="lesson-nav-next" href="0023-linear-programming.html">第 23 课 · 线性规划 →</a>
+  </nav>
+</main>
+</body>
+</html>

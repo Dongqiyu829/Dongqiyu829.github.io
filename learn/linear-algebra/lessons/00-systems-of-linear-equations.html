@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><script defer src="../assets/learning-modes.js?v=20261025i"></script><script defer src="../assets/transfer-practice.js?v=20261025i"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="线性代数第00课：用消元法和几何直觉理解线性方程组"><title>第 00 课 · 线性方程组</title><link rel="stylesheet" href="../assets/course.css?v=20261025i"><script defer src="../assets/course.js?v=20261025i"></script><script defer src="../assets/foundations-labs.js?v=20261025i"></script></head>
+<html lang="zh-CN"><head><script defer src="../assets/learning-modes.js?v=20261213"></script><script defer src="../assets/transfer-practice.js?v=20261025i"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="线性代数第00课：用消元法和几何直觉理解线性方程组"><title>第 00 课 · 线性方程组</title><link rel="stylesheet" href="../assets/course.css?v=20261025i"><script defer src="../assets/course.js?v=20261213"></script><script defer src="../assets/foundations-labs.js?v=20261025i"></script></head>
 <body><nav class="course-nav" aria-label="课程导航"><a href="../index.html">← 线性代数主页</a><span class="crumb">第 00 课 · 方程组</span></nav>
 <main>
 <header class="hero"><p class="eyebrow">Lesson 00 · Systems of Linear Equations</p><h1>答案是交点，还是根本不存在？</h1><p class="lede">线性代数的第一件事，不是背矩阵乘法，而是回答一个朴素问题：几条限制能不能同时满足？</p><div class="meta"><span>约 25 分钟</span><span>只需会一元一次方程</span><span>消元 + 几何</span></div></header>
@@ -19,8 +19,13 @@
 <p class="term-note">账单只是动机：价格通常不能为负，但线性方程本身可以在全部实数中讨论。后面的实验暂不加入“价格非负”的额外限制，用来观察一般方程；实际建模时还要判断数学解是否符合场景。</p>
 <section aria-labelledby="elimination"><p class="eyebrow">02 · Elimination</p><h2 id="elimination">消元：制造一个更容易的问题</h2>
 <p><strong>消元</strong>就是把两个未知数中的一个暂时消掉，先求另一个。为此我们只做不会改变<strong>解集</strong>（所有同时满足原方程的数对）的操作：把整条等式乘以非零数，或把一条等式的倍数加到另一条上。</p>
-<div class="example"><h3>贯穿例子</h3><p>用“第一式减去第二式”：</p><div class="formula">(2x+y)−(x+2y)=5−4<br>x−y=1</div>
-<p>现在得到 <code>x=y+1</code>。代回第二式：</p><div class="formula">(y+1)+2y=4 → 3y=3 → y=1，x=2</div><p>所以交点是 <strong>(2,1)</strong>。</p></div>
+<div class="example"><h3>贯穿例子 · 先消掉茶价 x</h3>
+<p>第一张账单有两杯茶，第二张只有一杯。要让茶价相减后消失，先把<strong>第二式两边都乘 2</strong>：</p>
+<div class="formula">①　2x + y = 5<br>②　2x + 4y = 8</div>
+<p>保留第一式，用 ② 减 ① 替换第二式。左边两项分别相减，右边也要减：</p>
+<div class="formula">(2x − 2x) + (4y − y) = 8 − 5<br>3y = 3，所以 y = 1</div>
+<p>代回 ①：2x + 1 = 5，减去 1 得 2x = 4，再除以 2 得 x = 2。代回原来两张账单：2×2 + 1 = 5，2 + 2×1 = 4。所以交点是 <strong>(2,1)</strong>。</p>
+<details><summary>直接用两张原账单相减，行不行？</summary><p>可以。第一式减第二式得到 x−y=1，说明茶比蛋糕贵 1 元，但还剩两个未知数。把 x=y+1 代回第二式，得 (y+1)+2y=4，于是 3y=3。这叫代入法。</p></details></div>
 <div class="callout"><strong>为什么可以整行相减？</strong>如果同一对 <code>(x,y)</code> 同时让两条原等式成立，那么左边减左边必然等于右边减右边。反过来，把差式与保留的一条原式合起来，也能恢复另一条原式。因此答案没有被偷偷增加或删掉。</div>
 </section>
 
@@ -51,7 +56,7 @@
 
 <section aria-labelledby="three-cases"><p class="eyebrow">04 · Three Outcomes</p><h2 id="three-cases">最后一行会告诉你是哪一种结局</h2>
 <table><thead><tr><th>消元后看到</th><th>含义</th><th>几何图像</th></tr></thead><tbody>
-<tr><td><code>3y=3</code></td><td>y=1；再用另一条方程求 x，通常得到唯一解</td><td>两条直线相交</td></tr>
+<tr><td><code>3y=3</code></td><td>y=1；若另一行的 x 系数非零，就能唯一求出 x</td><td>两条直线相交</td></tr>
 <tr><td><code>0=1</code></td><td>矛盾，无解</td><td>平行且不同的直线</td></tr>
 <tr><td><code>0=0</code></td><td>这一行没有新限制；若另一条留下的是直线，就有无穷多解</td><td>两条方程其实是同一直线</td></tr>
 </tbody></table>

@@ -6,7 +6,7 @@
   <meta name="description" content="面向初学者的中文互动线性代数课程：先预测，再动手改变图像，最后解释和计算。">
   <title>Introduction to Linear Algebra · 互动线性代数</title>
   <link rel="stylesheet" href="assets/course.css?v=20261025i"><link rel="stylesheet" href="assets/home-catalog.css?v=20261026a">
-  <script defer src="assets/course.js?v=20261025i"></script>
+  <script defer src="assets/course.js?v=20261213"></script>
   <script defer src="assets/vector-lab.js?v=20261025i"></script>
 </head>
 <body class="course-index">
@@ -19,14 +19,21 @@
     <p class="eyebrow">Visual Mathematics Studio</p>
     <h1>Introduction to<br>Linear Algebra</h1>
     <p class="lede">先猜结果，再拖动图像、改变数字，看见规律后才写公式。从方程组出发，一路走到工程里真正用得上的矩阵工具。</p>
-    <div class="meta"><span>中文通俗解释</span><span>预测 → 操作 → 解释 → 手算</span><span>互动图像优先</span><span>核心 00–11 + 04T</span><span>可选进阶 12–13 已开放</span></div>
+    <div class="meta"><span>13 个核心单元</span><span>可选进阶 12–13</span></div>
+    <a class="button-link primary" data-next-core href="lessons/00-systems-of-linear-equations.html">从第 00 课开始 →</a>
   </header>
 
   <section class="win">
-    <strong>自由学习，也可以自愿留痕。</strong>所有已发布课程都能直接进入，不设解锁门槛。自测会立刻给出解释；“完成”按钮只把进度保存在当前浏览器，不上传账号，也不会阻止你跳课。
+    <strong>先试一道题。</strong>两杯茶加一块蛋糕 5 元，一杯茶加两块蛋糕 4 元。茶和蛋糕各多少钱？
+    <details><summary>提示：两张账单相减，能知道什么？</summary><p>两边各去掉一杯茶和一块蛋糕，就剩一杯茶比一块蛋糕贵 1 元。把第二张账单里的茶换成蛋糕，三块蛋糕只要 3 元。所以蛋糕 1 元，茶 2 元。第 00 课把这一步写成方程。</p></details>
   </section>
 
-  <nav class="home-sections" aria-label="课程入口分类"><a href="#start-title">核心课程 · 13 单元</a><a href="#core-review-title">核心复习 · 自愿</a><a href="#engineering">可选工程进阶</a></nav><section class="win"><h2>从零开始怎么学？</h2><p><strong>先修：</strong>会正负数四则运算、代入和一元一次方程即可，不需要矩阵、向量或三角函数。推荐按 00→01→02→03→04→04T→05→06→07→08→09→10→11 学，多数课约 25–45 分钟，10 约 65–85 分钟、11 约 50–65 分钟，可分段学习。00–01 是具体计算，02–03 抽象度较高，建议慢下来多做反例；04–07 将这些想法连成矩阵的几何。</p><p><strong>当前开放：</strong>00–11，另含独立 Trace 短课 04T；10 为特征值重点章节，可分三次学习；不要求现在学工程进阶。12–13 始终为可选路线，不是入门先修。每张卡片列出本课能学会的任务。</p></section>
+  <nav class="home-sections" aria-label="课程入口分类"><a href="#start-title">核心课程 · 13 单元</a><a href="#core-review-title">核心复习 · 自愿</a><a href="#engineering">可选工程进阶</a></nav><section class="win"><h2>从哪一课接上？</h2>
+    <p><strong>第一次学：</strong>会四则运算和一元一次方程就能开始。先用 00–01 算出账单，再用 02–03 解释为什么答案唯一。想先认坐标，试试下面的图。</p>
+    <p><strong>会算，但看不懂符号：</strong><a href="lessons/03-basis-of-vector-space.html">基与坐标</a>讲同一支箭头为什么有两套数字；<a href="lessons/06-inverse-rank-nullspace.html">秩与零空间</a>讲不同输入为什么能得到相同输出。</p>
+    <p><strong>想用在数据上：</strong>先找<a href="lessons/08-euclidean-inner-product.html">最近点</a>，再看<a href="lessons/10-eigenvalues-and-eigendecomposition.html">特征方向</a>。学完 11 后，试着<a href="lessons/12-svd-least-squares-pseudoinverse.html#least-squares">用直线拟合三个点</a>。</p>
+    <p>进度只保存在这个浏览器。点过“标记本课已完成”，下次就能从第一节未完成的核心课继续。所有课程均可直接进入。</p>
+  </section>
   <section aria-labelledby="play-title"><p class="eyebrow">Start with a Point</p><h2 id="play-title">不用矩阵，先认识 (2,1)</h2><p>横轴叫 x 轴，竖轴叫 y 轴，交点是原点 (0,0)。(2,1) 表示先向右 2 格，再向上 1 格。先猜：(1,2) 会在同一处吗？点按钮比较。这里只需看点的位置，下一课才把它画成箭头。</p><div class="lab" data-coordinate-lab><div class="lab-grid"><canvas aria-label="二维坐标入门：先横向再竖向到达一个点"></canvas><div class="lab-controls"></div></div></div><p><a class="button-link primary" href="lessons/00-systems-of-linear-equations.html">从账单与两条直线开始第 00 课 →</a></p><details><summary>未来你将理解的问题：AB 为什么未必等于 BA？</summary><p>不用现在理解矩阵。学完向量与矩阵以后，<a href="lessons/04-matrix-operations.html">第 04 课的顺序实验</a>会让你亲自比较“先 A 再 B”和“先 B 再 A”。</p></details></section>
   <section aria-labelledby="start-title">
     <p class="eyebrow">Core Course · 13 Units</p>
@@ -70,7 +77,7 @@
   </section>
 
   <section id="engineering" aria-labelledby="engineering-title"><p class="eyebrow">Optional Engineering · Freely Accessible</p><h2 id="engineering-title">可选工程进阶</h2><p>学过核心概念后再选用：不计入 N/13，不是核心课的先修，也不设置完成门槛。可以直接进入感兴趣的阶段。</p><div class="course-grid">
-    <article class="lesson-card optional-card" data-optional-lesson="12"><span class="status-tag">可选工程进阶 · 已开放</span><h3>12 · SVD、最小二乘与伪逆</h3><p>从圆到椭圆，拟合观测、找最小范数解，再亲手做 rank-k 灰度图重建。</p><a href="lessons/12-svd-least-squares-pseudoinverse.html">进入 Lesson 12 →</a></article>
+    <article class="lesson-card optional-card" data-optional-lesson="12"><span class="status-tag">可选工程进阶 · 已开放</span><h3>12 · 奇异值分解（SVD）、最小二乘与伪逆</h3><p>从圆到椭圆，拟合观测、找最小范数解，再用少数几个方向重建一幅灰度图。</p><a href="lessons/12-svd-least-squares-pseudoinverse.html">进入 Lesson 12 →</a></article>
     <article class="lesson-card optional-card" data-optional-lesson="13"><span class="status-tag">可选工程进阶 · 已开放</span><h3>13 · Jordan 形、矩阵指数与动力系统</h3><p>特征向量不够时怎样补基？离散重复作用与连续时间演化有什么不同？</p><a href="lessons/13-jordan-matrix-exponential-dynamics.html">进入 Lesson 13 →</a></article>
   </div></section>
 

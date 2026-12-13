@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 10 课：Interval Scheduling：先结束的为什么能放心选？ · COMP3711H 预习</title>
+  <meta name="description" content="一个下午，一间活动室。申请按先来先得，还是先让最早能腾出房间的人用？">
+  <link rel="stylesheet" href="../assets/course.css?v=20261213a">
+  <link rel="stylesheet" href="../assets/short-lesson.css?v=20261213a">
+  <link rel="stylesheet" href="../assets/study-path.css?v=20261213a">
+  <script defer src="../assets/quiz.js?v=20261213a"></script>
+  <script defer src="../assets/reflection.js?v=20261213a"></script>
+  <script defer src="../assets/study-path.js?v=20261213a"></script>
+<!-- course-data:start -->
+<script type="application/json" data-course-manifest>{"schemaVersion":1,"release":"20261213a","planning":{"topicCount":24,"route":"reference/course-route.html"},"lessons":[{"id":"lesson-0001","topicId":"binary-search-invariant","path":"lessons/0001-binary-search-loop-invariant.html","title":"二分搜索：为什么这半边可以丢？","published":true},{"id":"lesson-0002","topicId":"quadratic-tight-bound","path":"lessons/0002-asymptotic-analysis.html","title":"数清工作量，再写 Θ(n²)","published":true},{"id":"lesson-0003","topicId":"geometric-sum","path":"lessons/0003-doubling-work-sum.html","title":"两层循环，为什么只有 Θ(n)？","published":true},{"id":"lesson-0004","topicId":"merge-sort-recursion-tree","path":"lessons/0004-merge-sort-recursion-tree.html","title":"Merge Sort：递归树怎样算出总工作量？","published":true},{"id":"lesson-0005","topicId":"master-theorem","path":"lessons/0005-master-theorem.html","title":"递归树为什么有时由根决定，有时由叶子决定？","published":true},{"id":"lesson-0006","topicId":"counting-inversions","path":"lessons/0006-counting-inversions.html","title":"Counting Inversions：怎样跳过逐对枚举？","published":true},{"id":"lesson-0007","topicId":"quickselect","path":"lessons/0007-quickselect.html","title":"Quickselect：找第 k 小，为什么只走一边？","published":true},{"id":"lesson-0008","topicId":"heap-priority-queue","path":"lessons/0008-heap-priority-queue.html","title":"Heap：队首走了，谁来补位？","published":true},{"id":"lesson-0009","topicId":"union-find","path":"lessons/0009-union-find.html","title":"Union–Find：接上这条线，会成环吗？","published":true},{"id":"lesson-0010","topicId":"interval-scheduling","path":"lessons/0010-interval-scheduling.html","title":"Interval Scheduling：先结束的为什么能放心选？","published":true},{"id":"lesson-0011","topicId":"greedy-counterexample","path":"lessons/0011-greedy-counterexample.html","title":"Greedy：怎样亲手造出一个反例？","published":true},{"id":"lesson-0012","topicId":"dynamic-programming","path":"lessons/0012-dynamic-programming.html","title":"Dynamic Programming：到同一级台阶，只记一个数够吗？","published":true},{"id":"lesson-0013","topicId":"weighted-intervals","path":"lessons/0013-weighted-intervals.html","title":"Weighted Interval Scheduling：这一场接还是不接？","published":true},{"id":"lesson-0014","topicId":"string-dp","path":"lessons/0014-string-dp.html","title":"字符串动态规划：同一张表，为什么一个取大、一个取小？","published":true},{"id":"lesson-0015","topicId":"dfs-order","path":"lessons/0015-dfs-order.html","title":"DFS 与拓扑排序：为什么要把退出顺序倒过来？","published":true},{"id":"lesson-0016","topicId":"strongly-connected-components","path":"lessons/0016-strongly-connected-components.html","title":"强连通分量（SCC）：为什么第二遍 DFS 必须反着走？","published":true},{"id":"lesson-0017","topicId":"dijkstra-shortest-paths","path":"lessons/0017-dijkstra-shortest-paths.html","title":"Dijkstra 最短路：见过一个点，为什么还不能定案？","published":true},{"id":"lesson-0018","topicId":"mst-cut-property","path":"lessons/0018-mst-cut-property.html","title":"最小生成树（MST）：Prim 和 Kruskal 怎么会都选对？","published":true},{"id":"lesson-0019","topicId":"network-flow","path":"lessons/0019-network-flow.html","title":"网络流（Network Flow）：为什么要允许把流量退回去？","published":true},{"id":"lesson-0020","topicId":"randomized-quicksort","path":"lessons/0020-randomized-quicksort.html","title":"Randomized Quicksort：两个数什么时候会直接比较？","published":true},{"id":"lesson-0021","topicId":"np-completeness","path":"lessons/0021-np-completeness.html","title":"NP-completeness：为什么归约箭头要从已知难题出发？","published":true},{"id":"lesson-0022","topicId":"approximation","path":"lessons/0022-approximation.html","title":"Approximation：不求最优，怎么保证不会差太远？","published":true},{"id":"lesson-0023","topicId":"linear-programming","path":"lessons/0023-linear-programming.html","title":"Linear Programming：怎么把“最多赚多少”变成模型？","published":true},{"id":"lesson-0024","topicId":"capstone","path":"lessons/0024-capstone.html","title":"Capstone：用四件套写完一道匹配算法题","published":true}]}</script>
+<!-- course-data:end -->
+</head>
+<body>
+<nav class="course-nav" aria-label="课程导航">
+  <a href="../index.html#part-14">← 算法课程</a>
+  <span class="crumb">第 10 课 · 贪心与动态规划</span>
+  <a href="../reference/course-route.html">全部路线</a>
+</nav>
+<main>
+  <header class="hero">
+    <p class="eyebrow">COMP3711H Prep · Lesson 10</p>
+    <h1>Interval Scheduling：先结束的为什么能放心选？</h1>
+    <p class="lede">一个下午，一间活动室。申请按先来先得，还是先让最早能腾出房间的人用？</p>
+    <nav class="study-map" aria-label="跳到本课部分"><a href="#example">试一题</a><a href="#trace">逐步推演</a><a href="#method">算法与证明</a><a href="#transfer">自己试</a></nav>
+  </header>
+  <section id="recall" data-recall>
+    <h2>先想一分钟</h2>
+    <p>把活动写成 [开始, 结束)。[1,3) 与 [3,5) 冲突吗？</p>
+    <details><summary>核对起点</summary><p>不冲突。前者不占用时刻 3，所以下一场的开始时间可以等于上一场的结束时间。</p></details>
+  </section>
+  <section id="example">
+    <h2>最早结束优先 · 先试一题</h2>
+    <p>A=[0,6)，B=[1,3)，C=[2,5)，D=[3,5)，E=[5,7)。每场都要完整安排在同一间房。每场只算一次，不论长短。选出数量最多的互不重叠活动。</p>
+    <div class="exercise" data-activity="prediction" data-quiz>
+      <p><strong>若先接受最早开始的 A，最多能办几场？</strong></p>
+      <div data-choices>
+        <button type="button" data-answer="correct" data-message="对。剩下的每场都在 6 之前开始，且都与 A 重叠。" aria-pressed="false">1 场</button>
+        <button type="button" data-answer="incorrect" data-message="E 虽在 7 结束，但它从 5 就开始了，与 A 重叠一小时。" aria-pressed="false">2 场</button>
+        <button type="button" data-answer="incorrect" data-message="B、D、E 确实能排三场，但这份排法没有 A。" aria-pressed="false">3 场</button>
+      </div>
+      <p class="feedback" data-feedback-output aria-live="polite"></p>
+      <noscript><details><summary>核对预测</summary><p>1 场。对。剩下的每场都在 6 之前开始，且都与 A 重叠。</p></details></noscript>
+    </div>
+  </section>
+  <section id="trace" data-activity="exploration" data-walk>
+    <h2>最早结束优先 · 逐步推演</h2>
+    <div data-controls hidden>
+      <button type="button" data-prev>上一步</button>
+      <button type="button" data-next>下一步</button>
+      <button type="button" data-all aria-pressed="false">看全部</button>
+      <span data-position></span>
+    </div>
+    <ol aria-live="polite">
+        <li><strong>01 · 只看结束时刻</strong><p data-state>B:3  ·  C:5  ·  D:5  ·  A:6  ·  E:7</p><p>先把每场的结束时刻从早到晚排好。相同结束时刻可任选顺序。</p></li>
+        <li><strong>02 · 选 B</strong><p data-state>[1,3)   →   最早空闲时刻 3</p><p>B 是第一场能腾出房间的活动。</p></li>
+        <li><strong>03 · 检查两个 5</strong><p data-state>C: 2 &lt; 3  ✕     D: 3 ≥ 3  ✓</p><p>C 已经来不及从头办。D 刚好接上，空闲时刻更新为 5。</p></li>
+        <li><strong>04 · 收尾</strong><p data-state>A: 0 &lt; 5  ✕     E: 5 ≥ 5  ✓</p><p>A 不能只办最后一小时，跳过。接上 E。</p></li>
+        <li><strong>05 · 读出日程</strong><p data-state>B [1,3) → D [3,5) → E [5,7)</p><p>三场可行。但要证明它最多，还要说明换掉其他选择没有坏处。</p></li>
+    </ol>
+  </section>
+  <section id="method">
+    <h2>最早结束优先 · 换一组输入怎么做？</h2>
+      <p>区间调度（Interval Scheduling）要求开始时间严格早于结束时间。按结束时刻升序排好，把上次结束时刻设为负无穷，这表示第一场没有限制。</p>
+      <p>依次检查。若本场开始不早于上次结束，就接纳并更新结束时刻；否则跳过。扫完输出接纳的活动列表。每一步选当前可行的最早结束者，这就是贪心选择（greedy choice）。</p>
+    <details><summary>为什么这样做一定对？</summary>
+      <p>交换论证（exchange argument）的起点不是“我觉得 B 好”，而是一份场次最多的日程。对于非空输入，这份最优日程至少一场。叫它的第一场 F，叫算法选的第一场 G。</p>
+      <p>结束(G) ≤ 结束(F)。把 F 换成 G，第二场若存在，仍满足 开始(第二场) ≥ 结束(F) ≥ 结束(G)。其余活动不动，场数也没少。因此总存在一份最优日程以 G 开头。</p>
+      <p>固定 G 后，只剩开始不早于 G 结束的活动。若原来的后半段还能安排更多场，连上 G 就会改进最优解，矛盾。对更小的剩余问题重复；没有活动时空表显然最优。</p>
+    </details>
+    <h3>时间与规模</h3>
+    <p>n 场活动用归并排序按结束时间排序需 Θ(n log n)，之后扫描 Θ(n)。若已按结束时间排序，就只用扫描，除输出外只存一个结束时刻。</p>
+    <p class="callout"><strong>易错点：</strong>证明的是“存在一份最优解包含这一步”，不是“所有最优解必须包含它”。而且交换只保持场数，不保证保持费用。</p>
+  </section>
+  <section id="transfer" data-activity="transfer">
+    <h2>最早结束优先 · 自己试</h2>
+    <p>每两场之间必须留 1 小时清洁。用原来的五场重新选，并修改证明中的关键不等式。</p>
+    <div data-reflection data-exercise-id="interval-scheduling" class="independent-work">
+      <label for="response">你的推导</label>
+      <textarea id="response" rows="5" placeholder="先写第一步和理由，再写结论。"></textarea>
+      <button type="button" data-copy-response>复制我的回答</button>
+      <p data-reflection-status role="status">自行对照参考解，不会自动发送或评分。</p>
+    </div>
+    <details><summary>给我一点提示</summary><p>上一场的房间释放时刻比原来晚 1。</p></details>
+    <details><summary>参考解 · 写完再看</summary>
+      <p>依然先选 B，下一场最早从 4 开始；C、D、A 都不行，选 E，所以共两场。</p>
+      <p>若 G 比 F 更早结束，结束(G)+1 ≤ 结束(F)+1 ≤ 开始(第二场)。因此同样能交换。</p>
+    </details>
+  </section>
+  <section class="self-check" aria-label="自检" data-learning-outcome>
+    <h2>合上答案，能做到吗？</h2>
+    <label><input type="checkbox">能从一份未知的最优解出发，用一句不等式证明第一次选择可以安全替换。</label>
+    <button type="button" data-complete-lesson="lesson-0010" aria-pressed="false">标记本课已完成</button>
+    <p class="editor-note" data-completion-status aria-live="polite">标记只存在本浏览器。</p>
+  </section>
+  <p class="sources">个人预习短课，非校方讲义。<a href="../reference/course-route.html#sources">课程依据</a> · <a href="../reference/algorithm-answer-template.html">算法设计题答题卡</a></p>
+  <nav class="lesson-nav" aria-label="课程切换">
+    <a href="0009-union-find.html">← 第 09 课 · 连通性</a>
+    <a href="../index.html">课程目录</a>
+    <a class="lesson-nav-next" href="0011-greedy-counterexample.html">第 11 课 · 反例 →</a>
+  </nav>
+</main>
+</body>
+</html>

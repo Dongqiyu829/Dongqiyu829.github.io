@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 18 课：最小生成树（MST）：Prim 和 Kruskal 怎么会都选对？ · COMP3711H 预习</title>
+  <meta name="description" content="要把所有地点接入一张网，不必让每两地之间直连。为什么从某条最便宜的边开始，不会把后面的选择锁死？">
+  <link rel="stylesheet" href="../assets/course.css?v=20261213a">
+  <link rel="stylesheet" href="../assets/short-lesson.css?v=20261213a">
+  <link rel="stylesheet" href="../assets/study-path.css?v=20261213a">
+  <script defer src="../assets/quiz.js?v=20261213a"></script>
+  <script defer src="../assets/reflection.js?v=20261213a"></script>
+  <script defer src="../assets/study-path.js?v=20261213a"></script>
+<!-- course-data:start -->
+<script type="application/json" data-course-manifest>{"schemaVersion":1,"release":"20261213a","planning":{"topicCount":24,"route":"reference/course-route.html"},"lessons":[{"id":"lesson-0001","topicId":"binary-search-invariant","path":"lessons/0001-binary-search-loop-invariant.html","title":"二分搜索：为什么这半边可以丢？","published":true},{"id":"lesson-0002","topicId":"quadratic-tight-bound","path":"lessons/0002-asymptotic-analysis.html","title":"数清工作量，再写 Θ(n²)","published":true},{"id":"lesson-0003","topicId":"geometric-sum","path":"lessons/0003-doubling-work-sum.html","title":"两层循环，为什么只有 Θ(n)？","published":true},{"id":"lesson-0004","topicId":"merge-sort-recursion-tree","path":"lessons/0004-merge-sort-recursion-tree.html","title":"Merge Sort：递归树怎样算出总工作量？","published":true},{"id":"lesson-0005","topicId":"master-theorem","path":"lessons/0005-master-theorem.html","title":"递归树为什么有时由根决定，有时由叶子决定？","published":true},{"id":"lesson-0006","topicId":"counting-inversions","path":"lessons/0006-counting-inversions.html","title":"Counting Inversions：怎样跳过逐对枚举？","published":true},{"id":"lesson-0007","topicId":"quickselect","path":"lessons/0007-quickselect.html","title":"Quickselect：找第 k 小，为什么只走一边？","published":true},{"id":"lesson-0008","topicId":"heap-priority-queue","path":"lessons/0008-heap-priority-queue.html","title":"Heap：队首走了，谁来补位？","published":true},{"id":"lesson-0009","topicId":"union-find","path":"lessons/0009-union-find.html","title":"Union–Find：接上这条线，会成环吗？","published":true},{"id":"lesson-0010","topicId":"interval-scheduling","path":"lessons/0010-interval-scheduling.html","title":"Interval Scheduling：先结束的为什么能放心选？","published":true},{"id":"lesson-0011","topicId":"greedy-counterexample","path":"lessons/0011-greedy-counterexample.html","title":"Greedy：怎样亲手造出一个反例？","published":true},{"id":"lesson-0012","topicId":"dynamic-programming","path":"lessons/0012-dynamic-programming.html","title":"Dynamic Programming：到同一级台阶，只记一个数够吗？","published":true},{"id":"lesson-0013","topicId":"weighted-intervals","path":"lessons/0013-weighted-intervals.html","title":"Weighted Interval Scheduling：这一场接还是不接？","published":true},{"id":"lesson-0014","topicId":"string-dp","path":"lessons/0014-string-dp.html","title":"字符串动态规划：同一张表，为什么一个取大、一个取小？","published":true},{"id":"lesson-0015","topicId":"dfs-order","path":"lessons/0015-dfs-order.html","title":"DFS 与拓扑排序：为什么要把退出顺序倒过来？","published":true},{"id":"lesson-0016","topicId":"strongly-connected-components","path":"lessons/0016-strongly-connected-components.html","title":"强连通分量（SCC）：为什么第二遍 DFS 必须反着走？","published":true},{"id":"lesson-0017","topicId":"dijkstra-shortest-paths","path":"lessons/0017-dijkstra-shortest-paths.html","title":"Dijkstra 最短路：见过一个点，为什么还不能定案？","published":true},{"id":"lesson-0018","topicId":"mst-cut-property","path":"lessons/0018-mst-cut-property.html","title":"最小生成树（MST）：Prim 和 Kruskal 怎么会都选对？","published":true},{"id":"lesson-0019","topicId":"network-flow","path":"lessons/0019-network-flow.html","title":"网络流（Network Flow）：为什么要允许把流量退回去？","published":true},{"id":"lesson-0020","topicId":"randomized-quicksort","path":"lessons/0020-randomized-quicksort.html","title":"Randomized Quicksort：两个数什么时候会直接比较？","published":true},{"id":"lesson-0021","topicId":"np-completeness","path":"lessons/0021-np-completeness.html","title":"NP-completeness：为什么归约箭头要从已知难题出发？","published":true},{"id":"lesson-0022","topicId":"approximation","path":"lessons/0022-approximation.html","title":"Approximation：不求最优，怎么保证不会差太远？","published":true},{"id":"lesson-0023","topicId":"linear-programming","path":"lessons/0023-linear-programming.html","title":"Linear Programming：怎么把“最多赚多少”变成模型？","published":true},{"id":"lesson-0024","topicId":"capstone","path":"lessons/0024-capstone.html","title":"Capstone：用四件套写完一道匹配算法题","published":true}]}</script>
+<!-- course-data:end -->
+</head>
+<body>
+<nav class="course-nav" aria-label="课程导航">
+  <a href="../index.html#part-19">← 算法课程</a>
+  <span class="crumb">第 18 课 · 图与网络流</span>
+  <a href="../reference/course-route.html">全部路线</a>
+</nav>
+<main>
+  <header class="hero">
+    <p class="eyebrow">COMP3711H Prep · Lesson 18</p>
+    <h1>最小生成树（MST）：Prim 和 Kruskal 怎么会都选对？</h1>
+    <p class="lede">要把所有地点接入一张网，不必让每两地之间直连。为什么从某条最便宜的边开始，不会把后面的选择锁死？</p>
+    <nav class="study-map" aria-label="跳到本课部分"><a href="#example">试一题</a><a href="#trace">逐步推演</a><a href="#method">算法与证明</a><a href="#transfer">自己试</a></nav>
+  </header>
+  <section id="recall" data-recall>
+    <h2>先想一分钟</h2>
+    <p>有四个点的树要几条边？若再加一条连接原来两点的边，会发生什么？</p>
+    <details><summary>核对起点</summary><p>四个点的树有三条边。树里任意两点之间原来只有一条路径，加边后，这条路径与新边恰好围成一个环。</p></details>
+  </section>
+  <section id="example">
+    <h2>最小生成树 · 先试一题</h2>
+    <p>四个点 A、B、C、D 构成无向连通图。边和代价是 AB:2，AC:5，BC:4，CD:1，BD:6。要用一棵树连通全部四点，且总价最小。请从 A 开始跑 Prim，再跑一遍 Kruskal，观察两者选边顺序有什么不同。</p>
+    <div class="exercise" data-activity="prediction" data-quiz>
+      <p><strong>Prim 从 A 出发，CD:1 明明是全图最便宜，第一步为什么不选它？</strong></p>
+      <div data-choices>
+        <button type="button" data-answer="incorrect" data-message="此时一条边都没选，当然还不会有环。Prim 的约束不是单纯检查成环。" aria-pressed="false">它会构成一个环</button>
+        <button type="button" data-answer="correct" data-message="对。Prim 要把现有树接出去，必须一端在树里、一端在外面。" aria-pressed="false">C 和 D 都不在 A 所在的当前树内，它不跨当前的切分</button>
+        <button type="button" data-answer="incorrect" data-message="本例 CD 反而必须选。区分暂时不跨这道切分，与这条边不能出现在答案中。" aria-pressed="false">它一定不在任何最小生成树中</button>
+      </div>
+      <p class="feedback" data-feedback-output aria-live="polite"></p>
+      <noscript><details><summary>核对预测</summary><p>C 和 D 都不在 A 所在的当前树内，它不跨当前的切分。对。Prim 要把现有树接出去，必须一端在树里、一端在外面。</p></details></noscript>
+    </div>
+  </section>
+  <section id="trace" data-activity="exploration" data-walk>
+    <h2>最小生成树 · 逐步推演</h2>
+    <div data-controls hidden>
+      <button type="button" data-prev>上一步</button>
+      <button type="button" data-next>下一步</button>
+      <button type="button" data-all aria-pressed="false">看全部</button>
+      <span data-position></span>
+    </div>
+    <ol aria-live="polite">
+        <li><strong>01 · Prim：A 接出去</strong><p data-state>树内 {A}；出边 AB:2、AC:5 → 选 AB</p><p>不是全图排序；只比较一端在树内、另一端在外的边。</p></li>
+        <li><strong>02 · Prim：接入 C</strong><p data-state>树内 {A,B}；AC:5、BC:4、BD:6 → 选 BC</p><p>已选边 AB 不在这个切分上。跨边中 BC 最便宜。</p></li>
+        <li><strong>03 · Prim：接入 D</strong><p data-state>树内 {A,B,C}；CD:1、BD:6 → 选 CD</p><p>四点都进入树，总成本 2＋4＋1＝7。</p></li>
+        <li><strong>04 · Kruskal：先接两对</strong><p data-state>排序后先选 CD:1，随后选 AB:2</p><p>Kruskal 不是扩一棵树，而是把尚未相连的小树逐步并起来。</p></li>
+        <li><strong>05 · Kruskal：合并两棵树</strong><p data-state>BC:4 连接 {A,B} 与 {C,D} → 完成，代价 7</p><p>选到 V−1 条边就已经得到一棵树；没必要把剩下的边再加进来。</p></li>
+    </ol>
+  </section>
+  <section id="method">
+    <h2>最小生成树 · 换一组输入怎么做？</h2>
+      <p>生成树（spanning tree）覆盖图的全部顶点、连通且不含环。最小生成树（Minimum Spanning Tree，MST）的目标是让所选边权之和最小，不是让从某个起点出发的距离最小。切分（cut）把顶点分成 S 与其补集；一端在 S、一端在外的边叫跨切分边。</p>
+      <p>Prim：任选起点，把此点放入 S；反复选最轻的跨切分边，把外侧的那个点纳入 S。Kruskal：按边权升序扫描；若一条边的两端还在不同的已选连通块，就选入并合并；否则跳过，以免成环。可用并查集（Union–Find）追踪连通块。</p>
+      <p>切分性质（cut property）：已选边如果可以一起出现在某棵最小生成树里，并且没有已选边跨过这道切分，则任取一条最轻的跨边，加上它后仍能一起出现在某棵最小生成树里。</p>
+    <details><summary>为什么这样做一定对？</summary>
+      <p>设有一棵最小生成树 T 含全部已选边，新选的最轻跨边为 e。若 e 已在 T 中，直接成立。否则把 e 加进 T，得到一个环；环上原来的 T 路径从切分这侧走到另一侧，也必包含另一条跨边 f。</p>
+      <p>f 不可能是已选的，因为切分不跨任何已选边。用 e 换掉 f，环被拆掉且仍然连通。又因 w(e)≤w(f)，换后的树不比原来贵，仍是最小生成树，并保留全部之前的选择。</p>
+      <p>Prim 取 S 为当前树内顶点，已选边都在 S 内。Kruskal 可取 S 为新边一端的已选连通块；更轻的跨边若已扫过，其两端在当时也不同组（组只能合并），本会被选入并让它不再跨块。故当前边是最轻跨边。两者每步都可用同一个交换证明，最终得到最小生成树。</p>
+    </details>
+    <h3>时间与规模</h3>
+    <p>对连通无向图，Prim 用邻接表和可降键的二叉堆，时间 O((V＋E) log(V＋1))。Kruskal 以边排序为主，配合路径压缩、按规模合并的并查集，时间 O(E log(E＋1)＋V)。非连通图没有覆盖所有点的生成树。</p>
+    <p class="callout"><strong>易错点：</strong>最轻跨边并列时可以任选，但不能说每条并列边都必须在同一棵最小生成树里。例如正三角的三条等权边，只能选其中两条。</p>
+  </section>
+  <section id="transfer" data-activity="transfer">
+    <h2>最小生成树 · 自己试</h2>
+    <p>将原题 AC 的代价从 5 降到 4，其余不变。给出两棵不同的最小生成树，说明其成本为什么仍最小。然后判断从 A 到 D 在任一这两棵树中的距离，是否一定等于原图最短距离。</p>
+    <div data-reflection data-exercise-id="mst-cut-property" class="independent-work">
+      <label for="response">你的推导</label>
+      <textarea id="response" rows="5" placeholder="先写第一步和理由，再写结论。"></textarea>
+      <button type="button" data-copy-response>复制我的回答</button>
+      <p data-reflection-status role="status">自行对照参考解，不会自动发送或评分。</p>
+    </div>
+    <details><summary>给我一点提示</summary><p>先在 {A,B} 与外侧的切分上看看 AC、BC 是否并列；再把直达边 BD 也放回原图比较。</p></details>
+    <details><summary>参考解 · 写完再看</summary>
+      <p>Prim 先选 AB:2，再择 AC:4 或 BC:4，最后选 CD:1。根据切分性质，{AB,AC,CD} 和 {AB,BC,CD} 都最优，成本均为 7。</p>
+      <p>两棵树中 A 到 D 的距离分别为 5 和 7。原图有 A→C→D 的长度 5；从 A 先到 B 再绕到 D 至少花 7，故原图最短距离为 5。最小总树权不保证每对点的树上距离也最短。</p>
+    </details>
+  </section>
+  <section class="self-check" aria-label="自检" data-learning-outcome>
+    <h2>合上答案，能做到吗？</h2>
+    <label><input type="checkbox">我能画出 Prim 与 Kruskal 各自用的切分，并用“加一条成环、删另一条跨边”解释安全性。</label>
+    <button type="button" data-complete-lesson="lesson-0018" aria-pressed="false">标记本课已完成</button>
+    <p class="editor-note" data-completion-status aria-live="polite">标记只存在本浏览器。</p>
+  </section>
+  <p class="sources">个人预习短课，非校方讲义。<a href="../reference/course-route.html#sources">课程依据</a> · <a href="../reference/algorithm-answer-template.html">算法设计题答题卡</a></p>
+  <nav class="lesson-nav" aria-label="课程切换">
+    <a href="0017-dijkstra-shortest-paths.html">← 第 17 课 · 最短路</a>
+    <a href="../index.html">课程目录</a>
+    <a class="lesson-nav-next" href="0019-network-flow.html">第 19 课 · 最大流 →</a>
+  </nav>
+</main>
+</body>
+</html>

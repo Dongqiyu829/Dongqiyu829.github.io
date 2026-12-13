@@ -19,6 +19,10 @@ assert.equal(lesson.evaluateAtOne(lesson.POLYNOMIALS.positive.terms, 2), -24);
 assert.equal(lesson.evaluateAtOne(lesson.POLYNOMIALS.negative.terms, 1), 0);
 assert.equal(lesson.evaluateAtOne(lesson.POLYNOMIALS.negative.terms, 2), -24);
 
+// Pasting the minus sign printed in the lesson or using a Chinese keyboard must work.
+for (const raw of ["−10", "-10", "－１０", " -10.0 "]) assert.equal(lesson.readNumber({value: raw}), -10);
+for (const raw of ["", " ", "--10", "1/2", "0xC", "Infinity"]) assert.ok(Number.isNaN(lesson.readNumber({value: raw})));
+
 // Practice diagnostics distinguish missing, first-order, and second-order errors.
 assert.equal(lesson.checkDerivativePractice(NaN, NaN).reason, "missing");
 assert.equal(lesson.checkDerivativePractice(-9, 12).reason, "first");
