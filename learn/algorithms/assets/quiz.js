@@ -5,7 +5,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const value = JSON.parse(document.querySelector("[data-course-manifest]")?.textContent || "null");
     if (value && Array.isArray(value.lessons) && Number.isInteger(value.planning?.topicCount)) manifest = value;
   } catch { /* Static learning content remains available if metadata is damaged. */ }
-  const published = new Set((manifest?.lessons || []).filter(item => item.published === true).map(item => item.id));
+  const lessons = (manifest?.lessons || []).filter(item => item.published === true);
+  const published = new Set(lessons.map(item => item.id));
   let completed = [];
   let persistent = true;
   function readProgress() {
@@ -19,6 +20,14 @@ document.addEventListener("DOMContentLoaded", () => {
   }
   function renderProgress() {
     const count = completed.filter(id => published.has(id)).length;
+    const resume = document.querySelector("[data-next-lesson]");
+    if (resume && lessons.length > 0) {
+      const next = lessons.find(lesson => !completed.includes(lesson.id));
+      resume.href = next ? next.path : manifest.planning.route;
+      resume.textContent = next
+        ? (count ? "继续学习" : "开始学习") + " · 第 " + String(lessons.indexOf(next) + 1).padStart(2, "0") + " 课 →"
+        : "全部已标记完成 · 回顾课程路线 →";
+    }
     document.querySelectorAll("[data-published-count]").forEach(node => {
       node.textContent = manifest ? String(published.size) : "暂不可用";
     });
@@ -67,6 +76,8 @@ document.addEventListener("DOMContentLoaded", () => {
     button.textContent = visible ? "收起参考" : "查看参考";
   }));
   document.querySelectorAll("button[data-complete-lesson]").forEach(button => button.addEventListener("click", () => {
+    // A restored tab may not have received another page's storage event yet.
+    if (persistent) readProgress();
     const id = button.dataset.completeLesson;
     completed = completed.includes(id) ? completed.filter(item => item !== id) : [...completed, id];
     if (persistent) {
@@ -75,8 +86,16 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     renderProgress();
   }));
+  function syncProgress() {
+    if (!persistent) return;
+    readProgress();
+    renderProgress();
+  }
+  window.addEventListener("pageshow", event => {
+    if (event.persisted) syncProgress();
+  });
   window.addEventListener("storage", event => {
-    if ((event.key === progressKey || event.key === null) && persistent) { readProgress(); renderProgress(); }
+    if (event.key === progressKey || event.key === null) syncProgress();
   });
   renderProgress();
 });
