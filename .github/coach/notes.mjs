@@ -19,7 +19,14 @@ export function select(input) {
     entry = catalog.get(key);
   if (!entry || entry.version !== edition || !["en", "zh"].includes(lang) || !["teach", "quiz"].includes(mode))
     return;
-  const passage = entry[lang] || entry.zh;
+  // Volume and geometric validity are independent checks. This counterexample
+  // also gives the model a constructive way to explain the difference.
+  const geometry = key === "project/pack/check" && mode === "teach";
+  const hint =
+    lang === "zh"
+      ? "只解释这个反例。两箱体积之和小于容器体积时，仍可能把两箱放在同一位置，发生重叠。只核对体积不能排除重叠。"
+      : "Focus on this counterexample. Two boxes can fit by total volume yet overlap if placed at the same position. Volume alone cannot rule out overlap.";
+  const passage = (entry[lang] || entry.zh) + (geometry ? "\n" + hint : "");
   const task =
     lang === "zh"
       ? mode === "teach"
@@ -33,7 +40,15 @@ export function select(input) {
     "\nUse only this excerpt. No new facts or numbers. Plain text, no Markdown or links. If insufficient reply SKIP.\n" +
     passage;
   if (new TextEncoder().encode(prompt).length > 1220) return;
-  return { edition, key, lang, mode, prompt, passage, cache: [edition, key, lang, mode].join("|") };
+  return {
+    edition,
+    key,
+    lang,
+    mode,
+    prompt,
+    passage,
+    cache: [edition, key, lang, mode, ...(geometry ? ["geometry2"] : [])].join("|"),
+  };
 }
 // A small home GPU ranks candidate gaps only. The answer always comes verbatim from
 // the same signed-off public text. No remote model output becomes the reference.
@@ -75,6 +90,21 @@ export function clean(job, raw) {
   )
     return;
   if (job.lang === "zh" ? !/[\u3400-\u9fff]{2}/.test(txt) : /[\u3400-\u9fff]/.test(txt)) return;
+  if (job.key === "project/pack/check" && job.mode === "teach") {
+    const contrast =
+      job.lang === "zh"
+        ? /体积/.test(txt) &&
+          /重叠/.test(txt) &&
+          /仍|依然|即便|即使|可能|并不|无法保证|不能保证|不代表|不能排除/.test(txt)
+        : /volume/i.test(txt) &&
+          /overlap/i.test(txt) &&
+          /yet|even|may|could|still|can |cannot|does not|doesn.t/i.test(txt);
+    if (
+      !contrast ||
+      /(?:无法|不能)通过.*(?:体积|利用率)|(?:fails?|prevents?).*(?:volume|utilization) check/i.test(txt)
+    )
+      return;
+  }
   const known = new Set(job.passage.match(/\d+(?:\.\d+)?/g) || []);
   if ((txt.match(/\d+(?:\.\d+)?/g) || []).some((n) => !known.has(n))) return;
   if (job.mode === "quiz") {

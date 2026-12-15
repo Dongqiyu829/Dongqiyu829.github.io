@@ -80,6 +80,10 @@ test("all public sources fit the prompt bound, untrusted fields and invalid outp
     { ...lesson(1), lang: "XX" },
   ])
     assert.equal(select(bad), undefined);
+  const geo = select({ key: "project/pack/check", edition: projects.edition, lang: "zh", mode: "teach" });
+  assert.match(geo.cache, /geometry2/);
+  assert.ok(clean(geo, "即便体积加起来足够小，两个箱子放在同一位置仍会重叠。"));
+  assert.equal(clean(geo, "只要没有检查重叠，即便求解器报成功，也无法通过最终的体积与利用率核验。"), undefined);
   const job = select(lesson(0));
   for (const raw of [
     "支持答案是：999999，完全确定。",
