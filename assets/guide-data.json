@@ -1,0 +1,337 @@
+{
+  "edition": "20261215c",
+  "sources": {
+    "pack": "3d-container-loading-optimization/blob/8fa40ed672990b001bff1a98b1fb020d90272305/",
+    "knots": "Calculator-of-Knots-and-Links/blob/cac0420934a0fa62e4f4d4119b9f2a22426ef1ca/",
+    "svd": "SVD-DNN/blob/cb11812194d5025fd0c7bbe05a2b67edb23c98c0/"
+  },
+  "topics": [
+    {
+      "id": "pack",
+      "ref": "README.md#L74-L83",
+      "en": "The goal is to load boxes into a 3D container without overlap. Fast tests two greedy strategies. Optimize uses the better valid layout to guide CP-SAT, then keeps the better valid result by packed volume.",
+      "zh": "目标是在容器内装入尽可能大体积的货物，各箱子不能重叠。Fast 跑两种贪心策略。Optimize 用选出的可行摆法引导 CP-SAT 求解，最后保留装载体积更大的有效方案。",
+      "ask": "3D container loading optimization 3d bin packing solver algorithm freight logistics cargo packing truck warehouse boxes 装箱项目 集装箱优化 三维装载 货物 箱子摆放 物流",
+      "also": [
+        "pack/rotate",
+        "pack/hybrid",
+        "pack/check"
+      ]
+    },
+    {
+      "id": "pack/rotate",
+      "ref": "Bin_packing_3D.cpp#L315-L328",
+      "en": "A 2 × 3 × 4 box has six axis-aligned ways to assign its sides to width, depth and height. The C++ search skips forbidden orientations. Equal sides can give several orientations the same dimensions.",
+      "zh": "一个 2 × 3 × 4 的箱子有 6 种沿坐标轴的摆法，因为三条边可以依次分配给宽、深和高。C++ 搜索会跳过货物不允许的朝向。边长相等时，不同朝向的尺寸可能相同。",
+      "ask": "orientation rotation rotate turn sideways sides swap dimensions how many ways fit a box laying flat forbidden upright permutation 装箱 朝向 旋转 角度 六个方向 横放 侧放 倒置 禁止翻转 竖着 放不下",
+      "also": [
+        "demo",
+        "pack/check"
+      ]
+    },
+    {
+      "id": "pack/check",
+      "ref": "docs/architecture.md#L37-L40",
+      "en": "An independent validator checks box IDs, allowed orientations and dimensions. It tests container bounds and every pair for overlap, then checks packed volume, utilization and any weight limit. A solver status alone cannot certify the geometry.",
+      "zh": "独立校验器先核对箱子编号、允许的朝向与尺寸，再看有没有越界、任意两箱是否重叠，最后核对体积、利用率和可选的重量限制。求解器报成功后也要过这一步。",
+      "ask": "independent verifier checker validation checks valid feasible collisions overlapping overlap intersect geometric feasibility boundaries detect placement ensure solution verify inside collide 检查 装箱 校验 验证 合法 重叠 碰撞 穿模 交叉 穿在一起 越界 摆得下 靠谱 可行",
+      "also": [
+        "pack/cp",
+        "pack/rotate"
+      ]
+    },
+    {
+      "id": "pack/cp",
+      "ref": "README.md#L117-L123",
+      "en": "For each selected box CP-SAT chooses one allowed orientation and integer coordinates. Each pair must be separated along at least one axis. The standalone model can maximize packed volume or the number of packed boxes and can enforce a total weight limit.",
+      "zh": "每个入选的箱子都要选择一个允许的朝向和一组整数坐标。任意两个入选箱子至少要沿一条轴分开。独立的 CP-SAT 模式可以最大化总体积或件数，也能限制总重。",
+      "ask": "standalone cp sat ortools or-tools model formulation constraints pairwise disjunction separating axis count objective capacity weight integer maximum boxes CP-SAT 建模 约束 不重叠 分离轴 坐标 总重 数量 件数 目标 装箱优化 体积 重量 限重",
+      "also": [
+        "pack/check",
+        "pack/hybrid"
+      ]
+    },
+    {
+      "id": "pack/fast",
+      "ref": "README.md#L100-L106",
+      "en": "Fast runs two greedy policies, planar-inclusive and geometry-first. It checks both layouts independently and takes the valid one with the larger packed volume.",
+      "zh": "Fast 依次运行 planar-inclusive 和 geometry-first 两种贪心策略，分别验证两份布局，再从有效布局中选装载体积更大的那份。",
+      "ask": "fast mode quick greedy policies strategies two portfolio ig heuristic fast portfolio fast solver low latency faster quick initial layout 贪心 快速 启发式 两种 策略 速度 快速模式 初始解",
+      "also": [
+        "pack/hybrid",
+        "pack/check",
+        "pack/ml"
+      ]
+    },
+    {
+      "id": "pack/hybrid",
+      "ref": "README.md#L76-L83",
+      "en": "Optimize first saves the validated Fast layout. It offers that layout as a search hint to CP-SAT and adds a volume bound. A tie, an invalid candidate or UNKNOWN leaves the saved layout in place. This protects packed volume, without promising global optimality.",
+      "zh": "Optimize 先保留 Fast 验证过的布局，把它作为搜索提示交给 CP-SAT，并加入总体积上界。平局、候选无效或返回 UNKNOWN 时，保留原方案。这样可以保住装载体积，仍可能没找到全局最优。",
+      "ask": "optimize hybrid vs fast compare cp sat checkpoint fallback retain result tie unknown invalid worse greedy how does it improve tradeoff warm start keep safe time out quality 保底 兜底 比较 区别 降级 超时 更差 模式 对比 退回 改善 热启动 提升 可行解 提示",
+      "also": [
+        "pack/hint",
+        "pack/optimal",
+        "pack/results"
+      ]
+    },
+    {
+      "id": "pack/hint",
+      "ref": "docs/experiments_and_findings.md#L145-L149",
+      "en": "A hint gives CP-SAT a complete candidate, including positions and orientations. The solver is free to depart from it. A hint can guide the search toward a better solution early, or send it down a less useful path under a short time limit.",
+      "zh": "热启动把已验证布局中的选择、朝向和坐标等写成提示。CP-SAT 仍可改动它们。提示可能让求解器更快找到好解，也可能在时间很短时把搜索引向较差的分支。",
+      "ask": "warm start hints seed guide mandatory binding hard constraint addhint incumbent search trajectory always improve 热启动 提示 强制 固定 暖启动 搜索方向 硬约束 一定更好吗",
+      "also": [
+        "pack/hybrid",
+        "pack/results"
+      ]
+    },
+    {
+      "id": "pack/optimal",
+      "ref": "docs/experiments_and_findings.md#L35-L41",
+      "en": "A feasible packing is a layout that satisfies the constraints. For a fixed CP-SAT model and objective, OPTIMAL certifies an optimum. FEASIBLE alone leaves room for a better solution.",
+      "zh": "可行说明摆法满足约束。给定 CP-SAT 的模型和目标后，OPTIMAL 才表示最优性已得到证明。只返回 FEASIBLE 时，仍可能存在更好的摆法。",
+      "ask": "prove guarantee optimum optimality exact solution best possible optimal globally feasible status 最优 全局最优 能保证 可行性 求解状态 证明 最优性",
+      "also": [
+        "pack/hybrid",
+        "pack/check"
+      ]
+    },
+    {
+      "id": "pack/bench",
+      "ref": "README.md#L125-L143",
+      "en": "The benchmark collection has 28 internal instances, 60 fixed-seed generated instances and 700 Bischoff–Ratcliff instances from OR-Library. The 46-instance Hybrid study used a subset of those 788 cases.",
+      "zh": "基准库有 28 个内部实例、60 个固定种子生成实例和 700 个来自 OR-Library 的 Bischoff–Ratcliff 实例，共 788 个。Hybrid 的 46 例对照研究只用了其中一部分。",
+      "ask": "benchmarks data distribution suite instances reproducible OR library external datasets number how many cases BR 基准 数据集 案例 规模 数量 样本 测试集 复现 多少 实例",
+      "also": [
+        "pack/results",
+        "pack/hybrid"
+      ]
+    },
+    {
+      "id": "pack/results",
+      "ref": "README.md#L135-L144",
+      "en": "The project reports that in its 46-case comparison all final Hybrid layouts passed validation. None packed less than the saved greedy layout, and the median volume gain was positive. This does not imply a gain on every case.",
+      "zh": "按项目公布的 46 例对照结果，Hybrid 最终方案全部通过校验，装载体积均不低于贪心保底方案，体积增益中位数为正。不能据此推断每一例都有提升。",
+      "ask": "how much gain performance improvement results research findings evaluation evidence experiment hybrid benchmarks results does it work 46 提升 效果 结果 实验 增益 性能 表现 提高 研究结论 实测 好多少",
+      "also": [
+        "pack/bench",
+        "pack/hint"
+      ]
+    },
+    {
+      "id": "pack/ml",
+      "ref": "docs/ml_framework.md#L1-L11",
+      "en": "The validated packing solver uses greedy search and CP-SAT. The repository has tools to prepare features and datasets for learning experiments. No trained neural or reinforcement-learning policy chooses placements in that solver.",
+      "zh": "实际验证过的装箱流程使用贪心搜索和 CP-SAT。仓库有为学习实验提取特征、准备数据的工具。目前没有让训练好的神经网络或强化学习策略决定摆放位置。",
+      "ask": "reinforcement learning RL ML AI neural network trained machine learning solver policy training predict placements deep learning notebook tensor 强化学习 机器学习 人工智能 神经网络 训练 模型 策略 摆放 学习框架",
+      "also": [
+        "pack/fast",
+        "pack/hybrid"
+      ]
+    },
+    {
+      "id": "pack/app",
+      "ref": "README.md#L7-L22",
+      "en": "The packing app has a Windows 10/11 x64 installer and a portable ZIP. The packaged app runs without setting up Python or a compiler. Open Releases to review the files.",
+      "zh": "装箱程序提供 Windows 10/11 x64 安装包和便携 ZIP，使用打包版无需自行配置 Python 或编译器。可以从发布页查看文件。",
+      "ask": "install download windows app desktop software exe portable ZIP installation setup GUI run windows program 下载 安装 使用 程序 软件 桌面 便携 体验 运行",
+      "also": [
+        "pack",
+        "pack/hybrid"
+      ]
+    },
+    {
+      "id": "knots",
+      "ref": "README.md#L57-L68",
+      "en": "The calculator turns a braid description into knot or link invariants. A Python/SymPy engine sits behind the PySide6 desktop app. You can use built-in invariants or inspect how a custom R-matrix acts on the strands.",
+      "zh": "计算器从辫子表示出发，求结或链环的不变量。Python/SymPy 负责计算，PySide6 提供桌面界面。可以选择内置不变量，也可以检查自定义 R 矩阵如何作用于各股辫子。",
+      "ask": "computational knot theory calculator of knots and links quantum groups Python Sympy invariants mathematical software topology braid representation engine program 纽结 扭结 拓扑 结理论项目 计算器 量子群 不变量 符号计算 辫子表示",
+      "also": [
+        "knots/braid",
+        "knots/check",
+        "knots/r"
+      ]
+    },
+    {
+      "id": "knots/braid",
+      "ref": "README.md#L101-L112",
+      "en": "Enter the strand count and a word in signed Artin generators. Pick an invariant and an exact or symbolic value for q. The app can show the normalization and export text or JSON. In a custom braid, a negative generator uses the inverse local operator.",
+      "zh": "先给股数，再用带正负号的 Artin 生成元写成辫子词。选不变量，并给 q 一个精确数或符号。软件会显示归一化约定，也能导出文本或 JSON。在自定义辫子里，负生成元对应局部算子的逆。",
+      "ask": "enter braid word input example strand crossing strands artin generators sign negative export workflow how use calculator link q 结 输入 生成元 正负号 辫子词 股数 交叉 导出 负生成元 如何操作 辫群",
+      "also": [
+        "knots/r",
+        "knots/jones"
+      ]
+    },
+    {
+      "id": "knots/r",
+      "ref": "README.md#L145-L158",
+      "en": "The calculator distinguishes raw R from the braid operator Ř = PR, where P swaps the two tensor factors. It can test the braid relation and the raw Yang–Baxter equation separately. An undecidable check stays labelled as such.",
+      "zh": "程序区分原始 R 矩阵和辫子算子 Ř = PR，P 交换两个张量因子。辫子关系与原始 R 的 Yang–Baxter 方程可以分别检验。无法判定的结果会保留未判定标记。",
+      "ask": "R matrix check R R-matrix custom raw yang baxter operator tensor braid relation quantum PR conventions permutation difference 量子群 杨巴克斯特 R矩阵 checkR 辫子算子 张量 交换 约定 区别 检验",
+      "also": [
+        "knots/check",
+        "knots/braid"
+      ]
+    },
+    {
+      "id": "knots/check",
+      "ref": "README.md#L171-L191",
+      "en": "The project separates regression tests from an independent check against Knot Atlas. Its five reference knots include the trefoil and figure-eight. For the Jones branch the comparison reverses braid generator signs and uses q_atlas = q_project².",
+      "zh": "项目把历史回归与独立核验分开。外部对照使用 Knot Atlas 的 5 个样例，包括三叶结和八字结。对照 Jones 分支时要反转辫子生成元的符号，并采用 q_atlas = q_project² 的变量约定。",
+      "ask": "independent validation compare external verification knot atlas oracle tested validation examples correctness check normalization variable conventions trefoil regression results 结果 可靠 验证 对照 外部 核验 正确性 比对 校验 变量 符号 归一化 三叶结 样例",
+      "also": [
+        "knots/jones",
+        "knots/r"
+      ]
+    },
+    {
+      "id": "knots/jones",
+      "ref": "README.md#L114-L120",
+      "en": "The sl₂ fundamental branch is Jones-compatible. It and the sl₃ fundamental branch have formal status in this project. The spin-1 branch remains a candidate because its external normalization is unresolved.",
+      "zh": "sl₂ 基本表示分支与 Jones 约定兼容。它和 sl₃ 基本表示分支在项目中标为正式。自旋 1 分支的外部归一化还未解决，仍标为候选。",
+      "ask": "jones polynomial sl2 sl3 A2 spin 1 branches built in invariant candidate formal status mathematical limits unresolved Jones多项式 分支 哪些 支持 候选 自旋 正式 局限 归一化",
+      "also": [
+        "knots/check",
+        "knots/fast"
+      ]
+    },
+    {
+      "id": "knots/fast",
+      "ref": "README.md#L101-L109",
+      "en": "The fast scalar mode computes exact EYB values without building a full global matrix. The reference path keeps the explicit matrix for diagnostics. Compatible sl₂ fundamental calculations also have a Temperley–Lieb path.",
+      "zh": "快速标量模式直接算出精确的 EYB 值，省去构造完整全局矩阵的步骤。参考路径保留显式矩阵用于诊断。适用的 sl₂ 基本表示计算也能走 Temperley–Lieb 路径。",
+      "ask": "fast scalar performance matrix free reference why large matrices avoid diagnostics temperley lieb evaluation speed memory EYB 速度 内存 优化 指数 膨胀 矩阵 快速 标量 性能 路径",
+      "also": [
+        "knots/r",
+        "knots/check"
+      ]
+    },
+    {
+      "id": "knots/app",
+      "ref": "README.md#L7-L21",
+      "en": "The calculator is packaged as a Windows 10/11 x64 installer and a portable ZIP. Releases include checksums. The desktop package runs without a separate Python installation.",
+      "zh": "计算器提供 Windows 10/11 x64 安装包、便携 ZIP 和校验值。使用桌面打包版无需单独安装 Python。",
+      "ask": "download windows desktop app release installer zip setup python software install program 下载 桌面版 安装 便携 软件 运行 体验 发布",
+      "also": [
+        "knots/braid",
+        "knots/check"
+      ]
+    },
+    {
+      "id": "svd",
+      "ref": "README.md#L1-L2",
+      "en": "SVD-DNN explores binary image classification using singular value decomposition and a conventional neural network. The public project summary does not report accuracy or a dataset. The SVD lesson explains the linear algebra behind the idea.",
+      "zh": "SVD-DNN 研究把奇异值分解与传统神经网络用于图像二分类的可行性。公开项目简介没有给出准确率或数据集。可以从课程的 SVD 一节了解相关数学。",
+      "ask": "svd-dnn image classification binary classifier neural network traditional learning deep learning image recognition accuracy dataset ml computer vision 图像分类 视觉 二分类 传统神经网络 识别 图片 准确率 机器学习项目",
+      "also": [
+        "learn/svd",
+        "projects"
+      ]
+    }
+  ],
+  "neighbors": {
+    "安裝": ["安装", 0.85],
+    "比較": ["对比", 0.68],
+    "辨識": ["识别", 0.8],
+    "不一样": ["区别", 0.63],
+    "差别": ["区别", 0.8],
+    "衝突": ["碰撞", 0.76],
+    "發佈": ["发布", 0.66],
+    "核实": ["验证", 0.67],
+    "检测": ["检验", 0.63],
+    "檢查": ["检查", 0.85],
+    "檢驗": ["检验", 0.79],
+    "交換": ["交换", 0.78],
+    "結果": ["结果", 0.75],
+    "可靠性": ["可靠", 0.73],
+    "兩種": ["两种", 0.78],
+    "目標": ["目标", 0.82],
+    "軟件": ["软件", 0.72],
+    "軟體": ["软件", 0.77],
+    "實驗": ["experiment", 0.75],
+    "識別": ["识别", 0.81],
+    "试验": ["实验", 0.67],
+    "數量": ["数量", 0.8],
+    "圖片": ["图片", 0.62],
+    "下載": ["download", 0.8],
+    "訓練": ["训练", 0.86],
+    "驗證": ["验证", 0.71],
+    "優化": ["优化", 0.69],
+    "運行": ["运行", 0.69],
+    "運作": ["运行", 0.63],
+    "增强": ["提升", 0.69],
+    "照片": ["图片", 0.7],
+    "证据": ["evidence", 0.71],
+    "证实": ["验证", 0.67],
+    "證據": ["evidence", 0.74],
+    "證明": ["证明", 0.82],
+    "applications": ["app", 0.65],
+    "apps": ["app", 0.91],
+    "benchmark": ["benchmarks", 0.86],
+    "benchmarking": ["benchmarks", 0.8],
+    "borders": ["boundaries", 0.7],
+    "boundary": ["boundaries", 0.79],
+    "bounds": ["boundaries", 0.7],
+    "braided": ["braid", 0.88],
+    "braids": ["braid", 0.93],
+    "calculators": ["calculator", 0.87],
+    "capacities": ["capacity", 0.73],
+    "checking": ["check", 0.69],
+    "collision": ["碰撞", 0.76],
+    "compared": ["compare", 0.63],
+    "comparison": ["对比", 0.76],
+    "computation": ["computational", 0.83],
+    "computed": ["computational", 0.71],
+    "constrained": ["constraints", 0.79],
+    "convention": ["conventions", 0.85],
+    "crossings": ["crossing", 0.89],
+    "detected": ["detect", 0.78],
+    "detection": ["detect", 0.62],
+    "diagnostic": ["diagnostics", 0.86],
+    "downloaded": ["download", 0.82],
+    "downloads": ["download", 0.8],
+    "gains": ["gain", 0.82],
+    "generator": ["generators", 0.89],
+    "guaranteed": ["guarantee", 0.8],
+    "guarantees": ["guarantee", 0.78],
+    "hint": ["hints", 0.75],
+    "images": ["image", 0.89],
+    "improved": ["improve", 0.74],
+    "improvements": ["improvement", 0.84],
+    "improves": ["improve", 0.74],
+    "inputs": ["input", 0.78],
+    "installers": ["installer", 0.84],
+    "installing": ["install", 0.86],
+    "installs": ["install", 0.79],
+    "instance": ["instances", 0.75],
+    "layouts": ["layout", 0.88],
+    "numbers": ["number", 0.84],
+    "objectives": ["objective", 0.84],
+    "operators": ["operator", 0.8],
+    "optimisation": ["optimization", 0.83],
+    "optimise": ["optimize", 0.82],
+    "optimised": ["optimize", 0.75],
+    "optimized": ["optimize", 0.78],
+    "optimizer": ["optimize", 0.79],
+    "optimizing": ["optimize", 0.83],
+    "orientations": ["orientation", 0.78],
+    "packed": ["packing", 0.76],
+    "photos": ["图片", 0.68],
+    "picture": ["image", 0.8],
+    "predictions": ["predict", 0.81],
+    "programs": ["program", 0.89],
+    "proof": ["prove", 0.66],
+    "proved": ["prove", 0.68],
+    "rotated": ["rotate", 0.78],
+    "rotating": ["rotation", 0.8],
+    "signs": ["sign", 0.76],
+    "testing": ["tested", 0.77],
+    "validate": ["validation", 0.83],
+    "validated": ["validation", 0.79],
+    "variables": ["variable", 0.85],
+    "verified": ["verify", 0.75],
+    "weights": ["weight", 0.83]
+  }
+}

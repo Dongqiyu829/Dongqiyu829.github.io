@@ -3,64 +3,104 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="董骐与，Dong Qiyu — HKUST MATH">
-  <title>董骐与，Dong Qiyu</title>
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="description" content="Dong Qiyu (董骐与), HKUST Mathematics. Explore 3D packing, computational knot theory and interactive lessons in algorithms and linear algebra.">
+  <title>Dong Qiyu · 董骐与 — HKUST Mathematics</title>
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="assets/guide.css?v=20261215c">
+  <link rel="icon" href="assets/cube.svg" type="image/svg+xml">
+  <script defer src="assets/guide.js?v=20261215c" data-course-version="20261215b"></script>
 </head>
 <body>
   <nav class="nav">
-    <a class="brand" href="#top">董骐与，Dong Qiyu</a>
+    <a class="brand" href="#top">Dong Qiyu</a>
     <div class="navlinks">
       <a href="#projects">Projects</a>
       <a href="#coursework">Coursework</a>
       <a href="#learning">Learning</a>
       <a href="#contact">Contact</a>
       <a href="assets/Qiyu_Dong_CV_AIMed.pdf">CV</a>
+      <a class="nav-ask" href="learn/ask/index.html">Ask <span aria-hidden="true">↗</span></a>
     </div>
   </nav>
 
   <main id="top" class="page">
-    <section class="hero">
-      <h1>董骐与，Dong Qiyu</h1>
-      <p class="intro">HKUST MATH</p>
-      <div class="actions">
-        <a class="button primary" href="assets/Qiyu_Dong_CV_AIMed.pdf">View CV</a>
-        <a class="button" href="https://github.com/Dongqiyu829">GitHub</a>
-        <a class="button" href="mailto:dqiyu@connect.ust.hk">Email</a>
+    <section class="hero" aria-labelledby="name">
+      <div class="profile">
+        <p class="kicker">HKUST <span aria-hidden="true">/</span> Mathematics</p>
+        <h1 id="name"><span lang="zh-Hans">董骐与</span> Dong Qiyu</h1>
+        <p class="intro">I work on packing algorithms and computational knot theory. I also write interactive math and algorithms lessons in Chinese.</p>
+        <div class="actions">
+          <a class="button primary" href="assets/Qiyu_Dong_CV_AIMed.pdf">View CV</a>
+          <a class="button" href="https://github.com/Dongqiyu829">GitHub</a>
+          <a class="button" href="mailto:dqiyu@connect.ust.hk">Email</a>
+        </div>
       </div>
+      <section id="ask" aria-labelledby="ask-label">
+        <div class="guide-title">
+          <img src="assets/cube.svg" width="36" height="36" alt="">
+          <h2 id="ask-label">Site guide</h2>
+          <button type="button" id="switch-lang" hidden lang="zh-Hans">中文</button>
+          <button type="button" id="new-chat" hidden>Reset</button>
+        </div>
+        <div id="welcome">
+          <p class="guide-intro">Explore the projects and lessons</p>
+          <div class="starters">
+            <a href="#projects">Explore the projects <span aria-hidden="true">↘</span></a>
+            <a href="#learning">Browse the lessons <span aria-hidden="true">↘</span></a>
+            <a href="learn/ask/index.html">Course Q&amp;A · 课程问答 <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+        <details id="guide-history" hidden>
+          <summary>Previous messages</summary>
+          <div></div>
+        </details>
+        <div id="conversation" tabindex="-1" role="log" aria-label="Conversation" aria-live="polite" aria-relevant="additions" hidden></div>
+        <form id="guide-form" autocomplete="off" hidden>
+          <label class="guide-sr" for="guide-input">Ask about this site</label>
+          <input type="text" id="guide-input" maxlength="300" placeholder="Ask about a project or a lesson…" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" required>
+          <button type="submit" aria-label="Send"><svg viewBox="0 0 24 24" aria-hidden="true" width="22" height="22"><path d="M12 20V4m-7 7 7-7 7 7" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></button>
+        </form>
+        <div class="guide-foot" hidden>
+          <button type="button" id="guide-about" aria-expanded="false" aria-controls="guide-info"><span id="guide-status"></span> <svg width="15" height="15" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="10" cy="10" r="8"></circle><path d="M10 9v5m0-9v2"></path></svg></button>
+          <a href="learn/ask/index.html">Course Q&amp;A ↗</a>
+        </div>
+        <div id="guide-info" hidden></div>
+      </section>
     </section>
 
     <section id="projects" class="section">
       <div class="section-head"><span>01</span><h2>My Projects</h2></div>
 
-      <article class="project featured">
+      <article class="project featured" data-guide="pack">
         <div>
           <p class="meta">COMBINATORIAL OPTIMIZATION · C++ · PYTHON · CP-SAT</p>
           <h3>3D Container Loading Optimization</h3>
-          <p>A solver-oriented project exploring heuristic search and constraint programming for structured three-dimensional packing, with a reinforcement-learning extension in progress.</p>
+          <p>How much cargo can fit without overlap? The desktop app compares a fast greedy packing with a second pass using constraint programming.</p>
           <ul>
-            <li>C++ heuristic and recursive search with six box orientations and geometric feasibility checks.</li>
-            <li>OR-Tools CP-SAT formulation for selection, rotation, coordinates, and non-overlap constraints.</li>
-            <li>An unfinished reinforcement-learning notebook explores sequential placement; future work includes reproducible benchmarks, candidate ranking, and warm starts.</li>
+            <li>The C++ heuristic search tries up to six orientations per box and skips rotations that the input rules forbid.</li>
+            <li>Optimize gives OR-Tools CP-SAT a validated starting layout and keeps the better valid packing by volume.</li>
+            <li>An independent checker verifies container bounds, orientations and pairwise non-overlap.</li>
           </ul>
         </div>
         <a class="textlink" href="https://github.com/Dongqiyu829/3d-container-loading-optimization">Repository →</a>
       </article>
 
-      <article class="project">
+      <article class="project" data-guide="knots">
         <div>
           <p class="meta">QUANTUM GROUPS · KNOT THEORY · PYTHON · SYMPY</p>
           <h3>Computational Knot Invariants &amp; Quantum Groups</h3>
-          <p>Computational experiments with R-matrices, braid representations, and quantum-group representation data, aimed at a modular workflow for knot/link invariants.</p>
+          <p>Enter a braid word and compute knot or link invariants in a Python/SymPy desktop calculator. The project makes the R-matrix conventions explicit and checks selected examples against Knot Atlas.</p>
         </div>
         <a class="textlink" href="https://github.com/Dongqiyu829/Calculator-of-Knots-and-Links">Repository →</a>
       </article>
 
-      <article class="project compact">
+      <article class="project compact" data-guide="svd">
         <div>
           <p class="meta">OTHER PUBLIC WORK</p>
           <h3>SVD-DNN</h3>
-          <p>Additional machine-learning work is available on my GitHub profile.</p>
+          <p>A feasibility study of binary image classification using singular value decomposition and traditional neural networks.</p>
         </div>
         <a class="textlink" href="https://github.com/Dongqiyu829/SVD-DNN">Repository →</a>
       </article>

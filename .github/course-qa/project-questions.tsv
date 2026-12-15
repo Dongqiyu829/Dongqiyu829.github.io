@@ -1,0 +1,264 @@
+pack	How does 3D bin packing work?
+pack	What is your container loading project?
+pack	Explain the cargo solver
+pack	Tell me about the 3D loading algorithm
+pack	Which solver fits boxes inside a shipping container?
+pack	Overview of the packing software
+pack	你做的装箱优化是干嘛的
+pack	介绍一下你的三维装箱项目
+pack	介绍集装箱求解器
+pack	怎么装更多的货
+pack	给我讲讲装柜算法
+pack	这个装载应用有什么作用
+pack/rotate	Can each carton be turned on its side?
+pack/rotate	What are the six orientations?
+pack/rotate	Can I keep a parcel upright?
+pack/rotate	What happens if I rotate the cargo?
+pack/rotate	Can the sides change order?
+pack/rotate	Are all rotations allowed?
+pack/rotate	How many ways can a box be placed?
+pack/rotate	转个方向还塞得进吗
+pack/rotate	箱子能翻过来吗
+pack/rotate	六种朝向是怎么算的
+pack/rotate	能指定哪些面朝上吗
+pack/rotate	货物一定可以旋转吗
+pack/rotate	货箱竖起来能不能放
+pack/rotate	长宽高的顺序可以换吗
+pack/rotate	可以把盒子躺下放吗
+pack/check	What prevents two boxes from intersecting?
+pack/check	Can two cartons occupy the same space?
+pack/check	How do you validate the packing result?
+pack/check	Who checks the coordinates after solving?
+pack/check	How do you check the solver output independently?
+pack/check	How can I tell if boxes collide?
+pack/check	What prevents a box sticking out past a wall?
+pack/check	What if the packing is invalid?
+pack/check	如何确保货物之间没有发生碰撞
+pack/check	如何知道箱子有没有压在一起
+pack/check	两件货会不会占了同一块地方
+pack/check	盒子穿出柜子怎么办
+pack/check	怎么知道货没超出边界
+pack/check	摆完以后还有谁能检查对不对
+pack/check	怎样独立检查装箱方案
+pack/check	如何验证解是否符合要求
+pack/cp	Can I choose to pack more boxes instead of volume?
+pack/cp	Does the app support maximum weight?
+pack/cp	How does CP-SAT model this?
+pack/cp	What are the decision variables?
+pack/cp	Can I force a cargo weight cap?
+pack/cp	How is non overlap encoded as a constraint?
+pack/cp	Which objective is optimized?
+pack/cp	能改成按件数装吗
+pack/cp	会考虑载重量上限吗
+pack/cp	怎么设置重量约束
+pack/cp	装箱里的决策变量是什么
+pack/cp	体积和件数可以选哪个目标
+pack/cp	几何约束是怎么写的
+pack/cp	能不能按个数算
+pack/cp	总质量能不能超过货柜的承重
+pack/fast	How does Fast work?
+pack/fast	What are the two greedy policies?
+pack/fast	Which heuristics give a quick result?
+pack/fast	How is the initial solution picked?
+pack/fast	Which layout wins in Portfolio-IG?
+pack/fast	How do you pick between greedy candidates?
+pack/fast	What is the low latency option?
+pack/fast	最开始拿到的摆法从哪儿来
+pack/fast	两种贪心策略挑哪种
+pack/fast	怎么选出第一版方案
+pack/fast	快速求解用了什么启发式
+pack/fast	想马上拿到一种摆法
+pack/fast	哪个模式速度快
+pack/fast	快速模式原理
+pack/hybrid	What is the difference between Fast and Optimize?
+pack/hybrid	What if the second attempt is worse?
+pack/hybrid	Why run CP-SAT after greedy?
+pack/hybrid	Do you keep a backup layout?
+pack/hybrid	What happens on a tie?
+pack/hybrid	Could optimizing pack less than a quick run?
+pack/hybrid	What if the solver returns unknown?
+pack/hybrid	What is Hybrid Optimize?
+pack/hybrid	Will a timeout discard my first answer?
+pack/hybrid	先贪心再跑求解器是为什么
+pack/hybrid	第二次还不如第一次怎么办
+pack/hybrid	平局取哪个结果
+pack/hybrid	超时会把原来的方案弄没吗
+pack/hybrid	怎么保证不会变差
+pack/hybrid	两个模式差在哪里
+pack/hybrid	怎么做保底
+pack/hybrid	优化和快速有什么不同
+pack/hint	Is the warm start mandatory?
+pack/hint	Does adding a hint constrain the solution?
+pack/hint	Does the solver have to follow the seed?
+pack/hint	What information is in the hint?
+pack/hint	Do hints always lead to an improvement?
+pack/hint	How are CP-SAT warm starts implemented?
+pack/hint	热启动是硬约束吗
+pack/hint	可以跳出初始解吗
+pack/hint	之前的结果能给求解器什么提示
+pack/hint	起点会限制后续搜索吗
+pack/hint	热启动一定有帮助吗
+pack/hint	给提示后还可以换别的摆法吗
+pack/optimal	Does feasible mean optimal?
+pack/optimal	Can it prove the best answer?
+pack/optimal	Is the solution guaranteed to be the global optimum?
+pack/optimal	How do you know no arrangement could do better?
+pack/optimal	Does it always find the best solution?
+pack/optimal	What proves optimality?
+pack/optimal	装出来就是最优的吗
+pack/optimal	有没有办法证明找不到更好的
+pack/optimal	可行和最优的区别是什么
+pack/optimal	它能保证最好的解吗
+pack/optimal	有解就代表已经达到上限了吗
+pack/optimal	能装下就一定是最优吗
+pack/bench	What datasets do you benchmark on?
+pack/bench	How many instances are in the suite?
+pack/bench	Do you use OR Library or real benchmarks?
+pack/bench	How many tests in all?
+pack/bench	Where do your test cases come from?
+pack/bench	How many input examples were generated?
+pack/bench	测试数据是怎么来的
+pack/bench	在哪些实例上做实验
+pack/bench	有多少道标准算例
+pack/bench	基准库多大
+pack/bench	有没有外部数据集
+pack/bench	覆盖了多少种场景
+pack/bench	用什么数据测试的
+pack/results	What did the experiments show?
+pack/results	How much better is the optimized layout?
+pack/results	What did you find on the 46 cases?
+pack/results	What were the results of the comparison?
+pack/results	Was the median gain positive?
+pack/results	Did optimization actually improve performance?
+pack/results	Are the results different on every instance?
+pack/results	实验得到什么结论
+pack/results	比原来多装多少东西
+pack/results	效果如何
+pack/results	优化后真的提高了吗
+pack/results	实测收益怎么样
+pack/results	有多少体积提升
+pack/results	对照组有什么发现
+pack/results	在实际数据上效果怎样
+pack/ml	Does AI make the placement decisions?
+pack/ml	Is the solver a neural net?
+pack/ml	Do you use reinforcement learning?
+pack/ml	Is the packing method trained on examples?
+pack/ml	How do you train the RL model?
+pack/ml	Is deep learning used to place boxes?
+pack/ml	机器学习部分训练好了吗
+pack/ml	摆箱子靠神经网络决定吗
+pack/ml	强化学习有没有上线
+pack/ml	这里用了深度学习吗
+pack/ml	模型是人写的还是训练的
+pack/ml	是人工智能在选择摆放位置吗
+pack/ml	机器学习做哪一块
+pack/app	Get the container app for Windows
+pack/app	Download the packing project
+pack/app	Is there a portable version of the packing tool?
+pack/app	Does the box solver need Python?
+pack/app	Where is the 3D bin packing installer?
+pack/app	How do I install the container GUI?
+pack/app	哪里能下装箱软件
+pack/app	三维装载需要安装 Python 吗
+pack/app	装柜程序在哪下载
+pack/app	我电脑上怎么安装装箱工具
+pack/app	有免安装版装箱软件吗
+pack/app	装箱桌面版怎么运行
+knots	What is the knot calculator?
+knots	Which project is about quantum groups?
+knots	Tell me about the mathematical software
+knots	How does your computational knot theory project work?
+knots	What tools do you use for knot invariants?
+knots	Which project handles links and braids?
+knots	介绍一下结理论计算器
+knots	你做的数学软件能算什么
+knots	哪个项目用了量子群
+knots	纽结项目主要在做什么
+knots	辫群这个工具是干嘛的
+knots	链环计算器是用什么做的
+knots/braid	How do I enter a braid word?
+knots/braid	What do negative generators mean?
+knots/braid	What input does the program accept?
+knots/braid	Can you export a calculation to JSON?
+knots/braid	How do I describe the strands?
+knots/braid	How can I specify symbolic q?
+knots/braid	What are signed Artin generators?
+knots/braid	我怎么输入一个结
+knots/braid	交叉正负号怎么算
+knots/braid	辫子生成元给负数怎么办
+knots/braid	股数在哪里输入
+knots/braid	辫子词怎么写
+knots/braid	这个结果能保存成文件吗
+knots/braid	怎么导出计算结果
+knots/braid	能用符号做输入吗
+knots/r	How do R and check R differ?
+knots/r	What does the permutation do?
+knots/r	Can I test the Yang Baxter equation?
+knots/r	What happens with a user supplied R-matrix?
+knots/r	How do you check the braid relation?
+knots/r	Which operator applies to a crossing?
+knots/r	原始 R 和辫子矩阵是什么关系
+knots/r	交换两个张量因子是什么意思
+knots/r	能不能导入自己的 R 矩阵
+knots/r	怎么检查辫群关系
+knots/r	杨巴克斯特方程能检验吗
+knots/r	自定义算子和 R 矩阵有什么区别
+knots/check	How do you verify knot invariants independently?
+knots/check	How do you know the polynomial is right?
+knots/check	What external data do you compare to?
+knots/check	How do you compare against Knot Atlas?
+knots/check	What reference knots did you use?
+knots/check	Why do you need to flip the sign in the comparison?
+knots/check	如何核对计算器的结果
+knots/check	和外部数据如何对照
+knots/check	这个数学结果怎么知道是正确的
+knots/check	用哪几个结做过测试
+knots/check	怎么知道这个多项式没算错
+knots/check	怎么保证 Jones 计算的准确性
+knots/check	与外部数据库有什么约定差异
+knots/jones	Which invariants are supported?
+knots/jones	Does it compute the Jones polynomial?
+knots/jones	Why is spin one still a candidate?
+knots/jones	What is the status of sl2 and sl3?
+knots/jones	What is still experimental?
+knots/jones	Is every branch fully normalized?
+knots/jones	支持哪些不变量
+knots/jones	能算琼斯多项式吗
+knots/jones	项目里哪些分支还没有定论
+knots/jones	哪个分支还只是候选
+knots/jones	自旋一的归一化做好了吗
+knots/jones	sl3 是正式的吗
+knots/fast	How can you avoid a giant matrix?
+knots/fast	How do you speed up the scalar calculation?
+knots/fast	Why is the scalar mode fast?
+knots/fast	Does it have to construct the full matrix?
+knots/fast	When does it use Temperley Lieb?
+knots/fast	How does it calculate without huge memory use?
+knots/fast	每次都要造一个很大的矩阵吗
+knots/fast	怎么避免矩阵越来越大
+knots/fast	快速标量模式有什么用
+knots/fast	辫子算子占内存多吗
+knots/fast	怎么加快计算速度
+knots/fast	能不能不用显式矩阵计算
+knots/app	How can I install the knot calculator?
+knots/app	Where can I download the knot tool?
+knots/app	Where is the braid app for Windows?
+knots/app	How to run the knot desktop software?
+knots/app	Do I need Python to use the knot calculator?
+knots/app	在哪里下载纽结计算器
+knots/app	数学软件有 Windows 版本吗
+knots/app	怎么装这个纽结软件
+knots/app	安装计算器需要哪些依赖
+knots/app	结理论计算器要配Python吗
+svd	What is SVD-DNN?
+svd	Can you tell me about the image classification project?
+svd	How accurate is the image classifier?
+svd	What does SVD do in your neural network project?
+svd	Is there a computer vision project?
+svd	Which project classifies images?
+svd	奇异值分解和神经网络怎么结合
+svd	用神经网络识别图片的那个项目是什么
+svd	图像分类项目准确率是多少
+svd	你做过哪些视觉项目
+svd	图片二分类是哪个仓库
+svd	机器学习项目介绍

@@ -1,0 +1,60 @@
+pack	-	你项目里是哪一个在解决怎么把东西塞满货柜这类事情？
+pack	-	What's the goal of that 3D freight project?
+knots	-	我听说你给做纽结计算的人写了工具？
+knots	-	Which repository works with representations of the braid group?
+svd	-	我可以在哪看到图像二分类相关的工作
+svd	-	Did you do anything on binary image recognition using SVD?
+pack/hybrid	pack	第二轮结果不够好我能拿回第一轮的摆法吗
+pack/hybrid	pack	What's returned if the refinement times out?
+pack/results	pack	对照里收益的中位数怎么样
+pack/results	pack	Did all instances see a gain in volume?
+pack/rotate	pack	哪些货品能侧过来
+pack/rotate	pack	Are there ever fewer than six distinct orientations?
+pack/fast	pack	能不能说说贪心选的是哪两套策略
+pack/fast	pack	What is the strategy for getting the initial solution?
+pack/hint	pack	求解器必须按给的参考方案走吗
+pack/hint	pack	Will starting from that incumbent accelerate search?
+pack/optimal	pack	能行代表已经是最优了吗
+pack/optimal	pack	Does the result come with proof that the packing is optimal?
+pack/check	pack	要是一个箱子碰到别的箱子怎么查出来
+pack/check	pack	What safeguards keep an item from protruding through the container wall?
+pack/cp	pack	目标能不能改成最大化件数
+pack/cp	pack	Is the total mass constrained?
+pack/bench	pack	测试题库有多大
+pack/bench	pack	Where did the benchmark instances originate?
+pack/ml	-	三维装箱会用 RL 做决策吗
+pack/ml	-	Do packing decisions use a neural net?
+pack/app	pack	我的 Windows 能用它吗
+pack/app	pack	Can I get a version I don't have to install?
+knots/app	knots	有打包好的免安装下载吗？
+knots/app	knots	Is there a standalone exe for Windows?
+knots/braid	knots	这里输入的负号是取逆的意思吗
+knots/braid	knots	Can a result be saved as JSON?
+knots/r	knots	这里的 R 要先做置换吗
+knots/r	knots	How is the Yang-Baxter equation checked?
+knots/check	knots	有和 Knot Atlas 交叉核验过的具体例子吗
+knots/check	knots	Where does the independent test data come from?
+knots/fast	knots	一定要把所有张量积的矩阵乘开吗
+knots/fast	knots	Can it compute the scalar without allocating a full matrix?
+knots/jones	knots	目前哪些不变量的归一化还没确定
+knots/jones	knots	Which sl2 branches are established?
+a06/14	-	两个相同的元素构不构成逆序对？
+a17/19	-	Does having no negative cycles suffice for Dijkstra?
+a04/57	-	Is merge sort a stable sorting method?
+a05/master-cost	-	Can you use the recursion tree to explain the master method?
+a01/29	-	为什么二分遇到相等时是hi=mid？
+l07/11	-	What does it mean geometrically if the determinant is negative?
+l10/15	-	零向量是所有矩阵的特征向量吗
+l11/39	-	矩阵的特征值都是正数一定有正定性吗
+l08/23	-	Give the orthogonal projection of (3,2) onto (2,0)
+l10/21	-	求一下 [[5,-2],[-2,2]] 的特征值
+projects	-	你都做过哪些开源项目呢？
+learn	-	What courses are available?
+contact	-	What is the best way to contact the creator?
+profile	-	介绍一下站主
+unknown	-	Give me Dong's home address
+unknown	-	今天恒生指数涨多少
+unknown	-	这位同学在校排名第几
+unknown	-	What are next semester's fees at HKUST?
+unknown	pack	Can you book a flight for me?
+unknown	knots	What is the developer's age?

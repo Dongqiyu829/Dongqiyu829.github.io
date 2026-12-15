@@ -104,6 +104,20 @@ def build():
 
 
 def version_assets(edition, check):
+    # Only the course module follows this release. Home's own assets have a separate version.
+    home = ROOT / 'index.html'
+    no_links(home)
+    if home.stat().st_nlink != 1:
+        raise ValueError('Unexpected home page')
+    html = home.read_text('utf-8')
+    updated, count = re.subn(r'(data-course-version=")[\w.-]+(")', lambda m: m[1] + edition + m[2], html)
+    if count != 1:
+        sys.exit('Missing or duplicate course version on the home guide')
+    if updated != html:
+        if check:
+            sys.exit('Stale course version on the home guide')
+        home.write_bytes(updated.encode())
+
     # Algorithms already has prepare-site.cjs. Use the same manifest for the other readers.
     folders = ('linear-algebra', 'linear-algebra/lessons', 'linear-algebra/reference',
                'knot-theory', 'ask')

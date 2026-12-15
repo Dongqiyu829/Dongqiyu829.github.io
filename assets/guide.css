@@ -1,0 +1,642 @@
+/* The home page is readable with just styles.css. This file adds the interactive guide. */
+[hidden] {
+  display: none !important;
+}
+html {
+  scroll-padding-block-start: 5.4rem;
+}
+body {
+  --muted: #506466;
+  --accent: #066369;
+}
+.nav {
+  padding-block: 13px;
+}
+.brand {
+  font-size: 1.04rem;
+}
+.navlinks {
+  align-items: center;
+}
+.navlinks a {
+  padding: 7px 0;
+}
+.navlinks .nav-ask {
+  color: var(--accent);
+  font-weight: 750;
+}
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.13fr) minmax(365px, 1fr);
+  gap: clamp(32px, 5vw, 76px);
+  align-items: center;
+  max-width: none;
+  padding: clamp(64px, 8vw, 106px) 0;
+}
+.hero .kicker {
+  margin: 0 0 25px;
+  font-size: 0.79rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.kicker span {
+  padding-inline: 6px;
+  color: #538985;
+}
+.hero h1 {
+  font-size: clamp(3.3rem, 6.6vw, 5.4rem);
+  letter-spacing: -0.064em;
+  margin: 0;
+  line-height: 1.08;
+}
+.hero h1 span {
+  display: block;
+  letter-spacing: 0.05em;
+  font-weight: 750;
+  font-size: 0.73em;
+  margin-bottom: 7px;
+}
+.intro {
+  font-size: 1.05rem;
+  line-height: 1.6;
+  margin: 24px 0 0;
+  max-width: 44ch;
+}
+.actions {
+  margin-top: 26px;
+}
+.button {
+  padding: 10px 17px;
+}
+.cards {
+  grid-template-columns: 1fr 1fr;
+}
+.project p.meta {
+  color: var(--accent);
+}
+.project .textlink {
+  align-self: start;
+}
+.project-actions {
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  gap: 6px;
+}
+.ask-project {
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  min-height: 38px;
+  padding: 4px 0;
+  color: var(--accent);
+  border: 0;
+  background: none;
+}
+.ask-project:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#ask {
+  --sea: #086462;
+  --pale: #ebf5f1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  background: var(--paper);
+  border: 1px solid #cededa;
+  border-radius: 23px;
+  box-shadow: 0 14px 38px #0b454509;
+  padding: 21px 23px 16px;
+  scroll-margin-block: 8px;
+}
+#ask:focus-within {
+  border-color: #91bfb5;
+}
+#ask button,
+#ask input {
+  color: inherit;
+  font: inherit;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+#ask button {
+  cursor: pointer;
+}
+#ask button:disabled {
+  cursor: progress;
+  opacity: 0.6;
+}
+#ask :is(button, a, input):focus-visible,
+.nav a:focus-visible,
+.project :focus-visible {
+  outline: 3px solid #007577;
+  outline-offset: 3px;
+}
+.guide-title,
+.guide-foot,
+#guide-form,
+.starters > * {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.guide-title h2 {
+  font-size: 1.03rem;
+  font-weight: 760;
+  margin: 0 auto 0 0;
+  letter-spacing: -0.015em;
+}
+#ask .guide-title button {
+  padding: 6px 8px;
+  border: 1px solid #d9e6e2;
+  border-radius: 9px;
+  font-size: 0.81rem;
+  font-weight: 650;
+  line-height: 1.5;
+  color: var(--sea);
+  min-height: 36px;
+}
+#ask .guide-title button:hover,
+.nav-ask:hover {
+  background: var(--pale);
+}
+.guide-intro {
+  font-size: 1.4rem;
+  letter-spacing: -0.03em;
+  line-height: 1.35;
+  font-weight: 670;
+  margin: 22px 0 13px;
+}
+.starters {
+  display: grid;
+  gap: 7px;
+}
+#ask .starters > * {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.92rem;
+  font-weight: 520;
+  line-height: 1.42;
+  color: #193d42;
+  background: #f2f7f5;
+  border-radius: 11px;
+  padding: 11px 13px;
+  min-height: 46px;
+  text-align: left;
+}
+#ask .starters span {
+  color: var(--sea);
+  font-size: 1.13rem;
+  line-height: 1.1;
+}
+#ask .starters > *:hover,
+#ask .again button:hover {
+  background: #dfefea;
+}
+#guide-form {
+  margin-top: 16px;
+  border: 1px solid #afc9c4;
+  border-radius: 14px;
+  padding: 6px;
+  gap: 5px;
+}
+#guide-form:focus-within {
+  border-color: var(--sea);
+  box-shadow: 0 0 0 2px #ccebe2;
+}
+#ask #guide-input {
+  font-size: 1rem;
+  padding-inline: 7px;
+  min-width: 0;
+  flex: 1;
+  outline: none;
+}
+#guide-input::placeholder {
+  font-size: 0.905rem;
+  color: #536869;
+  opacity: 1;
+}
+#ask #guide-form button {
+  background: var(--sea);
+  border-radius: 10px;
+  color: #fff;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+#ask #guide-form button:hover {
+  background: #063b3e;
+}
+.guide-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.guide-foot {
+  font-size: 0.76rem;
+  justify-content: space-between;
+  line-height: 1.55;
+  margin-top: 11px;
+  color: var(--muted);
+}
+.guide-foot a {
+  font-weight: 650;
+  color: var(--sea);
+  flex-shrink: 0;
+}
+#conversation,
+#guide-history {
+  font-size: 0.96rem;
+  line-height: 1.57;
+  margin: 14px 0 0;
+  overflow-wrap: anywhere;
+}
+#guide-history {
+  padding: 0 2px 6px;
+  font-size: 0.87rem;
+  border-bottom: 1px solid var(--line);
+}
+#guide-history > summary {
+  padding: 4px 0;
+  color: var(--sea);
+  cursor: pointer;
+}
+#guide-history > div {
+  max-height: 40dvh;
+  overflow-y: auto;
+  padding-right: 8px;
+}
+#guide-history a {
+  color: var(--sea);
+  text-decoration: underline;
+}
+#guide-history .refs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+#guide-history .said {
+  font-weight: 650;
+}
+#guide-history article {
+  padding: 2px 0;
+}
+#guide-history article + article {
+  border-top: 1px solid var(--line);
+}
+#guide-history svg {
+  max-width: 100%;
+  height: auto;
+}
+.hero:has(#conversation:not([hidden])) {
+  align-items: start;
+  padding-top: clamp(34px, 5vw, 70px);
+}
+.hero:has(#conversation:not([hidden])) .profile {
+  position: sticky;
+  top: 100px;
+}
+#ask #guide-about {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  text-align: left;
+  line-height: 1.45;
+  min-height: 30px;
+}
+#guide-about svg {
+  flex: none;
+}
+#guide-about:hover,
+#guide-about[aria-expanded="true"],
+#guide-info a {
+  color: var(--sea);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#guide-info {
+  margin-top: 9px;
+  padding: 12px;
+  border-radius: 12px;
+  color: #344b4b;
+  background: #f4f8f7;
+  font-size: 0.84rem;
+  line-height: 1.6;
+}
+#guide-info p {
+  margin: 0 0 6px;
+}
+#ask .refs .copy-answer {
+  color: var(--sea);
+  font-size: 0.82rem;
+  min-height: 34px;
+  text-decoration: underline;
+  text-decoration-color: #81b3ac;
+  text-underline-offset: 3px;
+}
+#ask .refs textarea {
+  width: 100%;
+  font: inherit;
+  font-size: 1rem;
+  background: white;
+  color: inherit;
+  border: 1px solid #afc9c4;
+  border-radius: 8px;
+  padding: 7px;
+}
+#guide-input {
+  scroll-margin-block: 180px 100px;
+}
+#conversation:focus-visible {
+  outline: 2px solid var(--sea);
+  outline-offset: 2px;
+}
+#conversation article + article {
+  margin-top: 22px;
+}
+#conversation p {
+  margin: 9px 0;
+}
+#conversation .said {
+  background: var(--pale);
+  border-radius: 13px 13px 2px 13px;
+  margin: 0 0 13px auto;
+  padding: 8px 13px;
+  max-width: 94%;
+  width: fit-content;
+  color: #15413b;
+  font-weight: 540;
+}
+#conversation h3 {
+  font-size: 1.05rem;
+  line-height: 1.38;
+  margin: 14px 0 8px;
+  letter-spacing: -0.01em;
+}
+#conversation ol {
+  padding-left: 1.35em;
+  margin: 8px 0;
+}
+#conversation .refs,
+#conversation .again {
+  display: flex;
+  gap: 6px 14px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 11px;
+}
+#conversation .refs a,
+.guide-foot a:hover {
+  color: var(--sea);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: #81b3ac;
+}
+#conversation .refs a {
+  font-weight: 650;
+  font-size: 0.82rem;
+  padding-block: 4px;
+}
+#conversation .again {
+  gap: 7px;
+  margin-top: 12px;
+}
+#ask .again button {
+  font-size: 0.86rem;
+  border: 1px solid #b8d6d0;
+  border-radius: 12px;
+  padding: 7px 12px;
+  line-height: 1.35;
+  color: var(--sea);
+  text-align: left;
+  min-height: 39px;
+}
+#conversation .ai-action {
+  border-top: 1px solid var(--line);
+  margin-top: 14px;
+  padding-top: 6px;
+}
+#conversation .ai-action button {
+  font-size: 0.82rem;
+  min-height: 36px;
+  color: var(--sea);
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.ai-action p:empty {
+  display: none;
+}
+#conversation details {
+  font-size: 0.89rem;
+  margin: 7px 0;
+  color: #344b4b;
+}
+#conversation summary {
+  cursor: pointer;
+  color: var(--sea);
+  padding: 4px 0;
+  font-weight: 600;
+}
+#conversation .guide-hint {
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+#conversation .geometry {
+  display: block;
+  margin: 12px 0 4px;
+  width: min(100%, 340px);
+  background: #f5f8f7;
+  border-radius: 12px;
+}
+@media (max-width: 900px) {
+  .hero {
+    gap: 25px;
+    grid-template-columns: minmax(0, 1fr) minmax(355px, 1fr);
+  }
+  .hero h1 {
+    font-size: clamp(3.05rem, 6.4vw, 4rem);
+  }
+  .navlinks {
+    gap: 17px;
+  }
+  #ask {
+    padding: 18px 16px 14px;
+  }
+}
+@media (max-width: 760px) {
+  .nav {
+    padding-block: 8px;
+  }
+  .project-actions {
+    flex-direction: row;
+    gap: 24px;
+    align-items: center;
+  }
+  .project-actions .textlink {
+    align-self: center;
+  }
+  .navlinks {
+    gap: 15px;
+  }
+  .navlinks a:nth-child(4),
+  .navlinks a:nth-child(5) {
+    display: none;
+  }
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+    padding: 44px 0;
+  }
+  .hero .kicker {
+    margin-bottom: 14px;
+    font-size: 0.74rem;
+  }
+  .hero h1 {
+    font-size: clamp(2.84rem, 12.3vw, 4.45rem);
+  }
+  .hero h1 span {
+    font-size: 0.71em;
+    margin-bottom: 4px;
+  }
+  .intro {
+    font-size: 1rem;
+    margin-top: 16px;
+  }
+  .actions {
+    margin-top: 19px;
+    gap: 8px;
+  }
+  .actions a {
+    padding: 9px 14px;
+  }
+  #ask {
+    border-radius: 19px;
+  }
+  #ask .guide-intro {
+    font-size: 1.24rem;
+    margin-top: 16px;
+  }
+  .section {
+    padding: 44px 0;
+  }
+  .section-head {
+    margin-bottom: 12px;
+  }
+  .project {
+    gap: 4px;
+  }
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .split,
+  .project {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .facts div {
+    flex-wrap: wrap;
+    gap: 5px 12px;
+  }
+  .facts strong {
+    overflow-wrap: anywhere;
+  }
+  .guide-foot {
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .hero:has(#conversation:not([hidden])) {
+    padding-top: 44px;
+  }
+  .hero:has(#conversation:not([hidden])) .profile {
+    position: static;
+  }
+  #guide-history > summary {
+    padding-block: 10px;
+  }
+  #conversation summary {
+    padding-block: 9px;
+  }
+  #ask .again button,
+  #conversation .refs a,
+  #ask .refs .copy-answer {
+    min-height: 42px;
+    display: flex;
+    align-items: center;
+  }
+}
+@media (max-width: 450px) {
+  .page {
+    padding-inline: 17px;
+  }
+  .brand {
+    font-size: 0.95rem;
+  }
+  .guide-title {
+    gap: 7px;
+  }
+  #ask .guide-title button {
+    min-height: 40px;
+  }
+  #ask .starters > * {
+    padding: 10px 11px;
+    font-size: 0.9rem;
+  }
+}
+@media (max-width: 360px) {
+  .page {
+    padding-inline: 13px;
+  }
+  .hero {
+    padding-top: 32px;
+  }
+  .hero h1 {
+    font-size: 2.71rem;
+  }
+  .actions a {
+    font-size: 0.84rem;
+    padding: 10px 13px;
+  }
+  #ask {
+    padding: 13px;
+  }
+  #guide-input::placeholder {
+    font-size: 0.83rem;
+  }
+  .hero:has(#conversation:not([hidden])) {
+    padding-top: 32px;
+  }
+  #ask .guide-title button {
+    padding-inline: 6px;
+  }
+  .guide-title h2 {
+    font-size: 0.94rem;
+  }
+  .guide-title img {
+    width: 28px;
+    height: 28px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+@media print {
+  .nav,
+  #ask,
+  .nav-ask {
+    display: none;
+  }
+  .hero {
+    display: block;
+    padding: 10px 0;
+  }
+}

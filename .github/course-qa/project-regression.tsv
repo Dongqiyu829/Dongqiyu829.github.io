@@ -1,0 +1,80 @@
+pack	Which project is about filling freight space efficiently?
+pack	Tell me more about the loading tool
+pack	你的网站哪个能帮我往车厢里塞货物
+pack	优化空间利用的那个程序叫什么
+pack/rotate	What happens when a parcel must stay upright?
+pack/rotate	May a carton rest on a different face?
+pack/rotate	箱子是不是可以换个面放
+pack/rotate	货物允许颠倒方向吗
+pack/check	Can two crates end up inside one another?
+pack/check	How do you catch an out-of-bounds coordinate?
+pack/check	两份货物放到同一个地方去怎么办
+pack/check	有防止穿墙的检测吗
+pack/cp	Is payload part of the model?
+pack/cp	Could I give priority to the number of parcels loaded?
+pack/cp	想尽量多放几件而不是体积最大行不行
+pack/cp	货车有最大承重要求怎么办
+pack/fast	How is a first packing selected rapidly?
+pack/fast	Tell me about the quicker of the two modes
+pack/fast	初始布局靠哪两种办法选的
+pack/fast	快速模式怎么决定保留哪一份
+pack/hybrid	What if the optimizer fails to beat the original run?
+pack/hybrid	Could refining my layout reduce the packed volume?
+pack/hybrid	要是时间耗尽了能保留之前的吗
+pack/hybrid	两次装入体积相同是挑哪个
+pack/hint	Is CP-SAT forced to follow its starting plan?
+pack/hint	How does seeding affect exploration?
+pack/hint	起始布局会绑死后面的选择吗
+pack/hint	把之前的解喂进去会不会反而更慢
+pack/optimal	Can it certify there is no way to load any more?
+pack/optimal	Is a valid solution always the most efficient one?
+pack/optimal	符合要求的那份就肯定是全局最好的吗
+pack/optimal	摆法没问题代表已经不能再好了么
+pack/bench	How large is the test collection?
+pack/bench	Any third-party benchmark sets?
+pack/bench	拿了多少组数据来跑
+pack/bench	测试样本有现成公开的吗
+pack/results	What improvements did your study observe?
+pack/results	How effective was the hybrid method in practice?
+pack/results	和初始摆法相比实测能多放多少
+pack/results	做完对照试验有什么发现
+pack/ml	Does a learned policy decide the position?
+pack/ml	Are you using trained weights in the shipping tool?
+pack/ml	会通过数据自己学怎么摆放吗
+pack/ml	你们装货时有用到人工智能吗
+pack/app	Can I download a portable packing build?
+pack/app	How to get it onto my Windows laptop?
+pack/app	货运优化工具有免安装版本么
+pack/app	装箱能直接在电脑运行吗
+knots	Which math project studies braids?
+knots	What's the purpose of the knots app?
+knots	讲一讲拓扑的那个项目
+knots	那个计算链环的程序具体做什么的
+knots/braid	How are minus signs in the braid interpreted?
+knots/braid	Is there a way to save a computed invariant?
+knots/braid	给它的初始数据长什么样
+knots/braid	负的辫子生成子代表什么
+knots/r	How are raw matrices turned into crossing operators?
+knots/r	Does the tool verify a braid equation?
+knots/r	R 到 check R 怎么转换
+knots/r	我可以自己填一个算子算吗
+knots/check	Which knots did you use to verify the program?
+knots/check	How can we trust the answers it gives for knots?
+knots/check	怎么跟别人列出的多项式比
+knots/check	独立核对不变量用的是什么资料
+knots/jones	Is spin 1 on the same footing as the other invariants?
+knots/jones	Does this already support Jones?
+knots/jones	哪个分支还需要做工作
+knots/jones	自旋 1 正式支持了吗
+knots/fast	How do you avoid the exponential matrix cost?
+knots/fast	What is the difference between scalar and reference modes?
+knots/fast	准确计算一定要先算完整矩阵吗
+knots/fast	如何在算结时少占空间
+knots/app	Where do I get a build of the knot application?
+knots/app	Is there a Windows installer for the calculator?
+knots/app	这个辫子工具能直接装到电脑上吗
+knots/app	计算不变量的软件下载地址在哪里
+svd	Do you have projects on classifying pictures?
+svd	Any accuracy figures for your vision work?
+svd	有个神经网络看照片的实验是吧
+svd	你的图像识别工作有多少准确率
