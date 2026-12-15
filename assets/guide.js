@@ -364,7 +364,7 @@
   function project(out, info) {
     const item = projects.entries.get(info.id),
       group = info.id.split("/")[0];
-    const uncertain = info.kind === "related" || info.kind === "overview" || info.kind === "retrieved";
+    const uncertain = ["related", "overview", "retrieved", "model"].includes(info.kind);
     const heading = pick(topicLabels[group]);
     out.append(make("h3", (uncertain ? copy("Related project · ", "相关项目 · ") : "") + heading));
     out.append(make("p", zh ? item.zh : item.en));

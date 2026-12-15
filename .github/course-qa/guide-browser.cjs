@@ -148,6 +148,18 @@ async function pageTest(browser, width) {
   await ask(zh ? "隐私问题会上传吗？" : "What model powers this site?", zh ? /未连接云端/ : /No cloud chat model/);
   await ask("<img src=x onerror=alert(1)>", zh ? /没有找到可靠/ : /couldn.t find/);
   assert.equal(await p.locator("#conversation img").count(), 0);
+  await ask(zh ? "给我推荐个项目看看" : "What have you built?", zh ? /三项公开/ : /Three projects/);
+  await ask(
+    zh ? "这些软件有多少用户？" : "How many users does your packing app have?",
+    zh ? /没有找到可靠/ : /couldn.t find/
+  );
+  assert.equal(await p.locator("#conversation .refs").count(), 0);
+  await ask(zh ? "结理论程序怎么知道算对了没有？" : "How are the knot results verified?", /Knot Atlas/);
+  await ask(zh ? "如何避免构造完整矩阵？" : "Can I avoid the whole matrix?", /EYB/);
+  await ask(
+    zh ? "为什么快排也要分治？" : "How does quicksort use divide and conquer?",
+    zh ? /排好两边/ : /sorts both sides/
+  );
   await ask(zh ? "请看一下我的成绩单" : "What is my GPA?", zh ? /没有找到可靠/ : /couldn.t find/);
   for (const [n, re] of [
     [0, /CP-SAT/],

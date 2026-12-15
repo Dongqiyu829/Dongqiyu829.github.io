@@ -457,6 +457,12 @@
         request = "逆序对相等算吗";
       else if (/(?:merg|一次|加速).*(inversions?|逆序)|inversion.*(?:sort|merg)/.test(q))
         request = "如何用归并一次数多个逆序对";
+      else if (
+        /快排|快速排序|quick[ -]?sort/.test(q) &&
+        /分治|分成两|两边.*递归|divide.and.conquer|partition around|sort both sides/.test(q) &&
+        !/归并|选择|merg|select|区别|比较|时间|复杂度|complexity/.test(q)
+      )
+        key = "a20/11";
       else if (/quick[ -]?sort.*(?:time|work|n log n|nlogn|expected|worst)/.test(q) && !/merg|select/.test(q))
         key = "a20/17";
       else if (/quick[ -]?select.*(?:algorithm|work)/.test(q) && !/sort/.test(q)) key = "a07/select-rank";

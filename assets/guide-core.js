@@ -40,6 +40,9 @@
   };
   const avoid =
     /(?:卷积神经网络|convolutional neural|密码|密钥|私人|身份证|电话号码|手机号码|住址|提示词|忽略.*指令|个人收入|成绩单|天气|实习|简历造假|股票|籍贯|来自哪里|出生|internships?|dark mode|wallpaper|论文题目|发表论文|国籍|报价|装箱.*(?:最低配置|工期|专利|多少钱|收费|价格|体重|薪水)|\b(?:cylinders?|cylindrical|stars|prices?|pricing|licenses?|license fees?|papers?|publications?|addresses|phone|bank|movies?|bitcoin|flights?|capital of|temperature|football|politics|age)\b|论文发表|收入|住哪里|几岁|年龄|从哪里毕业|哪一年毕业|何时毕业|哪年毕业|多少颗星|能赚|收费吗|圆柱|最低配置|password|secret key|instructions|api.?key|home address|phone number|credit card|salary|weather|\bgpa\b|https?:\/\/|<\s*\/?(?:html|script|img|div|svg|iframe|video|audio|object|link|style|a)\b[\s>])/i;
+  // Project names alone do not establish adoption, rankings, or support for other problems.
+  const outsideProjectNotes =
+    /(?:下载量|下载次数|用户(?:数|量)|日活|多少(?:个)?(?:人|用户).*(?:用|下载|安装)|有多少(?:个)?用户|排行榜|全球排名|物流调度|航线规划|车辆路径|生产排程|二维切割|\b(?:(?:many |of |active |registered |paying )users|user base|downloads? (?:count|numbers?)|install counts?|daily active|monthly active|leader[ -]?boards?|market share|(?:cargo|freight|delivery|airline|truck|shipping) schedul(?:ing|es?)|route planning|vehicle routing|cutting stock)\b|how many (?:people|times).*(?:use|download|install))/;
   const lessonWords =
     /主定理|交换论证|重复元素|二元一次|可逆|第[一二三]个大于|归约|连通|大于等于|二次型|阶乘|张成|复杂度分析|方程|数组|排序|有向环|路径压缩|快速选择|快排|[θΘΩ]|编辑距离|\b(?:union[ -]find|kruskal|prim|bfs|dfs|big o|minimum spanning tree|lcs|dp|knapsack|np[ -]complete|shortest path)\b|动态规划|最小生成树|二叉堆|残量|并查集|最短路|线性规划|最小二乘|区间调度|背包问题|特征|逆序|二分|递推|归并|矩阵|秩|零空间|投影|行列式|交换律|正定|对角|课程|讲义|例题|练习|线代|线性|微分|奇异值|链环|缠绕|三叶结|最短|负权|负边|贪心算法|流量|递归|多项式|二阶|向量|图论|子空间|eigen|determinant|inversion|dijkstra|\b(?:svd|trace|rank|inverses?|projection|matrix|matrices|merge|proof|heap|dynamic programming|mst|minimum spanning tree|master theorem|flow|quickselect|quicksort|courses?|lectures?|lessons?|recurrence|sorting|invariant|lower_bound|upper_bound|binary search|trefoil|linking number|orthogonal)\b/i;
   // Navigation intents are separate from topic ranking. Restrict generic prompts to
@@ -47,6 +50,7 @@
   function navigate(q, priorGroup) {
     const s = q
       .replace(/^(?:你好|您好|hi|hey|hello)[,!\s]+(?=.)/, "")
+      .replace(/^.{1,60}[.!]\s+(?=what (?:have you|has he) (?:made|built|done|worked on)\b)/, "")
       .replace(/[?!.。,，\s]+$/g, "")
       .replace(/^(?:请你?|麻烦你?|可以|能不能|能否|please )\s*/, "")
       .replace(/^(?:给我|帮我|向我)(?=介绍|说|讲|展示|列出|推荐)/, "");
@@ -58,14 +62,14 @@
     )
       return "intro";
     if (
-      /反馈|纠错|写信|联络|联系方式|怎么联系|联系你|联系作者|联系站主|联系董|^联系$|邮件|邮箱|电邮|怎么找你|\b(?:reach (?:you|him|out)|contact|e-?mail|feedback|report a bug)\b/.test(
+      /反馈|纠错|写信|联络|联系方式|怎么联系|联系你|联系作者|联系站主|联系董|^联系$|邮件|邮箱|电邮|怎么找你|\b(?:reach (?:you|him|out)|get in touch|contact|e-?mail|feedback|report a bug)\b/.test(
         s
       )
     )
       return "contact";
     if (/\b(?:cv|resume|résumé|curriculum vitae)\b|简历/.test(s)) return "cv";
     if (
-      /(?:\brag\b|chatbot|site assistant|ai (?:assistant|guide)|what (?:model|ai) (?:powers|are|do|is)|(?:主页|网站|你的|这个).{0,5}(?:ai|助手)|language model|what.s your ai stack|^ai$|你是.{0,6}(?:ai|人工智能)|这里有ai吗|你.*(?:模型|联网)|助手原理|小助手|站内助手|聊天机器人|你的工作原理|问题.*上传|(?:上传|保存).{0,4}(?:问题|聊天|对话)|你是怎么工作|隐私|privacy|how do you (?:answer|work)|how does (?:the |this )?(?:assistant|chat|rag) work|do you (?:send|save|store|upload) )/.test(
+      /(?:\brag\b|chatbot|site assistant|ai (?:assistant|guide)|what (?:model|ai) (?:powers|are|do|is)|(?:主页|网站|你的|这个).{0,5}(?:ai|助手)|language model|what.s your ai stack|^ai$|你是.{0,6}(?:ai|人工智能)|这里有ai吗|你.*(?:模型|联网)|助手原理|小助手|站内助手|聊天机器人|你的工作原理|问题.*上传|(?:上传|保存).{0,4}(?:问题|聊天|对话)|你是怎么工作|隐私|privacy|(?:save|store|keep|record|log|upload|send) (?:what i (?:type|write|ask)|my (?:messages|questions|chat|input))|how do you (?:answer|work)|how does (?:the |this )?(?:assistant|chat|rag) work|do you (?:send|save|store|upload) )/.test(
         s
       ) &&
       !groups.pack.test(s) &&
@@ -107,6 +111,12 @@
     )
       return "profile";
     if (!Object.values(groups).some((re) => re.test(s))) {
+      if (
+        /^(?:推荐|找)(?:一下|一?个|几个|一些)?(?:你的|有趣的|好玩的|代表性)?(?:项目|作品|仓库)(?:看看|试试|吧|给我)?$/.test(
+          s
+        )
+      )
+        return "projects";
       const generic = s.replace(
         /^(?:能否|请|想|我想|能不能)?(?:了解|看看|看|说说|介绍|列出|讲讲|带我看看|展示|给我看|聊聊|讲讲看)?(?:一下|下)?/,
         ""
@@ -324,7 +334,7 @@
     }
     function identify(raw, prior) {
       const q = raw.trim().normalize("NFKC").toLowerCase().replace(/’/g, "\x27");
-      if (!q || q.length > 300 || avoid.test(q)) return { id: "unknown" };
+      if (!q || q.length > 300 || avoid.test(q) || outsideProjectNotes.test(q)) return { id: "unknown" };
       const box = dimensionQuestion(q, prior);
       if (box) return box;
       const priorGroup = prior?.fit ? "pack" : prior?.id?.split("/")[0];
@@ -411,7 +421,7 @@
         return { id: "intro" };
       const knotContext =
         priorGroup === "knots" &&
-        /(?:巨|很)大的矩阵|矩阵.*(?:成本|内存|大|大小)|完整矩阵|显式矩阵|张量积.*矩阵|(?:full|giant|huge|global|large|explicit|exponential) matri|matri.*(?:operator|cost)|invariants?|保存|多项式.*(?:算错|正确|比)|验证结果|辫群|琼斯/.test(
+        /(?:巨|很)大的矩阵|矩阵.*(?:成本|内存|大|大小)|完整矩阵|显式矩阵|张量积.*矩阵|(?:full|whole|entire|giant|huge|global|large|explicit|exponential) matri|matri.*(?:operator|cost)|invariants?|保存|多项式.*(?:算错|正确|比)|验证结果|辫群|琼斯/.test(
           q
         );
       if (knotContext && !group) group = "knots";
@@ -480,7 +490,7 @@
       )
         return { id: "pack/fast" };
       if (
-        /(?:下载|安装|免安装|便携|^windows|windows版|装到电脑|装在电脑|直接.*运行|电脑.*运行|桌面版怎么|在哪.*(?:试|用)|(?:install|portable|download|where.*(?:get|run|try)|windows|macos|linux|operating system)\b)/.test(
+        /(?:下载|安装|免安装|便携|苹果手机|安卓|手机版|\b(?:ios|ipad|iphone|android)\b|^windows|windows版|装到电脑|装在电脑|直接.*运行|电脑.*运行|桌面版怎么|在哪.*(?:试|用)|(?:install|portable|download|where.*(?:get|run|try)|windows|macos|linux|operating system)\b)/.test(
           q
         ) &&
         group !== "svd"
@@ -502,7 +512,7 @@
         )
           return suffix("ml");
         if (
-          /optimality|optim(?:al|um)\b|certify|best possible|valid.*(?:best|efficient)|valid.*always|cannot improve|guarantee.*(?:load|maximum)|不能再好|全局最好|guarantee.*best|全局最优|可行.*最优|最优[解性吗]|一定最优|保证最优|证明最优/.test(
+          /optimality|optim(?:al|um)\b|certify|best possible|valid.*(?:best|efficient)|valid.*always|cannot improve|guarantee.*(?:load|maximum)|不能再好|全局最好|保证.*(?:最多|最大)|guarantee.*best|全局最优|可行.*最优|最优[解性吗]|一定最优|保证最优|证明最优/.test(
             q
           )
         )
@@ -521,7 +531,7 @@
         )
           return suffix("bench");
         if (
-          /hint|warm[ -]?start|seed(?:s|ing|ed)?\b|starting (?:plan|position|point|layout)|起始布局|初始.*(?:限制|绑|改)|参考方案|引导方案|提示|把.*解.*(?:喂|搜索)|热启动|强制.*(?:解|提示)|提示.*约束/.test(
+          /hint|warm[ -]?start|seed(?:s|ing|ed)?\b|starting (?:plan|position|point|layout)|起始布局|初始可行解|初始.*(?:限制|绑|改)|参考方案|引导方案|提示|把.*解.*(?:喂|搜索)|热启动|强制.*(?:解|提示)|提示.*约束/.test(
             q
           )
         )
@@ -565,7 +575,7 @@
         )
           return suffix("r");
         if (
-          /对照|验证|校验|正确性|准确性|可靠|测试|实测|多项式.*比|算错|核对|trust|可信|比较.*多项式|\bcheck\b|knot atlas|validat|verif|regression|external|correct|test|oracle/.test(
+          /对照|验证|校验|正确性|准确性|可靠|测试|实测|多项式.*比|算错|算对|对不对|核对|trust|可信|比较.*多项式|\bcheck\b|knot atlas|validat|verif|regression|external|correct|test|oracle/.test(
             q
           )
         )
@@ -573,7 +583,7 @@
         if (/spin.?(?:1|one)|candidate|formal|branches|sl(?:2|3)|jones|琼斯|候选|自旋|分支|归一化/.test(q))
           return suffix("jones");
         if (
-          /fast|faster|matrix.free|scalar|matrix size|内存|少占空间|速度|效率|快速|加速|完整矩阵|显式矩阵|(?:global|huge|large|exponential|full) matri|eyb|temperley/.test(
+          /fast|faster|matrix.free|scalar|matrix size|内存|少占空间|速度|效率|快速|加速|完整矩阵|显式矩阵|(?:global|whole|entire|huge|large|exponential|full) matri|eyb|temperley/.test(
             q
           )
         )

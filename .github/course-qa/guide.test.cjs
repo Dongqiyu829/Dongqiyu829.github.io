@@ -89,6 +89,24 @@ test("mixed routing regression with distinct contexts, abstentions and lesson ma
   }
 });
 
+test("visitor questions distinguish published facts from unsupported claims", () => {
+  for (const [q, expected, context] of [
+    ["你好，给我推荐个项目看看", "projects"],
+    ["I only have a minute. What have you built?", "projects"],
+    ["How can I get in touch with Qiyu?", "contact"],
+    ["Does this save what I type?", "about"],
+    ["装箱优化里，怎么利用初始可行解？", "pack/hint"],
+    ["结理论项目怎么知道算对了没有", "knots/check"],
+    ["Is there a way to avoid storing the whole matrix?", "knots/fast", "knots"],
+    ["How many users does your packing app have?", "unknown"],
+    ["比赛排行榜上排第几？", "unknown", "svd"],
+    ["Can your packing app optimize real-time air cargo schedules?", "unknown"],
+    ["你们的打包程序下载量怎么样？", "unknown", "pack"],
+  ]) assert.equal(routeQuestion(q, context)?.id, expected, q);
+  assert.equal(ask("为什么快排也要分治").key, "a20/11");
+  assert.equal(ask("How does quicksort use divide and conquer?").key, "a20/11");
+});
+
 test("46,656 box/container pairs against sorted lengths and 46,656 fixed-axis checks", () => {
   const tuples = Array.from({ length: 216 }, (_, i) => [
     1 + (i % 6),
