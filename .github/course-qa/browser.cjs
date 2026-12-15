@@ -51,6 +51,12 @@ async function check(browser, width) {
   await lesson.waitForLoadState();
   assert.equal(new URL(lesson.url()).hash,"#read-39");
   await lesson.close();
+  await visit("ask/index.html?from=l10");
+  await ask("[[2,1],[1,2]] 的特征值",/3 和 1/);
+  await ask("行列式呢？",/其他课程或课时/);
+  await page.getByRole("button",{name:"在全部课程中查找"}).click();
+  assert.equal(await page.locator("#scope").inputValue(),"all");
+  assert.match(await page.locator("#answers").innerText(), /行列式为 3/);
 
   let count = 0;
   for (const item of index.pages) {

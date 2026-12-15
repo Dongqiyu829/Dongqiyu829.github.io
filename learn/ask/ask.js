@@ -85,7 +85,7 @@
   }
   function display(row, multi) {
     const box = node("article");
-    if (row.question && (multi || !row.primary)) box.append(node("p", row.question, "asked"));
+    if (row.question && !row.context) box.append(node("p", row.question, "asked"));
     if (row.context) box.append(node("p", "沿用上次输入 · " + row.context, "asked"));
     if (row.help) {
       box.append(node("h3", "需要换个问法"), node("p", row.help));
@@ -149,13 +149,22 @@
   function respond() {
     const question = field.value.trim();
     if (!question) return edit();
-    const results = reader.ask(question, {previous, from:lesson?.id, scope:scope.value});
+    const prior = previous;
+    const results = reader.ask(question, {previous:prior, from:lesson?.id, scope:scope.value});
     answers.replaceChildren();
     for (const row of results) display(row, results.length > 1);
     previous = results.slice().reverse().find(r => r.primary);
     const actions = node("div");
     actions.id = "actions";
-    actions.append(btn("改一下问题", edit));
+    actions.append(btn("继续提问", edit));
+    if (scope.value !== "all" && results.some(row => row.canBroaden)) {
+      actions.append(btn("在全部课程中查找", () => {
+        previous = prior;
+        scope.value = "all";
+        showSamples();
+        respond();
+      }));
+    }
     answers.append(actions);
     if (previous) copyAction(results, question, actions);
     const id = previous?.primary?.page;

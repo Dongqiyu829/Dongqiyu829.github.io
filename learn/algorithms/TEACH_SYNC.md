@@ -1,13 +1,15 @@
 # COMP3711H Teaching Sync
 
 Updated: 2026-12-15 (Asia/Shanghai)
-Release: 20261215a
+Release: 20261215b
 Repository: Dongqiyu829/Dongqiyu829.github.io, main, learn/algorithms/
 
 This file is a repository handoff, not an automatic connection to ChatGPT.
 Student answers, completion marks and mastery are not synchronized with a teacher.
 
 ## 2026-12-15 · 课程复核和站内问答
+
+20261215a 已通过 Pages 与原候选索引工作流。公网浏览器实测五组 OneCompiler 的 C++ 和 Python，桌面及 390 像素触控视口均通过。20261215b 继续针对自然问法复核条件，增加负边平移、NP-hard 归约方向、秩上界、复合求逆和正交矩阵的反例或推导。跨课追问可以手动扩大检索范围，保留同一组输入。
 
 - [本轮记录与复验方法](docs/COURSE_QA_20261215.md)覆盖 24 节算法课、15 个线代单元和 1 个结理论专题。研究目录、参考卡和问答均独立于完成率。
 - 算法课优先把边界、计数对象、反例和证明假设写进推导。线代沿用同一组向量，分清坐标与向量、零空间与全部输入、特征值与奇异值。下次教学可请学生解释一次边界更新，或用原基把新坐标乘回去。

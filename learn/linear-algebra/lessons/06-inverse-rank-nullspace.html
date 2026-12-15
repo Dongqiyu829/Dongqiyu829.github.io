@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><script defer src="../assets/learning-modes.js?v=20261215a"></script><script defer src="../assets/transfer-practice.js?v=20261215a"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="线性代数第06课：可逆矩阵、秩、零空间与逐步行消元"><title>第 06 课 · 可逆矩阵、秩与零空间</title><link rel="stylesheet" href="../assets/course.css?v=20261215a"><script defer src="../assets/course.js?v=20261215a"></script><script defer src="../assets/matrix-labs.js?v=20261215a"></script></head><body>
+<html lang="zh-CN"><head><script defer src="../assets/learning-modes.js?v=20261215b"></script><script defer src="../assets/transfer-practice.js?v=20261215b"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="线性代数第06课：可逆矩阵、秩、零空间与逐步行消元"><title>第 06 课 · 可逆矩阵、秩与零空间</title><link rel="stylesheet" href="../assets/course.css?v=20261215b"><script defer src="../assets/course.js?v=20261215b"></script><script defer src="../assets/matrix-labs.js?v=20261215b"></script></head><body>
 
 <nav class="course-nav" aria-label="课程导航"><a href="../index.html">← 线性代数</a><span class="crumb">第 06 课 · 可逆矩阵、秩与零空间</span> <a class="jump-link" href="#lesson-map">本课目录</a><a class="course-ask" href="../../ask/index.html?from=l06">课程问答</a></nav><main>
 
@@ -64,7 +64,7 @@
 </p>
 <h2 id="guide-2">输出方向有几个？哪些输入变成零？
 </h2>
-<p id="read-11" data-ask="秩、列空间和零空间的区别">矩阵所有可能输出组成的集合叫<strong>列空间</strong>，因为每个输出都是列向量的线性组合。<strong>秩（rank）</strong>是这些输出中<strong>最多可选出的线性无关向量数</strong>，也就是列空间的维数；在二维例子中，只可能是 0、1、2。<strong>零空间（null space）</strong>是所有满足 Mx=0 的输入集合。注意：列空间位于输出端，零空间位于输入端；两者都是集合，秩才是一个数字。
+<p id="read-11" data-ask="秩、列空间和零空间的区别">矩阵所有可能输出组成的集合叫<strong>列空间</strong>，因为每个输出都是列向量的线性组合。<strong>秩（rank）</strong>是这些输出中<strong>最多可选出的线性无关向量数</strong>，也就是列空间的维数；在二维例子中，只可能是 0、1、2。<strong>零空间（null space）</strong>是所有满足 Mx=0 的输入集合。注意：列空间位于输出端，零空间位于输入端。两者都是集合，秩才是一个数字。
 </p>
 <div class="example">
 <h3>三个可见的情形
@@ -75,6 +75,10 @@
 <p id="read-17" data-ask="非方阵的单射与满射反例">若把一维输入 t 送到二维输出 (t,0)，零空间也只有零向量，可是 (0,1) 永远到不了。非方阵要把“至多一个”和“至少一个”分开检查。列多于行时，列一定线性相关，无法唯一倒推。行多于列时，列无法张成整个输出空间。两种情形都没有双侧逆。
 </p>
 <p id="not-invertible" data-ask="不可逆是否一定无解">方阵不可逆（也叫奇异），只说明做不到对每个输出都唯一倒推。比如 B(x,y)=(x+y,2x+2y)。目标 (3,6) 有无穷多解，所有 x+y=3 的输入都行。目标 (3,5) 无解，因为第二个数必须是第一个数的两倍。</p>
+<details><summary>选学 · 从矩阵尺寸判断秩的上限</summary>
+<p id="rank-limit" data-ask="矩阵的秩为什么等于最大线性无关列数">一个 m×n 矩阵有 n 列，每列在 ℝᵐ 中。挑出尽可能多的线性无关列。其余每列都能由它们拼出，否则还可以再挑一列。这一组恰好是列空间的基，所以挑出的列数就是秩。它最多有 n 列，在 ℝᵐ 里也最多有 m 个独立方向，故秩 ≤ min(m,n)。秩为 0 时，连一列非零向量也挑不出，矩阵只能全零。</p></details>
+<details><summary>选学 · 两个可逆变换接起来，怎样倒回去？</summary>
+<p id="inverse-order" data-ask="两个可逆方阵的乘积怎样求逆">设 A、B 是同阶可逆方阵。ABx 先做 B 再做 A。要还原 x，先用 A⁻¹ 撤销 A，接着用 B⁻¹ 撤销 B。于是 (AB)⁻¹=B⁻¹A⁻¹。乘回去检验，(B⁻¹A⁻¹)(AB)=B⁻¹IB=I，(AB)(B⁻¹A⁻¹)=AIA⁻¹=I。只倒转顺序写成 BA 会漏掉两次求逆。</p></details>
 <div class="exercise" data-quiz>
 <h3>即时自测：找零空间
 </h3>
@@ -170,4 +174,4 @@
 <nav class="lesson-nav" aria-label="课程顺序"><a href="05-matrices-and-linear-transformations.html">← 第 05 课</a><a href="../index.html">课程目录</a><a href="07-determinants.html">第 07 课 · 行列式 →</a>
 </nav>
 <section class="win"><h2>把这一课放回整条学习路线</h2><p>秩数输出方向，零空间收集消失的输入，可逆要求每个输出唯一倒推。下一课用单位方块的有向面积给二维压扁一个数值信号。</p></section>
-<script defer src="../assets/beginner-labs.js?v=20261215a"></script></main></body></html>
+<script defer src="../assets/beginner-labs.js?v=20261215b"></script></main></body></html>

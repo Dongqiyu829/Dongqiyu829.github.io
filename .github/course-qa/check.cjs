@@ -51,7 +51,13 @@ test("distinguish operators, preconditions and counterexamples, down to the pass
     "什么是范数":"l08/euclidean-norm", "带权投影":"l09/16", "λ<0 是否一定缩短":"l10/16",
     "矩阵一定有实特征值吗":"l10/real-roots", "零向量能当特征向量吗":"l10/15",
     "转置乘自身一定正定吗":"l11/53", "为什么最小二乘的残差与列空间正交":"l12/36",
-    "N² = 0":"l13/20", "N² != 0":"l13/nilpotent-three", "linking number 为零就能分开两个圈吗":"k/14"
+    "N² = 0":"l13/20", "N² != 0":"l13/nilpotent-three", "linking number 为零就能分开两个圈吗":"k/14",
+    "能不能给所有边都加同一个常数":"a17/edge-shift", "怎么证明NP困难，箭头怎么写":"a21/12",
+    "区间调度选开始时间最早的行不行":"a10/earliest-start", "AB 和 BA 的特征值一样吗":"l10/product-spectrum",
+    "特征值都大于零的矩阵一定正定吗":"l11/39", "正交矩阵等于对称矩阵吗":"l10/orthogonal-matrix",
+    "矩阵的秩最大能有多大":"l06/rank-limit", "两个可逆矩阵乘积的逆":"l06/inverse-order",
+    "矩阵的列全部乘以 2，行列式变几倍":"l07/23", "为什么 SVD 适用于非方阵":"l12/20",
+    "奇异值允许为负么":"l12/15", "Jordan 块怎么算幂":"l13/20"
   };
   for (const [question, key] of Object.entries(cases)) assert.equal(first(question).key, key, question);
   assert.equal(first("为什么最小二乘的残差与列空间正交").more.key, "l12/37");
@@ -60,7 +66,7 @@ test("distinguish operators, preconditions and counterexamples, down to the pass
 test("a combined explanation needs both sources in scope", () => {
   for (const question of ["lower_bound 和 upper_bound","为什么不能hi=mid-1","归并排序和快速排序",
     "归并排序和快排的复杂度","快速选择和快速排序","贪心和动态规划","Prim 和 Dijkstra",
-    "矩阵的迹和行列式","线性无关就一定正交吗","特征值全正就正定吗","有零特征值时正定吗","特征值和奇异值"]) {
+    "矩阵的迹和行列式","线性无关就一定正交吗","特征值全正就正定吗","有零特征值时正定吗","特征值和奇异值","过原点就一定是线性变换吗"]) {
     const row = first(question);
     assert.ok(row.bridge && row.primary && row.more && row.key !== row.more.key, question);
     if (row.primary.page !== row.more.page) {
@@ -82,6 +88,7 @@ test("scope, follow-up and partial refusal never leak a result from another page
   const prev = first("[[2,1],[1,2]] 的特征值");
   assert.equal(first("那行列式呢","all",prev).example.result, "行列式为 3");
   assert.ok(first("那行列式呢","a",prev).help);
+  assert.equal(first("那行列式呢","l10",prev).canBroaden,true);
   assert.equal(first("[[2,1],[1,2]] 可逆吗","l07").key, "l07/inverse-formula");
   assert.equal(first("[[2,1],[4,2]] 可逆吗","l07").key, "l07/18");
   assert.deepEqual(reader.ask("矩阵的秩到底是什么意思？能举个例子吗？").map(r=>r.key), ["l06/11","l06/13"]);

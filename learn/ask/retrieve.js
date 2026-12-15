@@ -36,7 +36,7 @@
     [/column space/g, "列空间"], [/determinant|\bdet\b(?!\s*\()|行列式的值/g, "行列式"], [/不可逆矩阵|奇异矩阵/g, "不可逆"],
     [/dot product|数量积/g, "点积"], [/inner product/g, "内积"], [/orthogonal|垂直/g, "正交"], [/projection/g, "投影"],
     [/欧几里得|euclidean/g, "欧氏"], [/\bnorm\b/g, "范数"],
-    [/rank[ -]nullity/g,"秩与零度"], [/algebraic multiplicity/g,"代数重数"], [/geometric multiplicity/g,"几何重数"],
+    [/algebraic multiplicity/g,"代数重数"], [/geometric multiplicity/g,"几何重数"],
     [/距离最近|最靠近/g, "最近点"], [/eigenvectors?/g, "特征向量"], [/eigenvalues?/g, "特征值"],
     [/谱分解|eigendecomposition/g, "特征分解"], [/diagonaliz(?:e|able|ation)/g, "对角化"],
     [/positive semidefinite|\bpsd\b/g, "半正定"], [/positive definite|\bpd\b/g, "正定"], [/quadratic form/g, "二次型"],
@@ -101,6 +101,18 @@
   // Preserve conditions a bag of words loses, e.g. N²=0 vs N²≠0, or a strict bound.
   // Each branch points to reviewed HTML, including an optional second step.
   function contrast(q) {
+    if (/最早开始|开始(?:时间|时刻)?最早|最先开始/.test(q) && !/带权|收益/.test(q)) return ["a10/earliest-start","a10/14"];
+    if (/边|dijkstra|最短路/.test(q) && /加(?:上)?(?:同一|相同|一个|常数)|统一加|同时加|都加/.test(q)) return ["a17/edge-shift","a17/19"];
+    if (/归约|np困难|np完全/.test(q) && /方向|箭头|写反|谁到谁|证明|怎样归约/.test(q)) return ["a21/12","a21/18"];
+    if (/dijkstra|最短路/.test(q) && /kruskal/.test(q)) return ["a18/12","a17/12"];
+    if (/正交矩阵/.test(q)) return ["l10/orthogonal-matrix","l10/45"];
+    if (/奇异值/.test(q) && /非方阵|矩形|长方形|维数|维度|尺寸/.test(q)) return ["l12/20","l12/6"];
+    if (/奇异值/.test(q) && /非负|为负|是负|负数/.test(q) && !/特征值/.test(q)) return ["l12/15","l12/6"];
+    if (/正交基|正交规范基/.test(q) && !/特征/.test(q)) return ["l08/35","l10/45"];
+    if (/行列式/.test(q) && /所有元素|都乘|全(?:部)?乘|整个矩阵|每一?列.*乘|同时乘|det\(2/.test(q)) return ["l07/23","l07/25"];
+    if (/可逆|求逆|的逆|逆矩阵|\^-1/.test(q) && /乘积|两个.*可逆|都可逆|ab.*(?:逆|ba|\^-1)|\(ab\)\^-1/.test(q) && !/行列式|伪逆/.test(q)) return ["l06/inverse-order","l04/11"];
+    if (/ab.*ba|ba.*ab/.test(q) && /特征值/.test(q)) return ["l10/product-spectrum","l04t/trace-cycle"];
+    if (/秩/.test(q) && /秩(?:等于|[=是为])(?:零|0)(?!\d)|上限|最大|列数|维度|尺寸|维数|线性无关/.test(q) && !/零空间|零度|行列式|伪逆|奇异值/.test(q)) return ["l06/rank-limit","l06/11"];
     if (/中点/.test(q) && !/树|图|坐标|向量/.test(q)) return ["a01/21","a01/25"];
     if (/^(?:什么是|怎么理解)?复杂度(?:是什么|的定义)?$/.test(q)) return ["a02/19","a02/30"];
     if (/空数组|数组.*空|没有元素|单元素|只有一个元素/.test(q)) {
@@ -112,7 +124,6 @@
     if (/子空间/.test(q) && /交集|并集|的交|的并/.test(q)) return ["l02/intersection","l02/15"];
     if (/^(?:什么是|如何求|求)?(?:(?:欧氏|向量的?)?范数|向量的?长度)(?:是什么|怎么求|怎么算)?$/.test(q)) return ["l08/euclidean-norm","l08/12"];
     if (/^(?:什么是|怎么算|如何求)?(?:欧氏内积|点积|内积)(?:是什么|怎么算|的定义)?$/.test(q)) return ["l08/12","l08/euclidean-norm"];
-    if (/^(?:矩阵的?)?秩(?:为|等于|是|=)(?:零|0)(?!\d)/.test(q)) return ["l07/20","l06/11"];
     if (/(?:求逆|逆矩阵).*(?:行列式|公式)|求逆公式/.test(q)) return ["l07/inverse-formula","l06/31"];
     if (/^(?:(?:怎么|如何)(?:求|算|计算)(?:二阶)?逆矩阵|(?:二阶)?逆矩阵(?:怎么|如何)(?:求|算|计算|推导))$/.test(q)) return ["l06/31","l07/inverse-formula"];
     if (/^(?:(?:怎么|如何)(?:求|算|计算)矩阵的?秩|秩(?:怎么|如何)(?:求|算|计算))$/.test(q)) return ["l06/11","l06/13"];
@@ -127,11 +138,11 @@
     if (/奇异矩阵|矩阵奇异|矩阵.*是奇异的/.test(q) && !q.includes("奇异值")) return ["l06/not-invertible", "l07/18"];
     if (/非方阵|不是方阵|矩形矩阵/.test(q) && /逆/.test(q) && !/伪逆/.test(q)) return ["l06/17","l12/50"];
     if (/x\+y=0(?![\d.])/.test(q) && !/x\+y=1/.test(q)) return ["l02/line-through-zero","l02/40"];
-    if (/过原点|零向量|原点不动/.test(q) && /线性变换/.test(q)) return ["l05/4", "l02/11"];
+    if (/过原点|零向量|原点不动/.test(q) && /线性变换/.test(q)) return ["l02/12", "l05/4"];
     if (/代数重数|几何重数/.test(q)) return ["l10/multiplicities","l10/43"];
     if (/奇异值/.test(q) && /a\^?ta|转置乘自身|平方根|开方/.test(q)) return ["l12/15","l12/6"];
     if (/特征值|特征分解/.test(q) && /奇异值/.test(q)) return ["l12/6","l10/12"];
-    if (/零空间|零度/.test(q) && /维数|列数|秩与零度/.test(q)) return ["l06/37","l06/11"];
+    if (/零空间|零度|秩-?nullity/.test(q) && /维数|列数|零度|秩-?nullity/.test(q)) return ["l06/37","l06/11"];
     if (/夹角|余弦/.test(q) && !/带权|权重|零向量/.test(q)) return ["l08/angle","l08/19"];
     if (/残差|最小二乘/.test(q) && /正交/.test(q) && /列空间|每一列|最小二乘/.test(q)) return ["l12/36","l12/37"];
     if (/点积|内积/.test(q) && /(?:为|等于|是|=)(?:0|零)/.test(q) && !/权重/.test(q)) return ["l08/15", "l08/19"];
@@ -192,7 +203,7 @@
     if (/正定|负定/.test(q) && /特征值|λ/.test(q)) {
       if (/零特征值|特征值.*(?:是|为|=|含|有)(?:零|0)|λ=0/.test(q)) return ["l11/17", "l10/15"];
       if (/非对称|不对称/.test(q)) return ["l11/38", "l11/39"];
-      if (!/实对称|对称矩阵/.test(q) && /正特征值|特征值[^。]{0,8}(?:>0|大于0|为正|是正|都正|全正|正数)|λ>0/.test(q)) return ["l11/39", "l11/21"];
+      if (!/实对称|对称矩阵/.test(q) && /正特征值|特征值[^。]{0,8}(?:(?:>|大于)(?:0|零)|为正|是正|都正|全正|正数)|λ>0/.test(q)) return ["l11/39", "l11/21"];
       return ["l11/21", "l11/14"];
     }
     if (/^(?:什么是|如何理解)?(?:非)?零特征值|0能当特征值|零向量.*特征|特征方向.*(?:零点|原点|零向量)/.test(q)) return ["l10/15", "l10/12"];
@@ -211,7 +222,7 @@
     if (/二分图|匹配/.test(q) && /流|容量/.test(q)) return ["a24/12", "a24/13"];
     if (/n\^2(≠0|>0|不为0)|n的平方(非零|不为零)/.test(q))
       return /指数|e\^|n\^3/.test(q) ? ["l13/69"] : ["l13/nilpotent-three", "l13/69"];
-    if (/n\^2=0|i\+2n|\(i\+n\)\^2/.test(q)) return /指数|e\^/.test(q) ? ["l13/30"] : ["l13/20", "l13/16"];
+    if (/n\^2=0|i\+2n|\(i\+n\)\^2|jordan.*幂/.test(q)) return /指数|e\^/.test(q) ? ["l13/30"] : ["l13/20", "l13/16"];
     if (/λ(<0|=-\d)|负特征值|特征值(为负|小于0|是负)/.test(q) && !/正定|负定|稳定|λ[=>]0/.test(q)) return ["l10/16", "l10/12"];
     if (/λ[=<>]0|特征值(等于零|是零|大于0|为正)|正特征值/.test(q) && !/正定|负定|稳定|矩阵指数/.test(q)) return ["l10/12", "l10/15"];
     if (/tr\([a-z][a-z]\)|迹.*(交换|相等|调换|换序)|交换.*迹/.test(q) && !/换基|相似/.test(q)) return ["l04t/trace-cycle", "l04t/13"];
@@ -236,7 +247,8 @@
     }
     if (/归并排序|merge/.test(q) && /每层|nlog|总工作量|复杂度/.test(q)) return ["a04/level-sum", "a04/38"];
     if (/每层|层工作量/.test(q) && /递归树|递推式|主定理/.test(q)) return ["a05/master-cost", "a04/level-sum"];
-    if (/dijkstra|负边|负权|负环/.test(q) && /负边|负权|负环|负数/.test(q) && !/非负/.test(q)) return ["a17/19", "a17/22"];
+    if (/负边|负权|负环/.test(q) && /dijkstra|最短路|负边|负环/.test(q) && !/非负/.test(q)) return ["a17/19", "a17/22"];
+    if (/dijkstra/.test(q) && /负数/.test(q)) return ["a17/19", "a17/22"];
     if (/dijkstra/.test(q) && /非负|零权|0权/.test(q)) return ["a17/12", "a17/16"];
     if (/^(?:什么是)?(?:p(?:[=≠和与、]|vs)np|np(?:[=≠和与、]|vs)p)(?!完全|困难)/.test(q)) return ["a21/10", "a21/11"];
     if (/最小生成树/.test(q) && /最短路/.test(q)) return ["a18/11", "a18/22"];
@@ -279,7 +291,8 @@
     "a04/level-sum a20/17":"归并每次都按规模平分。随机快排只有期望时间同阶，连续选到极端主元时仍会退化到二次时间。",
     "a07/18 a20/17":"均匀随机选主元后，快速选择只追踪目标所在的一组，期望 Θ(n)。快排要排好两侧，互异元素下期望 Θ(n log n)。两者最坏都可能是 Θ(n²)。",
     "a13/profit a13/15":"用活动排程来比较。收益不同时，先结束的一场可能挡住更值钱的一场。动态规划分别算接与不接的最好收益，再选较大者。",
-    "a18/12 a17/12":"两种算法比较的是不同数字。Prim 看接入新点的那一条边有多轻，Dijkstra 看从起点走到该点的整条已知路径有多短。",
+    "a18/12 a17/12":"Dijkstra 比较的是从起点走到候选顶点的整条路径长度。构造最小生成树时，Prim 比较接入新点的单条边权，Kruskal 按边权从小到大尝试连接不同的连通块。",
+    "l02/12 l05/4":"过原点只检验了 T(0)=0。线性还要保持加法和数乘。试着把 (1,0) 放大一倍，看先变换和后变换能否得到同样的结果。",
     "l04t/1 l07/9":"以二维为例，对角线相加得到迹。行列式记录的是有向面积。两者都是数，保留的信息不同。",
     "l08/30 l08/29":"线性无关仍然可以斜交。取 (2,1) 和 (1,2)，它们互不成倍数，点积却是 4。反过来，两支非零正交向量一定线性无关。",
     "l11/39 l11/21":"先看是否实对称。实对称时，特征值全正等价于正定。去掉对称条件，即使特征值全正，也可能有非零向量使二次型等于 0。",
@@ -383,7 +396,7 @@
       if (repeat && active === "a07") q = "快速选择如何处理重复值和第六小";
       if (repeat && !["a01","a04","a06","a07"].includes(active)) return {question, help:"你想问二分搜索、归并排序，还是逆序对中的相等元素？请补上算法名。"};
       if (previous?.primary?.page === "a17" && /^(那|如果)?(有)?负(数|边|权)(时|了)?呢?$/.test(q)) q = "dijkstra负边";
-      const refuse = help => ({question, help});
+      const refuse = (help, canBroaden = false) => ({question, help, canBroaden});
       if (!q || unsupported.test(question)) return refuse("这部分超出了公开课程资料的范围。");
       if (/^(?:那|那么|这个|它的|时间|求|的|该算法)*(?:空间复杂度|复杂度|运行时间)(?:呢|是多少|怎么算|怎么求)?$/.test(q)) {
         if (!active || !active.startsWith("a")) return refuse("请补上算法名，例如「归并排序的空间复杂度是多少？」");
@@ -410,7 +423,7 @@
         if (!refs) {
           const best = rank(q, scope, from)[0];
           if (!best || best.score < 5.5 || (!best.labelWeight && best.matches === 1 && best.score < 9))
-            return refuse("没找到足够直接的课程依据。试着补上概念名、具体条件，或切换到全部课程。");
+            return refuse("没找到足够直接的课程依据。试着补上概念名和具体条件。", !!scope && scope !== "all");
           refs = [best.key];
           suggestion = true;
         }
@@ -420,7 +433,7 @@
           refs = [refs[1]];
           if (example) example = {...example, ref:refs[0], also:undefined};
         }
-        else return refuse("这个问题的出处在其他课程中。可以切换到「全部课程」再问。");
+        else return refuse("这个问题的出处在其他课程或课时中，超出了当前的检索范围。", true);
       }
       const next = refs[1] || (!example && related[refs[0]]);
       const more = next && inScope(next.split("/")[0], scope) ? items.get(next) : null;
