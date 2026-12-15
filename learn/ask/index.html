@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="用课程原文解释算法、线性代数和结理论，带入自己的数字逐步核对。">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <title>课程问答 · Qiyu Dong</title>
+  <link rel="stylesheet" href="ask.css?v=20261215a">
+  <script defer src="examples.js?v=20261215a"></script>
+  <script defer src="retrieve.js?v=20261215a"></script>
+  <script defer src="ask.js?v=20261215a"></script>
+</head>
+<body>
+  <header>
+    <nav aria-label="课程导航">
+      <a id="back" href="../../index.html#learning">← 学习首页</a>
+      <a href="../algorithms/index.html">算法</a>
+      <a href="../linear-algebra/index.html">线性代数</a>
+      <a href="../knot-theory/index.html">结理论</a>
+    </nav>
+  </header>
+  <main>
+    <h1>课程问答</h1>
+    <p class="lead">问一步推导，或换一组数字试算。每个答案都能回到讲义原文。</p>
+    <noscript>
+      <p>浏览器需要启用 JavaScript 才能在本机检索、试算。你也可以直接读下面的讲义。</p>
+    </noscript>
+    <p id="notice" role="status" hidden></p>
+    <button type="button" id="retry" hidden>重新加载课程</button>
+    <form id="ask" autocomplete="off" hidden>
+      <label for="question">卡在哪一步？</label>
+      <textarea id="question" rows="3" maxlength="300" placeholder="例如，为什么归并时能一次数出好几个逆序对？" required spellcheck="false" aria-describedby="privacy"></textarea>
+      <div class="tools">
+        <label for="scope">范围</label>
+        <select id="scope" aria-label="课程范围">
+          <option value="all">全部课程</option>
+          <option value="a">COMP3711H</option>
+          <option value="l">线性代数</option>
+          <option value="k">结理论</option>
+        </select>
+        <button type="button" id="clear" hidden>清空</button>
+        <button type="submit">提问<span aria-hidden="true"> ↗</span></button>
+      </div>
+    </form>
+    <p id="privacy" class="quiet">仅在本页检索和试算，不上传问题，不写入学习进度。可接着追问，换话题时点「清空」。</p>
+    <section id="answers" tabindex="-1" hidden aria-label="本次解答"></section>
+    <p id="announce" class="visually-hidden" role="status"></p>
+    <section id="explore" aria-labelledby="try-title" hidden>
+      <h2 id="try-title">试试这样问</h2>
+      <div id="samples"></div>
+    </section>
+    <details id="help">
+      <summary>可以问什么？怎样输入公式？</summary>
+      <p>从算法、线性代数和结理论讲义中检索原文，按问题组合解释或生成计算步骤。可点出处核对语境。没有连接云端模型，问题要写明概念。最多连问三小问，用问号分开。</p>
+      <ul>
+        <li>输入 <code>[2,4,1,3,5] 的逆序对</code>，或 <code>[1,2,2,4] x=2 的 upper_bound</code>。每个数组最多 24 个整数。</li>
+        <li>试算 <code>倍增循环 n=10</code> 或 <code>T(n)=2T(n/2)+n^2</code>。递推式的自身工作支持 1 和 n 的非负整数次幂（至多 9 次）。</li>
+        <li>输入 <code>[[2,1],[1,2]] 的特征值</code>，接着问「行列式呢？」可沿用这组数。也能求迹、秩、逆矩阵或判断正定性。每次只问一个运算。</li>
+        <li>求欧氏投影可写 <code>(2,1) 在 (1,1) 上的投影</code>。先写要投影的向量，再写方向。各分量和数组元素均用绝对值不超过 10000 的整数。</li>
+      </ul>
+      <p>这里只覆盖已收录的公开课文，不能批改任意证明或查询私人资料。如需更完整的推导，可点「复制问题和出处」，自行粘贴给老师或聊天助手。刷新页面或清空后不再沿用上一次提问。</p>
+    </details>
+    <footer>
+      <h2>直接读讲义</h2>
+      <a href="../algorithms/reference/course-route.html">COMP3711H 课程地图</a>
+      <a href="../linear-algebra/reference/course-route.html">线性代数路线</a>
+      <a href="../knot-theory/index.html#worked">结理论例题</a>
+    </footer>
+  </main>
+</body>
+</html>

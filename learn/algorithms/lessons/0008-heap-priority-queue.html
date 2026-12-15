@@ -5,28 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>第 8 课：Heap：队首走了，谁来补位？ · COMP3711H 预习</title>
   <meta name="description" content="挂号台不断有新病人加入。只想知道下一位是谁，每次都要把整张名单重排吗？">
-  <link rel="stylesheet" href="../assets/course.css?v=20261214a">
-  <link rel="stylesheet" href="../assets/short-lesson.css?v=20261214a">
-  <link rel="stylesheet" href="../assets/study-path.css?v=20261214a">
-  <script defer src="../assets/quiz.js?v=20261214a"></script>
-  <script defer src="../assets/reflection.js?v=20261214a"></script>
-  <script defer src="../assets/study-path.js?v=20261214a"></script>
+  <link rel="stylesheet" href="../assets/course.css?v=20261215a">
+  <link rel="stylesheet" href="../assets/short-lesson.css?v=20261215a">
+  <link rel="stylesheet" href="../assets/study-path.css?v=20261215a">
+  <script defer src="../assets/quiz.js?v=20261215a"></script>
+  <script defer src="../assets/reflection.js?v=20261215a"></script>
+  <script defer src="../assets/study-path.js?v=20261215a"></script>
 <!-- course-data:start -->
-<script type="application/json" data-course-manifest>{"schemaVersion":1,"release":"20261214a","planning":{"topicCount":24,"route":"reference/course-route.html"},"lessons":[{"id":"lesson-0001","topicId":"binary-search-invariant","path":"lessons/0001-binary-search-loop-invariant.html","title":"二分搜索：为什么这半边可以丢？","published":true},{"id":"lesson-0002","topicId":"quadratic-tight-bound","path":"lessons/0002-asymptotic-analysis.html","title":"数清工作量，再写 Θ(n²)","published":true},{"id":"lesson-0003","topicId":"geometric-sum","path":"lessons/0003-doubling-work-sum.html","title":"两层循环，为什么只有 Θ(n)？","published":true},{"id":"lesson-0004","topicId":"merge-sort-recursion-tree","path":"lessons/0004-merge-sort-recursion-tree.html","title":"Merge Sort：递归树怎样算出总工作量？","published":true},{"id":"lesson-0005","topicId":"master-theorem","path":"lessons/0005-master-theorem.html","title":"递归树为什么有时由根决定，有时由叶子决定？","published":true},{"id":"lesson-0006","topicId":"counting-inversions","path":"lessons/0006-counting-inversions.html","title":"Counting Inversions：怎样跳过逐对枚举？","published":true},{"id":"lesson-0007","topicId":"quickselect","path":"lessons/0007-quickselect.html","title":"Quickselect：找第 k 小，为什么只走一边？","published":true},{"id":"lesson-0008","topicId":"heap-priority-queue","path":"lessons/0008-heap-priority-queue.html","title":"Heap：队首走了，谁来补位？","published":true},{"id":"lesson-0009","topicId":"union-find","path":"lessons/0009-union-find.html","title":"Union–Find：接上这条线，会成环吗？","published":true},{"id":"lesson-0010","topicId":"interval-scheduling","path":"lessons/0010-interval-scheduling.html","title":"Interval Scheduling：先结束的为什么能放心选？","published":true},{"id":"lesson-0011","topicId":"greedy-counterexample","path":"lessons/0011-greedy-counterexample.html","title":"Greedy：怎样亲手造出一个反例？","published":true},{"id":"lesson-0012","topicId":"dynamic-programming","path":"lessons/0012-dynamic-programming.html","title":"Dynamic Programming：到同一级台阶，只记一个数够吗？","published":true},{"id":"lesson-0013","topicId":"weighted-intervals","path":"lessons/0013-weighted-intervals.html","title":"Weighted Interval Scheduling：这一场接还是不接？","published":true},{"id":"lesson-0014","topicId":"string-dp","path":"lessons/0014-string-dp.html","title":"字符串动态规划：同一张表，为什么一个取大、一个取小？","published":true},{"id":"lesson-0015","topicId":"dfs-order","path":"lessons/0015-dfs-order.html","title":"DFS 与拓扑排序：为什么要把退出顺序倒过来？","published":true},{"id":"lesson-0016","topicId":"strongly-connected-components","path":"lessons/0016-strongly-connected-components.html","title":"强连通分量（SCC）：为什么第二遍 DFS 必须反着走？","published":true},{"id":"lesson-0017","topicId":"dijkstra-shortest-paths","path":"lessons/0017-dijkstra-shortest-paths.html","title":"Dijkstra 最短路：见过一个点，为什么还不能定案？","published":true},{"id":"lesson-0018","topicId":"mst-cut-property","path":"lessons/0018-mst-cut-property.html","title":"最小生成树（MST）：Prim 和 Kruskal 怎么会都选对？","published":true},{"id":"lesson-0019","topicId":"network-flow","path":"lessons/0019-network-flow.html","title":"网络流（Network Flow）：为什么要允许把流量退回去？","published":true},{"id":"lesson-0020","topicId":"randomized-quicksort","path":"lessons/0020-randomized-quicksort.html","title":"Randomized Quicksort：两个数什么时候会直接比较？","published":true},{"id":"lesson-0021","topicId":"np-completeness","path":"lessons/0021-np-completeness.html","title":"NP-completeness：为什么归约箭头要从已知难题出发？","published":true},{"id":"lesson-0022","topicId":"approximation","path":"lessons/0022-approximation.html","title":"Approximation：不求最优，怎么保证不会差太远？","published":true},{"id":"lesson-0023","topicId":"linear-programming","path":"lessons/0023-linear-programming.html","title":"Linear Programming：怎么把“最多赚多少”变成模型？","published":true},{"id":"lesson-0024","topicId":"capstone","path":"lessons/0024-capstone.html","title":"Capstone：用四件套写完一道匹配算法题","published":true}]}</script>
+<script type="application/json" data-course-manifest>{"schemaVersion":1,"release":"20261215a","planning":{"topicCount":24,"route":"reference/course-route.html"},"lessons":[{"id":"lesson-0001","topicId":"binary-search-invariant","path":"lessons/0001-binary-search-loop-invariant.html","title":"二分搜索：为什么这半边可以丢？","published":true},{"id":"lesson-0002","topicId":"quadratic-tight-bound","path":"lessons/0002-asymptotic-analysis.html","title":"数清工作量，再写 Θ(n²)","published":true},{"id":"lesson-0003","topicId":"geometric-sum","path":"lessons/0003-doubling-work-sum.html","title":"两层循环，为什么只有 Θ(n)？","published":true},{"id":"lesson-0004","topicId":"merge-sort-recursion-tree","path":"lessons/0004-merge-sort-recursion-tree.html","title":"Merge Sort：递归树怎样算出总工作量？","published":true},{"id":"lesson-0005","topicId":"master-theorem","path":"lessons/0005-master-theorem.html","title":"递归树为什么有时由根决定，有时由叶子决定？","published":true},{"id":"lesson-0006","topicId":"counting-inversions","path":"lessons/0006-counting-inversions.html","title":"Counting Inversions：怎样跳过逐对枚举？","published":true},{"id":"lesson-0007","topicId":"quickselect","path":"lessons/0007-quickselect.html","title":"Quickselect：找第 k 小，为什么只走一边？","published":true},{"id":"lesson-0008","topicId":"heap-priority-queue","path":"lessons/0008-heap-priority-queue.html","title":"Heap：队首走了，谁来补位？","published":true},{"id":"lesson-0009","topicId":"union-find","path":"lessons/0009-union-find.html","title":"Union–Find：接上这条线，会成环吗？","published":true},{"id":"lesson-0010","topicId":"interval-scheduling","path":"lessons/0010-interval-scheduling.html","title":"Interval Scheduling：先结束的为什么能放心选？","published":true},{"id":"lesson-0011","topicId":"greedy-counterexample","path":"lessons/0011-greedy-counterexample.html","title":"Greedy：怎样亲手造出一个反例？","published":true},{"id":"lesson-0012","topicId":"dynamic-programming","path":"lessons/0012-dynamic-programming.html","title":"Dynamic Programming：到同一级台阶，只记一个数够吗？","published":true},{"id":"lesson-0013","topicId":"weighted-intervals","path":"lessons/0013-weighted-intervals.html","title":"Weighted Interval Scheduling：这一场接还是不接？","published":true},{"id":"lesson-0014","topicId":"string-dp","path":"lessons/0014-string-dp.html","title":"字符串动态规划：同一张表，为什么一个取大、一个取小？","published":true},{"id":"lesson-0015","topicId":"dfs-order","path":"lessons/0015-dfs-order.html","title":"DFS 与拓扑排序：为什么要把退出顺序倒过来？","published":true},{"id":"lesson-0016","topicId":"strongly-connected-components","path":"lessons/0016-strongly-connected-components.html","title":"强连通分量（SCC）：为什么第二遍 DFS 必须反着走？","published":true},{"id":"lesson-0017","topicId":"dijkstra-shortest-paths","path":"lessons/0017-dijkstra-shortest-paths.html","title":"Dijkstra 最短路：见过一个点，为什么还不能定案？","published":true},{"id":"lesson-0018","topicId":"mst-cut-property","path":"lessons/0018-mst-cut-property.html","title":"最小生成树（MST）：Prim 和 Kruskal 怎么会都选对？","published":true},{"id":"lesson-0019","topicId":"network-flow","path":"lessons/0019-network-flow.html","title":"网络流（Network Flow）：为什么要允许把流量退回去？","published":true},{"id":"lesson-0020","topicId":"randomized-quicksort","path":"lessons/0020-randomized-quicksort.html","title":"Randomized Quicksort：两个数什么时候会直接比较？","published":true},{"id":"lesson-0021","topicId":"np-completeness","path":"lessons/0021-np-completeness.html","title":"NP-completeness：为什么归约箭头要从已知难题出发？","published":true},{"id":"lesson-0022","topicId":"approximation","path":"lessons/0022-approximation.html","title":"Approximation：不求最优，怎么保证不会差太远？","published":true},{"id":"lesson-0023","topicId":"linear-programming","path":"lessons/0023-linear-programming.html","title":"Linear Programming：怎么把“最多赚多少”变成模型？","published":true},{"id":"lesson-0024","topicId":"capstone","path":"lessons/0024-capstone.html","title":"Capstone：用四件套写完一道匹配算法题","published":true}]}</script>
 <!-- course-data:end -->
 </head>
 <body>
 <nav class="course-nav" aria-label="课程导航">
   <a href="../index.html#part-9">← 算法课程</a>
   <span class="crumb">第 08 课 · 分治与数据结构</span>
-  <a href="../reference/course-route.html">全部路线</a>
-</nav>
+  <a href="../reference/course-route.html" class="wide-route">全部路线</a> <a class="jump-link" href="#lesson-map">本课目录</a><a class="course-ask" href="../../ask/index.html?from=a08">课程问答</a></nav>
 <main>
   <header class="hero">
     <p class="eyebrow">COMP3711H Prep · Lesson 08</p>
     <h1>Heap：队首走了，谁来补位？</h1>
     <p class="lede">挂号台不断有新病人加入。只想知道下一位是谁，每次都要把整张名单重排吗？</p>
-    <nav class="study-map" aria-label="跳到本课部分"><a href="#example">试一题</a><a href="#trace">逐步推演</a><a href="#method">算法与证明</a><a href="#transfer">自己试</a></nav>
+    <nav class="study-map" id="lesson-map" aria-label="跳到本课部分"><a href="#example">试一题</a><a href="#trace">逐步推演</a><a href="#method">算法与证明</a><a href="#transfer">自己试</a></nav>
   </header>
   <section id="recall" data-recall>
     <h2>先想一分钟</h2>
@@ -35,7 +34,7 @@
   </section>
   <section id="example">
     <h2>堆序 · 先试一题</h2>
-    <p>数字越小越优先。当前最小堆（min-heap）用数组 [2, 5, 3, 9, 8, 7] 表示，每个父节点都不大于孩子。取走最小值 2，用最后的 7 暂时补到根，要求恢复最小堆。</p>
+    <p id="read-3" data-ask="最小堆的堆序">数字越小越优先。当前最小堆（min-heap）用数组 [2, 5, 3, 9, 8, 7] 表示，每个父节点都不大于孩子。取走最小值 2，用最后的 7 暂时补到根，要求恢复最小堆。</p>
     <div class="exercise" data-activity="prediction" data-quiz>
       <p><strong>此时根 7 下方是 5 和 3。第一步怎么换？</strong></p>
       <div data-choices>
@@ -65,15 +64,20 @@
   </section>
   <section id="method">
     <h2>堆序 · 换一组输入怎么做？</h2>
-      <p>优先队列（priority queue）规定可以插入、查看最小值和取走最小值。二叉堆（binary heap）是实现这种接口的一种办法。</p>
-      <p>n 个元素从下标 0 连续存放。位置 i 的孩子是 2i+1、2i+2，只看小于 n 的位置；非根的父节点是 ⌊(i−1)/2⌋，即向下取整。</p>
-      <p>插入：追加到末尾，若比父节点小就交换并继续向上。取最小值：空堆报空，只有一个就直接取走；否则末尾补根，选择较小的孩子，若它比当前值小就换并继续向下。两孩子相等时任选。</p>
+      <p id="read-11" data-ask="优先队列和二叉堆">优先队列（priority queue）规定可以插入、查看最小值和取走最小值。二叉堆（binary heap）是实现这种接口的一种办法。</p>
+      <p id="read-12" data-ask="最小堆的数组怎么存放，父子节点的下标">二叉堆按从上到下、同层从左到右的顺序，把 n 个元素从下标 0 连续存放。位置 i 的孩子是 2i+1、2i+2，只看小于 n 的位置；非根的父节点是 ⌊(i−1)/2⌋，即向下取整。</p>
+      <p id="read-13" data-ask="插入上浮和删除下沉">插入：追加到末尾，若比父节点小就交换并继续向上。取最小值：空堆报空，只有一个就直接取走；否则末尾补根，选择较小的孩子，若它比当前值小就换并继续向下。两孩子相等时任选。</p>
     <details><summary>为什么这样做一定对？</summary>
-      <p>下沉开始时，左右子树本身都是堆，只有根可能大于孩子。选小孩子上来后，它不大于另一孩子，也不大于被换下去的数。其余边没有改变，只有换下去的数与它的新孩子之间可能违规。</p>
+      <p id="read-14" data-ask="下沉为什么选较小的孩子">下沉开始时，左右子树本身都是堆，只有根可能大于孩子。选小孩子上来后，它不大于另一孩子，也不大于被换下去的数。其余边没有改变，只有换下去的数与它的新孩子之间可能违规。</p>
       <p>这样每次把问题向下推一层，直到没有孩子或堆序恢复。上浮同理：原来父节点不大于其后代，下移一层不会比下面的孩子大，唯一待查的边是新值与上方父节点。</p>
     </details>
     <h3>时间与规模</h3>
-    <p>树高 ⌊log₂ n⌋（非空），查看队首 Θ(1)，插入与删除最坏 Θ(log n)，按已有容量算。若一次拿到全部元素，从末位非叶子反向下沉建堆，每个高度至少 h 的节点数至多 n/2ʰ，故总下沉步数至多 n/2+n/4+…&lt;n，连同扫描为 Θ(n)。</p>
+    <p id="read-16" data-ask="二叉堆操作的复杂度">树高 ⌊log₂ n⌋（非空），查看队首 Θ(1)，插入与删除最坏 Θ(log n)，按已有容量算。一次拿到全部元素时，从最后一个非叶节点往前逐个下沉建堆，总时间 Θ(n)。</p>
+  <details><summary>那为什么用堆排序又多出一个对数？</summary><p id="heap-sort" data-ask="建堆与堆排序为什么时间不同">用最小堆排序，可以先用 Θ(n) 时间建好堆，再依次取走最小值，写入另一个数组。还剩 m 个元素时，删除堆顶最坏要走到树底，需 O(1+log m) 时间。做 n 次，总时间上界 O(n log n)。只建好堆，数组内部还没有完全排好。</p></details>
+    <details><summary>为什么建堆不用每个节点都付 log n？</summary>
+      <p id="read-17" data-ask="七个节点的建堆例子">把下沉的第 1 步、第 2 步分开数。n=7 时，只有下标 0、1、2 可能走第 1 步，只有根可能再走第 2 步，最多 3+1 步。</p>
+      <p id="read-18" data-ask="为什么自底向上建堆是线性时间">从下标 i 沿左孩子走 h 步，最左后代的下标是 2ʰ(i+1)−1。它必须小于 n，所以最多 ⌊n/2ʰ⌋ 个节点有机会走第 h 步。各步相加小于 n/2+n/4+…=n。连同逐个检查非叶节点的工作，建堆是 Θ(n)。</p>
+    </details><p class="editor-note">从空堆逐个插入是另一种建法，最坏时间 Θ(n log n)。</p>
     <p class="callout"><strong>易错点：</strong>堆不要求兄弟有序，所以第二小不能固定读下标 1。要支持任意值查找，可考虑平衡搜索树（balanced search tree）：它还规定左小右大，并限制树高；堆没有这个查找方向。</p>
   </section>
   <section id="transfer" data-activity="transfer">

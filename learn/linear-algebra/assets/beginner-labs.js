@@ -22,7 +22,7 @@
     if(classify(next)!==classify(rows))throw new Error('本次浮点计算不足以可靠保持解集类型，未执行。请换一条数值更温和的消元路径；这不是说该行变换在精确数学中不合法。');
     return next;
   }
-  function parseNumber(raw){const s=String(raw).trim(),parts=s.split('/');if(!s)return NaN;if(parts.length===1)return Number(s);if(parts.length===2&&parts.every(p=>p.trim()!==''&&Number.isFinite(Number(p)))&&Number(parts[1])!==0)return Number(parts[0])/Number(parts[1]);return NaN;}
+  const parseNumber = (typeof document === 'undefined' ? require('./learning-modes.js') : window.LAStudy).parseNumber;
   if(typeof module!=='undefined')module.exports={recipe,rowOperation,parseNumber,apply};
   if(typeof document==='undefined')return;
   window.LABeginner={parseNumber};
@@ -39,7 +39,7 @@
     function arrow(v,color,label='',from=[0,0],offset=-14){const end=v,p=point(from),q=point(end);line(from,end,color,3);const a=Math.atan2(q[1]-p[1],q[0]-p[0]);ctx.fillStyle=color;ctx.beginPath();ctx.arc(...q,5,0,2*Math.PI);ctx.fill();if(Math.hypot(q[0]-p[0],q[1]-p[1])>2){ctx.beginPath();ctx.moveTo(...q);ctx.lineTo(q[0]-10*Math.cos(a-.45),q[1]-10*Math.sin(a-.45));ctx.lineTo(q[0]-10*Math.cos(a+.45),q[1]-10*Math.sin(a+.45));ctx.closePath();ctx.fill();}ctx.font='bold 14px sans-serif';ctx.fillText(label,Math.max(5,Math.min(w-95,q[0]+8)),Math.max(18,Math.min(h-16,q[1]+offset)));}
     return {ctx,point,line,arrow,origin,unit,w,h};
   }
-  const range=(key,name,value,min=-3,max=3,step=.25)=>`<label class="control">${name}<output data-output="${key}">${value}</output><input type="range" aria-label="${name}" data-field="${key}" min="${min}" max="${max}" step="${step}" value="${value}"></label>`;
+  const range=(key,name,value,min=-3,max=3,step=.25)=>`<label class="control">${name}<span data-output="${key}">${value}</span><input type="range" aria-label="${name}" data-field="${key}" min="${min}" max="${max}" step="${step}" value="${value}"></label>`;
   function dragging(canvas,getPoints,setPoint,getView){let active=null;canvas.addEventListener('pointerdown',e=>{const r=canvas.getBoundingClientRect(),view=getView();const ds=getPoints().map(p=>{const q=view.point(p);return Math.hypot(q[0]-e.clientX+r.left,q[1]-e.clientY+r.top);});const min=Math.min(...ds);if(min<=26){active=ds.indexOf(min);canvas.setPointerCapture(e.pointerId);}});canvas.addEventListener('pointermove',e=>{if(active===null)return;const r=canvas.getBoundingClientRect(),v=getView();const snap=n=>Math.max(-3,Math.min(3,Math.round(n*4)/4));setPoint(active,[snap((e.clientX-r.left-v.origin[0])/v.unit),snap((v.origin[1]-e.clientY+r.top)/v.unit)]);});['pointerup','pointercancel','lostpointercapture'].forEach(event=>canvas.addEventListener(event,()=>{active=null;}));}
   document.querySelectorAll('[data-coordinate-lab]').forEach(lab=>{
     const canvas=lab.querySelector('canvas'),controls=lab.querySelector('.lab-controls');let p=[2,1],view;

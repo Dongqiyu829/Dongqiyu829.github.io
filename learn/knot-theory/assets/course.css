@@ -295,3 +295,30 @@ summary { cursor: pointer; color: var(--teal-dark); font-weight: 800; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 }
+
+/* Make section links land below the sticky navigation, even on a narrow screen. */
+main [id] { scroll-margin-top: 5rem; }
+main :is(p, .callout, .term-note, [data-ask])[id]:target { background-color: #fff0c8; color: #17242a; outline: 3px solid #fff0c8; }
+.course-nav { padding-block: 4px; gap: 12px; }
+.course-nav a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
+.course-nav .course-ask { font-weight: 750; gap: .35em; }
+.course-nav a:focus-visible, .course-nav a:hover { text-decoration: underline; text-underline-offset: .25em; }
+@media (max-width: 760px) {
+  .course-nav { padding-inline: 12px; gap: 6px; font-size: .9rem; }
+  .course-nav .wide-route, .course-nav .crumb { display: none; }
+  .course-nav a:first-child { margin-right: auto; }
+  .course-nav .course-ask { margin-left: 8px; }
+  .lesson-nav a { display: flex; align-items: center; min-height: 44px; }
+  .lesson-nav { gap: 4px; }
+  main .hero { padding: 20px 17px; }
+  main .hero h1 { font-size: clamp(1.65rem, 7.3vw, 2.2rem); line-height: 1.34; text-wrap: pretty; }
+  main .hero .lede { font-size: 1rem; line-height: 1.72; margin-top: 10px; }
+  main .hero .eyebrow { letter-spacing: .08em; font-size: .72rem; }
+  main .hero .meta { gap: 6px; margin-top: 14px; }
+  summary { line-height: 1.55; min-height: 40px; padding-block: 6px; }
+  input:not([type="range"]), select, textarea { font-size: max(1rem, 16px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+@media print { .course-nav, .lesson-map { display: none; } }

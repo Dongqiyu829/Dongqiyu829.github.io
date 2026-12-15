@@ -16,7 +16,7 @@ const stats = '<!-- course-stats:start -->\n<section class="course-stats" aria-l
 let changed = 0;
 for (const relative of pages) {
   const file = path.join(root, relative);
-  const original = fs.readFileSync(file, 'utf8');
+  const original = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
   let html = original.replace(/<!doctype html>/i, '<!DOCTYPE html>');
   if (html.includes('<!-- course-data:start -->')) html = html.replace(/<!-- course-data:start -->[\s\S]*?<!-- course-data:end -->/, metadata);
   else html = html.replace('</head>', metadata + '\n</head>');

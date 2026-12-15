@@ -5,26 +5,26 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="先看懂二分搜索为什么可以排除一半，再学边界、不变量与 C++ / Python 实现。">
   <title>第 1 课：二分搜索，为什么这半边可以丢？</title>
-  <link rel="stylesheet" href="../assets/course.css?v=20261214a">
-  <link rel="stylesheet" href="../assets/short-lesson.css?v=20261214a">
-  <link rel="stylesheet" href="../assets/binary-search-demo.css?v=20261214a">
-  <script defer src="../assets/quiz.js?v=20261214a"></script>
-  <script defer src="../assets/binary-search-demo.js?v=20261214a"></script>
-  <script defer src="../assets/compiler-lab.js?v=20261214a"></script>
-  <script defer src="../assets/reflection.js?v=20261214a"></script>
+  <link rel="stylesheet" href="../assets/course.css?v=20261215a">
+  <link rel="stylesheet" href="../assets/short-lesson.css?v=20261215a">
+  <link rel="stylesheet" href="../assets/binary-search-demo.css?v=20261215a">
+  <script defer src="../assets/quiz.js?v=20261215a"></script>
+  <script defer src="../assets/binary-search-demo.js?v=20261215a"></script>
+  <script defer src="../assets/compiler-lab.js?v=20261215a"></script>
+  <script defer src="../assets/reflection.js?v=20261215a"></script>
 <!-- course-data:start -->
-<script type="application/json" data-course-manifest>{"schemaVersion":1,"release":"20261214a","planning":{"topicCount":24,"route":"reference/course-route.html"},"lessons":[{"id":"lesson-0001","topicId":"binary-search-invariant","path":"lessons/0001-binary-search-loop-invariant.html","title":"二分搜索：为什么这半边可以丢？","published":true},{"id":"lesson-0002","topicId":"quadratic-tight-bound","path":"lessons/0002-asymptotic-analysis.html","title":"数清工作量，再写 Θ(n²)","published":true},{"id":"lesson-0003","topicId":"geometric-sum","path":"lessons/0003-doubling-work-sum.html","title":"两层循环，为什么只有 Θ(n)？","published":true},{"id":"lesson-0004","topicId":"merge-sort-recursion-tree","path":"lessons/0004-merge-sort-recursion-tree.html","title":"Merge Sort：递归树怎样算出总工作量？","published":true},{"id":"lesson-0005","topicId":"master-theorem","path":"lessons/0005-master-theorem.html","title":"递归树为什么有时由根决定，有时由叶子决定？","published":true},{"id":"lesson-0006","topicId":"counting-inversions","path":"lessons/0006-counting-inversions.html","title":"Counting Inversions：怎样跳过逐对枚举？","published":true},{"id":"lesson-0007","topicId":"quickselect","path":"lessons/0007-quickselect.html","title":"Quickselect：找第 k 小，为什么只走一边？","published":true},{"id":"lesson-0008","topicId":"heap-priority-queue","path":"lessons/0008-heap-priority-queue.html","title":"Heap：队首走了，谁来补位？","published":true},{"id":"lesson-0009","topicId":"union-find","path":"lessons/0009-union-find.html","title":"Union–Find：接上这条线，会成环吗？","published":true},{"id":"lesson-0010","topicId":"interval-scheduling","path":"lessons/0010-interval-scheduling.html","title":"Interval Scheduling：先结束的为什么能放心选？","published":true},{"id":"lesson-0011","topicId":"greedy-counterexample","path":"lessons/0011-greedy-counterexample.html","title":"Greedy：怎样亲手造出一个反例？","published":true},{"id":"lesson-0012","topicId":"dynamic-programming","path":"lessons/0012-dynamic-programming.html","title":"Dynamic Programming：到同一级台阶，只记一个数够吗？","published":true},{"id":"lesson-0013","topicId":"weighted-intervals","path":"lessons/0013-weighted-intervals.html","title":"Weighted Interval Scheduling：这一场接还是不接？","published":true},{"id":"lesson-0014","topicId":"string-dp","path":"lessons/0014-string-dp.html","title":"字符串动态规划：同一张表，为什么一个取大、一个取小？","published":true},{"id":"lesson-0015","topicId":"dfs-order","path":"lessons/0015-dfs-order.html","title":"DFS 与拓扑排序：为什么要把退出顺序倒过来？","published":true},{"id":"lesson-0016","topicId":"strongly-connected-components","path":"lessons/0016-strongly-connected-components.html","title":"强连通分量（SCC）：为什么第二遍 DFS 必须反着走？","published":true},{"id":"lesson-0017","topicId":"dijkstra-shortest-paths","path":"lessons/0017-dijkstra-shortest-paths.html","title":"Dijkstra 最短路：见过一个点，为什么还不能定案？","published":true},{"id":"lesson-0018","topicId":"mst-cut-property","path":"lessons/0018-mst-cut-property.html","title":"最小生成树（MST）：Prim 和 Kruskal 怎么会都选对？","published":true},{"id":"lesson-0019","topicId":"network-flow","path":"lessons/0019-network-flow.html","title":"网络流（Network Flow）：为什么要允许把流量退回去？","published":true},{"id":"lesson-0020","topicId":"randomized-quicksort","path":"lessons/0020-randomized-quicksort.html","title":"Randomized Quicksort：两个数什么时候会直接比较？","published":true},{"id":"lesson-0021","topicId":"np-completeness","path":"lessons/0021-np-completeness.html","title":"NP-completeness：为什么归约箭头要从已知难题出发？","published":true},{"id":"lesson-0022","topicId":"approximation","path":"lessons/0022-approximation.html","title":"Approximation：不求最优，怎么保证不会差太远？","published":true},{"id":"lesson-0023","topicId":"linear-programming","path":"lessons/0023-linear-programming.html","title":"Linear Programming：怎么把“最多赚多少”变成模型？","published":true},{"id":"lesson-0024","topicId":"capstone","path":"lessons/0024-capstone.html","title":"Capstone：用四件套写完一道匹配算法题","published":true}]}</script>
+<script type="application/json" data-course-manifest>{"schemaVersion":1,"release":"20261215a","planning":{"topicCount":24,"route":"reference/course-route.html"},"lessons":[{"id":"lesson-0001","topicId":"binary-search-invariant","path":"lessons/0001-binary-search-loop-invariant.html","title":"二分搜索：为什么这半边可以丢？","published":true},{"id":"lesson-0002","topicId":"quadratic-tight-bound","path":"lessons/0002-asymptotic-analysis.html","title":"数清工作量，再写 Θ(n²)","published":true},{"id":"lesson-0003","topicId":"geometric-sum","path":"lessons/0003-doubling-work-sum.html","title":"两层循环，为什么只有 Θ(n)？","published":true},{"id":"lesson-0004","topicId":"merge-sort-recursion-tree","path":"lessons/0004-merge-sort-recursion-tree.html","title":"Merge Sort：递归树怎样算出总工作量？","published":true},{"id":"lesson-0005","topicId":"master-theorem","path":"lessons/0005-master-theorem.html","title":"递归树为什么有时由根决定，有时由叶子决定？","published":true},{"id":"lesson-0006","topicId":"counting-inversions","path":"lessons/0006-counting-inversions.html","title":"Counting Inversions：怎样跳过逐对枚举？","published":true},{"id":"lesson-0007","topicId":"quickselect","path":"lessons/0007-quickselect.html","title":"Quickselect：找第 k 小，为什么只走一边？","published":true},{"id":"lesson-0008","topicId":"heap-priority-queue","path":"lessons/0008-heap-priority-queue.html","title":"Heap：队首走了，谁来补位？","published":true},{"id":"lesson-0009","topicId":"union-find","path":"lessons/0009-union-find.html","title":"Union–Find：接上这条线，会成环吗？","published":true},{"id":"lesson-0010","topicId":"interval-scheduling","path":"lessons/0010-interval-scheduling.html","title":"Interval Scheduling：先结束的为什么能放心选？","published":true},{"id":"lesson-0011","topicId":"greedy-counterexample","path":"lessons/0011-greedy-counterexample.html","title":"Greedy：怎样亲手造出一个反例？","published":true},{"id":"lesson-0012","topicId":"dynamic-programming","path":"lessons/0012-dynamic-programming.html","title":"Dynamic Programming：到同一级台阶，只记一个数够吗？","published":true},{"id":"lesson-0013","topicId":"weighted-intervals","path":"lessons/0013-weighted-intervals.html","title":"Weighted Interval Scheduling：这一场接还是不接？","published":true},{"id":"lesson-0014","topicId":"string-dp","path":"lessons/0014-string-dp.html","title":"字符串动态规划：同一张表，为什么一个取大、一个取小？","published":true},{"id":"lesson-0015","topicId":"dfs-order","path":"lessons/0015-dfs-order.html","title":"DFS 与拓扑排序：为什么要把退出顺序倒过来？","published":true},{"id":"lesson-0016","topicId":"strongly-connected-components","path":"lessons/0016-strongly-connected-components.html","title":"强连通分量（SCC）：为什么第二遍 DFS 必须反着走？","published":true},{"id":"lesson-0017","topicId":"dijkstra-shortest-paths","path":"lessons/0017-dijkstra-shortest-paths.html","title":"Dijkstra 最短路：见过一个点，为什么还不能定案？","published":true},{"id":"lesson-0018","topicId":"mst-cut-property","path":"lessons/0018-mst-cut-property.html","title":"最小生成树（MST）：Prim 和 Kruskal 怎么会都选对？","published":true},{"id":"lesson-0019","topicId":"network-flow","path":"lessons/0019-network-flow.html","title":"网络流（Network Flow）：为什么要允许把流量退回去？","published":true},{"id":"lesson-0020","topicId":"randomized-quicksort","path":"lessons/0020-randomized-quicksort.html","title":"Randomized Quicksort：两个数什么时候会直接比较？","published":true},{"id":"lesson-0021","topicId":"np-completeness","path":"lessons/0021-np-completeness.html","title":"NP-completeness：为什么归约箭头要从已知难题出发？","published":true},{"id":"lesson-0022","topicId":"approximation","path":"lessons/0022-approximation.html","title":"Approximation：不求最优，怎么保证不会差太远？","published":true},{"id":"lesson-0023","topicId":"linear-programming","path":"lessons/0023-linear-programming.html","title":"Linear Programming：怎么把“最多赚多少”变成模型？","published":true},{"id":"lesson-0024","topicId":"capstone","path":"lessons/0024-capstone.html","title":"Capstone：用四件套写完一道匹配算法题","published":true}]}</script>
 <!-- course-data:end -->
 </head>
 <body>
-<nav class="course-nav" aria-label="课程导航"><a href="../index.html">← 算法学习主页</a><span class="crumb">第 1 课 · 二分搜索入门</span></nav>
+<nav class="course-nav" aria-label="课程导航"><a href="../index.html">← 算法课程</a><span class="crumb">第 1 课 · 二分搜索入门</span> <a class="jump-link" href="#lesson-map">本课目录</a><a class="course-ask" href="../../ask/index.html?from=a01">课程问答</a></nav>
 <main>
   <header class="hero">
     <p class="eyebrow">COMP3711H Prep · Lesson 01</p>
     <h1>二分搜索：<br>为什么这半边可以丢？</h1>
     <p class="lede">从一个数组开始。先想清要找什么，再解释每一次排除，最后把这些理由写成代码。</p>
     <div class="meta"><span>主线约 20 分钟</span><span>先手算 · 再演示 · 再编码</span><span>证明与进阶可展开</span></div>
-  </header>
+  <nav class="lesson-map" id="lesson-map" aria-label="本课目录"><a href="#task-title">找边界</a><a href="#bounds-title">看区间</a><a href="#code-title">写代码</a><a href="#transfer-title">自己试</a></nav></header>
   <section class="win" data-learning-outcome>
     <strong>今天的目标：</strong>在一个已排好序的数组中，找到第一个大于或等于 x 的位置，并解释为什么两种情况分别更新 <code>lo = mid + 1</code> 和 <code>hi = mid</code>。
     <p>只需会读数组和 while 循环。下标、区间和“不变量”都会在用到时解释；不用预先认识复杂度符号。</p>
@@ -39,7 +39,7 @@
       <div><span>0</span><strong>1</strong></div><div><span>1</span><strong>2</strong></div><div><span>2</span><strong>2</strong></div><div><span>3</span><strong>4</strong></div><div><span>4</span><strong>7</strong></div>
     </div>
     <p><strong>下标</strong>就是位置编号，从 0 开始。因此 <code>a[1] = 2</code> 表示“1 号位置放着数字 2”。数组长度 <code>n = 5</code>，最后一个元素的下标是 4。</p>
-    <p>令 <code>x = 2</code>。我们要返回<strong>第一个大于或等于 2 的元素的下标</strong>。这个任务叫 <code>lower_bound</code>。</p>
+    <p id="read-4" data-ask="lower_bound 为什么要找第一个符合条件的下标">在非降序数组里，lower_bound 要找<strong>第一个大于或等于</strong> x 的元素下标。取 x=2，遇到一个 2 还不够，前面可能也有 2。只有排除了所有更早的位置，才能确定答案。</p>
     <div class="exercise" data-activity="prediction" data-quiz>
       <p><strong>先自己找：应该返回哪个下标？</strong></p>
       <button type="button" data-answer="correct" data-message="对。a[1]=2 已经满足条件，且它前面的 a[0]=1 不满足。所以返回下标 1。" aria-pressed="false">下标 1</button>
@@ -47,7 +47,7 @@
       <button type="button" data-answer="incorrect" data-message="a[3]=4 满足大于或等于 2，但它不是第一个。注意条件是 ≥，不是严格大于。" aria-pressed="false">下标 3</button>
       <p class="feedback" data-feedback-output aria-live="polite"></p>
     </div>
-    <p>再约定一个边界：如果没有任何元素满足条件，就返回 <code>n</code>。例如找 <code>x = 9</code> 时返回 5。<strong>5 是“没有找到”的返回位置，不是可以读取的 a[5]。</strong>空数组同样返回它的长度 0。</p>
+    <p id="read-6" data-ask="空数组和找不到目标">再约定一个边界：如果没有任何元素满足条件，就返回 <code>n</code>。例如找 <code>x = 9</code> 时返回 5。<strong>5 是“没有找到”的返回位置，不是可以读取的 a[5]。</strong>空数组同样返回它的长度 0。</p>
   </section>
 
   <section aria-labelledby="discard-title">
@@ -61,7 +61,7 @@
     </details>
     <p>另一种情况也试试：若中间值是 <code>1</code>，而目标还是 <code>2</code>，那么它左边的数会不会够大？</p>
     <details><summary>检查另一半的理由</summary><p>不会。数组有序，左边的数至多等于中间值 1，全部小于 2。中间位置自身也不满足条件，所以可以一起排除，接下来从 <code>mid + 1</code> 往右找。</p></details>
-    <div class="callout"><strong>二分的依据：</strong>有序性让一次比较证明一整段位置的性质。输入必须已经有序；这里只做搜索，不把排序算作这一步。</div>
+    <div id="read-13" data-ask="二分搜索的有序前提" class="callout"><strong>二分的依据：</strong>在有序数组里，若中间值比目标小，左边所有值也小，可以一并丢掉。否则从中间开始的值全都够大，继续查更早的位置。这样每轮能排除约一半元素。输入必须已经有序；这里只做搜索，不把排序算作这一步。</div>
   </section>
 
   <section aria-labelledby="bounds-title">
@@ -70,9 +70,9 @@
     <p>我们用 <code>lo</code>、<code>hi</code> 记录“哪部分已经判断完了”。开始时 <code>lo = 0</code>、<code>hi = n</code>，还没排除任何元素。</p>
     <ul><li><strong>lo 左边：</strong>已经确定全部小于 x。</li><li><strong>hi 起向右：</strong>已经确定全部大于或等于 x。</li><li><strong>lo 到 hi 之前：</strong>还需要继续判断。</li></ul>
     <p>第三段写成 <code>[lo, hi)</code>：左边包含 lo，右边不包含 hi，叫<strong>半开区间</strong>。例如 <code>[0,2)</code> 只包含下标 0、1。</p>
-    <p><strong>容易混淆的一点：</strong>hi 不在“待判断的元素”中，但 hi 仍可能是最终答案。比如 hi=2，只表示下标 2 起已经够大，还需要判断 0、1 是否有更早的答案。</p>
+    <p id="read-19" data-ask="半开区间为何 hi 仍是候选"><strong>容易混淆的一点：</strong>hi 不在“待判断的元素”中，但 hi 仍可能是最终答案。比如 hi=2，只表示下标 2 起已经够大，还需要判断 0、1 是否有更早的答案。</p>
     <div class="formula">中间太小 → lo = mid + 1<br>中间够大 → hi = mid</div>
-    <p>中间下标取 <code>mid = lo + (hi−lo) // 2</code>，其中 <code>// 2</code> 表示除以 2 后向下取整。只有 <code>lo &lt; hi</code> 时才取中间位置，所以一定有 <code>lo ≤ mid &lt; hi ≤ n</code>，不会读到 a[n]。</p>
+    <p id="read-21" data-ask="中点和越界">中间下标取 <code>mid = lo + (hi−lo) // 2</code>，其中 <code>// 2</code> 表示除以 2 后向下取整。注意右端不含在内。比如 [0,4) 有 0、1、2、3 四个下标，算出的是两个中间位置里<strong>靠右的 2</strong>。只剩 [3,4) 时算出 3。只要 lo &lt; hi，就有 <code>lo ≤ mid &lt; hi ≤ n</code>，不会读到 a[n]。</p>
     <div class="exercise binary-demo" data-activity="exploration" data-binary-demo>
       <h3>现在你来走三步</h3>
       <p>默认仍是刚才的数组和 x=2。每次点击前，先预测下一步该改 lo 还是 hi，再看解释。走完后换一个边界例子。</p>
@@ -87,14 +87,14 @@
       <details><summary>查看已经走过的步骤</summary><ol data-demo-history></ol></details>
       <noscript>演示需要 JavaScript。也可以手算：(lo,hi) 从 (0,5) → (0,2) → (0,1) → (1,1)，返回 1。</noscript>
     </div>
-    <p>刚才一直守住的两条事实——“lo 左边太小，hi 起已经够大”——就叫<strong>循环不变量（loop invariant）</strong>：每轮开始时都成立的事实。先理解这句话，再记术语。</p>
+    <p id="read-23" data-ask="二分循环不变量">刚才一直守住的两条事实——“lo 左边太小，hi 起已经够大”——就叫<strong>循环不变量（loop invariant）</strong>：每轮开始时都成立的事实。先理解这句话，再记术语。</p>
   </section>
 
   <section aria-labelledby="finish-title">
     <p class="eyebrow">04 · 为什么停下来时答案就在这里？</p>
     <h2 id="finish-title">lo = hi 时，分界线已经确定</h2>
     <p>对于 x=2，最后得到 <code>lo = hi = 1</code>。此时待判断区间 <code>[1,1)</code> 为空，<strong>1 左边都小于 2，从 1 起都大于或等于 2</strong>，所以 1 正是第一个满足条件的位置。</p>
-    <p>每次更新都会让 <code>hi−lo</code> 严格变小，因此循环能够结束。如果最后 lo=hi=n，就说明所有元素都太小，按约定返回 n。</p>
+    <p id="read-25" data-ask="二分搜索能结束的原因与终止证明">二分搜索为什么能结束？当 lo &lt; hi 时，lo ≤ mid &lt; hi。令 hi = mid 会使右端变小，令 lo = mid + 1 会使左端变大。非负整数 <code>hi−lo</code> 每次都严格减小，最终只能到 0。若 lo=hi=n，所有元素都太小，按约定返回 n。</p><p id="read-26" data-ask="lo=mid 的死循环反例"><strong>少写一个 +1 呢？</strong> 试试 a=[1,2]、x=3。若误写 lo = mid，第一轮会留下区间 [1,2)，下一轮 mid 仍为 1，区间就卡住了。这个元素已经确定太小，可以放心越过它。</p>
     <div class="exercise" data-activity="prediction" data-quiz>
       <p><strong>如果 a[mid] = x，为什么用 hi = mid？</strong></p>
       <button type="button" data-answer="correct" data-message="对。mid 已满足条件，但左边可能还有更早的位置。hi=mid 保留这个已知右边界，继续判断左边。" aria-pressed="false">左边可能还有答案</button>
@@ -103,20 +103,20 @@
     </div>
     <details><summary>想把理由写严谨：初始化、保持、结束</summary>
       <p><strong>初始化：</strong>lo=0、hi=n，两边已判断区域都没有元素，因此“左边都太小、右边都够大”成立，且 0≤lo≤hi≤n。</p>
-      <p><strong>保持：</strong>若 a[mid]&lt;x，有序性保证直到 mid 都小于 x，令 lo=mid+1。否则有序性保证从 mid 起都≥x，令 hi=mid。两种更新都保留两条事实和边界顺序。</p>
+      <p id="read-29" data-ask="等于目标时怎样更新边界"><strong>保持：</strong>若 a[mid]&lt;x，有序性保证直到 mid 都小于 x，令 lo=mid+1。否则有序性保证从 mid 起都≥x，令 hi=mid。两种更新都保留两条事实和边界顺序。</p>
       <p><strong>终止：</strong>循环中 lo≤mid&lt;hi，所以更新 lo 时它至少增加 1，更新 hi 时它至少减少 1。非负整数 hi−lo 严格减小，最终 lo=hi。</p>
       <p><strong>答案：</strong>结束后，所有合法下标 i&lt;lo 都有 a[i]&lt;x；所有 lo≤i&lt;n 都有 a[i]≥x。因此 lo&lt;n 时它就是第一个满足条件的位置；lo=n 时不存在满足条件的元素。空数组开始就 lo=hi=0，直接返回 0。</p>
     </details>
     <details><summary>为什么它快？先看“每次至多一半”</summary>
-      <p>记待判断元素数为 w=hi−lo。取中点后，无论往哪边更新，新宽度都至多为向下取整的 w/2。本例从 5 → 2 → 1 → 0，只比较了 3 次。</p>
-      <p>例如一百万个元素，最多比较 20 次即可确定这个边界。这种规模越大、比较次数增长越慢的关系叫对数增长；对 n≥2，时间上界写成 O(log n)，额外空间是 O(1)。渐进符号会在第二课开始逐步解释，这里先理解减半过程。</p>
+      <p id="read-32" data-ask="二分每轮减半的比较次数">记待判断元素数为 w=hi−lo。取中点后，无论往哪边更新，新宽度都至多为向下取整的 w/2。本例从 5 → 2 → 1 → 0，只比较了 3 次。</p>
+      <p id="binary-cost" data-ask="二分查找的时间复杂度和空间上界">二分搜索每次把待判断的长度至少减半。经过 k 次比较，剩余长度至多为 ⌊n/2ᵏ⌋。只要 2ᵏ&gt;n，这个整数就等于 0。对 n≥1，最多比较 ⌊log₂ n⌋+1 次。一百万小于 2²⁰，所以至多 20 次。对 n≥2，时间上界为 O(log n)，这种迭代写法的额外空间为 O(1)。</p>
     </details>
   </section>
 
   <section aria-labelledby="code-title">
     <p class="eyebrow">05 · 把已经理解的规则写出来</p>
     <h2 id="code-title">先读一遍，再补两行</h2>
-    <p>下面是完整 C++ 函数。<code>a</code> 是已排序数组，<code>x</code> 是目标值；函数返回下标，返回数组长度时表示没有满足条件的元素。读到两条更新时，试着用刚才的理由解释它们。</p>
+    <p id="coding" data-ask="二分搜索的 C++ 和 Python 实现与练习">本页提供完整的 C++ 和 Python 二分搜索函数。<code>a</code> 是已排序数组，<code>x</code> 是目标值；函数返回下标，返回数组长度时表示没有满足条件的元素。读到两条更新时，试着用刚才的理由解释它们。</p>
 <pre><code>int lowerBound(const vector&lt;int&gt;&amp; a, int x) {
     int lo = 0, hi = static_cast&lt;int&gt;(a.size());
     while (lo &lt; hi) {
@@ -141,7 +141,7 @@
       <p>C++ 中，这里的非负整数除法自动向下取整；Python 用 //。<code>len(a)</code> 与 <code>a.size()</code> 都是在取数组长度。</p>
     </details>
     <p>现在把上面的代码暂时遮住。在下面的练习中补两条更新，再运行测试。先做本课的 lower_bound；严格大于 x 的变体留作可选进阶。</p>
-    <div class="code-lab" data-compiler-lab data-programs-source="../assets/binary-programs.json?v=20261214a">
+    <div class="code-lab" data-compiler-lab data-programs-source="../assets/binary-programs.json?v=20261215a">
       <div class="language-switch" role="group" aria-label="选择编程语言"><button type="button" data-lab-language="cpp" aria-pressed="true">C++</button><button type="button" data-lab-language="python" aria-pressed="false">Python</button></div>
       <p class="editor-note">切换语言或重填会覆盖编辑区内容，请先复制保留答案。载入确认不代表测试通过，运行结果请看控制台。手机上可用页面的运行按钮；长代码可横向滚动，或先复制到独立页面编辑。</p>
       <div class="external-editor is-loading"><iframe data-lab-frame title="C++ 在线代码编辑器" src="https://onecompiler.com/embed/cpp?listenToEvents=true&amp;codeChangeEvent=true&amp;hideLanguageSelection=true&amp;fontSize=16" loading="lazy" allow="clipboard-write" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
@@ -255,7 +255,7 @@ print(f'{passed}/{len(tests)} passed')
     <details><summary>写完后看反例参考</summary><p>取 a=[1,2]、x=2。初始 lo=0、hi=2，mid=1，a[1]≥2；错误更新得到 hi=0，循环立即结束并返回 0，但正确答案是 1。</p><p>此时“从 hi 起的元素都≥x”已经不成立，因为 a[0]=1&lt;2。这里混用了另一种边界约定的 −1 规则。单元素数组虽可能碰巧返回正确值，也不能证明这个改动安全。</p></details>
     <details><summary>可选进阶：改成第一个严格大于 x</summary>
       <p>这是 upper_bound。先用同一个数组、x=2 判断：应该返回下标 3。想一想，“中间值等于 x”这次应该被放在哪一边？</p>
-      <details><summary>想过后再看提示</summary><p>等于 x 还不够，应该与“小于 x”一起排除。因此把条件改成 <code>a[mid] ≤ x</code> 时令 <code>lo=mid+1</code>，否则令 <code>hi=mid</code>。不变量相应变成“lo 左边都≤x，hi 起都&gt;x”。理解本课主线后再练这一题即可。</p></details>
+      <details><summary>想过后再看提示</summary><p id="read-47" data-ask="upper_bound 的严格大于边界">upper_bound 要找第一个严格大于 x 的位置。等于 x 时也应排除当前位置。因此把条件改成 <code>a[mid] ≤ x</code> 时令 <code>lo=mid+1</code>，否则令 <code>hi=mid</code>。不变量相应变成“lo 左边都≤x，hi 起都&gt;x”。理解本课主线后再练这一题即可。</p></details>
     </details>
   </section>
 

@@ -1,11 +1,18 @@
 # COMP3711H Teaching Sync
 
-Updated: 2026-12-13 (Asia/Shanghai)
-Release: 20261213a
+Updated: 2026-12-15 (Asia/Shanghai)
+Release: 20261215a
 Repository: Dongqiyu829/Dongqiyu829.github.io, main, learn/algorithms/
 
 This file is a repository handoff, not an automatic connection to ChatGPT.
 Student answers, completion marks and mastery are not synchronized with a teacher.
+
+## 2026-12-15 · 课程复核和站内问答
+
+- [本轮记录与复验方法](docs/COURSE_QA_20261215.md)覆盖 24 节算法课、15 个线代单元和 1 个结理论专题。研究目录、参考卡和问答均独立于完成率。
+- 算法课优先把边界、计数对象、反例和证明假设写进推导。线代沿用同一组向量，分清坐标与向量、零空间与全部输入、特征值与奇异值。下次教学可请学生解释一次边界更新，或用原基把新坐标乘回去。
+- [课程问答](../ask/index.html)按范围检索有稳定锚点的公开原文。课内入口预选本课，可切到全部课程。跨段比较需要两段依据，试算要显示输入、步骤和边界。只匹配到相关段落时标明用途。问答不写入进度、草稿或学习记录。
+- 算法前沿在 2026-12-15 追加两份预印本的核查记录，保留独立审查状态。定时检索与发布相互独立。
 
 ## Mission and teaching contract
 
@@ -59,6 +66,7 @@ Student answers, completion marks and mastery are not synchronized with a teache
 - Bump release only in assets/course-manifest.json.
 - node scripts/prepare-site.cjs mechanically updates all local asset versions, embedded course metadata, statistics and code banks.
 - node scripts/prepare-site.cjs --check detects drift; no bundler or website runtime package dependencies.
+- After preparing the algorithms pages, run the public reader build from the repository root. See the [course QA checks](docs/COURSE_QA_20261215.md#rebuild) for commands and source rules.
 - Read current GitHub HEAD and file SHAs before changing the remote tree, preserve concurrent changes, and fast-forward with an expected SHA.
 - Site HTML caching still follows GitHub Pages behavior; never promise instant refresh of an already-open old tab.
 

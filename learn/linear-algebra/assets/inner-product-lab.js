@@ -23,7 +23,7 @@
     const canvas=lab.querySelector('[data-inner-plane]'),ctx=canvas.getContext('2d');
     const graph=lab.querySelector('[data-error-curve]'),gc=graph.getContext('2d');
     const controls=lab.querySelector('.lab-controls');
-    const slider=(key,label,value,min,max,step)=>`<label class="control">${label}<output data-inner-value="${key}">${value}</output><input aria-label="${label}" data-inner-input="${key}" type="range" min="${min}" max="${max}" step="${step}" value="${value}"></label>`;
+    const slider=(key,label,value,min,max,step)=>`<label class="control">${label}<span data-inner-value="${key}">${value}</span><input aria-label="${label}" data-inner-input="${key}" type="range" min="${min}" max="${max}" step="${step}" value="${value}"></label>`;
     controls.innerHTML=[slider('ux','u 的 x',2,-3,3,.5),slider('uy','u 的 y',1,-3,3,.5),slider('vx','v 的 x',1,-3,3,.5),slider('vy','v 的 y',1,-3,3,.5),...(weighted?[slider('wx','横向权重 wₓ',1,.5,3,.5),slider('wy','纵向权重 wᵧ',3,.5,3,.5)]:[])].join('')+
       `<div>${['默认例子','A 的两列','欧氏垂直例子','反向例子','零向量 u','零向量 v'].map((name,i)=>`<button type="button" data-inner-preset="${i}">${name}</button>`).join('')}</div>`+
       (weighted?'<button type="button" data-equal-weights>恢复权重 (1,1)</button><button type="button" data-scaled-view aria-pressed="false">切换到缩放后的坐标</button>':'')+

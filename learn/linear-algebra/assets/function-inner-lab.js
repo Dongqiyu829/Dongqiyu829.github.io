@@ -7,7 +7,7 @@
   document.querySelectorAll('[data-function-lab]').forEach(lab=>{
     let coefficients=[1,0,-1,2];
     const canvas=lab.querySelector('canvas'),ctx=canvas.getContext('2d'),controls=lab.querySelector('[data-function-controls]');
-    controls.innerHTML=['a','b','c','d'].map((name,i)=>`<label class="control">${name}<output data-function-value="${i}">${coefficients[i]}</output><input data-function-input="${i}" aria-label="函数系数 ${name}" type="range" min="-2" max="2" step="0.5" value="${coefficients[i]}"></label>`).join('')+'<button type="button" data-function-preset="1,0,-1,2">正负抵消</button><button type="button" data-function-preset="1,0,1,0">两个常数 1</button><button type="button" data-function-preset="0,1,0,1">两个 s</button><button type="button" data-function-preset="0,0,-1,2">零函数 f</button><p class="lab-readout" data-function-readout aria-live="polite"></p>';
+    controls.innerHTML=['a','b','c','d'].map((name,i)=>`<label class="control">${name}<span data-function-value="${i}">${coefficients[i]}</span><input data-function-input="${i}" aria-label="函数系数 ${name}" type="range" min="-2" max="2" step="0.5" value="${coefficients[i]}"></label>`).join('')+'<button type="button" data-function-preset="1,0,-1,2">正负抵消</button><button type="button" data-function-preset="1,0,1,0">两个常数 1</button><button type="button" data-function-preset="0,1,0,1">两个 s</button><button type="button" data-function-preset="0,0,-1,2">零函数 f</button><p class="lab-readout" data-function-readout aria-live="polite"></p>';
     function draw(){
       const r=canvas.getBoundingClientRect();if(!r.width)return;
       const ratio=window.devicePixelRatio||1;canvas.width=Math.round(r.width*ratio);canvas.height=Math.round(r.height*ratio);ctx.setTransform(ratio,0,0,ratio,0,0);

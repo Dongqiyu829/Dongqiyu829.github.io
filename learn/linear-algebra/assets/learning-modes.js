@@ -1,6 +1,13 @@
 (function(){
   'use strict';
-  function parseNumber(raw){const s=String(raw).normalize('NFKC').replace(/−/g,'-').trim(),p=s.split('/');if(!s)return NaN;if(p.length===1)return Number(s);if(p.length===2&&p.every(n=>n.trim()!==''&&Number.isFinite(Number(n)))&&Number(p[1])!==0)return Number(p[0])/Number(p[1]);return NaN;}
+  function parseNumber(raw) {
+    const parts = String(raw).normalize("NFKC").replace(/−/g, "-").split("/").map(p => p.trim());
+    if (parts.length > 2 || !parts.every(p => /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(p))) return NaN;
+    const [value, denominator = 1] = parts.map(Number);
+    if (!Number.isFinite(value) || !Number.isFinite(denominator) || denominator === 0) return NaN;
+    const result = value / denominator;
+    return Number.isFinite(result) ? result : NaN;
+  }
   function transition(state,event){
     if(event.type==='mode')return {mode:event.mode,revealed:false,selected:null};
     if(event.type==='change'||event.type==='retry')return {...state,revealed:false,selected:null};

@@ -5,28 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>第 20 课：Randomized Quicksort：两个数什么时候会直接比较？ · COMP3711H 预习</title>
   <meta name="description" content="同一个数组，换一串随机主元，比较次数就可能变。不用列出所有执行顺序，也能算出平均次数。">
-  <link rel="stylesheet" href="../assets/course.css?v=20261214a">
-  <link rel="stylesheet" href="../assets/short-lesson.css?v=20261214a">
-  <link rel="stylesheet" href="../assets/study-path.css?v=20261214a">
-  <script defer src="../assets/quiz.js?v=20261214a"></script>
-  <script defer src="../assets/reflection.js?v=20261214a"></script>
-  <script defer src="../assets/study-path.js?v=20261214a"></script>
+  <link rel="stylesheet" href="../assets/course.css?v=20261215a">
+  <link rel="stylesheet" href="../assets/short-lesson.css?v=20261215a">
+  <link rel="stylesheet" href="../assets/study-path.css?v=20261215a">
+  <script defer src="../assets/quiz.js?v=20261215a"></script>
+  <script defer src="../assets/reflection.js?v=20261215a"></script>
+  <script defer src="../assets/study-path.js?v=20261215a"></script>
 <!-- course-data:start -->
-<script type="application/json" data-course-manifest>{"schemaVersion":1,"release":"20261214a","planning":{"topicCount":24,"route":"reference/course-route.html"},"lessons":[{"id":"lesson-0001","topicId":"binary-search-invariant","path":"lessons/0001-binary-search-loop-invariant.html","title":"二分搜索：为什么这半边可以丢？","published":true},{"id":"lesson-0002","topicId":"quadratic-tight-bound","path":"lessons/0002-asymptotic-analysis.html","title":"数清工作量，再写 Θ(n²)","published":true},{"id":"lesson-0003","topicId":"geometric-sum","path":"lessons/0003-doubling-work-sum.html","title":"两层循环，为什么只有 Θ(n)？","published":true},{"id":"lesson-0004","topicId":"merge-sort-recursion-tree","path":"lessons/0004-merge-sort-recursion-tree.html","title":"Merge Sort：递归树怎样算出总工作量？","published":true},{"id":"lesson-0005","topicId":"master-theorem","path":"lessons/0005-master-theorem.html","title":"递归树为什么有时由根决定，有时由叶子决定？","published":true},{"id":"lesson-0006","topicId":"counting-inversions","path":"lessons/0006-counting-inversions.html","title":"Counting Inversions：怎样跳过逐对枚举？","published":true},{"id":"lesson-0007","topicId":"quickselect","path":"lessons/0007-quickselect.html","title":"Quickselect：找第 k 小，为什么只走一边？","published":true},{"id":"lesson-0008","topicId":"heap-priority-queue","path":"lessons/0008-heap-priority-queue.html","title":"Heap：队首走了，谁来补位？","published":true},{"id":"lesson-0009","topicId":"union-find","path":"lessons/0009-union-find.html","title":"Union–Find：接上这条线，会成环吗？","published":true},{"id":"lesson-0010","topicId":"interval-scheduling","path":"lessons/0010-interval-scheduling.html","title":"Interval Scheduling：先结束的为什么能放心选？","published":true},{"id":"lesson-0011","topicId":"greedy-counterexample","path":"lessons/0011-greedy-counterexample.html","title":"Greedy：怎样亲手造出一个反例？","published":true},{"id":"lesson-0012","topicId":"dynamic-programming","path":"lessons/0012-dynamic-programming.html","title":"Dynamic Programming：到同一级台阶，只记一个数够吗？","published":true},{"id":"lesson-0013","topicId":"weighted-intervals","path":"lessons/0013-weighted-intervals.html","title":"Weighted Interval Scheduling：这一场接还是不接？","published":true},{"id":"lesson-0014","topicId":"string-dp","path":"lessons/0014-string-dp.html","title":"字符串动态规划：同一张表，为什么一个取大、一个取小？","published":true},{"id":"lesson-0015","topicId":"dfs-order","path":"lessons/0015-dfs-order.html","title":"DFS 与拓扑排序：为什么要把退出顺序倒过来？","published":true},{"id":"lesson-0016","topicId":"strongly-connected-components","path":"lessons/0016-strongly-connected-components.html","title":"强连通分量（SCC）：为什么第二遍 DFS 必须反着走？","published":true},{"id":"lesson-0017","topicId":"dijkstra-shortest-paths","path":"lessons/0017-dijkstra-shortest-paths.html","title":"Dijkstra 最短路：见过一个点，为什么还不能定案？","published":true},{"id":"lesson-0018","topicId":"mst-cut-property","path":"lessons/0018-mst-cut-property.html","title":"最小生成树（MST）：Prim 和 Kruskal 怎么会都选对？","published":true},{"id":"lesson-0019","topicId":"network-flow","path":"lessons/0019-network-flow.html","title":"网络流（Network Flow）：为什么要允许把流量退回去？","published":true},{"id":"lesson-0020","topicId":"randomized-quicksort","path":"lessons/0020-randomized-quicksort.html","title":"Randomized Quicksort：两个数什么时候会直接比较？","published":true},{"id":"lesson-0021","topicId":"np-completeness","path":"lessons/0021-np-completeness.html","title":"NP-completeness：为什么归约箭头要从已知难题出发？","published":true},{"id":"lesson-0022","topicId":"approximation","path":"lessons/0022-approximation.html","title":"Approximation：不求最优，怎么保证不会差太远？","published":true},{"id":"lesson-0023","topicId":"linear-programming","path":"lessons/0023-linear-programming.html","title":"Linear Programming：怎么把“最多赚多少”变成模型？","published":true},{"id":"lesson-0024","topicId":"capstone","path":"lessons/0024-capstone.html","title":"Capstone：用四件套写完一道匹配算法题","published":true}]}</script>
+<script type="application/json" data-course-manifest>{"schemaVersion":1,"release":"20261215a","planning":{"topicCount":24,"route":"reference/course-route.html"},"lessons":[{"id":"lesson-0001","topicId":"binary-search-invariant","path":"lessons/0001-binary-search-loop-invariant.html","title":"二分搜索：为什么这半边可以丢？","published":true},{"id":"lesson-0002","topicId":"quadratic-tight-bound","path":"lessons/0002-asymptotic-analysis.html","title":"数清工作量，再写 Θ(n²)","published":true},{"id":"lesson-0003","topicId":"geometric-sum","path":"lessons/0003-doubling-work-sum.html","title":"两层循环，为什么只有 Θ(n)？","published":true},{"id":"lesson-0004","topicId":"merge-sort-recursion-tree","path":"lessons/0004-merge-sort-recursion-tree.html","title":"Merge Sort：递归树怎样算出总工作量？","published":true},{"id":"lesson-0005","topicId":"master-theorem","path":"lessons/0005-master-theorem.html","title":"递归树为什么有时由根决定，有时由叶子决定？","published":true},{"id":"lesson-0006","topicId":"counting-inversions","path":"lessons/0006-counting-inversions.html","title":"Counting Inversions：怎样跳过逐对枚举？","published":true},{"id":"lesson-0007","topicId":"quickselect","path":"lessons/0007-quickselect.html","title":"Quickselect：找第 k 小，为什么只走一边？","published":true},{"id":"lesson-0008","topicId":"heap-priority-queue","path":"lessons/0008-heap-priority-queue.html","title":"Heap：队首走了，谁来补位？","published":true},{"id":"lesson-0009","topicId":"union-find","path":"lessons/0009-union-find.html","title":"Union–Find：接上这条线，会成环吗？","published":true},{"id":"lesson-0010","topicId":"interval-scheduling","path":"lessons/0010-interval-scheduling.html","title":"Interval Scheduling：先结束的为什么能放心选？","published":true},{"id":"lesson-0011","topicId":"greedy-counterexample","path":"lessons/0011-greedy-counterexample.html","title":"Greedy：怎样亲手造出一个反例？","published":true},{"id":"lesson-0012","topicId":"dynamic-programming","path":"lessons/0012-dynamic-programming.html","title":"Dynamic Programming：到同一级台阶，只记一个数够吗？","published":true},{"id":"lesson-0013","topicId":"weighted-intervals","path":"lessons/0013-weighted-intervals.html","title":"Weighted Interval Scheduling：这一场接还是不接？","published":true},{"id":"lesson-0014","topicId":"string-dp","path":"lessons/0014-string-dp.html","title":"字符串动态规划：同一张表，为什么一个取大、一个取小？","published":true},{"id":"lesson-0015","topicId":"dfs-order","path":"lessons/0015-dfs-order.html","title":"DFS 与拓扑排序：为什么要把退出顺序倒过来？","published":true},{"id":"lesson-0016","topicId":"strongly-connected-components","path":"lessons/0016-strongly-connected-components.html","title":"强连通分量（SCC）：为什么第二遍 DFS 必须反着走？","published":true},{"id":"lesson-0017","topicId":"dijkstra-shortest-paths","path":"lessons/0017-dijkstra-shortest-paths.html","title":"Dijkstra 最短路：见过一个点，为什么还不能定案？","published":true},{"id":"lesson-0018","topicId":"mst-cut-property","path":"lessons/0018-mst-cut-property.html","title":"最小生成树（MST）：Prim 和 Kruskal 怎么会都选对？","published":true},{"id":"lesson-0019","topicId":"network-flow","path":"lessons/0019-network-flow.html","title":"网络流（Network Flow）：为什么要允许把流量退回去？","published":true},{"id":"lesson-0020","topicId":"randomized-quicksort","path":"lessons/0020-randomized-quicksort.html","title":"Randomized Quicksort：两个数什么时候会直接比较？","published":true},{"id":"lesson-0021","topicId":"np-completeness","path":"lessons/0021-np-completeness.html","title":"NP-completeness：为什么归约箭头要从已知难题出发？","published":true},{"id":"lesson-0022","topicId":"approximation","path":"lessons/0022-approximation.html","title":"Approximation：不求最优，怎么保证不会差太远？","published":true},{"id":"lesson-0023","topicId":"linear-programming","path":"lessons/0023-linear-programming.html","title":"Linear Programming：怎么把“最多赚多少”变成模型？","published":true},{"id":"lesson-0024","topicId":"capstone","path":"lessons/0024-capstone.html","title":"Capstone：用四件套写完一道匹配算法题","published":true}]}</script>
 <!-- course-data:end -->
 </head>
 <body>
 <nav class="course-nav" aria-label="课程导航">
   <a href="../index.html#part-24">← 算法课程</a>
   <span class="crumb">第 20 课 · 进阶与综合</span>
-  <a href="../reference/course-route.html">全部路线</a>
-</nav>
+  <a href="../reference/course-route.html" class="wide-route">全部路线</a> <a class="jump-link" href="#lesson-map">本课目录</a><a class="course-ask" href="../../ask/index.html?from=a20">课程问答</a></nav>
 <main>
   <header class="hero">
     <p class="eyebrow">COMP3711H Prep · Lesson 20</p>
     <h1>Randomized Quicksort：两个数什么时候会直接比较？</h1>
     <p class="lede">同一个数组，换一串随机主元，比较次数就可能变。不用列出所有执行顺序，也能算出平均次数。</p>
-    <nav class="study-map" aria-label="跳到本课部分"><a href="#example">试一题</a><a href="#trace">逐步推演</a><a href="#method">算法与证明</a><a href="#transfer">自己试</a></nav>
+    <nav class="study-map" id="lesson-map" aria-label="跳到本课部分"><a href="#example">试一题</a><a href="#trace">逐步推演</a><a href="#method">算法与证明</a><a href="#transfer">自己试</a></nav>
   </header>
   <section id="recall" data-recall>
     <h2>先想一分钟</h2>
@@ -71,16 +70,17 @@
   </aside>
   <section id="method">
     <h2>随机快速排序 · 换一组输入怎么做？</h2>
-      <p>把数从小到大按“有序名次”（rank）记作 x₁, …, xₙ。分析 xᵢ 与 xⱼ（i &lt; j）时，只关心有序名次 i 到 j 的数，而不是原数组下标 i 到 j 的位置。</p>
-      <p>可以把随机过程想成：先把所有元素抽成一张随机优先顺序表，每次从当前组选择排在最前的元素当主元。给定前面的选择，各剩余组内的相对顺序仍均匀，因此与每组均匀选主元的规则等价。</p>
-      <p>设 Iᵢⱼ 在两数比较过时为 1，否则为 0。两个数最多比较一次，因为比较时有一个是主元，以后退出递归；总比较次数是所有 Iᵢⱼ 相加。期望可对每一对分别算再相加，不要求这些事件独立。</p>
+      <p id="read-10" data-ask="有序名次和数组下标">把数从小到大按“有序名次”（rank）记作 x₁, …, xₙ。分析 xᵢ 与 xⱼ（i &lt; j）时，只关心有序名次 i 到 j 的数，而不是原数组下标 i 到 j 的位置。</p>
+      <p id="read-11" data-ask="快速排序怎样均匀随机选主元">快速排序选一个主元，把更小和更大的元素分在两边，再分别排好两边。这里假设元素互异。可以把随机过程想成先把所有元素抽成一张随机优先顺序表，每次从当前组选择排在最前的元素当主元。给定前面的选择，各剩余组内的相对顺序仍均匀，因此与每组均匀选主元的规则等价。</p>
+      <p id="read-12" data-ask="指示变量和期望线性性">设 Iᵢⱼ 在两数比较过时为 1，否则为 0。两个数最多比较一次，因为比较时有一个是主元，以后退出递归；总比较次数是所有 Iᵢⱼ 相加。期望可对每一对分别算再相加，不要求这些事件独立。</p>
+      <p id="read-13" data-ask="五个数的期望比较次数">例如五个互异的数，名次差 1、2、3、4 的数对分别有 4、3、2、1 对。用刚才的端点规则，每对的比较概率依次是 2/2、2/3、2/4、2/5。期望比较次数为 4×1 + 3×(2/3) + 2×(2/4) + 1×(2/5) = 7.4。一次运行只能比较整数次，多次运行的平均却可以有小数。</p>
     <details><summary>为什么这样做一定对？</summary>
-      <p>第一个来自 xᵢ 到 xⱼ 的主元出现前，所有已处理的主元都在这段值域外，没法拆开这段值域。因此 xᵢ 到 xⱼ 仍同组，且其中没有元素当过主元。</p>
-      <p>这第一个主元若是 xᵢ 或 xⱼ，比较立刻发生；若夹在中间，两个端点会被分开，永远不会比较。优先顺序均匀，j−i+1 个候选等可能成为第一个，所以比较概率为 2/(j−i+1)。</p>
-      <p>令 d=j−i。相距 d 的数有 n−d 对，期望比较次数就是 d 从 1 到 n−1 的各项 2(n−d)/(d+1) 之和。用 n−d ≤ n 给上界；前 ⌊n/2⌋ 项有 n−d ≥ n/2，给同阶下界。两边都是 n 乘以调和级数的部分和。把 1/2、1/3、… 按分母从 2ᵏ 到 2ᵏ⁺¹−1 抱成组，每完整一组有 2ᵏ 项，和在 1/2 到 1 之间；共有 Θ(log n) 组。故期望比较次数为 Θ(n log n)。</p>
+      <p id="read-14" data-ask="区间外主元为什么不拆散">第一个来自 xᵢ 到 xⱼ 的主元出现前，所有已处理的主元都在这段值域外，没法拆开这段值域。因此 xᵢ 到 xⱼ 仍同组，且其中没有元素当过主元。</p>
+      <p id="read-15" data-ask="快速排序两数直接比较的概率">在互异元素的随机快速排序中，看有序名次 i 到 j 之间（含两端）第一个被选作主元的数。若是 xᵢ 或 xⱼ，比较立刻发生；若夹在中间，两个端点会被分开，永远不会比较。优先顺序均匀，j−i+1 个候选等可能成为第一个，所以比较概率为 2/(j−i+1)。</p>
+      <p id="read-16" data-ask="调和级数的期望比较总数">令 d=j−i。相距 d 的数有 n−d 对，期望比较次数就是 d 从 1 到 n−1 的各项 2(n−d)/(d+1) 之和。用 n−d ≤ n 给上界；前 ⌊n/2⌋ 项有 n−d ≥ n/2，给同阶下界。两边都是 n 乘以调和级数的部分和。把 1/2、1/3、… 按分母从 2ᵏ 到 2ᵏ⁺¹−1 抱成组，每完整一组有 2ᵏ 项，和在 1/2 到 1 之间；共有 Θ(log n) 组。故期望比较次数为 Θ(n log n)。</p>
     </details>
     <h3>时间与规模</h3>
-    <p>若分区开销和当前组大小成正比，期望时间 Θ(n log n)；若每次碰巧选到最小值，组大小依次 n、n−1、…，最坏仍是 Θ(n²)。</p>
+    <p id="read-17" data-ask="快排最坏与期望时间">随机快速排序处理互异元素、均匀选择主元。若分区开销和当前组大小成正比，期望时间 Θ(n log n)；若每次碰巧选到最小值，组大小依次 n、n−1、…，最坏仍是 Θ(n²)。</p>
     <p class="callout"><strong>易错点：</strong>随机不等于每次恰好对半分。对固定输入，期望取自算法自己抽主元的随机性，不需要假设输入碰巧均匀乱序。</p>
   </section>
   <section id="transfer" data-activity="transfer">

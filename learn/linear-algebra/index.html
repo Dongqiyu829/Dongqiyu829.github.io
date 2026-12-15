@@ -1,25 +1,26 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="面向初学者的中文互动线性代数课程：先预测，再动手改变图像，最后解释和计算。">
   <title>Introduction to Linear Algebra · 互动线性代数</title>
-  <link rel="stylesheet" href="assets/course.css?v=20261025i"><link rel="stylesheet" href="assets/home-catalog.css?v=20261026a">
-  <script defer src="assets/course.js?v=20261213"></script>
-  <script defer src="assets/vector-lab.js?v=20261025i"></script>
+  <link rel="stylesheet" href="assets/course.css?v=20261215a"><link rel="stylesheet" href="assets/home-catalog.css?v=20261215a">
+  <script defer src="assets/course.js?v=20261215a"></script>
+  <script defer src="assets/learning-modes.js?v=20261215a"></script>
+  <script defer src="assets/vector-lab.js?v=20261215a"></script>
 </head>
 <body class="course-index">
 <nav class="course-nav" aria-label="课程导航">
   <a href="../../">董骐与 · 个人主页</a>
-  <span class="crumb" data-course-progress data-total="13">0 / 13 节已完成（本设备）</span>
-</nav>
+  <a href="#start-title">核心目录</a> <a class="course-ask" href="../ask/index.html?from=l">课程问答</a></nav>
 <main>
   <header class="hero">
     <p class="eyebrow">Visual Mathematics Studio</p>
     <h1>Introduction to<br>Linear Algebra</h1>
     <p class="lede">先猜结果，再拖动图像、改变数字，看见规律后才写公式。从方程组出发，一路走到工程里真正用得上的矩阵工具。</p>
     <div class="meta"><span>13 个核心单元</span><span>可选进阶 12–13</span></div>
+    <p class="progress-line" data-course-progress data-total="13" aria-live="polite">13 个核心单元可直接阅读</p>
     <a class="button-link primary" data-next-core href="lessons/00-systems-of-linear-equations.html">从第 00 课开始 →</a>
   </header>
 
@@ -34,7 +35,7 @@
     <p><strong>想用在数据上：</strong>先找<a href="lessons/08-euclidean-inner-product.html">最近点</a>，再看<a href="lessons/10-eigenvalues-and-eigendecomposition.html">特征方向</a>。学完 11 后，试着<a href="lessons/12-svd-least-squares-pseudoinverse.html#least-squares">用直线拟合三个点</a>。</p>
     <p>进度只保存在这个浏览器。点过“标记本课已完成”，下次就能从第一节未完成的核心课继续。所有课程均可直接进入。</p>
   </section>
-  <section aria-labelledby="play-title"><p class="eyebrow">Start with a Point</p><h2 id="play-title">不用矩阵，先认识 (2,1)</h2><p>横轴叫 x 轴，竖轴叫 y 轴，交点是原点 (0,0)。(2,1) 表示先向右 2 格，再向上 1 格。先猜：(1,2) 会在同一处吗？点按钮比较。这里只需看点的位置，下一课才把它画成箭头。</p><div class="lab" data-coordinate-lab><div class="lab-grid"><canvas aria-label="二维坐标入门：先横向再竖向到达一个点"></canvas><div class="lab-controls"></div></div></div><p><a class="button-link primary" href="lessons/00-systems-of-linear-equations.html">从账单与两条直线开始第 00 课 →</a></p><details><summary>未来你将理解的问题：AB 为什么未必等于 BA？</summary><p>不用现在理解矩阵。学完向量与矩阵以后，<a href="lessons/04-matrix-operations.html">第 04 课的顺序实验</a>会让你亲自比较“先 A 再 B”和“先 B 再 A”。</p></details></section>
+  <section aria-labelledby="play-title"><p class="eyebrow">Start with a Point</p><h2 id="play-title">不用矩阵，先认识 (2,1)</h2><p>横轴叫 x 轴，竖轴叫 y 轴，交点是原点 (0,0)。(2,1) 表示先向右 2 格，再向上 1 格。先猜：(1,2) 会在同一处吗？点按钮比较。这里只需看点的位置，下一课才把它画成箭头。</p><div class="lab" data-coordinate-lab><div class="lab-grid"><canvas role="img" aria-label="二维坐标入门：先横向再竖向到达一个点"></canvas><div class="lab-controls"></div></div></div><p><a class="button-link primary" href="lessons/00-systems-of-linear-equations.html">从账单与两条直线开始第 00 课 →</a></p><details><summary>未来你将理解的问题：AB 为什么未必等于 BA？</summary><p>不用现在理解矩阵。学完向量与矩阵以后，<a href="lessons/04-matrix-operations.html">第 04 课的顺序实验</a>会让你亲自比较“先 A 再 B”和“先 B 再 A”。</p></details></section>
   <section aria-labelledby="start-title">
     <p class="eyebrow">Core Course · 13 Units</p>
     <h2 id="start-title">核心课程：00–11 与 Trace 短课</h2>
@@ -96,7 +97,7 @@
     <p class="eyebrow">Try Before the Formula</p>
     <h2 id="future-composition">未来实验预览（学完 04 再看）：顺序能交换吗？</h2>
     <p>固定 A 为上面的矩阵；B 是一台“水平剪切机”：把输入 <code>(x,y)</code> 变成 <code>(x+ky,y)</code>。这里 k 是你可调的剪切强度。先猜：同一支箭头，先 A 后 B，和先 B 后 A，会落在同一处吗？</p>
-    <div class="lab" data-vector-lab="composition"><div class="lab-head"><h3>拖动 k 和输入，比较两条路径</h3><p>青色是原输入，金色是先 A 后 B，珊瑚色是先 B 后 A。调到 k=0，再调到 k=1，观察何时重合。</p></div><div class="lab-grid"><canvas aria-label="比较矩阵变换先后顺序的二维互动图"></canvas><div class="lab-controls">
+    <div class="lab" data-vector-lab="composition"><div class="lab-head"><h3>拖动 k 和输入，比较两条路径</h3><p>青色是原输入，金色是先 A 后 B，珊瑚色是先 B 后 A。调到 k=0，再调到 k=1，观察何时重合。</p></div><div class="lab-grid"><canvas role="img" aria-label="比较矩阵变换先后顺序的二维互动图"></canvas><div class="lab-controls">
       <label class="control">输入横坐标 x <span data-number="x">1</span><input data-value="x" type="range" min="-1" max="1" step="1" value="1"></label>
       <label class="control">输入竖坐标 y <span data-number="y">1</span><input data-value="y" type="range" min="-1" max="1" step="1" value="1"></label>
       <label class="control">剪切强度 k <span data-number="k">1</span><input data-value="k" type="range" min="-1" max="1" step=".5" value="1"></label>
@@ -135,5 +136,5 @@
     <p>主线为自编的入门解释与互动练习，重理解和计算，不以抽象证明为第一目标。进阶折叠区会提示更严格的定义与后续方向。高级概念顺序参考用户提供的 <a href="https://stupid-benz.github.io/MATH2131/main.pdf">MATH2131 讲义</a>，但课程内容、例题与表达均重新组织。</p>
   </section>
 </main>
-<script defer src="assets/beginner-labs.js?v=20261025i"></script></body>
+<script defer src="assets/beginner-labs.js?v=20261215a"></script></body>
 </html>

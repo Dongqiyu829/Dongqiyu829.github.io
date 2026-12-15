@@ -10,8 +10,8 @@ state=transition(state,{type:'select',value:'unique'});assert.ok(hidden(state));
 state=transition(state,{type:'reveal'});assert.equal(hidden(state),false);
 for(const type of ['change','retry']){const next=transition(state,{type});assert.ok(hidden(next));assert.equal(next.selected,null);}
 assert.equal(hidden(transition(state,{type:'mode',mode:'explore'})),false);
-for(const bad of ['','1/0','1/','/2','abc','1/2/3','Infinity'])assert.ok(!Number.isFinite(parseNumber(bad)));
-close(parseNumber('−1/3'),-1/3);close(parseNumber('－１／３'),-1/3);close(parseNumber('-1/3'),-1/3);close(parseNumber(' 2.5 '),2.5);
+for(const bad of ['','1/0','1/','/2','abc','1/2/3','Infinity','0x10','0b11','1/1e999','9e999','2/−0','3 / + / 2'])assert.ok(!Number.isFinite(parseNumber(bad)));
+close(parseNumber('−1/3'),-1/3);close(parseNumber('－１／３'),-1/3);close(parseNumber('-1/3'),-1/3);close(parseNumber(' 2.5 '),2.5);close(parseNumber(' １ ／ −２ '),-.5);close(parseNumber('3e-2'),.03);
 const values=id=>transfers[id].fields.map(f=>f[1]);
 assert.equal(Object.keys(transfers).length,11);assert.deepEqual(Object.keys(summaries),Object.keys(transfers));
 const [x,y]=values('00');assert.equal(x+2*y,8);assert.equal(3*x-y,3);

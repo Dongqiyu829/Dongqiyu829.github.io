@@ -5,14 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="中文互动自学课：从结与链环、Laurent 多项式负幂求导，逐步走到局部系三叶结的二阶排除法。">
   <title>局部系三叶结的二阶排除法 · 互动自学课</title>
-  <link rel="stylesheet" href="assets/course.css?v=20261107b">
-  <script defer src="assets/course.js?v=20261213"></script>
+  <link rel="stylesheet" href="assets/course.css?v=20261215a">
+  <script defer src="assets/course.js?v=20261215a"></script>
 </head>
 <body>
   <nav class="course-nav" aria-label="课程导航">
-    <a href="../../">← 董骐与 · 个人主页</a>
-    <span>结理论专题 · 二阶排除法</span>
-  </nav>
+    <a href="../../">← 个人主页</a>
+    <span>结理论专题 · 二阶排除法</span> <a class="jump-link" href="#lesson-map">本课目录</a><a class="course-ask" href="../ask/index.html?from=k">课程问答</a></nav>
 
   <main>
     <header class="hero">
@@ -22,13 +21,14 @@
       <div class="meta">
         <span>中文自学版</span><span>约 70–100 分钟</span><span>具体例子驱动</span><span>可分两次学习</span>
       </div>
-      <nav class="route" aria-label="本课目录">
+      <nav class="route" id="lesson-map" aria-label="本课目录">
         <a href="#question"><span>01</span>研究问题</a>
         <a href="#foundations"><span>02</span>术语与图</a>
         <a href="#calculus"><span>03</span>负幂与二阶</a>
         <a href="#proof"><span>04</span>逐步推导</a>
         <a href="#worked"><span>05</span>完整例题</a>
         <a href="#practice"><span>06</span>独立练习</a>
+        <a href="#research"><span>07</span>结论边界</a>
       </nav>
     </header>
 
@@ -46,7 +46,7 @@
         <span>本设备练习进度</span>
         <strong data-study-progress>0 / 6</strong>
         <div class="progress-track" aria-hidden="true"><i data-progress-bar></i></div>
-        <p data-progress-note aria-live="polite">完成六个关键检查后，你就走完主线。</p>
+        <p data-progress-note aria-live="polite">六个检查用来定位哪一步需要重算，也可以直接跳到例题或结论。</p>
         <button type="button" data-reset-progress>清除本课练习记录</button>
       </div>
     </section>
@@ -55,7 +55,7 @@
       <p class="eyebrow">Part 1 · Why This Problem?</p>
       <h2>我们究竟想区分什么？</h2>
       <p><strong>先想象两个分开的绳圈。</strong>在第一个圈的一小段上打一个三叶结，不碰第二个圈。两个圈之间的缠绕没变，但第一个圈本身变了。一个只数两圈之间交叉的指标，能看出这个变化吗？</p>
-      <p>把每个圈叫作一个<strong>分量</strong>。下面用 <span class="math">lk</span> 记录两个分量之间的带符号缠绕，用 <span class="math">S</span> 表示一个还会用到各分量自身信息的多项式。我们要找一个数，证明打结前后这两类对象的 <span class="math">S</span> 不可能相同。</p>
+      <p>把每个圈叫作一个<strong>分量</strong>。下面用 <span class="math">lk</span> 记录两个分量之间的带符号缠绕，用 <span class="math">S</span> 表示一个还会用到各分量自身信息的多项式。我们要找一个数，检验这两类对象的 S 能否相同。先看它能排除什么，再推导它怎么来。</p>
       <p>设 <span class="math">H=H₁∪H₂</span> 是一个<strong>两个分量各自均为平凡结、且 <span class="math">lk(H)=0</span></strong> 的二分量链环。我们在一个不碰 <span class="math">H₂</span> 的小球里，给第一分量局部系上一个三叶结，得到 <span class="math">L=H#₁J<sub>±</sub></span>。这里 #₁ 表示只在第一个分量上系结，± 表示三叶结及其镜像二选一。研究中要比较它与另一类候选 <span class="math">L′</span>：后者的两个分量也分别都是平凡结，且 <span class="math">lk(L′)=0</span>。</p>
       <div class="question-flow" role="group" aria-label="研究问题的推理路线">
         <div><span>对象</span><strong>L 与 L′</strong><small>它们可能看起来都很复杂</small></div>
@@ -69,10 +69,10 @@
       <p class="eyebrow">Part 2 · Objects Before Formulas</p>
       <h2>先看懂对象和投影图</h2>
       <div class="concept-grid">
-        <article class="concept-card"><p class="mini-label">一个闭合圈</p><h3>结（knot）</h3><p>空间中的一个闭合圈。允许连续拉伸、弯曲，不许剪断或让绳子穿过自己。最简单的圆圈叫<strong>平凡结</strong> <span class="math">U</span>。</p></article>
-        <article class="concept-card"><p class="mini-label">多个闭合圈</p><h3>链环（link）与分量</h3><p>几个互不相交的闭合圈合在一起叫链环；每一个圈叫一个<strong>分量</strong>。本课只处理两个分量 <span class="math">K₁∪K₂</span>。</p></article>
+        <article class="concept-card"><p class="mini-label">一个闭合圈</p><h3>结（knot）</h3><p id="read-7" data-ask="什么是结与平凡结">空间中的一个闭合圈。允许连续拉伸、弯曲，不许剪断或让绳子穿过自己。最简单的圆圈叫<strong>平凡结</strong> <span class="math">U</span>。</p></article>
+        <article class="concept-card"><p class="mini-label">多个闭合圈</p><h3>链环（link）与分量</h3><p id="read-8" data-ask="链环和分量">几个互不相交的闭合圈合在一起叫链环；每一个圈叫一个<strong>分量</strong>。本课只处理两个分量 <span class="math">K₁∪K₂</span>。</p></article>
         <article class="concept-card"><p class="mini-label">二维图保存三维信息</p><h3>投影与交叉</h3><p>把空间曲线投到平面会出现交叉。图上必须用断口记录哪一段在上、哪一段在下；没有上下信息的平面曲线不是完整的结图。</p></article>
-        <article class="concept-card"><p class="mini-label">交叉属于谁</p><h3>自交叉与混合交叉</h3><p>两段来自同一分量叫自交叉；来自不同分量叫混合交叉。改变混合交叉可能改变两个分量之间的 linking number。</p></article>
+        <article class="concept-card"><p class="mini-label">交叉属于谁</p><h3>自交叉与混合交叉</h3><p id="read-10" data-ask="自交叉和混合交叉">两段来自同一分量叫自交叉；来自不同分量叫混合交叉。改变混合交叉可能改变两个分量之间的 linking number。</p></article>
       </div>
 
       <div class="diagram-row" role="group" aria-label="结、链环与局部替换示意">
@@ -100,16 +100,16 @@
       </div>
 
       <h3>linking number：只记录“带符号的总缠绕”</h3>
-      <p>先给两个分量定向。每个<strong>混合交叉</strong>按标准定向约定记作 <span class="math">+1</span> 或 <span class="math">−1</span>，再把符号和除以 2：</p>
+      <p id="read-11" data-ask="怎样计算 linking number">先给两个分量定向。每个<strong>混合交叉</strong>按标准定向约定记作 <span class="math">+1</span> 或 <span class="math">−1</span>，再把符号和除以 2，就得到 linking number（缠绕数）。</p>
       <div class="formula"><span class="math">lk(M)=½ ×（所有混合交叉的符号和）</span></div>
       <div class="example-cycle">
         <h3>小例子 · 符号会抵消</h3>
         <p>某个投影的四个混合交叉符号依次是 <span class="math">+1,+1,−1,−1</span>。于是符号和为 0，<span class="math">lk=0</span>。</p>
-        <p><strong>但我们不能接着说“所以链环分离”。</strong>这个整数忘掉了交叉如何排列；不同的链环可以得到同一个数。</p>
+        <p id="read-14" data-ask="为什么 lk 为零未必分离"><strong>但我们不能接着说“所以链环分离”。</strong>这个整数忘掉了交叉如何排列。<a href="https://mathworld.wolfram.com/WhiteheadLink.html">Whitehead 链环</a>和两个互不相套的圆都给出 lk=0，前者却无法用球面分开。局部系结只在一个分量上操作，混合交叉的符号和不变。</p>
       </div>
       <div class="warning">
         <strong>必须分清：</strong>
-        <ul><li><strong>split link（分离链环）</strong>是存在一个球面把两个分量隔在两侧；<strong>unlink</strong> 还要求分离后的每个分量都是平凡结。</li><li><span class="math">lk=0</span> 不等于 split，更不等于 unlink。</li><li>两个分量各自都是平凡结，也不等于整个链环是 unlink。</li><li>局部系结改变某一个分量自身的结型；linking number 描述两个分量之间的代数缠绕，二者不是同一件事。</li></ul>
+        <ul><li id="read-15" data-ask="split 与 unlink 的区别"><strong>split link（分离链环）</strong>是存在一个球面把两个分量隔在两侧；<strong>unlink</strong> 还要求分离后的每个分量都是平凡结。</li><li><span class="math">lk=0</span> 不等于 split，更不等于 unlink。</li><li>两个分量各自都是平凡结，也不等于整个链环是 unlink。</li><li id="read-18" data-ask="局部系结对缠绕数的影响">局部系结改变某一个分量自身的结型；linking number 描述两个分量之间的代数缠绕，二者不是同一件事。</li></ul>
       </div>
 
       <div class="checkpoint" data-quiz data-progress-key="terms">
@@ -127,7 +127,7 @@
       <h3>变量约定和符号是什么意思？</h3>
       <p>Jones 多项式通常写成变量 <span class="math">t</span> 的 Laurent 多项式。本课把 <span class="math">t<sup>1/2</sup></span> 改名为 <span class="math">x</span>：</p>
       <div class="formula"><span class="math">f<sub>M</sub>(x)=V<sub>M</sub>(t)|<sub>t<sup>1/2</sup>=x</sub></span></div>
-      <p>这是<strong>变量替换与归一化约定</strong>，不是新的拓扑操作。Laurent 多项式允许负整数幂，例如 <span class="math">x<sup>−2</sup></span>。因为 <span class="math">x=1≠0</span>，这些负幂在 1 附近没有极点，可以正常求导和代入。</p>
+      <p id="read-22" data-ask="负幂与 Laurent 多项式">这是<strong>变量替换与归一化约定</strong>，不是新的拓扑操作。Laurent 多项式允许负整数幂，例如 <span class="math">x<sup>−2</sup></span>。因为 <span class="math">x=1≠0</span>，这些负幂在 1 附近没有极点，可以正常求导和代入。</p>
 
       <h3>为什么取 <span class="math">x=1</span>？为什么看到二阶？</h3>
       <ul class="reason-list">
@@ -146,7 +146,7 @@
         <article class="panel"><h3><span class="math">x<sup>−2</sup></span></h3><p>一阶：<span class="math">−2x<sup>−3</sup></span>，所以在 1 处是 −2。</p><p>二阶：<span class="math">(−2)(−3)x<sup>−4</sup>=6x<sup>−4</sup></span>，所以在 1 处是 6。</p></article>
         <article class="panel"><h3><span class="math">−x<sup>−8</sup></span></h3><p>一阶：<span class="math">(−1)(−8)x<sup>−9</sup>=8x<sup>−9</sup></span>，在 1 处是 8。</p><p>二阶：<span class="math">(−1)(−8)(−9)x<sup>−10</sup>=−72x<sup>−10</sup></span>，在 1 处是 −72。</p></article>
       </div>
-      <p>最容易错的是二阶系数：它是 <span class="math">n(n−1)</span>，不是 <span class="math">n²</span>；当 <span class="math">n</span> 为负数时，<span class="math">n−1</span> 会更负。</p>
+      <p id="read-31" data-ask="负幂二阶导数">对 Laurent 单项式 cx<sup>n</sup>，在 1 处的一阶导数是 cn，二阶导数是 cn(n−1)。最容易错的是二阶系数：它是 <span class="math">n(n−1)</span>，不是 <span class="math">n²</span>；当 <span class="math">n</span> 为负数时，<span class="math">n−1</span> 会更负。</p>
 
       <div class="practice-card" data-derivative-practice>
         <p class="mini-label">Try → Diagnose → Retry</p>
@@ -181,7 +181,7 @@
       </div>
 
       <h3>二阶检测是单向的</h3>
-      <p>若两个 Laurent 多项式相等，则它们在 1 处的二阶导数必相等。因此二阶值不同足以排除相等。反方向不成立。</p>
+      <p id="read-38" data-ask="二阶检测能否证明多项式相等">若两个 Laurent 多项式相等，则它们在 1 处的二阶导数必相等。因此二阶值不同足以排除相等。反方向不成立。比如给一个多项式加上 (x−1)³，得到不同的多项式，但它们在 x=1 处的值、一阶导数和二阶导数全都相同。</p>
       <div class="comparison-table"><div><strong>P(x)=1</strong><span>P″(1)=0</span></div><div><strong>Q₂(x)=1+(x−1)²</strong><span>Q₂″(1)=2</span><small>不同，所以 P≠Q₂</small></div><div><strong>Q₃(x)=1+(x−1)³</strong><span>Q₃″(1)=0</span><small>相同，但 P≠Q₃</small></div></div>
       <p class="note">这里的 <span class="math">P,Q₂,Q₃</span> 只是一般多项式教学例子，<strong>不声称</strong>它们都是某个结或链环的 Jones 多项式。</p>
       <div class="checkpoint" data-quiz data-progress-key="detector">
@@ -201,7 +201,7 @@
           <li><strong>归一化：</strong><span class="math">δ=−(x+x<sup>−1</sup>)</span>，<span class="math">f<sub>U</sub>=1</span>；在 <span class="math">x=1</span>，结的值为 1，二分量链环的值为 −2。</li>
           <li><strong>Jones skein 关系：</strong><span class="math">x<sup>−2</sup>f<sub>+</sub>−x²f<sub>−</sub>=(x−x<sup>−1</sup>)f<sub>0</sub></span>。这里三幅链环图在一个小球外完全相同；球内 <span class="math">M₊</span>、<span class="math">M₋</span> 分别放同一处正、负交叉，<span class="math">M₀</span> 则按箭头方向重新接线，称为定向平滑。记 <span class="math">f₊=f<sub>M₊</sub>(x)</span>、<span class="math">f₋=f<sub>M₋</sub>(x)</span>、<span class="math">f₀=f<sub>M₀</sub>(x)</span>。</li>
           <li><strong>分离乘法公式：</strong>若两个分量分离，则 <span class="math">f<sub>split</sub>=δf<sub>K₁</sub>f<sub>K₂</sub></span>。</li>
-          <li><strong>换叉路径：</strong>任意一个结都能通过有限次自交叉变更化成平凡结。对二分量链环，只改混合交叉可以把两个分量分离，且不改变两个分量各自的结型。例如，让第一个分量在每个混合交叉都从上方通过，就能把它整体抬离第二个分量。</li>
+          <li id="read-43" data-ask="怎样用换叉分离链环"><strong>换叉路径：</strong>任意一个结都能通过有限次自交叉变更化成平凡结。对二分量链环，只改混合交叉可以把两个分量分离，且不改变两个分量各自的结型。例如，让第一个分量在每个混合交叉都从上方通过，就能把它整体抬离第二个分量。</li>
         </ol>
         <p>若被平滑的是一个结的自交叉，沿方向重接会把一个分量拆成两个；若是二分量链环的混合交叉，重接会把两个分量接成一个结。下文记 <span class="math">F=f₊(1)=f₋(1)</span>；符号 <span class="math">|₁</span> 表示“求完导后代入 <span class="math">x=1</span>”。为缩短公式，未写自变量的 <span class="math">f₀、f′₀</span> 等也都指在 1 处的取值。</p>
         <p>这些是本证明的输入，不在本页从零证明。本页做的是对它们求导、代数整理并应用到指定候选。</p>
@@ -218,7 +218,7 @@
       <div class="formula"><span class="math">f′<sub>+</sub>−f′<sub>−</sub>=4F+2f₀</span></div>
       <div class="two-column">
         <article class="panel"><h3>自交叉</h3><p>原对象是结，<span class="math">F=1</span>；定向平滑后是二分量链环，<span class="math">f₀=−2</span>。</p><p>变化量 <span class="math">4−4=0</span>。沿换叉路径走到平凡结 U，每一步的一阶导数都不变。又因为 <span class="math">f<sub>U</sub>=1</span> 是常数，所有结都有 <span class="math">f′<sub>K</sub>(1)=0</span>。</p></article>
-        <article class="panel"><h3>混合交叉</h3><p>原对象是二分量链环，<span class="math">F=−2</span>；定向平滑后是结，<span class="math">f₀=1</span>。</p><p>负交叉改成正交叉，符号和增加 2，除以 2 后 <span class="math">lk</span> 增加 1。与此同时，一阶导数改变 <span class="math">4×(−2)+2×1=−6</span>。</p><p>所以 <span class="math">f′(1)+6lk</span> 每次变化为 <span class="math">−6+6=0</span>。反过来换也不变。</p></article>
+        <article class="panel"><h3>混合交叉</h3><p>原对象是二分量链环，<span class="math">F=−2</span>；定向平滑后是结，<span class="math">f₀=1</span>。</p><p id="read-55" data-ask="混合换叉对一阶导数的影响">负交叉改成正交叉，符号和增加 2，除以 2 后 <span class="math">lk</span> 增加 1。与此同时，一阶导数改变 <span class="math">4×(−2)+2×1=−6</span>。</p><p>所以 <span class="math">f′(1)+6lk</span> 每次变化为 <span class="math">−6+6=0</span>。反过来换也不变。</p></article>
       </div>
 
       <div class="example-cycle">
@@ -247,14 +247,14 @@
         <p>从 0 变成 1 时，原二阶项少了 18，要找一项恰好多出 18。但从 1 变成 2 时，原二阶项少了 66，所以每步只补同一个常数行不通。</p>
         <details class="deep-dive">
           <summary>24 和 −6 是怎样算出来的？</summary>
-          <p>记 <span class="math">Δ</span> 为“正交叉状态的值减去负交叉状态的值”。需要抵消的变化量是 <span class="math">48k+18</span>。因为 <span class="math">(k+1)²−k²=2k+1</span>，先试一个平方项，再用一次项修正常数。</p>
+          <p id="read-66" data-ask="校正项的由来">记 <span class="math">Δ</span> 为“正交叉状态的值减去负交叉状态的值”。需要抵消的变化量是 <span class="math">48k+18</span>。因为 <span class="math">(k+1)²−k²=2k+1</span>，先试一个平方项，再用一次项修正常数。</p>
           <div class="formula"><span class="line">C(k)=A k²+B k</span><span class="line">ΔC=C(k+1)−C(k)</span><span class="line">=2A k+(A+B)</span></div>
           <p>比较 k 的系数：2A=48，所以 A=24。再比常数：A+B=18，所以 B=−6。选 <span class="math">C(0)=0</span>，分离端就不需要额外修正。</p>
         </details>
-        <p>因此校正项取 <span class="math">C(k)=24k²−6k</span>。每次换叉都把原二阶项的变化、平方项的变化和一次项的变化相加。</p>
+        <p id="read-69" data-ask="换叉二阶校正的公式">因此校正项取 <span class="math">C(k)=24k²−6k</span>。每次换叉都把原二阶项的变化、平方项的变化和一次项的变化相加。</p>
         <h3>手算三个具体 k</h3>
         <ul><li><span class="math">k=−1</span>：原二阶项变化 30，平方校正变化 −24，线性校正变化 −6，总变化 0。</li><li><span class="math">k=0</span>：<span class="math">−18+24−6=0</span>。</li><li><span class="math">k=1</span>：<span class="math">−66+72−6=0</span>。</li></ul>
-        <p>“总变化为 0”指<strong>校正后的量不随这次换叉改变</strong>，不是说校正量本身等于 0。</p>
+        <p id="read-73" data-ask="校正后变化为零">“总变化为 0”指<strong>校正后的量不随这次换叉改变</strong>，不是说校正量本身等于 0。</p>
       </div>
       <div class="lab" data-correction-lab>
         <div class="lab-head"><h3>轮到你 4 · 检查任意中途 k</h3><p>先预测三个变化项，再拖动滑块核对。代数参数用于检验恒等式，不承诺每个参数都对应一个已指定的链环图。</p></div>
@@ -273,7 +273,7 @@
       <div class="formula"><span class="math">p(1)=1，p′(1)=0，p″(1)=a+b</span></div>
       <p>最后一式来自二阶乘积法则：</p>
       <div class="formula"><span class="math">p″=f″<sub>K₁</sub>f<sub>K₂</sub>+2f′<sub>K₁</sub>f′<sub>K₂</sub>+f<sub>K₁</sub>f″<sub>K₂</sub></span></div>
-      <p>在 1 处，中间交叉项是 <span class="math">2·0·0=0</span>，不是被随手省略。又因 <span class="math">δ(1)=−2,δ′(1)=0,δ″(1)=−2</span>，分离端 <span class="math">f<sub>split</sub>=δp</span> 给出 <span class="math">f″<sub>split</sub>=−2−2(a+b)</span>。由校正量沿路径恒定：</p>
+      <p id="read-79" data-ask="二阶乘积法则交叉项">在 1 处，中间交叉项是 <span class="math">2·0·0=0</span>，不是被随手省略。又因 <span class="math">δ(1)=−2,δ′(1)=0,δ″(1)=−2</span>，分离端 <span class="math">f<sub>split</sub>=δp</span> 给出 <span class="math">f″<sub>split</sub>=−2−2(a+b)</span>。再利用校正量沿路径恒定即可代回。</p>
       <div class="formula"><span class="math">f″<sub>M</sub>(1)+24lk(M)²−6lk(M)=−2−2(a+b)</span></div>
 
       <h3>本题的 <span class="math">S<sub>M</sub></span> 与二阶乘积法则</h3>
@@ -301,6 +301,7 @@
     <section id="worked">
       <p class="eyebrow">Part 5 · Fully Worked Examples</p>
       <h2>把公式用在三个具体对象上</h2>
+      <p id="read-88" data-ask="二阶简式的适用条件" class="callout"><strong>代入前先查条件。</strong> 对本课归一化下的定向二分量链环 M，只有在这里假定 lk(M)=0 后，才用简式 S″(1)=16+8(a+b)。其中 a、b 分别是两个分量自身的 Jones 多项式在 x=1 处的二阶导数。比较两个候选时，先分别求值，再做差。</p>
       <article class="worked-example">
         <h3>例题 A · 二分量 unlink 的校准</h3>
         <p><strong>已知：</strong>两个分量都是 <span class="math">U</span>，所以 <span class="math">a=b=0</span>，且 <span class="math">lk=0</span>。</p>
@@ -309,7 +310,7 @@
       <article class="worked-example">
         <h3>例题 B · Whitehead link 为什么也是 16？</h3>
         <p>Whitehead link 的两个分量各自都是平凡结，且 linking number 为 0。因此在本课公式中仍有 <span class="math">a=b=0</span>，得到 <span class="math">S″(1)=16</span>。</p>
-        <p class="warning"><strong>这不表示 Whitehead link 与二分量 unlink 是同一个链环。</strong>它们只是被这个二阶数值检测器赋予同一个值。这正是“相同不变量值不能推出同痕”的具体例子。</p>
+        <p id="read-94" data-ask="二阶数值不能判断同痕" class="warning"><strong>这不表示 Whitehead link 与二分量 unlink 是同一个链环。</strong>它们只是被这个二阶数值检测器赋予同一个值。这正是“相同不变量值不能推出同痕”的具体例子。</p>
       </article>
       <article class="worked-example emphasis">
         <h3>例题 C · 局部系三叶结后的完整排除</h3>
@@ -320,7 +321,7 @@
           <li><strong>比较候选：</strong>任意两个平凡分量且 <span class="math">lk=0</span> 的 <span class="math">L′</span> 都给 <span class="math">S″<sub>L′</sub>(1)=16</span>。</li>
           <li><strong>作出单向结论：</strong>差为 <span class="math">−176−16=−192≠0</span>，所以 <span class="math">S<sub>L</sub>≠S<sub>L′</sub></span>。</li>
         </ol>
-        <p>Laurent 多项式在 <span class="math">x=1</span> 没有极点，因此若两个多项式相等，二阶导数必须相等；这里不同，故可排除相等。</p>
+        <p id="trefoil" data-ask="如何排除局部系三叶结后的多项式相等">按本课的定向与归一化，lk=0 的两个平凡分量给出 S″(1)=16。若仅在第一分量局部系一个三叶结，lk 不变，两个分量的二阶数据变成 −24 和 0，于是 S″(1)=16+8×(−24)=−176。Laurent 多项式在 1 处可导任意次，若多项式相等，二阶导数也要相等。本例二阶值不同，所以两个候选的多项式不相等。反过来，同值不能证明相等。</p>
       </article>
     </section>
 
@@ -365,7 +366,7 @@
         <article class="panel"><h3>可以推出</h3><ul><li>在开篇完整假设下，局部系 <span class="math">J₊</span> 或 <span class="math">J₋</span> 的候选给出 −176。</li><li>任意两个平凡分量且 <span class="math">lk=0</span> 的候选给出 16。</li><li>因此这两类候选的 <span class="math">S</span> Laurent 多项式不相等；在固定定向与归一化下，也可排除相应同痕。</li></ul></article>
         <article class="panel"><h3>不能推出</h3><ul><li>二阶值相同不能证明多项式相同。</li><li>不变量值相同不能自动证明链环同痕。</li><li><span class="math">lk=0</span> 不能证明是 split 或 unlink。</li><li>本课没有排除所有局部打结，也没有解决一般碰撞问题。</li></ul></article>
       </div>
-      <p class="note">这是对既有证明的教学化整理，不声称新颖、发表或正式同行评审。自动测试保证计算与页面行为一致，但不能代替你亲自检查假设是否适用于新的研究对象。</p>
+      <p class="note">这是对既有证明的教学化整理，不声称新颖、发表或正式同行评审。换一个研究对象时，先检查分量数、定向、归一化与 lk=0 这几条假设。</p>
     </section>
 
     <nav class="lesson-nav" aria-label="页尾导航"><a href="#question">↑ 从研究问题重学</a><a href="../../">返回个人主页 →</a></nav>

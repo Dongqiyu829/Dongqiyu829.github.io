@@ -5,26 +5,25 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="从逐对比较出发，先手算工作量，再亲手证明 Θ(n²)。一条主线学会渐进分析。">
   <title>第 2 课：从数清工作量到证明 Θ(n²)</title>
-  <link rel="stylesheet" href="../assets/course.css?v=20261214a">
-  <link rel="stylesheet" href="../assets/short-lesson.css?v=20261214a">
-  <script defer src="../assets/quiz.js?v=20261214a"></script>
-  <script defer src="../assets/reflection.js?v=20261214a"></script>
+  <link rel="stylesheet" href="../assets/course.css?v=20261215a">
+  <link rel="stylesheet" href="../assets/short-lesson.css?v=20261215a">
+  <script defer src="../assets/quiz.js?v=20261215a"></script>
+  <script defer src="../assets/reflection.js?v=20261215a"></script>
 <!-- course-data:start -->
-<script type="application/json" data-course-manifest>{"schemaVersion":1,"release":"20261214a","planning":{"topicCount":24,"route":"reference/course-route.html"},"lessons":[{"id":"lesson-0001","topicId":"binary-search-invariant","path":"lessons/0001-binary-search-loop-invariant.html","title":"二分搜索：为什么这半边可以丢？","published":true},{"id":"lesson-0002","topicId":"quadratic-tight-bound","path":"lessons/0002-asymptotic-analysis.html","title":"数清工作量，再写 Θ(n²)","published":true},{"id":"lesson-0003","topicId":"geometric-sum","path":"lessons/0003-doubling-work-sum.html","title":"两层循环，为什么只有 Θ(n)？","published":true},{"id":"lesson-0004","topicId":"merge-sort-recursion-tree","path":"lessons/0004-merge-sort-recursion-tree.html","title":"Merge Sort：递归树怎样算出总工作量？","published":true},{"id":"lesson-0005","topicId":"master-theorem","path":"lessons/0005-master-theorem.html","title":"递归树为什么有时由根决定，有时由叶子决定？","published":true},{"id":"lesson-0006","topicId":"counting-inversions","path":"lessons/0006-counting-inversions.html","title":"Counting Inversions：怎样跳过逐对枚举？","published":true},{"id":"lesson-0007","topicId":"quickselect","path":"lessons/0007-quickselect.html","title":"Quickselect：找第 k 小，为什么只走一边？","published":true},{"id":"lesson-0008","topicId":"heap-priority-queue","path":"lessons/0008-heap-priority-queue.html","title":"Heap：队首走了，谁来补位？","published":true},{"id":"lesson-0009","topicId":"union-find","path":"lessons/0009-union-find.html","title":"Union–Find：接上这条线，会成环吗？","published":true},{"id":"lesson-0010","topicId":"interval-scheduling","path":"lessons/0010-interval-scheduling.html","title":"Interval Scheduling：先结束的为什么能放心选？","published":true},{"id":"lesson-0011","topicId":"greedy-counterexample","path":"lessons/0011-greedy-counterexample.html","title":"Greedy：怎样亲手造出一个反例？","published":true},{"id":"lesson-0012","topicId":"dynamic-programming","path":"lessons/0012-dynamic-programming.html","title":"Dynamic Programming：到同一级台阶，只记一个数够吗？","published":true},{"id":"lesson-0013","topicId":"weighted-intervals","path":"lessons/0013-weighted-intervals.html","title":"Weighted Interval Scheduling：这一场接还是不接？","published":true},{"id":"lesson-0014","topicId":"string-dp","path":"lessons/0014-string-dp.html","title":"字符串动态规划：同一张表，为什么一个取大、一个取小？","published":true},{"id":"lesson-0015","topicId":"dfs-order","path":"lessons/0015-dfs-order.html","title":"DFS 与拓扑排序：为什么要把退出顺序倒过来？","published":true},{"id":"lesson-0016","topicId":"strongly-connected-components","path":"lessons/0016-strongly-connected-components.html","title":"强连通分量（SCC）：为什么第二遍 DFS 必须反着走？","published":true},{"id":"lesson-0017","topicId":"dijkstra-shortest-paths","path":"lessons/0017-dijkstra-shortest-paths.html","title":"Dijkstra 最短路：见过一个点，为什么还不能定案？","published":true},{"id":"lesson-0018","topicId":"mst-cut-property","path":"lessons/0018-mst-cut-property.html","title":"最小生成树（MST）：Prim 和 Kruskal 怎么会都选对？","published":true},{"id":"lesson-0019","topicId":"network-flow","path":"lessons/0019-network-flow.html","title":"网络流（Network Flow）：为什么要允许把流量退回去？","published":true},{"id":"lesson-0020","topicId":"randomized-quicksort","path":"lessons/0020-randomized-quicksort.html","title":"Randomized Quicksort：两个数什么时候会直接比较？","published":true},{"id":"lesson-0021","topicId":"np-completeness","path":"lessons/0021-np-completeness.html","title":"NP-completeness：为什么归约箭头要从已知难题出发？","published":true},{"id":"lesson-0022","topicId":"approximation","path":"lessons/0022-approximation.html","title":"Approximation：不求最优，怎么保证不会差太远？","published":true},{"id":"lesson-0023","topicId":"linear-programming","path":"lessons/0023-linear-programming.html","title":"Linear Programming：怎么把“最多赚多少”变成模型？","published":true},{"id":"lesson-0024","topicId":"capstone","path":"lessons/0024-capstone.html","title":"Capstone：用四件套写完一道匹配算法题","published":true}]}</script>
+<script type="application/json" data-course-manifest>{"schemaVersion":1,"release":"20261215a","planning":{"topicCount":24,"route":"reference/course-route.html"},"lessons":[{"id":"lesson-0001","topicId":"binary-search-invariant","path":"lessons/0001-binary-search-loop-invariant.html","title":"二分搜索：为什么这半边可以丢？","published":true},{"id":"lesson-0002","topicId":"quadratic-tight-bound","path":"lessons/0002-asymptotic-analysis.html","title":"数清工作量，再写 Θ(n²)","published":true},{"id":"lesson-0003","topicId":"geometric-sum","path":"lessons/0003-doubling-work-sum.html","title":"两层循环，为什么只有 Θ(n)？","published":true},{"id":"lesson-0004","topicId":"merge-sort-recursion-tree","path":"lessons/0004-merge-sort-recursion-tree.html","title":"Merge Sort：递归树怎样算出总工作量？","published":true},{"id":"lesson-0005","topicId":"master-theorem","path":"lessons/0005-master-theorem.html","title":"递归树为什么有时由根决定，有时由叶子决定？","published":true},{"id":"lesson-0006","topicId":"counting-inversions","path":"lessons/0006-counting-inversions.html","title":"Counting Inversions：怎样跳过逐对枚举？","published":true},{"id":"lesson-0007","topicId":"quickselect","path":"lessons/0007-quickselect.html","title":"Quickselect：找第 k 小，为什么只走一边？","published":true},{"id":"lesson-0008","topicId":"heap-priority-queue","path":"lessons/0008-heap-priority-queue.html","title":"Heap：队首走了，谁来补位？","published":true},{"id":"lesson-0009","topicId":"union-find","path":"lessons/0009-union-find.html","title":"Union–Find：接上这条线，会成环吗？","published":true},{"id":"lesson-0010","topicId":"interval-scheduling","path":"lessons/0010-interval-scheduling.html","title":"Interval Scheduling：先结束的为什么能放心选？","published":true},{"id":"lesson-0011","topicId":"greedy-counterexample","path":"lessons/0011-greedy-counterexample.html","title":"Greedy：怎样亲手造出一个反例？","published":true},{"id":"lesson-0012","topicId":"dynamic-programming","path":"lessons/0012-dynamic-programming.html","title":"Dynamic Programming：到同一级台阶，只记一个数够吗？","published":true},{"id":"lesson-0013","topicId":"weighted-intervals","path":"lessons/0013-weighted-intervals.html","title":"Weighted Interval Scheduling：这一场接还是不接？","published":true},{"id":"lesson-0014","topicId":"string-dp","path":"lessons/0014-string-dp.html","title":"字符串动态规划：同一张表，为什么一个取大、一个取小？","published":true},{"id":"lesson-0015","topicId":"dfs-order","path":"lessons/0015-dfs-order.html","title":"DFS 与拓扑排序：为什么要把退出顺序倒过来？","published":true},{"id":"lesson-0016","topicId":"strongly-connected-components","path":"lessons/0016-strongly-connected-components.html","title":"强连通分量（SCC）：为什么第二遍 DFS 必须反着走？","published":true},{"id":"lesson-0017","topicId":"dijkstra-shortest-paths","path":"lessons/0017-dijkstra-shortest-paths.html","title":"Dijkstra 最短路：见过一个点，为什么还不能定案？","published":true},{"id":"lesson-0018","topicId":"mst-cut-property","path":"lessons/0018-mst-cut-property.html","title":"最小生成树（MST）：Prim 和 Kruskal 怎么会都选对？","published":true},{"id":"lesson-0019","topicId":"network-flow","path":"lessons/0019-network-flow.html","title":"网络流（Network Flow）：为什么要允许把流量退回去？","published":true},{"id":"lesson-0020","topicId":"randomized-quicksort","path":"lessons/0020-randomized-quicksort.html","title":"Randomized Quicksort：两个数什么时候会直接比较？","published":true},{"id":"lesson-0021","topicId":"np-completeness","path":"lessons/0021-np-completeness.html","title":"NP-completeness：为什么归约箭头要从已知难题出发？","published":true},{"id":"lesson-0022","topicId":"approximation","path":"lessons/0022-approximation.html","title":"Approximation：不求最优，怎么保证不会差太远？","published":true},{"id":"lesson-0023","topicId":"linear-programming","path":"lessons/0023-linear-programming.html","title":"Linear Programming：怎么把“最多赚多少”变成模型？","published":true},{"id":"lesson-0024","topicId":"capstone","path":"lessons/0024-capstone.html","title":"Capstone：用四件套写完一道匹配算法题","published":true}]}</script>
 <!-- course-data:end -->
 </head>
 <body>
 <nav class="course-nav" aria-label="课程导航">
-  <a href="../index.html">← 算法学习主页</a>
-  <span class="crumb">第 2 课 · 渐进分析（一）</span>
-</nav>
+  <a href="../index.html">← 算法课程</a>
+  <span class="crumb">第 2 课 · 渐进分析（一）</span> <a class="jump-link" href="#lesson-map">本课目录</a><a class="course-ask" href="../../ask/index.html?from=a02">课程问答</a></nav>
 <main>
   <header class="hero">
     <p class="eyebrow">COMP3711H Prep · Lesson 02</p>
     <h1>数清工作量，<br>再写 Θ(n²)</h1>
     <p class="lede">上一课问“为什么答案正确”；这一课问“究竟做了多少工作”。我们跟着同一段代码走到底。</p>
     <div class="meta"><span>约 15–20 分钟</span><span>一个例子 · 一次证明</span><span>先想，再展开答案</span></div>
-  </header>
+  <nav class="lesson-map" id="lesson-map" aria-label="本课目录"><a href="#problem-title">数一数</a><a href="#count-title">写求和</a><a href="#theta-title">证上下界</a><a href="#transfer-title">自己试</a></nav></header>
 
   <section class="win" data-learning-outcome>
     <strong>今天只带走一项能力：</strong>从逐对比较的代码得到工作次数，再用两个不等式证明它是 Θ(n²)。倍增循环、几何级数和不同输入情形，留到后面的短课。
@@ -62,7 +61,7 @@ for (int i = 0; i &lt; n; ++i) {
   <section aria-labelledby="count-title">
     <p class="eyebrow">02 · 从手算到通式</p>
     <h2 id="count-title">固定一轮，再把所有轮加起来</h2>
-    <p>当 <code>i = 0</code> 时，还有 <code>n−1</code> 个位置可配对；当 <code>i = 1</code> 时，还剩 <code>n−2</code> 个。一直到最后一轮，没有后面的位置可配对。</p>
+    <p id="read-7" data-ask="逐对比较每轮的次数">当 <code>i = 0</code> 时，还有 <code>n−1</code> 个位置可配对；当 <code>i = 1</code> 时，还剩 <code>n−2</code> 个。一直到最后一轮，没有后面的位置可配对。</p>
     <figure class="count-picture">
       <svg viewBox="0 0 420 205" role="img" aria-labelledby="pairs-title pairs-desc">
         <title id="pairs-title">n=4 时的六次配对</title>
@@ -81,7 +80,7 @@ for (int i = 0; i &lt; n; ++i) {
   W = 0     + 1     + … + (n−2) + (n−1)
 ------------------------------------------------
  2W = (n−1) + (n−1) + … + (n−1)   ← 共 n 列</code></pre>
-      <p>所以 <code>2W(n) = n(n−1)</code>。这不是记住一个求和公式，而是把两份三角形拼成矩形。</p>
+      <p id="read-10" data-ask="两份三角形求和">逐对比较从 i=0 开始，每轮分别检查 n−1、n−2、…、0 对。把这串数正反各写一遍，对齐相加得到 n 个 n−1，等于两份总工作量。所以 <code>W(n)=n(n−1)/2</code>。</p>
     </details>
     <div class="formula">W(n) = n(n−1) / 2</div>
     <p>代回 <code>n = 4</code>，得到 <code>4×3/2 = 6</code>，和刚才的逐轮计数一致。</p>
@@ -96,12 +95,13 @@ for (int i = 0; i &lt; n; ++i) {
     <p>再看下界。当 <code>n ≥ 2</code> 时，<code>n−1 ≥ n/2</code>，所以：</p>
     <div class="formula">W(n) = n(n−1)/2 ≥ n(n/2)/2 = n²/4</div>
     <p>把这两句话放在一起：</p>
-    <div class="formula formula-key">对所有 n ≥ 2：<br>¼ n² ≤ W(n) ≤ ½ n²<br>因此 W(n) = Θ(n²)</div>
-    <p>这就是 <strong>Θ（Theta）</strong>：上下两边都夹住了。这里的 <code>¼</code>、<code>½</code> 可以不同，但都必须是<strong>不随 n 改变的正常数</strong>。</p>
+    <div id="read-18" data-ask="逐对比较的二次紧确界" class="formula formula-key">对所有 n ≥ 2：<br>¼ n² ≤ W(n) ≤ ½ n²<br>因此 W(n) = Θ(n²)</div>
+    <p id="read-19" data-ask="上下界与 Θ"><strong>O 是上界，Ω 是下界，Θ 是紧确界。</strong> 对充分大的 n，若 W(n) 夹在同一非负函数 f(n) 的两个固定正倍数之间，就有 W(n)=Θ(f(n))。只证 O(n²) 还缺匹配下界，例如 n 是 O(n²)，却达不到 Θ(n²)。</p>
     <details><summary>现在再读正式定义</summary>
       <p>对最终非负的工作量函数 <code>W</code> 和最终为正的比较函数 <code>f</code>，若存在常数 <code>c₁,c₂ &gt; 0</code> 与门槛 <code>n₀</code>，使所有 <code>n ≥ n₀</code> 都满足</p>
       <div class="formula">c₁ f(n) ≤ W(n) ≤ c₂ f(n)</div>
       <p>就写 <code>W(n) = Θ(f(n))</code>。本例取 <code>f(n)=n²</code>、<code>c₁=¼</code>、<code>c₂=½</code>、<code>n₀=2</code> 即可。只试几个 n 不是证明；两个不等式对所有 n≥2 成立才是。</p>
+      <p id="threshold" data-ask="渐近分析的门槛 n₀ 和常数上界 O(1)">n₀ 是从哪里开始保证不等式成立的固定门槛。比如 n=1 时 W(1)=0，不满足 ¼n²≤W(n)，就从 n₀=2 开始。类似地，O(1) 要求从某处开始工作量不超过一个固定常数。每次都做 5 步也算 O(1)，并不限于只做 1 步。</p>
       <p>这与 <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/ce8348ec64dce3841ced6a9d0c9e48f2_MIT6_006F11_rec01.pdf#page=1">MIT 6.006 关于双侧界的解释（第 1 页）</a>一致。</p>
     </details>
     <p>如果<strong>只证明上面那一边</strong>，记作 <code>W(n)=O(n²)</code>；</p>
@@ -115,8 +115,8 @@ for (int i = 0; i &lt; n; ++i) {
     </div>
     <details><summary>我们数的是 work，为什么能说整段程序也是 Θ(n²)？</summary>
       <p>令 <code>T(n)</code> 为整段程序在单位代价模型下的基本操作总成本。每次 work 都花正的常数时间，因此 <code>T(n) ≥ aW(n)</code>，其中 a&gt;0。</p>
-      <p>内层比较、递增等控制操作的次数至多是 W(n) 加上每轮外层的常数开销；外层只有 n 轮。因此存在固定常数 b&gt;0，使 <code>T(n) ≤ b(W(n)+n+1)</code>。</p>
-      <p>当 n≥2 时，n 和常数项都可被 n² 的固定倍数盖住，于是 T(n) 的上下界也是 n² 的固定倍数：<strong>T(n)=Θ(n²)</strong>。数组数值不影响循环次数，本例不用另分最好与最坏输入。</p>
+      <p id="read-29" data-ask="内层循环最后一次检查">内层跑 t 次，就递增 t 次，检查循环条件 t+1 次。多出来的一次是退出时的失败检查，即使 t=0 也有。合计递增 W(n) 次、检查 W(n)+n 次。初始化与外层控制共 O(n+1)。因此存在固定常数 b&gt;0，使 <code>T(n) ≤ b(W(n)+n+1)</code>。</p>
+      <p id="read-30" data-ask="为何时间也是二次增长">当 n≥2 时，n 和常数项都可被 n² 的固定倍数盖住，于是 T(n) 的上下界也是 n² 的固定倍数：<strong>T(n)=Θ(n²)</strong>。数组数值不影响循环次数，本例不用另分最好与最坏输入。</p>
     </details>
   </section>
 
@@ -139,7 +139,7 @@ for (int i = 0; i &lt; n; ++i) {
     </div>
     <details><summary>写完后核对推导</summary>
       <p>每轮依次有 4、3、2、1 次，共 10 次。一般地，<code>W(n)=n+(n−1)+⋯+1=n(n+1)/2</code>。</p>
-      <p>对 n≥1，<code>n ≤ n+1 ≤ 2n</code>，所以 <code>½n² ≤ W(n) ≤ n²</code>。取 c₁=½、c₂=1、n₀=1，得到 <code>W(n)=Θ(n²)</code>。</p>
+      <p id="read-37" data-ask="允许自身配对的上下界">对 n≥1，<code>n ≤ n+1 ≤ 2n</code>，所以 <code>½n² ≤ W(n) ≤ n²</code>。取 c₁=½、c₂=1、n₀=1，得到 <code>W(n)=Θ(n²)</code>。</p>
       <p>允许自身配对只增加了 n 次工作。精确次数变了，但上下两侧仍是 n² 的固定倍数，所以渐进阶没变。</p>
     </details>
     <details><summary>可选动手：用 C++ / Python 验证手算</summary>
@@ -204,7 +204,7 @@ for n, expected in [(0, 0), (1, 0), (4, 6), (5, 10)]:
     <p>本课对应 <a href="https://amir.goharshady.com/teaching/honors-algorithms">COMP3711H</a> 的算法分析基础。复习时用<a href="../reference/asymptotic-bounds.html">一页参考卡</a>；哪一步不清楚，就把那一步发到学习对话里，我们从那里继续。</p>
   </section>
   <section class="lesson-continue" aria-label="下一课">
-    <div><p class="eyebrow">NEXT · LESSON 03</p><h2>两层循环，为什么只有 Θ(n)？</h2><p>沿用逐轮计数的方法，把外层改成每次翻倍。用一个例子练几何求和，再找匹配的上下界。</p></div>
+    <div><p class="eyebrow">NEXT · LESSON 03</p><h2>两层循环，为什么只有 Θ(n)？</h2><p>沿用逐轮计数的方法，让外层下标每次翻倍，每轮按该下标决定内层的次数。用一个例子练几何求和，再找匹配的上下界。</p></div>
     <a class="lesson-next-button" href="0003-doubling-work-sum.html">进入第三课 →</a>
   </section>
   <nav class="lesson-nav" aria-label="课程切换">

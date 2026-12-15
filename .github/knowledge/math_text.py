@@ -30,6 +30,10 @@ def render(n,formula_context=False):
   if any(isinstance(c,str) and c.strip() for c in n.children) or not cells or any(c.tag!='span' for c in cells):return MARK
   columns=1 if 'column-vector' in cls else 2 # verified course.css rules
   style=n.attrs.get('style','')
+  if 'data-columns' in n.attrs:
+   # The only override in the published stylesheet. Reject unknown or conflicting layouts.
+   if n.attrs['data-columns']!='3' or style or 'matrix' not in cls or 'column-vector' in cls:return MARK
+   columns=3
   if style:
    match=re.fullmatch(r'\s*grid-template-columns\s*:\s*repeat\((\d+),\s*minmax\(28px,\s*auto\)\)\s*;?\s*',style)
    if not match:return MARK
