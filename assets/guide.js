@@ -1,4 +1,4 @@
-/* Home guide. Only same-origin, versioned assets are fetched. No query ever goes into a URL. */
+/* Home guide. Local retrieval. Optional Gemma actions are isolated in guide-plus.js. No query ever goes into a URL. */
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
@@ -145,7 +145,7 @@
     out.append(box);
   }
   function readyMessage() {
-    return copy("Runs locally · No chat uploads", "本机计算 · 对话不上传");
+    return copy("Local first · Gemma on request", "本机优先 · 按需 Gemma");
   }
   function labels() {
     const locale = zh ? "zh-Hans" : "en";
@@ -551,10 +551,168 @@
       "pack/check",
     ]);
   }
+  function packingPlan(out, r) {
+    const { total, container, layout, volume, capacity, groups, fixed, state } = r;
+    const d = (a) => a.join("×");
+    const start = copy(
+      fixed ? "Fixed orientation" : "Right-angle turns allowed",
+      fixed ? "固定原朝向" : "允许沿坐标轴换向"
+    );
+    const short = groups.map((g) => g.count + " × (" + d(g.dims) + ")").join(" + ");
+    const head =
+      state === "fits"
+        ? copy("Yes. All " + total + " boxes fit.", total + " 个箱子都能放下。")
+        : state === "unsure"
+          ? copy("No layout found yet.", "暂时没找到摆法。")
+          : copy("They won't all fit.", "无法全部放下。");
+    out.append(
+      make("h3", head),
+      make("p", start + copy(" · Container ", " · 容器 ") + d(container)),
+      make("p", short, "guide-hint")
+    );
+    const group = groups[r.group];
+    if (state === "fits") {
+      // Describe consecutive equal boxes arranged along a common axis.
+      const rows = [];
+      for (let i = 0; i < layout.length; ) {
+        const a = layout[i],
+          b = layout[i + 1];
+        const axis = b?.at.findIndex((v, k) => v !== a.at[k]);
+        let n = 1;
+        if (axis >= 0)
+          while (i + n < layout.length) {
+            const t = layout[i + n];
+            if (
+              t.group !== a.group ||
+              d(t.dims) !== d(a.dims) ||
+              !t.at.every((v, k) => v === a.at[k] + (k === axis ? n * a.dims[k] : 0))
+            )
+              break;
+            n++;
+          }
+        const span = a.dims.map((v, k) => (k === axis ? v * n : v));
+        const origin = "(" + a.at.join(", ") + ")";
+        rows.push(
+          copy(
+            "At " +
+              origin +
+              " place " +
+              n +
+              " × " +
+              d(a.dims) +
+              (n > 1 ? " along " + "XYZ"[axis] + ", occupying " + d(span) : "") +
+              ".",
+            "从 " +
+              origin +
+              " 起，" +
+              (n > 1
+                ? "沿 " + "XYZ"[axis] + " 轴排 " + n + " 个 " + d(a.dims) + "，占 " + d(span)
+                : "放 1 个 " + d(a.dims)) +
+              "。"
+          )
+        );
+        i += n;
+      }
+      out.append(
+        make(
+          "p",
+          copy(
+            "Start at corner (0, 0, 0). Dimensions and coordinates use X, Y, Z order.",
+            "把容器的一角当作 (0, 0, 0)，尺寸和坐标都按 X、Y、Z 顺序读。"
+          )
+        )
+      );
+      const steps = make("ol");
+      for (const row of rows) steps.append(make("li", row));
+      const details = make("details"),
+        coords = make("ol");
+      for (const t of layout) coords.append(make("li", d(t.dims) + " @ (" + t.at.join(", ") + ")"));
+      details.append(make("summary", copy("Check all coordinates", "核对每个箱子的起点")), coords);
+      out.append(
+        steps,
+        details,
+        make(
+          "p",
+          copy("Checked every boundary and pair. Volume ", "已逐个检查边界和两两重叠。体积占用 ") +
+            volume +
+            " / " +
+            capacity +
+            copy(". Geometric fit only.", "。只验证几何摆放。"),
+          "guide-hint"
+        )
+      );
+    } else if (state === "volume")
+      out.append(
+        make(
+          "p",
+          copy("Total box volume exceeds capacity. ", "箱子总体积超过容器容量。") + volume + " > " + capacity
+        )
+      );
+    else if (state === "side")
+      out.append(
+        make(
+          "p",
+          copy(
+            "Even one " + d(group.dims) + " box cannot fit in the allowed orientations.",
+            d(group.dims) + " 的箱子在允许的朝向下，单个也放不下。"
+          )
+        )
+      );
+    else if (state === "grid") {
+      const bound = d(r.grid) + " = " + r.grid.reduce((a, b) => a * b);
+      out.append(
+        make(
+          "p",
+          copy(
+            "The " +
+              group.count +
+              " boxes of size " +
+              d(group.dims) +
+              " can only use " +
+              d(r.dims) +
+              ". At most " +
+              bound +
+              " fit.",
+            "这 " +
+              group.count +
+              " 个 " +
+              d(group.dims) +
+              " 箱子只能按 " +
+              d(r.dims) +
+              " 摆。最多放 " +
+              bound +
+              " 个。"
+          )
+        )
+      );
+      out.append(
+        make(
+          "p",
+          copy(
+            "Divide each start coordinate by that box side and round down. No two boxes can have the same three indices without overlapping.",
+            "把每个箱子的起点坐标分别除以对应边长，向下取整。三个编号都相同的两个箱子一定重叠。"
+          ),
+          "guide-hint"
+        )
+      );
+    } else
+      out.append(
+        make(
+          "p",
+          copy(
+            "Volume fits, but that alone proves nothing. The local search stopped at its limit. Other arrangements may work.",
+            "体积足够，空间形状还要匹配。本机只搜索部分摆法，仍可能有解。"
+          )
+        )
+      );
+    addRefs(out, [projectRef("pack/check")[0]]);
+    buttons(out, [fixed ? ["Allow rotation", "允许旋转"] : ["Without rotation?", "不能旋转呢？"], "pack/check"]);
+  }
+
   const homeNotes = {
     projects: [
       "Three projects are documented here. Try a packing example, see how knot invariants are checked, or explore the image classification study.",
-      "这里有三项公开工作。可以试算一个箱子能否放入容器，了解结不变量如何核对，或查看图像二分类研究。",
+      "这里有三项公开工作。可以试算一批箱子能否放入容器，了解结不变量如何核对，或查看图像二分类研究。",
       ["pack", "knots", "svd"],
     ],
     profile: [
@@ -583,13 +741,13 @@
       ["pack/app", "knots/app"],
     ],
     intro: [
-      "I can explain the public projects, check a box rotation, or look up a step in the course notes. Ask in English or Chinese.",
-      "我可以解释公开项目、试放一个箱子、帮你查一行推导或代入自己的数字。中英文都可以问。",
+      "I can explain the public projects, check a multi-box layout, or look up a step in the course notes. Ask in English or Chinese.",
+      "我可以解释公开项目、试排多个箱子、帮你查一行推导或代入自己的数字。中英文都可以问。",
       ["projects", "learn", "about"],
     ],
     about: [
-      "A small classifier and text search match project questions to reviewed explanations. Math questions use the course notes and local calculators. This page keeps recent messages in memory until reset or reload. When available, the optional AI button uses the browser’s existing English model with two public notes. No cloud chat model is connected.",
-      "小型分类模型和文字检索会从核对过的项目说明中匹配资料。数学问题使用讲义和本机试算。对话只在当前页面的内存里，清空或刷新后消失。如果浏览器已有可用的英文模型，可点本机 AI 按钮解读两段公开资料。未连接云端聊天模型。",
+      "Search and calculations run here. Messages clear on reset or reload. Only the Gemma buttons contact Cloudflare, sending a public reference, version, language and action. No question, numbers or history are sent. Five new requests per network per day, including failed generations. Cached results are free before the limit. Some quizzes use the site owner’s GPU. Network counters reset at 00:00 UTC.",
+      "检索和试算在本机完成，清空或刷新会移除对话。只有点 Gemma 才会联系 Cloudflare，发送公开资料编号、版本、语言和操作。不会发送提问、输入的数字或历史。每个出口网络每天 5 次新生成，失败也占次数，额度内命中缓存不扣次数。部分自测可由站主显卡辅助选词。北京时间每天 8 点重置。",
       ["projects", "learn"],
     ],
     learn: [
@@ -616,8 +774,8 @@
       [["Does linking number zero imply a split link?", "缠绕数为零就一定能分开吗？"], "knots"],
     ],
     format: [
-      "Try one box and one container, in the same units. Use three positive integers from 1 to 10,000 for each, box first. This demo checks axis-aligned positions with either all rotations or none.",
-      "请先写箱子，再写容器，两者单位相同，三边都用 1 到 10000 的正整数。只试一个箱子，沿坐标轴摆放，允许任意换向或固定朝向。",
+      "Try “2 boxes 3×3×3 in 8×8×8”. Use the same units and integer sides 1–10,000. Up to 8 groups, 32 boxes. Right-angle rotations or fixed orientation only.",
+      "试试「2个 3×3×3 放进 8×8×8」。最多 8 组、共 32 个箱子，尺寸同单位，三边用 1 到 10000 的整数。可沿坐标轴换向或固定原朝向。",
       [starters[0], "pack/rotate"],
     ],
     unknown: [
@@ -794,11 +952,21 @@
         [copy("Lessons", "课程"), "#learning"],
       ]);
       out.append(button(copy("Retry", "重试"), () => submit(q, selected)));
-    } else if (info?.fit) packingExample(out, info.fit);
+    } else if (info?.multi) packingPlan(out, info.multi);
+    else if (info?.fit) packingExample(out, info.fit);
     else if (projects.entries.has(info?.id)) project(out, info);
     else if (info?.id) home(out, info.id);
     else course(out, results);
-    if (!error && (info?.fit || projects.entries.has(info?.id) || results?.some((r) => r.primary))) offerCopy(out);
+    if (!error && (info?.fit || info?.multi || projects.entries.has(info?.id) || results?.some((r) => r.primary)))
+      offerCopy(out);
+    if (!error && window.studyCoach) {
+      if (projects.entries.has(info?.id))
+        window.studyCoach.attach(out, { edition: version, key: "project/" + info.id, zh });
+      else if (results?.length === 1 && results[0].primary && !results[0].practiceOnly && !results[0].bridge) {
+        const it = results[0].primary;
+        window.studyCoach.attach(out, { edition: courseVersion, key: it.page + "/" + it.id, zh });
+      }
+    }
     return out;
   }
   async function submit(query, selected = null) {
@@ -816,6 +984,7 @@
     if (document.activeElement === field && matchMedia("(pointer:coarse)").matches) field.blur();
     busy(true);
     reset.hidden = false;
+    window.studyCoach?.cancel();
     stopExplanation();
     const turn = { q, selected };
     let info,
@@ -837,7 +1006,7 @@
         }
       }
       turn.info = info;
-      if (info?.fit || projects.entries.has(info?.id)) next = info;
+      if (info?.fit || info?.multi || projects.entries.has(info?.id)) next = info;
       else if (info?.id === "demo") next = { fit: window.siteGuide.fit([4, 2, 3], [3, 4, 2]) };
       else if (!info) {
         turn.results = window.guideCourses.ask(reader, q, prior?.course);
@@ -853,7 +1022,9 @@
     if (id !== token) return;
     current = turn;
     if (pass) previous = next;
-    for (const s of log.querySelectorAll(".again, article > button, .ai-action, .copy-answer, .refs textarea"))
+    for (const s of log.querySelectorAll(
+      ".again, article > button, .study-plus, .ai-action, .copy-answer, .refs textarea"
+    ))
       s.remove();
     if (log.firstElementChild) {
       const last = log.firstElementChild;
@@ -884,6 +1055,7 @@
     history.hidden = true;
     history.open = false;
     past.replaceChildren();
+    window.studyCoach?.clear();
     welcome.hidden = false;
     reset.hidden = true;
     field.value = "";
@@ -896,6 +1068,7 @@
     labels();
     if (current && form.getAttribute("aria-busy") !== "true") {
       stopExplanation();
+      window.studyCoach?.cancel();
       log.replaceChildren(render(current));
       scrollToQuestion();
     }

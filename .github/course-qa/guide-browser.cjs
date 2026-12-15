@@ -72,7 +72,10 @@ async function pageTest(browser, width) {
   assert.ok(!requests.some(([, u]) => /\.json|guide-core|guide-courses|\/learn\//.test(u)));
   await p.locator("#guide-about").click();
   assert.equal(await p.locator("#guide-info").isVisible(), true);
-  assert.match(await p.locator("#guide-info").textContent(), zh ? /未连接云端/ : /No cloud/);
+  assert.match(
+    await p.locator("#guide-info").textContent(),
+    zh ? /只有点 Gemma.*不会发送提问/ : /Only the Gemma buttons.*No question/
+  );
   assert.ok(!requests.some(([, u]) => /\.json|guide-core|guide-courses|\/learn\//.test(u)));
   await p.locator("#guide-about").click();
   assert.equal(await p.locator("#guide-info").isVisible(), false);
@@ -145,7 +148,10 @@ async function pageTest(browser, width) {
   await p.locator("#conversation details summary").first().click();
   const first = await p.locator("#conversation details a").first().getAttribute("href");
   assert.match(first, /algorithms\/lessons\/0007-[a-z-]+\.html#read-18$/);
-  await ask(zh ? "隐私问题会上传吗？" : "What model powers this site?", zh ? /未连接云端/ : /No cloud chat model/);
+  await ask(
+    zh ? "隐私问题会上传吗？" : "What model powers this site?",
+    zh ? /只有点 Gemma.*不会发送提问/ : /Only the Gemma buttons.*No question/
+  );
   await ask("<img src=x onerror=alert(1)>", zh ? /没有找到可靠/ : /couldn.t find/);
   assert.equal(await p.locator("#conversation img").count(), 0);
   await ask(zh ? "给我推荐个项目看看" : "What have you built?", zh ? /三项公开/ : /Three projects/);

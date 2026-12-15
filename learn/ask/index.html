@@ -5,13 +5,15 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="用课程原文解释算法、线性代数和结理论，带入自己的数字逐步核对。">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://qiyu-study-guide.1520027980.workers.dev; base-uri 'none'; form-action 'none'; object-src 'none'">
   <title>课程问答 · Qiyu Dong</title>
   <link rel="icon" href="../../assets/cube.svg" type="image/svg+xml">
   <link rel="stylesheet" href="ask.css?v=20261215b">
   <script defer src="examples.js?v=20261215b"></script>
   <script defer src="retrieve.js?v=20261215b"></script>
-  <script defer src="ask.js?v=20261215b"></script>
+  <link rel="stylesheet" href="../../assets/guide-plus.css?v=20261215b&amp;ui=20261215e">
+  <script defer src="../../assets/guide-plus.js?v=20261215b&amp;ui=20261215e"></script>
+  <script defer src="ask.js?v=20261215b&amp;ui=20261215e"></script>
 </head>
 <body>
   <header>
@@ -45,7 +47,7 @@
         <button type="submit">提问<span aria-hidden="true"> ↗</span></button>
       </div>
     </form>
-    <p id="privacy" class="quiet">仅在本页检索和试算，不上传问题，不写入学习进度。可接着追问，换话题时点「清空」。</p>
+    <p id="privacy" class="quiet">默认在本机检索和试算。点 Gemma 只发公开段落编号、版本、语言和操作，不发提问或个人输入，不写入学习进度。</p>
     <section id="answers" tabindex="-1" hidden aria-label="本次解答"></section>
     <p id="announce" class="visually-hidden" role="status"></p>
     <section id="explore" aria-labelledby="try-title" hidden>
@@ -54,7 +56,7 @@
     </section>
     <details id="help">
       <summary>可以问什么？怎样输入公式？</summary>
-      <p>从算法、线性代数和结理论讲义中检索原文，按问题组合解释或生成计算步骤。可点出处核对语境。没有连接云端模型，问题要写明概念。最多连问三小问，用问号分开。</p>
+      <p>从算法、线性代数和结理论讲义中检索原文，按问题组合解释或生成计算步骤。可点出处核对语境。支持在本页追问。单段讲义可选用 Gemma 讲解或自测，请核对原文。Cloudflare 按出口网络计数，每天 5 次新生成，失败也计入，额度内缓存命中不扣次数。部分自测可由站主的设备辅助选词。北京时间 8 点重置。最多连问三小问，用问号分开。</p>
       <ul>
         <li>输入 <code>[2,4,1,3,5] 的逆序对</code>，或 <code>[1,2,2,4] x=2 的 upper_bound</code>。每个数组最多 24 个整数。</li>
         <li>试算 <code>倍增循环 n=10</code> 或 <code>T(n)=2T(n/2)+n^2</code>。递推式的自身工作支持 1 和 n 的非负整数次幂（至多 9 次）。</li>

@@ -1,0 +1,75 @@
+.study-plus {
+  margin-top: 1rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid #ccddd8;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.plus-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+#ask .study-plus button,
+#answers .study-plus button {
+  min-height: 44px;
+  font: inherit;
+  font-weight: 650;
+  font-size: 0.9rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid #accdc7;
+  border-radius: 12px;
+  color: #005b5f;
+  background: #edf7f3;
+  cursor: pointer;
+}
+#ask .study-plus button:enabled:hover,
+#answers .study-plus button:enabled:hover {
+  color: white;
+  background: #006368;
+}
+#ask .study-plus button:disabled,
+#answers .study-plus button:disabled {
+  opacity: 1;
+  cursor: default;
+  color: #525e60;
+  border-color: #d8e3df;
+  background: #f6f7f6;
+}
+.study-plus small {
+  display: block;
+  color: #495e60;
+  font-size: 0.81rem;
+}
+.plus-info {
+  margin-top: 0.5rem;
+}
+.plus-status:not(:empty) {
+  color: #255359;
+  font-size: 0.9rem;
+  margin-top: 0.65rem;
+}
+.plus-result:not(:empty) {
+  border-left: 3px solid #08706d;
+  padding: 0.78rem 0.9rem;
+  border-radius: 0 10px 10px 0;
+  margin-top: 0.85rem;
+  background: #eef6f3;
+  color: #152d31;
+}
+.plus-result p {
+  margin: 0.5rem 0 0;
+  white-space: pre-line;
+}
+.plus-result summary {
+  color: #075f64;
+  cursor: pointer;
+  padding: 0.65rem 0 0.15rem;
+}
+.plus-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

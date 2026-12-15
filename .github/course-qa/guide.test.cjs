@@ -28,7 +28,7 @@ function routeQuestion(q, id) {
 test("separate guide and course releases, reproducible classifier, pinned references and follow-ups", () => {
   execFileSync(process.execPath, [path.join(__dirname, "train.cjs"), "--check"]);
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  for (const resource of ["guide.js", "guide.css"])
+  for (const resource of ["guide.js", "guide.css", "guide-plus.js", "guide-plus.css"])
     assert.ok(html.includes("assets/" + resource + "?v=" + data.edition + '"'));
   assert.ok(html.includes('data-course-version="' + courseData.edition + '"'));
   assert.equal(data.topics.length, model.labels.length);
@@ -102,7 +102,8 @@ test("visitor questions distinguish published facts from unsupported claims", ()
     ["比赛排行榜上排第几？", "unknown", "svd"],
     ["Can your packing app optimize real-time air cargo schedules?", "unknown"],
     ["你们的打包程序下载量怎么样？", "unknown", "pack"],
-  ]) assert.equal(routeQuestion(q, context)?.id, expected, q);
+  ])
+    assert.equal(routeQuestion(q, context)?.id, expected, q);
   assert.equal(ask("为什么快排也要分治").key, "a20/11");
   assert.equal(ask("How does quicksort use divide and conquer?").key, "a20/11");
 });
@@ -163,7 +164,8 @@ test("dimension order, rotation constraints, invalid inputs and conversational s
     "2.5×4×5 盒子装入 3×5×6",
     "2×3×4cm into 2×3×4m",
     "2x2x2in into 3x3x3ft",
-    "two boxes 3x3x3 in 8x8x8",
+    "33 boxes 3x3x3 in 8x8x8",
+    "2 boxes 3x3x3 at 45 degrees in 8x8x8",
     "1x1x1 box inside 2x2x2 at 45 degrees",
     "1×1×1 只能竖着放入 2×2×2",
     "0*1*2 box into 2*2*2",
@@ -264,4 +266,79 @@ test("calculated results and English steps keep the original values and reuse on
   }
   assert.ok(!ask("Trace?", state).example);
   assert.equal(ask("[[1,2],[3,4]] positive definite").needsInput, true);
+});
+
+test("multi-box placements have checked coordinates, strict bounds and a distinct undecided result", () => {
+  const prompt = "3个3*2*5，5个9*3*8，两个2*2*2的箱子能不能放进10*9*15的箱子";
+  for (const q of [prompt, "Can 3 boxes of 3x2x5, 5 boxes of 9x3x8 and 2 boxes of 2x2x2 fit in 10x9x15?"]) {
+    const r = guide.route(q).answer;
+    assert.equal(r.multi.state, "fits", q);
+    assert.deepEqual(r.multi.container, [10, 9, 15]);
+    assert.equal(r.multi.total, 10);
+    assert.equal(r.multi.volume, 1186);
+    assert.equal(r.multi.capacity, 1350);
+    const fixed = guide.identify("不能旋转呢？", r);
+    assert.equal(fixed.multi.state, "grid");
+    assert.deepEqual(fixed.multi.grid, [1, 3, 1]);
+    assert.equal(guide.identify("Allow rotation", fixed).multi.state, "fits");
+    const broken = structuredClone(r.multi);
+    broken.layout[1].at = broken.layout[0].at;
+    assert.equal(core.validateLayout(broken), false);
+    assert.equal(core.validateLayout({ ...r.multi, fixed: true }), false);
+    assert.equal(core.validateLayout({ ...r.multi, layout: r.multi.layout.slice(1) }), false);
+  }
+  assert.equal(guide.identify("two boxes 3x3x3 in 8x8x8").multi.total, 2);
+  assert.equal(guide.identify("4x4x4装下2个2x2x2和3个1x1x1").multi.total, 5);
+  assert.equal(guide.identify("2个2x2x2放进2x2x2").multi.state, "volume");
+  assert.equal(guide.identify("2个1x1x7放进3x3x3").multi.state, "side");
+  assert.equal(guide.identify("3个2x3x4放进5x5x3").multi.state, "unsure");
+  assert.equal(guide.identify("32个1x1x1放进4x4x2").multi.layout.length, 32);
+  for (const x of [
+    "0个1x1x1放进3x3x3",
+    "2个 4x4x4 米放进8x8x8",
+    "2个2x2x2和3x3x3放进4x4x4",
+    "2个-1x1x1放进4x4x4",
+    "2个1x2x3放入2个4x4x4",
+    "2个1x2x3米放进4x4x4厘米",
+    "2个3x3x3斜着放入8x8x8",
+    "2.5个1x2x3放进5x5x5",
+    "2个1x2x3放进5x5x5，重量3kg",
+  ])
+    assert.equal(guide.identify(x)?.id, "format", x);
+  const little = (n) => [(n % 4) + 1, (Math.floor(n / 4) % 4) + 1, (Math.floor(n / 16) % 4) + 1];
+  // An independent lattice check marks every occupied unit cube instead of using AABBs.
+  let yes = 0;
+  for (let n = 0; n < 300; n++) {
+    const groups = [
+      { count: 1 + (n % 3), dims: little(n * 13) },
+      { count: 2, dims: little(n * 5 + 2) },
+    ];
+    const container = little(n * 3 + 1).map((k) => k + 3);
+    const r = core.packMany(groups, container, n % 2 === 0);
+    if (r.state !== "fits") continue;
+    const marked = new Set(),
+      counts = [0, 0];
+    for (const box of r.layout) {
+      counts[box.group]++;
+      const dims = groups[box.group].dims;
+      assert.deepEqual(r.fixed ? box.dims : box.dims.slice().sort(), r.fixed ? dims : dims.slice().sort());
+      const [x, y, z] = box.at,
+        [dx, dy, dz] = box.dims;
+      for (let i = x; i < x + dx; i++)
+        for (let j = y; j < y + dy; j++)
+          for (let k = z; k < z + dz; k++) {
+            assert.ok([i, j, k].every((v, a) => v >= 0 && v < container[a]));
+            const key = [i, j, k].join();
+            assert.ok(!marked.has(key));
+            marked.add(key);
+          }
+    }
+    assert.deepEqual(
+      counts,
+      groups.map((x) => x.count)
+    );
+    assert.equal(marked.size, r.volume);
+    yes++;
+  }
+  assert.ok(yes >= 150);
 });

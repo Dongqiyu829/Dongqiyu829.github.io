@@ -2,7 +2,7 @@
 (() => {
   "use strict";
 
-  // A one-box teaching example, not the multi-box optimizer. The input order is box, container.
+  // Single-box primitive shared by the local layout search. Inputs are box, container.
   const orientations = [
     [0, 1, 2],
     [0, 2, 1],
@@ -137,10 +137,191 @@
     return null;
   }
 
+  const product = (dims) => dims.reduce((a, b) => a * b, 1);
+  const compareDims = (a, b) => a.every((n, i) => n === b[i]);
+  const sortedDims = (arr) => arr.slice().sort((a, b) => a - b);
+  const countWords = {
+    一: 1,
+    两: 2,
+    二: 2,
+    三: 3,
+    四: 4,
+    五: 5,
+    六: 6,
+    七: 7,
+    八: 8,
+    九: 9,
+    十: 10,
+    one: 1,
+    two: 2,
+    three: 3,
+    four: 4,
+    five: 5,
+    six: 6,
+    seven: 7,
+    eight: 8,
+    nine: 9,
+    ten: 10,
+  };
+
+  // Bounds are proofs. A bounded constructive search may say "unknown" but never
+  // "no"; every positive result is checked independently against the input.
+  function validateLayout({ groups, container, fixed, layout }) {
+    if (!Array.isArray(layout) || layout.length !== groups.reduce((n, g) => n + g.count, 0)) return false;
+    const counts = groups.map(() => 0);
+    for (let i = 0; i < layout.length; i++) {
+      const { group, dims, at } = layout[i],
+        source = groups[group]?.dims;
+      if (
+        !source ||
+        dims.length !== 3 ||
+        at.length !== 3 ||
+        !at.every((x, k) => Number.isInteger(x) && x >= 0 && x + dims[k] <= container[k])
+      )
+        return false;
+      if (fixed ? !compareDims(dims, source) : !compareDims(sortedDims(dims), sortedDims(source))) return false;
+      counts[group]++;
+      for (let j = 0; j < i; j++) {
+        const b = layout[j];
+        if (!at.some((x, k) => x + dims[k] <= b.at[k] || b.at[k] + b.dims[k] <= x)) return false;
+      }
+    }
+    return counts.every((n, i) => n === groups[i].count);
+  }
+  function packMany(groups, container, fixed = false) {
+    const triple = (a) =>
+      Array.isArray(a) && a.length === 3 && a.every((n) => Number.isInteger(n) && n > 0 && n <= 10000);
+    if (
+      !triple(container) ||
+      !Array.isArray(groups) ||
+      !groups.length ||
+      groups.length > 8 ||
+      !groups.every((g) => g && triple(g.dims) && Number.isInteger(g.count) && g.count >= 1)
+    )
+      return null;
+    const total = groups.reduce((n, g) => n + g.count, 0);
+    if (total > 32) return null;
+    const volume = groups.reduce((v, g) => v + product(g.dims) * g.count, 0),
+      capacity = product(container);
+    const result = { groups, container, fixed, total, volume, capacity };
+    if (volume > capacity) return { ...result, state: "volume" };
+    const choices = groups.map((g) => fit(g.dims, container, fixed).fits);
+    for (const [i, options] of choices.entries()) {
+      if (!options.length) return { ...result, state: "side", group: i };
+      // For identical, identically oriented boxes, partition the allowed lower
+      // corners into product(floor(Ci/bi)) cells. Two in one cell would overlap.
+      if (options.length === 1) {
+        const grid = options[0].map((v, k) => Math.floor(container[k] / v));
+        if (product(grid) < groups[i].count) return { ...result, state: "grid", grid, group: i, dims: options[0] };
+      }
+    }
+    const order = groups
+      .flatMap((g, i) => Array(g.count).fill(i))
+      .sort((a, b) => product(groups[b].dims) - product(groups[a].dims) || choices[a].length - choices[b].length);
+    // Split a free cuboid into three disjoint boxes. Prefer well-filled faces.
+    let budget, cuts;
+    function place(lane, free, layout, bias) {
+      if (lane === order.length) return layout;
+      const group = order[lane],
+        moves = [];
+      for (let slot = 0; slot < free.length; slot++) {
+        const part = free[slot];
+        for (const d of choices[group]) {
+          if (--budget < 0) return;
+          if (d.some((v, k) => v > part.dims[k])) continue;
+          const ratio = d.map((v, k) => v / part.dims[k]);
+          const score =
+            ratio.filter((v) => v === 1).length * 5 +
+            Math.max(...ratio) +
+            ratio.reduce((a, b) => a + b, 0) +
+            ratio[bias] * 0.2;
+          moves.push({ slot, d, score });
+        }
+      }
+      moves.sort((a, b) => b.score - a.score);
+      for (const { slot, d } of moves.slice(0, 8)) {
+        const part = free[slot];
+        for (const first of cuts) {
+          const open = free.filter((_, i) => i !== slot),
+            size = part.dims.slice();
+          for (const axis of first) {
+            if (size[axis] > d[axis]) {
+              const at = part.at.slice(),
+                dims = size.slice();
+              at[axis] += d[axis];
+              dims[axis] -= d[axis];
+              open.push({ at, dims });
+            }
+            size[axis] = d[axis];
+          }
+          const next = place(lane + 1, open, [...layout, { at: part.at, dims: d, group }], bias);
+          if (next) return next;
+          if (budget < 0) return;
+        }
+      }
+    }
+    for (const bias of [1, 0, 2]) {
+      budget = 11000;
+      cuts = [...orientations].sort((a, b) => a.indexOf(bias) - b.indexOf(bias));
+      const layout = place(0, [{ at: [0, 0, 0], dims: container }], [], bias);
+      if (layout && validateLayout({ ...result, layout })) return { ...result, state: "fits", layout };
+    }
+    return { ...result, state: "unsure" };
+  }
+  // A group is a count immediately followed by dimensions. The container is
+  // explicit (first or last) and never silently counted as another box.
+  function parseMany(q, fixed) {
+    if (
+      /[#[\]−﹣－]|斜|竖|直立|横放|只能|倾|角度|至少|多少个|最多|最少|最多能|任意角|不超过|固定一部分|各自|各有|仅限|部分|厘米|毫米|千米|公斤|重量|承重|单位|米|寸|cm\b|mm\b|\b(?:feet|ft|kg|inch|units?|only|degrees|upright|angled|or|diagonal)\b|或者|还是|或是|比较|[+-]?\d+\.\d+|(?:^|[^\d])[-+]\s*\d/i.test(
+        q
+      )
+    )
+      return;
+    const dim = /\d+\s*[x×*]\s*\d+\s*[x×*]\s*\d+/gi;
+    const matches = [...q.matchAll(dim)];
+    if (matches.length < 2 || matches.length > 9) return;
+    const split = q.replace(dim, "#").split("#");
+    const first =
+      /container|容器|货柜|集装箱|柜子|大盒子|大箱子/.test(split[0]) ||
+      /^\s*(?:的)?(?:container|容器|货柜|集装箱|柜子|大盒子|大箱子)|装下|装得下|容纳|(?:hold|contain)\b/.test(
+        split[1]
+      );
+    const dest = first ? 0 : matches.length - 1;
+    const prefix =
+      /(\d{1,2}|[一二两三四五六七八九十]|one|two|three|four|five|six|seven|eight|nine|ten)\s*(?:个|只|件|箱|组|箱子|盒子|个箱子|box(?:es)?(?:\s+of)?|cartons?|pcs?|crates?)\s*(?:尺寸(?:为|是)?|大小为|的|of|measuring)?\s*[:：]?\s*$/i;
+    const groups = [];
+    let container,
+      explicit = 0;
+    for (const [i, m] of matches.entries()) {
+      const dims = m[0].split(/[x×*]/i).map(Number);
+      const header = split[i],
+        cnt = header.match(prefix),
+        count = cnt ? countWords[cnt[1]] || Number(cnt[1]) : 1;
+      if (
+        /(?:\d|[×*]|\b(?:several|multiple|many|dozen|hundred|and a half|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b|[零一二两三四五六七八九十百千万]|若干|几[个只]|多个|部分|double|pair|[x×*]\s*$)/i.test(
+          header.replace(prefix, "").replace(/一起|一下|一共|一批|三维/g, "")
+        )
+      )
+        return;
+      if (/^\s*(?:\d|×|\*|x\b|(?:cm|m|mm|km|miles?|ft|inches|in\b(?=\d)|kg)\b)/.test(split[i + 1])) return;
+      if (i === dest) {
+        if (count !== 1) return;
+        container = dims;
+      } else {
+        groups.push({ dims, count });
+        if (cnt) explicit++;
+      }
+    }
+    if (groups.length !== explicit || /\d|[×*]|[一两二三四五六七八九十][个件只]|box(?:es)? of/.test(split.at(-1)))
+      return;
+    if (!/(?:放|装|进|塞|容器|容纳|里|柜|↦|→|into|inside|\bin\b|contain|fit|hold)/.test(q)) return;
+    return packMany(groups, container, fixed);
+  }
+
   const dimensionQuestion = (q, prior) => {
     const unit = /\d\s*[×x*]\s*[+-]?\d\s*[×x*]\s*[+-]?\d/i;
     const dim = /\d{1,5}\s*[x×*]\s*\d{1,5}\s*[x×*]\s*\d{1,5}/gi;
-    if (prior?.fit) {
+    if (prior?.fit || prior?.multi) {
       const change = q
         .replace(/^(?:现在|那|如果|改成|要是|假如|what if |and |with |if )/, "")
         .replace(/^(?:如果|可以|能|允许|还是|we |i |you )/, "")
@@ -149,19 +330,35 @@
         /^(?:不(?:能|可|允许|准|可以|让|许)?(?:旋转|转|翻转)|转|固定(?:朝向|方向)|不给转|禁止旋转|旋转|转一下|allow rotation|rotate|no rotations?|fixed|rotations?(?: allowed)?|it can rotate|cannot rotate(?: it)?|can't rotate(?: it)?|don't rotate(?: it)?|without (?:any )?rotat(?:ing|ion))$/i.test(
           change
         )
-      )
-        return {
-          fit: fit(prior.fit.box, prior.fit.container, /不|固定|禁止|without|no |fixed|cannot|n't/.test(change)),
-        };
+      ) {
+        const fixed = /不|固定|禁止|without|no |fixed|cannot|n't/.test(change);
+        return prior?.multi
+          ? { multi: packMany(prior.multi.groups, prior.multi.container, fixed) }
+          : { fit: fit(prior.fit.box, prior.fit.container, fixed) };
+      }
     }
     const boxContext =
-      groups.pack.test(q) || /放进|放入|塞进|装入|装进|能放|能装|fit|inside|into|fixed|rotat|旋转/i.test(q);
+      groups.pack.test(q) ||
+      /放进|放入|塞进|装入|装进|能放|能装|装下|装得下|容纳|fit|inside|into|fixed|rotat|旋转/i.test(q);
     if (
       unit.test(q) &&
       (boxContext || /^\s*(?:one )?#(?:[,;→\s]+|\s*->\s*|\s+in\s+)#\s*[?.!。]*$/.test(q.replace(dim, "#"))) &&
       !/矩阵|张量|张成|相乘|等于|tensor|matrix|array|multiply/i.test(q)
     ) {
       if (/[#\[\]]|[−﹣－]/.test(q)) return { id: "format" };
+      const fixed =
+        /不(?:能|允许|可以|许|可|让|准)?(?:旋转|转动|翻转|转)|禁止(?:旋转|转动|翻转)|固定(?:朝向|方向)|无旋转|不换方向|without (?:any )?rotat|no rotat|(?:cannot|can't|not allowed to) rotate|rotation (?:is )?(?:not allowed|disabled)|fixed/i.test(
+          q
+        );
+      if (
+        /\d\s*(?:个|只|件|箱|盒|组|boxes?\b|crates?\b|cartons?\b|pcs?\b)|[一二三四五六七八九十两](?:个|只|件|箱)|\b(?:one|two|three|four|five|six|seven|eight|nine|ten)\s+(?:boxes?|cartons?|crates?)/.test(
+          q
+        )
+      ) {
+        const multi = parseMany(q, fixed);
+        if (multi?.total > 1) return { multi };
+        if (!multi) return { id: "format" };
+      }
       const dims = [...q.matchAll(dim)];
       if (dims.length !== 2) return { id: "format" };
       const remainder = q.replace(dim, "#");
@@ -180,10 +377,6 @@
         ) || /^\s*(?:的)?(?:container|truck|容器|集装箱|货柜|柜子|空间)/i.test(middle);
       if (firstIsContainer || /装下|容纳|装得下|放得下|\b(?:hold|contain|accommodate)\b/i.test(middle))
         ts.reverse();
-      const fixed =
-        /不(?:能|允许|可以|许|可|让|准)?(?:旋转|转动|翻转|转)|禁止(?:旋转|转动|翻转)|固定(?:朝向|方向)|无旋转|不换方向|without (?:any )?rotat|no rotat|(?:cannot|can't|not allowed to) rotate|rotation (?:is )?(?:not allowed|disabled)|fixed/i.test(
-          q
-        );
       const result = fit(...ts, fixed);
       return result ? { fit: result } : { id: "format" };
     }
@@ -337,7 +530,7 @@
       if (!q || q.length > 300 || avoid.test(q) || outsideProjectNotes.test(q)) return { id: "unknown" };
       const box = dimensionQuestion(q, prior);
       if (box) return box;
-      const priorGroup = prior?.fit ? "pack" : prior?.id?.split("/")[0];
+      const priorGroup = prior?.fit || prior?.multi ? "pack" : prior?.id?.split("/")[0];
       if (
         entries.has(priorGroup) &&
         /^(?:它的|那|the |its |source )?(?:源码|仓库|github|repository|repo|source code|代码)(?:呢|地址|链接|请| please)?[.!?。]*$/.test(
@@ -634,6 +827,7 @@
         !!answer &&
         !!(prior?.id || prior?.fit) &&
         !answer.fit &&
+        !answer.multi &&
         !Object.values(groups).some((re) => re.test(q)) &&
         /[\u3400-\u9fff]/.test(q);
       return { answer, checkTitle };
@@ -641,7 +835,7 @@
     return { identify, route, rank, entries, predict };
   }
 
-  const api = { fit, build, words, signals };
+  const api = { fit, packMany, validateLayout, build, words, signals };
   if (typeof module !== "undefined") module.exports = api;
   else window.siteGuide = api;
 })();

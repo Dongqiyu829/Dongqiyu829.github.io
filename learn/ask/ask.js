@@ -151,6 +151,7 @@
     if (!question) return edit();
     const prior = previous;
     const results = reader.ask(question, {previous:prior, from:lesson?.id, scope:scope.value});
+    window.studyCoach?.cancel();
     answers.replaceChildren();
     for (const row of results) display(row, results.length > 1);
     previous = results.slice().reverse().find(r => r.primary);
@@ -189,6 +190,10 @@
       a.target = "_blank";
       actions.append(a);
     }
+    if (results.length === 1 && previous && !previous.practiceOnly && !previous.bridge) {
+      const item = previous.primary;
+      window.studyCoach?.attach(answers, {edition:release, key:item.page + "/" + item.id, zh:true});
+    }
     answers.hidden = false;
     $("clear").hidden = false;
     $("announce").textContent = previous ? "已找到讲义。" + (previous.example?.result || previous.primary.topic) : results[0].help;
@@ -198,6 +203,7 @@
   }
 
   function reset() {
+    window.studyCoach?.clear();
     previous = null;
     answers.replaceChildren();
     answers.hidden = true;
@@ -215,6 +221,7 @@
     }
   });
   field.addEventListener("input", () => {
+    window.studyCoach?.cancel();
     // Keep only the last result for an explicit follow-up. Never show a stale answer.
     answers.hidden = true;
     $("announce").textContent = "";

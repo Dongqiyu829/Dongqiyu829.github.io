@@ -121,11 +121,20 @@ def version_assets(edition, check):
     # Algorithms already has prepare-site.cjs. Use the same manifest for the other readers.
     folders = ('linear-algebra', 'linear-algebra/lessons', 'linear-algebra/reference',
                'knot-theory', 'ask')
-    asset = re.compile(r'((?:src|href)="(?:\.\./)?(?:assets/)?[\w.-]+\.(?:js|css|json))(?:\?v=[\w.-]+)?(?=")')
+    asset = re.compile(r'((?:src|href)="(?:\.\./){0,2}(?:assets/)?[\w.-]+\.(?:js|css|json))(?:\?v=[\w.-]+)?(?=(?:&amp;ui=[\w.-]+)?")')
+    guide = ROOT / 'assets' / 'guide-data.json'
+    no_links(guide)
+    if guide.stat().st_nlink != 1:
+        raise ValueError('Unexpected guide source')
+    ui_version = json.loads(guide.read_text('utf-8'))['edition']
+    if not re.fullmatch(r'[a-zA-Z0-9._-]+', ui_version):
+        raise ValueError('Invalid guide release')
     for folder in folders:
         for file in (LEARN / folder).glob('*.html'):
             html = read(file)
             updated = asset.sub(lambda m: m[1] + '?v=' + edition, html)
+            if file.parent.name == 'ask':
+                updated = re.sub(r'&amp;ui=[\w.-]+', '&amp;ui=' + ui_version, updated)
             if updated != html:
                 if check:
                     sys.exit(f'Stale asset version in {file.name}')

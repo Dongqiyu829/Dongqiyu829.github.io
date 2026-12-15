@@ -1,0 +1,14 @@
+{
+  "name": "qiyu-study-guide",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-11-15",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "ai": { "binding": "AI" },
+  "ratelimits": [
+    { "name": "BURST", "namespace_id": "29485013", "simple": { "limit": 16, "period": 60 } }
+  ],
+  "durable_objects": { "bindings": [{ "name": "GUIDE", "class_name": "StudyDesk" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["StudyDesk"] }]
+}
