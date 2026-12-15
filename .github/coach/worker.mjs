@@ -1,5 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
-import { LIMIT, DAILY, select, stationTask, callGemma, block } from "./notes.mjs";
+import { LIMIT, DAILY, select, sample, stationTask, callGemma, block } from "./notes.mjs";
 const ORIGIN = "https://dongqiyu829.github.io";
 const DAY = 86400000,
   MAX_BOX = 30;
@@ -112,6 +112,11 @@ export class StudyDesk extends DurableObject {
   }
   async owner(data) {
     const d = this.day();
+    if (data.action === "enroll" && /^[0-9a-f]{64}$/.test(data.digest)) {
+      if (this.kv.get("paired")) return { state: "already-paired" };
+      this.kv.put("invite", { digest: data.digest, expires: Date.now() + 24 * 3600000 });
+      return { state: "invited" };
+    }
     if (data.action === "invite" && /^[0-9a-f]{16}$/.test(data.fingerprint)) {
       if (this.kv.get("paired")) return { state: "already-paired" };
       this.kv.put("invite", { fingerprint: data.fingerprint, expires: Date.now() + 20 * 60000 });
@@ -142,11 +147,37 @@ export class StudyDesk extends DurableObject {
     };
   }
   async pair(pin, data) {
-    if (!pin || Object.keys(data).join(",") !== "action" || data.action !== "register") return { state: "denied" };
+    if (!pin || !data || typeof data !== "object") return { state: "denied" };
+    const fields = Object.keys(data).sort().join(",");
+    if (fields === "action" && data.action === "selfcheck") {
+      if (!equal(await hash(pin), this.kv.get("paired"))) return { state: "denied" };
+      const ws = this.connection(),
+        d = this.day();
+      if (!ws || this.pending.size || this.kv.get("paused") || d.node >= MAX_BOX) return { state: "unavailable" };
+      if (ws.deserializeAttachment().checked) return { state: "verified" };
+      const job = stationTask(sample());
+      if (!job) return { state: "unavailable" };
+      d.node++;
+      this.kv.put("counts", d);
+      const answer = await this.sendLesson(ws, job);
+      if (!answer) return { state: "unavailable" };
+      ws.serializeAttachment({ ready: true, checked: true });
+      this.kv.put("health", { ...this.kv.get("health"), verifiedAt: Date.now() });
+      return { state: "verified" };
+    }
+    if (data.action !== "register" || !["action", "action,ticket"].includes(fields)) return { state: "denied" };
     const digest = await hash(pin);
-    const inv = this.kv.get("invite");
     if (equal(digest, this.kv.get("paired"))) return { state: "paired" };
-    if (!inv || this.kv.get("paired") || inv.expires <= Date.now() || !equal(digest.slice(0, 16), inv.fingerprint))
+    const ticket =
+      typeof data.ticket === "string" && /^[a-f0-9]{64}$/.test(data.ticket) ? await hash(data.ticket) : null;
+    // No await between re-reading the invitation, checking it and consuming it.
+    const current = this.kv.get("invite");
+    if (
+      !current ||
+      this.kv.get("paired") ||
+      current.expires <= Date.now() ||
+      !(current.digest ? equal(ticket, current.digest) : equal(digest.slice(0, 16), current.fingerprint))
+    )
       return { state: "denied" };
     this.ctx.storage.transactionSync(() => {
       this.kv.put("paired", digest);

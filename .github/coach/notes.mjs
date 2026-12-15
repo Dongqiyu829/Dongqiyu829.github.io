@@ -50,6 +50,11 @@ export function select(input) {
     cache: [edition, key, lang, mode, ...(geometry ? ["geometry2"] : [])].join("|"),
   };
 }
+// The paired station can verify a round trip against one fixed public lesson.
+export function sample() {
+  const key = "a06/read-12";
+  return select({ edition: courses.edition, key, mode: "quiz", lang: "zh" });
+}
 // A small home GPU ranks candidate gaps only. The answer always comes verbatim from
 // the same signed-off public text. No remote model output becomes the reference.
 const terms =
