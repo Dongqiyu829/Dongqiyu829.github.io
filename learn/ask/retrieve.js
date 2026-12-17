@@ -233,6 +233,8 @@
     if (/向量空间|子空间/.test(q) && /所有|只要|条件|判断|一定|向量空间.*子空间|子空间.*向量空间/.test(q)) return ["l02/15", "l02/29"];
     if (/直线.*(相加|加法|封闭)/.test(q)) return ["l02/28", "l02/40"];
     if (/可逆.*(无解|多解)|不可逆.*解/.test(q)) return ["l06/not-invertible"];
+    if (/线性无关/.test(q) && !/维数|区别|线性相关/.test(q) &&
+        (/基/.test(q) || /为什么.*(?:需要|要求|要有|必须)|唯一表示|表示唯一/.test(q))) return ["l03/20","l03/27"];
     if (/无关|线性相关/.test(q) && /维数|生成/.test(q) && /基/.test(q)) return ["l03/27", "l03/20"];
     if (/权重|带权|加权/.test(q) && /投影/.test(q)) return ["l09/16", "l08/23"];
     if (/内积.*(可逆|矩阵g)|矩阵g.*内积/.test(q)) return ["l09/44", "l11/36"];
@@ -241,6 +243,8 @@
     if (/hi=mid/.test(q) && !/相等|等号/.test(q)) return ["a01/29", "a01/19"];
     if (/lo=mid\+1/.test(q)) return ["a01/29", "a01/26"];
     if (/二分|lower_bound/.test(q) && /等于|等号|mid|相等|重复/.test(q)) return ["a01/29", "a01/4"];
+    if (/二分(?!图)|lower_bound/.test(q) && /有序|排序|无序|sorted/.test(q)) return ["a01/13", "a01/23"];
+    if (/归并/.test(q) && /一次(?:性)?加(?:上)?一段|一次(?:性)?加这么多|整段计数/.test(q) && !/相等|重复/.test(q)) return ["a06/12","a06/8"];
     if (/逆序对/.test(q)) {
       if (/相等|等于|重复|≥|等号/.test(q)) return ["a06/14", "a06/29"];
       if (/归并|一次|跨|批量|加速|分治|剩下|剩余/.test(q)) return ["a06/12", "a06/8"];
@@ -398,7 +402,7 @@
       if (previous?.primary?.page === "a17" && /^(那|如果)?(有)?负(数|边|权)(时|了)?呢?$/.test(q)) q = "dijkstra负边";
       const refuse = (help, canBroaden = false) => ({question, help, canBroaden});
       if (!q || unsupported.test(question)) return refuse("这部分超出了公开课程资料的范围。");
-      if (/^(?:那|那么|这个|它的|时间|求|的|该算法)*(?:空间复杂度|复杂度|运行时间)(?:呢|是多少|怎么算|怎么求)?$/.test(q)) {
+      if (/^(?:那|那么|这个(?:算法)?|它的|时间|求|的|该算法)*(?:空间复杂度|复杂度|运行时间)(?:呢|是多少|怎么算|怎么求)?$/.test(q)) {
         if (!active || !active.startsWith("a")) return refuse("请补上算法名，例如「归并排序的空间复杂度是多少？」");
         q = pages.get(active).terms[0] + q;
       }

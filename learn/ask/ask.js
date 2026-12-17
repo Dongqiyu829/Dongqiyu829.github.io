@@ -192,7 +192,8 @@
     }
     if (results.length === 1 && previous && !previous.practiceOnly && !previous.bridge) {
       const item = previous.primary;
-      window.studyCoach?.attach(answers, {edition:release, key:item.page + "/" + item.id, zh:true});
+      window.studyCoach?.attach(answers, {edition:release, key:item.page + "/" + item.id, zh:true,
+        automatic:true, question:previous.example || previous.context || previous.suggestion ? null : question});
     }
     answers.hidden = false;
     $("clear").hidden = false;
@@ -256,6 +257,7 @@
       showSamples();
       notice.hidden = true;
       form.hidden = false;
+      window.studyCoach?.mount(form);
     } catch {
       notice.textContent = "课程索引尚未就绪，暂时无法核对出处。可重试或直接打开下方讲义。";
       notice.className = "problem";

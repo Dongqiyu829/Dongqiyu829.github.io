@@ -145,11 +145,12 @@
     out.append(box);
   }
   function readyMessage() {
-    return copy("Local first · Gemma on request", "本机优先 · 按需 Gemma");
+    return copy("Privacy & limits", "隐私与额度");
   }
   function labels() {
     const locale = zh ? "zh-Hans" : "en";
     root.lang = locale;
+    window.studyCoach?.mount(form, zh);
     $("ask-label").textContent = copy("AI guide", "AI 站内助手");
     for (const action of document.querySelectorAll(".ask-project")) {
       action.lang = locale;
@@ -191,7 +192,11 @@
   }
   // The visitor opens the guide first. The indexed material and classifier are loaded on demand.
   async function resource(url, edition, script = false) {
-    const path = url + "?v=" + encodeURIComponent(edition);
+    const path =
+      url +
+      "?v=" +
+      encodeURIComponent(edition) +
+      (url === "learn/ask/retrieve.js" ? "&ui=" + encodeURIComponent(version) : "");
     if (script)
       return new Promise((resolve, reject) => {
         const node = make("script");
@@ -731,7 +736,7 @@
       ["projects", "profile"],
     ],
     contact: [
-      "For a question or correction, use the contact link below. For a lesson, include the page and the step you want to discuss. This chat sends nothing.",
+      "For a question or correction, use the contact link below. For a lesson, include the page and the step you want to discuss. This chat cannot contact the owner.",
       "建议或勘误可以通过联系页发给站主，最好附上课程链接和具体步骤。此处没有代为发送消息。",
       ["projects", "learn"],
     ],
@@ -746,8 +751,8 @@
       ["projects", "learn", "about"],
     ],
     about: [
-      "Search and calculations run here. Messages clear on reset or reload. Only the Gemma buttons contact Cloudflare, sending a public reference, version, language and action. No question, numbers or history are sent. Five new requests per network per day, including failed generations. Cached results are free before the limit. Some quizzes use the site owner’s GPU. Network counters reset at 00:00 UTC.",
-      "检索和试算在本机完成，清空或刷新会移除对话。只有点 Gemma 才会联系 Cloudflare，发送公开资料编号、版本、语言和操作。不会发送提问、输入的数字或历史。每个出口网络每天 5 次新生成，失败也占次数，额度内命中缓存不扣次数。部分自测可由站主显卡辅助选词。北京时间每天 8 点重置。",
+      "Search and calculations run locally. Opt in to AI answers to send the current question and source ID through Cloudflare to the site GPU, with cloud AI as backup. No chat history. Explain and Quiz send only a public reference, version, language and action. Clear or reload to switch off. Five new requests per network daily, including failed attempts. Fallback counts once and cached answers are free. Reset at 00:00 UTC.",
+      "默认在本机检索和试算。开启 AI 问答才会把当前问题和资料编号经 Cloudflare 发给站主显卡或云端，不发对话历史。讲解和自测只发公开资料编号、版本、语言和操作。清空或刷新后回到本机。每个出口网络每天 5 次新生成，失败也计入，自动切换只计一次，命中缓存不扣次数。北京时间 8 点重置。",
       ["projects", "learn"],
     ],
     learn: [
@@ -931,7 +936,7 @@
     if (rect.top < 50 || rect.bottom > height - 5)
       root.scrollIntoView({ block: rect.height + 68 > height ? "start" : "center", behavior: "instant" });
   }
-  function render({ q, selected, info, results, error }) {
+  function render({ q, selected, info, results, error }, automatic = false) {
     const out = make("article");
     out.lang = zh ? "zh-Hans" : "en";
     const said = make("p", q, "said");
@@ -961,10 +966,22 @@
       offerCopy(out);
     if (!error && window.studyCoach) {
       if (projects.entries.has(info?.id))
-        window.studyCoach.attach(out, { edition: version, key: "project/" + info.id, zh });
+        window.studyCoach.attach(out, {
+          edition: version,
+          key: "project/" + info.id,
+          zh,
+          automatic,
+          question: info.kind === "related" ? null : q,
+        });
       else if (results?.length === 1 && results[0].primary && !results[0].practiceOnly && !results[0].bridge) {
         const it = results[0].primary;
-        window.studyCoach.attach(out, { edition: courseVersion, key: it.page + "/" + it.id, zh });
+        window.studyCoach.attach(out, {
+          edition: courseVersion,
+          key: it.page + "/" + it.id,
+          zh,
+          automatic,
+          question: results[0].example || results[0].context || results[0].suggestion ? null : q,
+        });
       }
     }
     return out;
@@ -977,6 +994,7 @@
       else if (q.match(/[a-z]{3,}/gi)?.length >= 1) zh = false;
       labels();
     }
+    const automatic = window.studyCoach?.enabled === true;
     const id = ++token,
       prior = previous;
     let out;
@@ -1013,7 +1031,7 @@
         const last = turn.results.filter((r) => r.primary).at(-1);
         if (last) next = { course: last };
       }
-      out = render(turn);
+      out = render(turn, automatic);
     } catch {
       pass = false;
       turn.error = true;
@@ -1023,7 +1041,7 @@
     current = turn;
     if (pass) previous = next;
     for (const s of log.querySelectorAll(
-      ".again, article > button, .study-plus, .ai-action, .copy-answer, .refs textarea"
+      ".again, article > button, .study-plus, .plus-reply .plus-status, .ai-action, .copy-answer, .refs textarea"
     ))
       s.remove();
     if (log.firstElementChild) {

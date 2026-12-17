@@ -154,3 +154,17 @@ test("all 625 small integer matrices, eigenvalue signs, projection and invalid i
     "[1,2] 二分","[[1,0],[0,1]]的奇异值","T(n)=2T(n/1)+n","λ=1/0","(2,3) 到 (1,2) 的带权投影"])
     assert.ok(first(q).help,q);
 });
+
+test("questions for the site GPU resolve to the reasoning step before any request", () => {
+  for(const [q,key] of [
+    ["二分查找为什么要求有序？","a01/13"], ["为什么归并时可以一次加一段？","a06/12"],
+    ["为什么要有线性无关这个条件？","l03/20"], ["为什么基既要生成，又要线性无关？","l03/20"],
+    ["为什么归并时能一次数出好几个逆序对？","a06/12"], ["逆序对相等算吗？","a06/14"]
+  ]){
+    const result=first(q);
+    assert.equal(result.key,key,q);
+    assert.ok(!result.suggestion&&!result.example,q);
+  }
+  const row = first("为什么归并时可以一次加一段？");
+  assert.equal(first("这个算法复杂度呢？", undefined, row).key,"a06/23");
+});

@@ -33,9 +33,9 @@ function equal(a, b) {
 async function body(req) {
   if (!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers.get("Content-Type") || "")) return;
   const n = Number(req.headers.get("Content-Length"));
-  if (!Number.isInteger(n) || n < 2 || n > 384) return;
+  if (!Number.isInteger(n) || n < 2 || n > 1024) return;
   const data = await req.text();
-  if (data.length > 384) return;
+  if (encoder.encode(data).length > 1024) return;
   try {
     return JSON.parse(data);
   } catch {
@@ -137,12 +137,15 @@ export class StudyDesk extends DurableObject {
       day: d.day,
       cloud: d.cloud,
       node: d.node,
+      nodeAnswers: d.nodeAnswers || 0,
+      fallbacks: d.fallbacks || 0,
       accepted: d.accepted,
       failures: d.failures,
       paused: !!this.kv.get("paused"),
       paired: !!this.kv.get("paired"),
       invited: this.kv.get("invite")?.expires > Date.now(),
       connected: !!ws,
+      verified: !!ws?.deserializeAttachment()?.checked,
       health: this.kv.get("health") || null,
     };
   }
@@ -155,13 +158,14 @@ export class StudyDesk extends DurableObject {
         d = this.day();
       if (!ws || this.pending.size || this.kv.get("paused") || d.node >= MAX_BOX) return { state: "unavailable" };
       if (ws.deserializeAttachment().checked) return { state: "verified" };
-      const job = stationTask(sample());
+      const { feature } = ws.deserializeAttachment();
+      const job = stationTask(sample(feature), feature);
       if (!job) return { state: "unavailable" };
       d.node++;
       this.kv.put("counts", d);
       const answer = await this.sendLesson(ws, job);
-      if (!answer) return { state: "unavailable" };
-      ws.serializeAttachment({ ready: true, checked: true });
+      if (!answer || this.connection() !== ws || this.kv.get("paused")) return { state: "unavailable" };
+      ws.serializeAttachment({ ready: true, checked: true, feature });
       this.kv.put("health", { ...this.kv.get("health"), verifiedAt: Date.now() });
       return { state: "verified" };
     }
@@ -206,11 +210,16 @@ export class StudyDesk extends DurableObject {
     } catch {
       return;
     }
-    if (m?.type === "ready" && m.feature === "cloze-v1" && m.ac === true) {
-      ws.serializeAttachment({ ready: true });
+    if (
+      m?.type === "ready" &&
+      ["cloze-v1", "qa-v2"].includes(m.feature) &&
+      m.ac === true &&
+      !ws.deserializeAttachment()?.ready
+    ) {
+      ws.serializeAttachment({ ready: true, feature: m.feature });
       this.kv.put("health", {
         time: Date.now(),
-        feature: "cloze-v1",
+        feature: m.feature,
         build: Number.isInteger(m.build) ? m.build : 0,
         ms: Number.isInteger(m.ms) ? m.ms : 0,
       });
@@ -218,7 +227,7 @@ export class StudyDesk extends DurableObject {
       return;
     }
     const pending = this.pending.get(m?.id);
-    if (pending?.socket === ws) pending.finish(m.choice);
+    if (pending?.socket === ws) pending.receive(m);
   }
   webSocketClose(ws) {
     for (const p of this.pending.values()) if (ws === p.socket) p.finish(null);
@@ -229,17 +238,52 @@ export class StudyDesk extends DurableObject {
   sendLesson(socket, job) {
     return new Promise((resolve) => {
       const id = crypto.randomUUID();
-      const finish = (text) => {
+      const modern = socket.deserializeAttachment()?.feature === "qa-v2";
+      let timer,
+        started = false;
+      const finish = (value, broken = false) => {
         if (!this.pending.delete(id)) return;
         clearTimeout(timer);
-        resolve(job.answer(text));
+        let answer;
+        try {
+          // Never let stale sockets or late replies win a second response.
+          if (broken && socket.readyState === 1)
+            socket.serializeAttachment({ ...socket.deserializeAttachment(), retryAt: Date.now() + 60000 });
+          else if (!broken && socket === this.connection()) answer = job.answer(value);
+        } catch {}
+        resolve(answer);
       };
-      const timer = setTimeout(() => finish(null), 24500);
-      this.pending.set(id, { socket, finish });
+      const dispatch = () => {
+        if (started || !this.pending.has(id)) return;
+        started = true;
+        clearTimeout(timer);
+        timer = setTimeout(() => finish(null, true), modern ? 21300 : 24500);
+        try {
+          if (socket !== this.connection() || this.kv.get("paused")) return finish(null);
+          socket.send(
+            JSON.stringify(job.message ? { ...job.message, id } : { type: "lesson", id, prompt: job.prompt })
+          );
+        } catch {
+          finish(null, true);
+        }
+      };
+      const receive = (m) => {
+        if (!started) {
+          if (m.type === "here") dispatch();
+          return;
+        }
+        if (m.type === "here") return;
+        finish(job.message ? m.text : m.choice);
+      };
+      this.pending.set(id, { socket, finish, receive });
+      if (!modern) return dispatch();
+      // A sleeping laptop may leave a half-open connection behind. Verify that
+      // it can receive a job before sending a question or waiting for inference.
+      timer = setTimeout(() => finish(null, true), 1800);
       try {
-        socket.send(JSON.stringify({ type: "lesson", id, prompt: job.prompt }));
+        socket.send(JSON.stringify({ type: "probe", id }));
       } catch {
-        finish(null);
+        finish(null, true);
       }
     });
   }
@@ -252,44 +296,76 @@ export class StudyDesk extends DurableObject {
     const quota = (state, left = LIMIT - used) => ({ state, left, reset: (d.day + 1) * DAY });
     if (this.kv.get("paused")) return quota("local");
     if (used >= LIMIT) return quota("limit", 0);
-    const key = "answer:" + job.cache;
-    const cached = this.kv.get(key);
-    if (cached && cached.until > now) {
-      // Avoid a storage write on hits, including during a traffic spike.
-      return { ...quota("answer"), ...cached.value, cached: true };
-    }
-    if (this.jobs.has(job.cache) || this.jobs.size >= 3) return quota("busy");
-    const task = stationTask(job);
-    const laptop = task && d.node < MAX_BOX && !this.pending.size && this.connection();
-    if (!laptop && d.cloud >= DAILY) return quota("budget");
-    if ((this.kv.get("cool:" + job.cache) || 0) > now) return quota("local");
-    // One global SQLite object; there is no await between validation and reservation.
-    // Reserve before dispatch even if the remote response times out.
+    // Private questions have no durable cache, cool-down key or shared result.
+    const key = job.cache && "answer:" + job.cache;
+    const cached = key && this.kv.get(key);
+    if (cached && cached.until > now) return { ...quota("answer"), ...cached.value, cached: true };
+    const slot = job.cache || "private:" + visitor;
+    if (this.jobs.has(slot) || this.jobs.size >= 3) return quota("busy");
+    const ws = this.connection(),
+      ready = ws?.deserializeAttachment();
+    const task =
+      ready?.checked &&
+      d.node < MAX_BOX &&
+      !this.pending.size &&
+      !(ready.retryAt > now) &&
+      stationTask(job, ready.feature);
+    if (!task && d.cloud >= DAILY) return quota("budget");
+    if (!task && (d.retryCloud > now || (key && (this.kv.get("cool:" + job.cache) || 0) > now)))
+      return quota("local");
+    // Reserve exactly one visitor request, even across a provider switch. The
+    // socket slot must be booked before yielding, just like the SQLite counters.
     d.visitors[visitor] = used + 1;
-    if (laptop) d.node++;
+    if (task) d.node++;
     else d.cloud++;
     this.kv.put("counts", d);
-    this.jobs.add(job.cache);
-    let answer;
+    this.jobs.add(slot);
+    let answer,
+      via = task ? "station" : "cloud",
+      exhausted = false;
     try {
-      await this.ctx.storage.sync();
-      answer = laptop ? await this.sendLesson(laptop, task) : await callGemma(this.env.AI, job);
+      if (task) {
+        answer = await this.sendLesson(ws, task);
+        if (!answer) {
+          // Several other requests might have consumed the remaining cloud slots.
+          const counts = this.day();
+          exhausted = counts.cloud >= DAILY;
+          counts.fallbacks = (counts.fallbacks || 0) + 1;
+          if (!exhausted && counts.day === d.day && !this.kv.get("paused") && !(counts.retryCloud > Date.now())) {
+            counts.cloud++;
+            via = "cloud";
+          }
+          this.kv.put("counts", counts);
+        }
+      }
+      if (via === "cloud") {
+        await this.ctx.storage.sync();
+        if (!this.kv.get("paused")) {
+          answer = await callGemma(this.env.AI, job, () => {
+            const live = this.day();
+            live.retryCloud = Date.now() + 60000;
+            this.kv.put("counts", live);
+          });
+        }
+      }
     } catch {
+      // Do not expose model or transport errors to the browser.
     } finally {
-      this.jobs.delete(job.cache);
+      this.jobs.delete(slot);
     }
     const end = this.day();
     const left = LIMIT - (end.visitors[visitor] || 0);
-    if (!answer) {
+    if (!answer || this.kv.get("paused")) {
       end.failures++;
       this.kv.put("counts", end);
-      this.kv.put("cool:" + job.cache, Date.now() + 180000);
-      return quota(left ? "local" : "limit", left);
+      if (key && via === "cloud") this.kv.put("cool:" + job.cache, Date.now() + 180000);
+      return quota(!left ? "limit" : exhausted ? "budget" : "local", left);
     }
     end.accepted++;
+    if (via === "station" && job.mode !== "quiz") end.nodeAnswers = (end.nodeAnswers || 0) + 1;
     this.kv.put("counts", end);
-    const value = { ...answer, via: laptop ? "station" : "cloud", key: job.key };
-    this.kv.put(key, { value, until: now + 7 * DAY });
+    const value = { ...answer, via, key: job.key };
+    if (key) this.kv.put(key, { value, until: now + 7 * DAY });
     return { ...quota("answer", left), ...value, cached: false };
   }
 }

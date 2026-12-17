@@ -54,6 +54,12 @@ async function test(browser, width, home) {
         text: "左侧已排序，所以左边剩下的所有数都大于右队首。",
         via: "cloud",
       };
+      if (mode === "ask" && state === "answer") obj.via = "station";
+      if (state === "cloud") {
+        obj.via = "cloud";
+        obj.state = "answer";
+        obj.text = "生成保证表示存在，线性无关保证表示唯一。";
+      }
       if (mode === "quiz") {
         obj.text = "相等时可以累加吗？";
         obj.answer = "不能。相等不构成逆序对。";
@@ -114,16 +120,92 @@ async function test(browser, width, home) {
       await main.getByText(/10 个箱子都能放下/).waitFor();
       await clear.click();
     }
+    if (!live) {
+      const ai = page.locator("#coach-toggle");
+      const reply = main.locator(".plus-reply").first();
+      const query = "为什么归并时能一次数出好几个逆序对？";
+      const reason = /跨区间逆序对为什么一次加一段/;
+      assert.equal(await ai.getAttribute("aria-pressed"), "false");
+      await submit(query, reason);
+      assert.equal(requests.length, 0);
+      await ai.click();
+      assert.equal(await ai.getAttribute("aria-pressed"), "true");
+      assert.equal(requests.length, 0);
+      await main.locator('[data-mode="ask"]').click();
+      await reply.getByText(/RTX 3070/).waitFor();
+      assert.equal(requests.length, 1);
+      assert.deepEqual(requests[0].body, { edition, lang: "zh", key: expected, mode: "ask", question: query });
+      assert.ok(!requests[0].headers.cookie && !requests[0].headers.authorization && !requests[0].headers.referer);
+      await size();
+      if (width === 390) await capture(home ? "qa-home" : "qa-course");
+      await submit(query, reason);
+      await reply.getByText(/缓存/).waitFor();
+      assert.equal(requests.length, 1);
+      const next = "为什么基既要生成，又要线性无关？";
+      state = "cloud";
+      await submit(next, /每个向量的配方就恰好唯一/);
+      await reply.getByText(/Cloudflare/).waitFor();
+      assert.equal(requests.length, 2);
+      assert.deepEqual(requests.at(-1).body, {
+        edition,
+        lang: "zh",
+        key: "l03/read-20",
+        mode: "ask",
+        question: next,
+      });
+      // Never transmit a previous question, a numeric exercise, or a private string.
+      await submit("[2,2,1] 有多少逆序对？", /共有 2 个逆序对/);
+      await submit("为什么归并时能一次数出好几个逆序对 private@example.org？", reason);
+      await page.waitForTimeout(140);
+      assert.equal(requests.length, 2);
+      if (home) {
+        await page.locator("#switch-lang").click();
+        await page.locator("#switch-lang").click();
+        assert.equal(requests.length, 2);
+      }
+      await clear.click();
+      assert.equal(await ai.getAttribute("aria-pressed"), "false");
+      for (const kind of ["offline", "429", "busy", "mismatch", "budget", "local"]) {
+        state = kind;
+        await ai.click();
+        await submit(query, reason);
+        await reply.getByText(/已使用下方本机答案/).waitFor();
+        assert.equal(await reply.locator(".plus-result p").count(), 0);
+        assert.match(await main.innerText(), reason);
+        await clear.click();
+      }
+      state = "answer";
+      lag = 600;
+      await ai.click();
+      await submit(query, reason);
+      await reply.getByText(/正在回答/).waitFor();
+      await ai.click();
+      await page.waitForTimeout(670);
+      assert.equal(await reply.innerText(), "");
+      await clear.click();
+      lag = 0;
+      await ai.click();
+      await submit(query, reason);
+      await reply.getByText(/RTX 3070/).waitFor();
+      await clear.click();
+      console.log(
+        home ? "home" : "course",
+        width,
+        "opt-in, simulated GPU/cloud/local, per-question privacy, cache and cancellation OK"
+      );
+      requests.length = 0;
+      responses.length = 0;
+    }
     const ask = () => submit("[2,2,1] 有多少逆序对？", /共有 2 个逆序对/);
     await ask();
     await teach.waitFor();
     assert.equal(requests.length, 0);
     await teach.click();
-    await output.locator("p").first().waitFor({ timeout: 32000 });
-    assert.match(await output.innerText(), /Cloudflare/);
+    await output.locator("p").first().waitFor({ timeout: 48000 });
+    assert.match(await output.innerText(), /Cloudflare|RTX 3070/);
     assert.match(await output.innerText(), /左/);
     await quiz.click();
-    await output.locator("summary").waitFor({ timeout: 32000 });
+    await output.locator("summary").waitFor({ timeout: 48000 });
     assert.equal(await output.locator("details p").isVisible(), false);
     await output.locator("summary").click();
     assert.ok(await output.locator("details p").isVisible());
@@ -170,6 +252,14 @@ async function test(browser, width, home) {
       assert.equal(requests.length, count);
       assert.ok(await quiz.isDisabled());
       await size();
+    }
+    if (!live) {
+      state = "answer";
+      const ai = page.locator("#coach-toggle");
+      assert.equal(await ai.isDisabled(), true);
+      const count = requests.length;
+      await submit("为什么归并时能一次数出好几个逆序对？", /跨区间逆序对为什么一次加一段/);
+      assert.equal(requests.length, count);
     }
     assert.deepEqual(errors, []);
     assert.deepEqual(await page.evaluate(() => [localStorage.length, sessionStorage.length]), [0, 0]);

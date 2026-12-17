@@ -74,7 +74,7 @@ async function pageTest(browser, width) {
   assert.equal(await p.locator("#guide-info").isVisible(), true);
   assert.match(
     await p.locator("#guide-info").textContent(),
-    zh ? /只有点 Gemma.*不会发送提问/ : /Only the Gemma buttons.*No question/
+    zh ? /开启 AI 问答才会.*不发对话历史/ : /Opt in to AI answers.*No chat history/
   );
   assert.ok(!requests.some(([, u]) => /\.json|guide-core|guide-courses|\/learn\//.test(u)));
   await p.locator("#guide-about").click();
@@ -150,7 +150,7 @@ async function pageTest(browser, width) {
   assert.match(first, /algorithms\/lessons\/0007-[a-z-]+\.html#read-18$/);
   await ask(
     zh ? "隐私问题会上传吗？" : "What model powers this site?",
-    zh ? /只有点 Gemma.*不会发送提问/ : /Only the Gemma buttons.*No question/
+    zh ? /开启 AI 问答才会.*不发对话历史/ : /Opt in to AI answers.*No chat history/
   );
   await ask("<img src=x onerror=alert(1)>", zh ? /没有找到可靠/ : /couldn.t find/);
   assert.equal(await p.locator("#conversation img").count(), 0);
@@ -196,6 +196,7 @@ async function pageTest(browser, width) {
     assert.equal(url.origin, origin);
     const file = url.pathname.split("/").at(-1);
     if (/guide.*\.(css|js|json)$/.test(file)) assert.equal(url.search, "?v=" + guide.edition);
+    else if (file === "retrieve.js") assert.equal(url.search, "?v=" + course.edition + "&ui=" + guide.edition);
     else if (url.pathname.includes("/learn/ask/")) assert.equal(url.search, "?v=" + course.edition);
     else assert.equal(url.search, "");
     fetched.add(file);
