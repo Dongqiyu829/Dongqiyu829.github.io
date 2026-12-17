@@ -188,6 +188,43 @@
     }
     return counts.every((n, i) => n === groups[i].count);
   }
+  const packingLimit = 128;
+
+  // Give each type a separate band on the floor. Within a band, use a
+  // rectangular grid. Try one layer before allowing stacks of identical boxes.
+  function bands(groups, container, choices) {
+    for (const stack of [false, true]) {
+      for (const across of [0, 1]) {
+        const along = 1 - across;
+        const strips = groups.map(({ count }, group) => {
+          const candidates = choices[group].map(dims => {
+            const columns = Math.min(count, Math.floor(container[across] / dims[across]));
+            const heightLimit = stack ? Math.floor(container[2] / dims[2]) : 1;
+            const rows = Math.ceil(count / (columns * heightLimit));
+            const layers = Math.ceil(count / (columns * rows));
+            return {group, dims, columns, layers, rows, depth: rows * dims[along], count};
+          });
+          return candidates.sort((a,b) => a.depth-b.depth || a.rows-b.rows || a.layers-b.layers)[0];
+        }).sort((a,b) => b.depth-a.depth || b.count-a.count);
+        if (strips.reduce((n,s) => n+s.depth, 0) > container[along]) continue;
+        const layout = [];
+        let start = 0;
+        for (const strip of strips) {
+          const {group,dims,columns,rows,count,depth} = strip;
+          Object.assign(strip, {across, along, start});
+          for (let i=0; i<count; i++) {
+            const at = [0,0,Math.floor(i / (columns*rows)) * dims[2]];
+            at[across] = i % columns * dims[across];
+            at[along] = start + Math.floor(i / columns) % rows * dims[along];
+            layout.push({group,dims,at});
+          }
+          start += depth;
+        }
+        return {strips,layout};
+      }
+    }
+  }
+
   function packMany(groups, container, fixed = false) {
     const triple = (a) =>
       Array.isArray(a) && a.length === 3 && a.every((n) => Number.isInteger(n) && n > 0 && n <= 10000);
@@ -200,7 +237,7 @@
     )
       return null;
     const total = groups.reduce((n, g) => n + g.count, 0);
-    if (total > 32) return null;
+    if (total > packingLimit) return null;
     const volume = groups.reduce((v, g) => v + product(g.dims) * g.count, 0),
       capacity = product(container);
     const result = { groups, container, fixed, total, volume, capacity };
@@ -215,6 +252,8 @@
         if (product(grid) < groups[i].count) return { ...result, state: "grid", grid, group: i, dims: options[0] };
       }
     }
+    const plan = bands(groups, container, choices);
+    if (plan && validateLayout({ ...result, layout: plan.layout })) return { ...result, state:"fits", ...plan };
     const order = groups
       .flatMap((g, i) => Array(g.count).fill(i))
       .sort((a, b) => product(groups[b].dims) - product(groups[a].dims) || choices[a].length - choices[b].length);
@@ -268,18 +307,63 @@
     }
     return { ...result, state: "unsure" };
   }
+  // A real placement proves a lower bound. The smallest volumes first, each
+  // capped by its own geometric bound, give an optimistic count upper bound.
+  // Failure of a bounded search must never lower that upper bound.
+  function inventoryPlan(groups, container, fixed, maximum) {
+    const all = packMany(groups, container, fixed);
+    if (!all || all.state === "fits" || !maximum) return all;
+    const available = groups.map(({count,dims},group) => {
+      const choices = fit(dims,container,fixed).fits;
+      const grid = choices.length === 1 && choices[0].map((d,k) => Math.floor(container[k]/d));
+      const cap = !choices.length ? 0 : grid ? Math.min(count,product(grid)) : count;
+      return {group,cap,volume:product(dims)};
+    }).sort((a,b) => a.volume-b.volume);
+    let space = all.capacity, upper = 0;
+    for (const item of available) {
+      const take = Math.min(item.cap,Math.floor(space/item.volume));
+      space -= take*item.volume;
+      upper += take;
+    }
+    let best;
+    // Search prefixes of the cheapest stock first. These are trial counts,
+    // not infeasibility proofs. At most 8 extra trials for 128 items.
+    let low=1, high=upper;
+    for (let n=upper; low<=high; n=Math.ceil((low+high)/2)) {
+      let left=n;
+      const subset=available.map(({group,cap})=>{
+        const count=Math.min(cap,left);
+        left-=count;
+        return {dims:groups[group].dims,count};
+      }).filter(g=>g.count);
+      const candidate=packMany(subset,container,fixed);
+      if (candidate.state==="fits") {
+        best=candidate;
+        low=n+1;
+      } else high=n-1;
+    }
+    return {...all, upper, best};
+  }
+  function inventory(groups,container,fixed,maximum) {
+    const total=groups.reduce((n,g)=>n+g.count,0);
+    if (!groups.every(g=>Number.isSafeInteger(g.count) && g.count>0) || !Number.isSafeInteger(total)) return;
+    if (groups.length>8 || total>packingLimit) return {id:"format", limit:{total,kinds:groups.length}};
+    const multi=inventoryPlan(groups,container,fixed,maximum);
+    if (multi) return {multi,maximum};
+  }
   // A group is a count immediately followed by dimensions. The container is
   // explicit (first or last) and never silently counted as another box.
   function parseMany(q, fixed) {
+    const maximum=/最多|多少|几(?:个|件|箱)|\b(?:how many|max(?:imum)?|most)\b/.test(q);
     if (
-      /[#[\]−﹣－]|斜|竖|直立|横放|只能|倾|角度|至少|多少个|最多|最少|最多能|任意角|不超过|固定一部分|各自|各有|仅限|部分|厘米|毫米|千米|公斤|重量|承重|单位|米|寸|cm\b|mm\b|\b(?:feet|ft|kg|inch|units?|only|degrees|upright|angled|or|diagonal)\b|或者|还是|或是|比较|[+-]?\d+\.\d+|(?:^|[^\d])[-+]\s*\d/i.test(
+      /[#[\]−﹣－]|斜|竖|直立|横放|只能|倾|角度|至少|最多\s*\d|最少|任意角|不超过|固定一部分|各自|各有|仅限|部分|厘米|毫米|千米|公斤|重量|承重|间隙|留缝|不可堆叠|不能堆叠|不堆叠|不叠|限高|层高|单位|米|寸|cm\b|mm\b|\b(?:feet|ft|kg|inch|units?|only|degrees|upright|angled|or|diagonal)\b|或者|还是|或是|比较|[+-]?\d+\.\d+|(?:^|[^\d])[-+]\s*\d/i.test(
         q
       )
     )
       return;
     const dim = /\d+\s*[x×*]\s*\d+\s*[x×*]\s*\d+/gi;
     const matches = [...q.matchAll(dim)];
-    if (matches.length < 2 || matches.length > 9) return;
+    if (matches.length < 2 || matches.length > 40) return;
     const split = q.replace(dim, "#").split("#");
     const first =
       /container|容器|货柜|集装箱|柜子|大盒子|大箱子/.test(split[0]) ||
@@ -288,18 +372,19 @@
       );
     const dest = first ? 0 : matches.length - 1;
     const prefix =
-      /(\d{1,2}|[一二两三四五六七八九十]|one|two|three|four|five|six|seven|eight|nine|ten)\s*(?:个|只|件|箱|组|箱子|盒子|个箱子|box(?:es)?(?:\s+of)?|cartons?|pcs?|crates?)\s*(?:尺寸(?:为|是)?|大小为|的|of|measuring)?\s*[:：]?\s*$/i;
+      /(\d{1,6}|[一二两三四五六七八九十]|one|two|three|four|five|six|seven|eight|nine|ten)\s*(?:个|只|件|箱|组|箱子|盒子|个箱子|box(?:es)?(?:\s+of)?|cartons?|pcs?|crates?)\s*(?:尺寸(?:为|是)?|大小为|的|of|measuring)?\s*[:：]?\s*$/i;
     const groups = [];
     let container,
       explicit = 0;
     for (const [i, m] of matches.entries()) {
       const dims = m[0].split(/[x×*]/i).map(Number);
+      if (!dims.every(d=>d>0 && d<=10000)) return;
       const header = split[i],
         cnt = header.match(prefix),
         count = cnt ? countWords[cnt[1]] || Number(cnt[1]) : 1;
       if (
         /(?:\d|[×*]|\b(?:several|multiple|many|dozen|hundred|and a half|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b|[零一二两三四五六七八九十百千万]|若干|几[个只]|多个|部分|double|pair|[x×*]\s*$)/i.test(
-          header.replace(prefix, "").replace(/一起|一下|一共|一批|三维/g, "")
+          header.replace(prefix, "").replace(/一起|一下|一共|一批|三维|\bhow many\b/g, "")
         )
       )
         return;
@@ -315,10 +400,14 @@
     if (groups.length !== explicit || /\d|[×*]|[一两二三四五六七八九十][个件只]|box(?:es)? of/.test(split.at(-1)))
       return;
     if (!/(?:放|装|进|塞|容器|容纳|里|柜|↦|→|into|inside|\bin\b|contain|fit|hold)/.test(q)) return;
-    return packMany(groups, container, fixed);
+    return inventory(groups,container,fixed,maximum);
   }
 
   const dimensionQuestion = (q, prior) => {
+    q=q.trim().normalize("NFKC").toLowerCase().replace(/’/g,"'").replace(/(\d)\s*(?:乘|by)\s*(?=\d)/g,"$1×");
+    if (prior?.multi && /^(?:那|所以|具体|到底|请问)?(?:怎么(?:摆|放|装)|摆法|给我坐标|坐标|具体步骤|最多(?:能)?(?:装|放)(?:下)?(?:多少|几)(?:个|件|箱)?|how (?:to|do i) (?:pack|place) (?:them|these)|show (?:me )?(?:the )?(?:layout|coordinates)|how many (?:fit|can fit))[?？呢吗。!. ]*$/.test(q)) {
+      return inventory(prior.multi.groups,prior.multi.container,prior.multi.fixed,true);
+    }
     const unit = /\d\s*[×x*]\s*[+-]?\d\s*[×x*]\s*[+-]?\d/i;
     const dim = /\d{1,5}\s*[x×*]\s*\d{1,5}\s*[x×*]\s*\d{1,5}/gi;
     if (prior?.fit || prior?.multi) {
@@ -333,7 +422,7 @@
       ) {
         const fixed = /不|固定|禁止|without|no |fixed|cannot|n't/.test(change);
         return prior?.multi
-          ? { multi: packMany(prior.multi.groups, prior.multi.container, fixed) }
+          ? inventory(prior.multi.groups,prior.multi.container,fixed,prior.maximum)
           : { fit: fit(prior.fit.box, prior.fit.container, fixed) };
       }
     }
@@ -355,9 +444,11 @@
           q
         )
       ) {
-        const multi = parseMany(q, fixed);
-        if (multi?.total > 1) return { multi };
-        if (!multi) return { id: "format" };
+        const plan = parseMany(q, fixed);
+        if (!plan) return { id: "format" };
+        if (plan.multi?.total===1 && !plan.maximum)
+          return {fit:fit(plan.multi.groups[0].dims,plan.multi.container,fixed)};
+        return plan;
       }
       const dims = [...q.matchAll(dim)];
       if (dims.length !== 2) return { id: "format" };
@@ -835,7 +926,7 @@
     return { identify, route, rank, entries, predict };
   }
 
-  const api = { fit, packMany, validateLayout, build, words, signals };
+  const api = { fit, packMany, validateLayout, dimensionQuestion, packingLimit, build, words, signals };
   if (typeof module !== "undefined") module.exports = api;
   else window.siteGuide = api;
 })();

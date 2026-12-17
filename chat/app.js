@@ -4,7 +4,7 @@ const $ = id => document.getElementById(id);
 const input = $("question"), feed = $("messages"), thread = $("thread");
 const api = "https://qiyu-study-guide.1520027980.workers.dev/v1/chat";
 let zh = /^zh/i.test(navigator.language), local = false, pending, library, previous, turns = [];
-let left, reset;
+let left, reset, packingPrevious;
 const tr = (cn,en) => zh ? cn : en;
 const el = (tag, text, cls) => {
   const e = document.createElement(tag);
@@ -54,12 +54,12 @@ function update() {
   $("refs").disabled = !!pending;
   $("submit").textContent = pending ? tr("停止","Stop") : local ? tr("查找","Search") : tr("发送 ↑","Send ↑");
   $("notice").textContent = local ? tr("问题留在本机。切回在线时将另开对话。","Questions stay here. Switching to AI starts a new chat.") :
-    tr("经 Cloudflare 发给站主设备或云端，最多附最近 4 轮。请勿输入隐私。","Cloudflare relays your message and up to 4 recent turns to the site GPU or cloud. No private data.");
+    tr("在线请求经 Cloudflare 转发，最多附最近 4 轮。本页试排不上传。请勿输入隐私。","Online requests send up to 4 turns via Cloudflare. Browser-only packing stays here. No private data.");
   $("heading").textContent = $("about").textContent=tr("隐私与额度","Privacy & limits");
   $("close").textContent=tr("知道了","Close");
   $("explain").replaceChildren(...[
     tr("在线发送时才传出问题、语言和本次对话的最近完整问答。历史最多 4 轮，共 1,800 字节，站主设备最多接收 2 轮。长对话会舍弃早期内容。","Online sends include your question, language and up to four recent pairs (1,800 bytes total). The site GPU receives up to two. Older context is dropped."),
-    tr("计算请求会自动选择站主电脑上的程序，来源会随结果显示。装箱按同一单位的整数边长试排，最多 4 类共 24 件。Jones 计算支持 2–5 股、最多 16 个生成元。普通问题勾选参考讲义时，浏览器会在匹配时附一段公开讲义的编号与版本。模型可能答错，请对照原文。取消勾选只影响新检索，换话题可点新对话。","Calculator requests use the site computer when available. See each result for its source. Packing takes up to 24 boxes of four types in whole units. Jones takes 2–5 strands and up to 16 crossings. Other requests can include one matching public note ID and edition. Check AI answers against the source. Turn it off to skip new retrieval, or start a new chat to clear context."),
+    tr("装箱请用相同单位的整数边长。站主 C++ 程序支持 4 类共 24 件，边长 1–1000。较大的清单由本页试排，最多 8 类共 128 件、边长 1–10000，不发给站主或云端，不扣聊天次数。Jones 计算支持 2–5 股、最多 16 个生成元。普通问题勾选参考讲义时，浏览器会在匹配时附一段公开讲义的编号与版本。模型可能答错，请对照原文。取消勾选只影响新检索，换话题可点新对话。","Packing uses whole units. The site computer handles up to 24 boxes across 4 types, sides 1–1000. Larger lists stay in this browser with no chat charge, up to 128 boxes across 8 types, sides 1–10000. Jones takes 2–5 strands and up to 16 crossings. Other requests can include one matching public note ID and edition. Check AI answers against the source. Turn it off to skip new retrieval, or start a new chat to clear context."),
     tr("聊天只留在标签页内存中。本站后端不把聊天正文写进数据库。Cloudflare 会处理在线请求，请勿输入身份信息、密码或密钥。停止和清空无法撤回已发送的内容。","The tab keeps the conversation in memory. The app does not save chat text to its database. Cloudflare processes online requests. Avoid sensitive information. Stopping or clearing cannot recall a request."),
     tr("同一出口网络每天 30 次聊天，按北京时间 08:00 重置。派发后失败也计次，切换后端只计一次。课程问答另计。设备或云端繁忙时，仍可在本机查讲义。","30 chat requests per shared network, reset at 00:00 UTC. Dispatched attempts count even on failure. Failover counts once. Lesson Q&A has a separate allowance. Local search stays available.")
   ].map(t=>el("p",t)));
@@ -74,6 +74,7 @@ function fresh(mode) {
   local=mode;
   turns=[];
   previous=undefined;
+  packingPrevious=undefined;
   input.value="";
   feed.replaceChildren();
   $("welcome").hidden=false;
@@ -158,18 +159,28 @@ $("compose").addEventListener("submit", async event=>{
   }
   const ac=new AbortController(), started=Date.now();
   pending=ac;
-  const tool=local ? null : window.siteCalculators?.classify(question);
-  const requested=!local && !tool && $("refs").checked;
+  const helpers=window.siteCalculators;
+  const tool=local ? null : helpers?.classify?.(question);
   const blocked=!local && !validQuestion(question);
-  const shouldSend=!local && !blocked && !tool?.denied && !(left===0 && reset>started);
+  // Keep a browser-only layout and its placement/rotation follow-ups out of the online history.
+  const parse=window.siteGuide?.dimensionQuestion;
+  const packing=!local && !blocked && !tool?.denied && (tool?.kind==="pack" || (!tool && (packingPrevious || !helpers)))
+    ? parse?.(question, packingPrevious) : null;
+  const unavailable=!local && !blocked && (!parse || !helpers?.packingView || !helpers?.fitsStation) &&
+    (tool?.kind==="pack" || packing || (!helpers && /\d\s*(?:x|×|\*|乘|by)\s*\d/i.test(question)));
+  const browserOnly=unavailable || (!tool && !!packing) || (tool?.kind==="pack" && !helpers.fitsStation(packing));
+  const requested=!local && !tool && !browserOnly && $("refs").checked;
+  const shouldSend=!local && !blocked && !browserOnly && !tool?.denied && !(left===0 && reset>started);
+  packingPrevious=undefined;
   const user=el("p",question,"ask");
   feed.append(user); $("welcome").hidden=true;
   input.value="";
-  status(shouldSend?tr("正在准备回答…","Preparing an answer…"):tr("正在查讲义…","Checking notes…"));
+  status(browserOnly ? tr("正在本页试排…","Checking a layout…") :
+    shouldSend ? tr("正在准备回答…","Preparing an answer…") : tr("正在查讲义…","Checking notes…"));
   update();showLast();
   let timer, data, note, reason=blocked?"private":local?"empty":shouldSend?"local":"limit";
   try {
-    if (local || requested || (!shouldSend && (!tool || blocked))) {
+    if (!browserOnly && (local || requested || (!shouldSend && (!tool || blocked)))) {
       try {note=await findNote(question,ac.signal);}catch{reason="missing";}
     }
     if(ac.signal.aborted) return;
@@ -202,9 +213,25 @@ $("compose").addEventListener("submit", async event=>{
       const matched = success && tool ? api.result(tool,data) : "";
       const calculatorFollowUp = success && !tool && data.via==="station" && data.engine==="qwen35-4b" &&
         /^(?:本机计算|Local calculation|本机工具|Local tool) · /.test(data.text);
-      if(tool && !blocked && (!matched || matched==="mismatch")) {
+      const solved=packing && (packing.multi || packing.fit || packing.limit);
+      if (packing?.multi || packing?.fit) packingPrevious=packing;
+      if (unavailable) {
+        reply.append(el("span",tr("装箱工具未加载","Packing tool unavailable"),"source"),
+          el("p",tr("请刷新后重试。本次没有发送问题或扣次数。","Refresh to retry. No question sent or quota used.")));
+      } else if (solved && matched!=="pack") {
+        reply.append(el("span",!shouldSend
+          ? tr("浏览器计算 · 未发送问题 · 不扣次数","Browser calculation · no request or quota used")
+          : tr("浏览器计算 · 未收到可核对的站主装箱结果","Browser calculation · no confirmed station layout"),"source"));
+        helpers.packingView(reply,packing,zh);
+        if (shouldSend && Number.isInteger(left))
+          reply.append(el("small",tr("本网络聊天剩 "+left+" 次。",left+" chats left on this network.")));
+        previous=null;
+        turns=[];
+      } else if(tool && !blocked && (!matched || matched==="mismatch")) {
         const notice=matched==="mismatch"
           ? tr("两端计算结果不一致，请核对输入和约定。","The calculations disagree. Check the input and convention.")
+          : !shouldSend
+            ? tr("这次没有发送在线请求。","No online request sent.")
           : success && data.via==="cloud"
             ? tr("本次转到云端，未收到站主电脑的结果。","This request reached the cloud. No result from the site computer.")
             : tr("没有收到站主电脑的可核对结果。","No confirmed result from the site computer.");
@@ -230,6 +257,12 @@ $("compose").addEventListener("submit", async event=>{
         if (data.turnsUsed>0)detail.push(tr("参考 "+data.turnsUsed+" 轮","Used "+data.turnsUsed+" prior turn"+(data.turnsUsed===1?"":"s")));
         if(Number.isInteger(left))detail.push(tr("本网络余 "+left+" 次",left+" left on this network"));
         reply.append(el("span",detail.filter(Boolean).join(" · "),"source"),el("p",api && (matched || calculatorFollowUp) ? api.display(data.text) : data.text));
+        if (solved && matched==="pack") {
+          const check=el("details","","packing-check");
+          check.append(el("summary",tr("查看浏览器独立试排","Check the browser’s own layout")));
+          helpers.packingView(check,packing,zh);
+          reply.append(check);
+        }
         if(data.truncated)reply.append(el("small",tr("已达单次输出上限。可以追问「继续」。","Output limit reached. Ask me to continue.")));
         turns=recent([...turns,[question,data.text]]);
         previous=note;
@@ -248,6 +281,7 @@ $("compose").addEventListener("submit", async event=>{
       pending=null;
       status("");
       update();showLast();
+      if (reply.offsetHeight>thread.clientHeight) reply.scrollIntoView({block:"start",behavior:"instant"});
     }
   }
 });

@@ -52,8 +52,8 @@
       ? say("Daily limit reached. Back at 00:00 UTC.", "今日额度已用完，北京时间 8 点重置。")
       : enabled
         ? say(
-            "Cloudflare relays this question and any source ID to the site computer or cloud. Calculator requests use the chat quota. No private details.",
-            "当前问题及相关资料编号经 Cloudflare 转发给站主电脑或云端。计算请求计入聊天额度。请勿填写隐私。"
+            "Cloudflare relays online questions and source IDs. Online calculations use chat quota. No private details.",
+            "在线请求经 Cloudflare 转发给站主电脑或云端。仅在线试算扣聊天次数。请勿填写隐私。"
           )
         : say("Local search. Turn on to send your question.", "本机检索，开启后发送当次提问。");
   }
@@ -134,6 +134,7 @@
             "两端结果不一致，请核对辫字和归一化约定。");
           return;
         }
+        if (matched === "notice" && task.kind === "pack" && target.querySelector(".packing-head")) return fallback();
         status.textContent = "";
         const labels = {
           pack: say("Site computer · C++ packing", "站主电脑 · C++ 装箱程序"),

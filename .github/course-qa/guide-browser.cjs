@@ -195,12 +195,14 @@ async function pageTest(browser, width) {
   assert.equal(requests.length, warmed, "Unexpected request after warm-up");
   assert.equal(await state(), initial, "Conversation changed storage or query string");
   const fetched = new Set();
+  const ui = new URL(await p.locator('script[data-guide-version]').getAttribute("src"),base).search;
   for (const [method, raw] of requests) {
     assert.equal(method, "GET");
     const url = new URL(raw);
     assert.equal(url.origin, origin);
     const file = url.pathname.split("/").at(-1);
-    if (/guide.*\.(css|js|json)$/.test(file)) assert.equal(url.search, "?v=" + guide.edition);
+    if (["guide.js","guide-core.js","guide-plus.js","guide-tools.js","packing.css"].includes(file)) assert.equal(url.search,ui);
+    else if (/guide.*\.(css|js|json)$/.test(file)) assert.equal(url.search, "?v=" + guide.edition);
     else if (file === "retrieve.js" || file === "passages.json") assert.equal(url.search, "?v=" + course.edition + "&ui=" + guide.edition);
     else if (url.pathname.includes("/learn/ask/")) assert.equal(url.search, "?v=" + course.edition);
     else assert.equal(url.search, "");

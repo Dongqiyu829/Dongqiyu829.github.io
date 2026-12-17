@@ -16,7 +16,8 @@
   const history = $("guide-history"),
     past = history.querySelector("div");
   const source = document.currentScript,
-    version = new URL(source.src).searchParams.get("v");
+    uiVersion = new URL(source.src).searchParams.get("v"),
+    version = source.dataset.guideVersion || uiVersion;
   const courseVersion = source.dataset.courseVersion;
   const starters = [
     ["Will a 4×2×3 box fit in a 3×4×2 container?", "4×2×3 的箱子能放进 3×4×2 的容器吗？"],
@@ -247,7 +248,7 @@
         const [data, model] = await Promise.all([
           resource("assets/guide-data.json", version),
           resource("assets/guide-model.json", version).catch(() => null),
-          window.siteGuide || resource("assets/guide-core.js", version, true),
+          window.siteGuide || resource("assets/guide-core.js", uiVersion, true),
         ]);
         try {
           projects = window.siteGuide.build(data, model);
@@ -495,7 +496,7 @@
       : fixed
         ? copy("No, not in this orientation.", "这个固定朝向放不下。")
         : copy("No axis-aligned orientation fits.", "沿坐标轴旋转也放不下。");
-    out.append(make("h3", verdict));
+    out.append(make("h3", verdict, "packing-head"));
     const given = box.join(" × "),
       dest = container.join(" × ");
     out.append(
@@ -568,162 +569,15 @@
       "pack/check",
     ]);
   }
-  function packingPlan(out, r) {
-    const { total, container, layout, volume, capacity, groups, fixed, state } = r;
-    const d = (a) => a.join("×");
-    const start = copy(
-      fixed ? "Fixed orientation" : "Right-angle turns allowed",
-      fixed ? "固定原朝向" : "允许沿坐标轴换向"
-    );
-    const short = groups.map((g) => g.count + " × (" + d(g.dims) + ")").join(" + ");
-    const head =
-      state === "fits"
-        ? copy("Yes. All " + total + " boxes fit.", total + " 个箱子都能放下。")
-        : state === "unsure"
-          ? copy("No layout found yet.", "暂时没找到摆法。")
-          : copy("They won't all fit.", "无法全部放下。");
-    out.append(
-      make("h3", head),
-      make("p", start + copy(" · Container ", " · 容器 ") + d(container)),
-      make("p", short, "guide-hint")
-    );
-    const group = groups[r.group];
-    if (state === "fits") {
-      // Describe consecutive equal boxes arranged along a common axis.
-      const rows = [];
-      for (let i = 0; i < layout.length; ) {
-        const a = layout[i],
-          b = layout[i + 1];
-        const axis = b?.at.findIndex((v, k) => v !== a.at[k]);
-        let n = 1;
-        if (axis >= 0)
-          while (i + n < layout.length) {
-            const t = layout[i + n];
-            if (
-              t.group !== a.group ||
-              d(t.dims) !== d(a.dims) ||
-              !t.at.every((v, k) => v === a.at[k] + (k === axis ? n * a.dims[k] : 0))
-            )
-              break;
-            n++;
-          }
-        const span = a.dims.map((v, k) => (k === axis ? v * n : v));
-        const origin = "(" + a.at.join(", ") + ")";
-        rows.push(
-          copy(
-            "At " +
-              origin +
-              " place " +
-              n +
-              " × " +
-              d(a.dims) +
-              (n > 1 ? " along " + "XYZ"[axis] + ", occupying " + d(span) : "") +
-              ".",
-            "从 " +
-              origin +
-              " 起，" +
-              (n > 1
-                ? "沿 " + "XYZ"[axis] + " 轴排 " + n + " 个 " + d(a.dims) + "，占 " + d(span)
-                : "放 1 个 " + d(a.dims)) +
-              "。"
-          )
-        );
-        i += n;
-      }
-      out.append(
-        make(
-          "p",
-          copy(
-            "Start at corner (0, 0, 0). Dimensions and coordinates use X, Y, Z order.",
-            "把容器的一角当作 (0, 0, 0)，尺寸和坐标都按 X、Y、Z 顺序读。"
-          )
-        )
-      );
-      const steps = make("ol");
-      for (const row of rows) steps.append(make("li", row));
-      const details = make("details"),
-        coords = make("ol");
-      for (const t of layout) coords.append(make("li", d(t.dims) + " @ (" + t.at.join(", ") + ")"));
-      details.append(make("summary", copy("Check all coordinates", "核对每个箱子的起点")), coords);
-      out.append(
-        steps,
-        details,
-        make(
-          "p",
-          copy("Checked every boundary and pair. Volume ", "已逐个检查边界和两两重叠。体积占用 ") +
-            volume +
-            " / " +
-            capacity +
-            copy(". Geometric fit only.", "。只验证几何摆放。"),
-          "guide-hint"
-        )
-      );
-    } else if (state === "volume")
-      out.append(
-        make(
-          "p",
-          copy("Total box volume exceeds capacity. ", "箱子总体积超过容器容量。") + volume + " > " + capacity
-        )
-      );
-    else if (state === "side")
-      out.append(
-        make(
-          "p",
-          copy(
-            "Even one " + d(group.dims) + " box cannot fit in the allowed orientations.",
-            d(group.dims) + " 的箱子在允许的朝向下，单个也放不下。"
-          )
-        )
-      );
-    else if (state === "grid") {
-      const bound = d(r.grid) + " = " + r.grid.reduce((a, b) => a * b);
-      out.append(
-        make(
-          "p",
-          copy(
-            "The " +
-              group.count +
-              " boxes of size " +
-              d(group.dims) +
-              " can only use " +
-              d(r.dims) +
-              ". At most " +
-              bound +
-              " fit.",
-            "这 " +
-              group.count +
-              " 个 " +
-              d(group.dims) +
-              " 箱子只能按 " +
-              d(r.dims) +
-              " 摆。最多放 " +
-              bound +
-              " 个。"
-          )
-        )
-      );
-      out.append(
-        make(
-          "p",
-          copy(
-            "Divide each start coordinate by that box side and round down. No two boxes can have the same three indices without overlapping.",
-            "把每个箱子的起点坐标分别除以对应边长，向下取整。三个编号都相同的两个箱子一定重叠。"
-          ),
-          "guide-hint"
-        )
-      );
-    } else
-      out.append(
-        make(
-          "p",
-          copy(
-            "Volume fits, but that alone proves nothing. The local search stopped at its limit. Other arrangements may work.",
-            "体积足够，空间形状还要匹配。本机只搜索部分摆法，仍可能有解。"
-          )
-        )
-      );
+  function packingPlan(out, info) {
+    const fixed=info.multi?.fixed;
+    if (!window.siteCalculators?.packingView) {
+      out.append(make("p",copy("Refresh to reload the packing tool. No chat request sent.","装箱工具未加载，请刷新后重试。本次没有发送问题。")));
+      return;
+    }
+    window.siteCalculators.packingView(out,info,zh);
     addRefs(out, [projectRef("pack/check")[0]]);
-    buttons(out, [fixed ? ["Allow rotation", "允许旋转"] : ["Without rotation?", "不能旋转呢？"], "pack/check"]);
+    if (!info.limit) buttons(out, [fixed ? ["Allow rotation", "允许旋转"] : ["Without rotation?", "不能旋转呢？"], "pack/check"]);
   }
 
   const homeNotes = {
@@ -763,8 +617,8 @@
       ["projects", "learn", "about"],
     ],
     about: [
-      "I’m the guide on Qiyu Dong’s website. Search and calculations run in your browser. The site computer runs Qwen3.5 4B on demand. Opt in to AI answers to send the current question and source ID through Cloudflare to the site GPU, with cloud AI as backup. No chat history. Calculator and assistant-profile requests use the chat quota (30 per network daily) and send only the current question and language. Explain and Quiz send only a public reference, version, language and action. Clear or reload to switch off. Five new course requests per network daily, including failed attempts. Fallback counts once and cached answers are free. Reset at 00:00 UTC.",
-      "我是董骐与个人网站的助手，默认在浏览器中检索和试算。站主电脑按需运行 Qwen3.5 4B。开启 AI 问答才会把当前问题和资料编号经 Cloudflare 发给站主显卡或云端，不发对话历史。计算和助手身份查询只发当次问题和语言，用每天 30 次的聊天额度。讲解和自测只发公开资料编号、版本、语言和操作。清空或刷新后回到本机。每个出口网络每天 5 次新课程生成，失败也计入，自动切换只计一次，命中缓存不扣次数。北京时间 8 点重置。",
+      "I’m the guide on Qiyu Dong’s website. Search and calculations run in your browser. The site computer runs Qwen3.5 4B on demand. Opt in to AI answers to send the current question and source ID through Cloudflare to the site GPU, with cloud AI as backup. No chat history. Larger packing jobs stay in this browser. Online calculations and assistant-profile requests use the chat quota (30 per network daily) and send only the current question and language. Explain and Quiz send only a public reference, version, language and action. Clear or reload to switch off. Five new course requests per network daily, including failed attempts. Fallback counts once and cached answers are free. Reset at 00:00 UTC.",
+      "我是董骐与个人网站的助手，默认在浏览器中检索和试算。站主电脑按需运行 Qwen3.5 4B。开启 AI 问答才会把当前问题和资料编号经 Cloudflare 发给站主显卡或云端，不发对话历史。超出站主程序范围的装箱题在本页处理。在线计算和助手身份查询只发当次问题和语言，用每天 30 次的聊天额度。讲解和自测只发公开资料编号、版本、语言和操作。清空或刷新后回到本机。每个出口网络每天 5 次新课程生成，失败也计入，自动切换只计一次，命中缓存不扣次数。北京时间 8 点重置。",
       ["projects", "learn"],
     ],
     learn: [
@@ -791,8 +645,8 @@
       [["Does linking number zero imply a split link?", "缠绕数为零就一定能分开吗？"], "knots"],
     ],
     format: [
-      "Try “2 boxes 3×3×3 in 8×8×8”. Use the same units and integer sides 1–10,000. Up to 8 groups, 32 boxes. Right-angle rotations or fixed orientation only.",
-      "试试「2个 3×3×3 放进 8×8×8」。最多 8 组、共 32 个箱子，尺寸同单位，三边用 1 到 10000 的整数。可沿坐标轴换向或固定原朝向。",
+      "Try “2 boxes 3×3×3 in 8×8×8”. Use the same units and integer sides 1–10,000. Up to 8 groups, 128 boxes. Right-angle rotations or fixed orientation only.",
+      "试试「2个 3×3×3 放进 8×8×8」。最多 8 组、共 128 个箱子，尺寸同单位，三边用 1 到 10000 的整数。可沿坐标轴换向或固定原朝向。",
       [starters[0], "pack/rotate"],
     ],
     unknown: [
@@ -960,9 +814,11 @@
   }
   function calculator(out, task, info) {
     const api = window.siteCalculators;
-    if (task.kind === "pack" && !task.denied && (info?.multi || info?.fit)) {
-      out.append(make("small", copy("Browser calculation · independently arranged", "浏览器计算 · 本页独立试排"), "plus-info"));
-      if (info.multi) packingPlan(out, info.multi);
+    if (task.kind === "pack" && !task.denied && (info?.multi || info?.fit || info?.limit)) {
+      out.append(make("small", api.fitsStation(info)
+        ? copy("Browser calculation · independently arranged", "浏览器计算 · 本页独立试排")
+        : copy("Browser calculation · no chat charge", "浏览器计算 · 不扣聊天次数"), "plus-info"));
+      if (info.multi || info.limit) packingPlan(out, info);
       else packingExample(out, info.fit);
       return;
     }
@@ -1002,7 +858,7 @@
       ]);
       out.append(button(copy("Retry", "重试"), () => submit(q, selected)));
     } else if (tool) calculator(out, tool, info);
-    else if (info?.multi) packingPlan(out, info.multi);
+    else if (info?.multi || info?.limit) packingPlan(out, info);
     else if (info?.fit) packingExample(out, info.fit);
     else if (projects.entries.has(info?.id)) project(out, info);
     else if (info?.id) home(out, info.id);
@@ -1010,7 +866,8 @@
     if (!error && (tool || info?.fit || info?.multi || projects.entries.has(info?.id) || results?.some((r) => r.primary)))
       offerCopy(out);
     if (!error && tool) {
-      if (automatic) window.studyCoach?.toolReply?.(out, tool, zh, q);
+      if (automatic && (tool.kind !== "pack" || window.siteCalculators.fitsStation(info)))
+        window.studyCoach?.toolReply?.(out, tool, zh, q);
     } else if (!error && window.studyCoach) {
       if (projects.entries.has(info?.id))
         window.studyCoach.attach(out, {

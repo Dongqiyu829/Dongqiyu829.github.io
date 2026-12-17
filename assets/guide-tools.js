@@ -145,6 +145,235 @@
       return {kind:"identity"};
     return null;
   }
+  // The C++ node and the browser have different input limits. Check the
+  // parsed stock before reserving an online request, even with AI enabled.
+  function fitsStation(info) {
+    if (info?.limit || info?.id === "format") return false;
+    const r = info?.multi || info?.fit;
+    if (!r) return true; // Let the node interpret other input forms.
+    const groups = r.groups || [{dims:r.box}];
+    return (r.total || 1) <= 24 && groups.length <= 4 && r.container.every(x => x<=1000) &&
+      groups.every(g=>g.dims.every(x=>x<=1000));
+  }
+
+  function packingView(out, info, zh) {
+    const copy=(en,cn)=>zh?cn:en;
+    const make=(tag,text,cls)=>{
+      const node=document.createElement(tag);
+      if(text) node.textContent=text;
+      if(cls) node.className=cls;
+      return node;
+    };
+    if (info.limit) {
+      const {kinds,total}=info.limit;
+      out.append(make("p",copy(
+        "I counted "+total+" boxes of "+kinds+" types. This browser can try up to 128 boxes across 8 types. No boxes were discarded. Use the desktop solver for larger inventories.",
+        "读到 "+kinds+" 类共 "+total+" 件。浏览器最多试排 8 类共 128 件，未删减货物或分批估算。更大规模请用桌面装箱程序。")));
+      return;
+    }
+    if (info.fit) {
+      const {container,box,fixed,fits}=info.fit;
+      const label=fixed?copy("Fixed orientation","固定朝向"):copy("Axis-aligned rotations","允许直角旋转");
+      out.append(make("p",label+" · "+box.join("×")+" → "+container.join("×")),
+        make("p",fits.length ? copy("Fits at (0, 0, 0) as ","从 (0, 0, 0) 开始，摆成 ")+fits[0].join("×")+
+          copy("."," 就能放下。") : copy("No allowed orientation fits.","允许的朝向都放不下。")));
+      return;
+    }
+    const stock=info.multi, r=stock.best || stock;
+    const { total, container, layout, volume, capacity, groups, fixed, state } = r;
+    const d=(a)=>a.join("×");
+    const count=stock.total;
+    let head;
+    if (stock.upper !== undefined) {
+      const lower=stock.best?.total || 0;
+      head=lower===stock.upper
+        ? copy("The maximum is "+lower+" of "+count+" boxes.", "最多装下 "+lower+" 个，共 "+count+" 个。")
+        : copy("Placed "+lower+" of "+count+". Upper bound "+stock.upper+". Optimum unknown.",
+            "已摆下 "+lower+" 个，上界为 "+stock.upper+" 个。尚未证明最优。");
+    } else if (state === "fits") {
+      head=info.maximum
+        ? copy("All "+total+" boxes fit. That is the maximum.", "最多装下 "+total+" 个（全部）")
+        : copy("Yes. All " + total + " boxes fit.", total + " 个箱子都能放下。");
+    } else head=state==="unsure"?copy("No layout found yet.", "暂时没找到摆法。"):copy("They won't all fit.", "无法全部放下。");
+    const orientation=fixed ? copy("Fixed orientation","固定原朝向") : copy("Right-angle turns allowed","允许直角旋转");
+    out.append(make("h3",head,"packing-head"),
+      make("p",d(container)+" · "+orientation,"guide-hint"));
+    if (stock.upper !== undefined) {
+      out.append(make("p",copy(
+        "For the bound, discard impossible sizes, cap single-orientation types by their grid, then count the smallest volumes first.",
+        "上界的算法是先排除单件放不下的规格，按网格限制只有一种可用朝向的数量，再按体积从小到大计算能容纳的件数。"),"guide-hint"));
+    }
+    if (!r.strips) out.append(make("p",groups.map(g=>g.count+" × ("+d(g.dims)+")").join(" + "),"guide-hint"));
+    const group=groups[r.group];
+    if (state==="fits") {
+      const rows=[];
+      if (r.strips) {
+        for (const band of r.strips) {
+          const {start,depth,along,group,dims,columns,rows:n,layers,count}=band;
+          const region="XY"[along]+" = "+start+"–"+(start+depth);
+          const original=d(groups[group].dims), turned=d(dims);
+          const box=original===turned ? original : original+" → "+turned;
+          const perLayer=n*columns;
+          const last=count-(layers-1)*perLayer;
+          let pattern=copy(n+" row"+(n===1?"":"s")+" of "+columns,n+" 排 × "+columns+" 个");
+          if (layers>1) pattern+=copy(" per layer, "+layers+" layers"," × "+layers+" 层");
+          if (last!==perLayer) pattern+=copy(layers>1?" ("+last+" on the top layer)":" ("+last%columns+" in the last row)",
+            layers>1?"（顶层 "+last+" 个）":"（末排 "+last%columns+" 个）");
+          rows.push(region+" · "+box+copy(" — "+pattern+". "+count+" boxes.","。"+pattern+"，共 "+count+" 个。"));
+        }
+      }
+      // Describe consecutive equal boxes arranged along a common axis.
+      for (let i = 0; !r.strips && i < layout.length; ) {
+        const a = layout[i],
+          b = layout[i + 1];
+        const axis = b?.at.findIndex((v, k) => v !== a.at[k]);
+        let n = 1;
+        if (axis >= 0)
+          while (i + n < layout.length) {
+            const t = layout[i + n];
+            if (
+              t.group !== a.group ||
+              d(t.dims) !== d(a.dims) ||
+              !t.at.every((v, k) => v === a.at[k] + (k === axis ? n * a.dims[k] : 0))
+            )
+              break;
+            n++;
+          }
+        const span = a.dims.map((v, k) => (k === axis ? v * n : v));
+        const origin = "(" + a.at.join(", ") + ")";
+        rows.push(
+          copy(
+            "At " +
+              origin +
+              " place " +
+              n +
+              " × " +
+              d(a.dims) +
+              (n > 1 ? " along " + "XYZ"[axis] + ", occupying " + d(span) : "") +
+              ".",
+            "从 " +
+              origin +
+              " 起，" +
+              (n > 1
+                ? "沿 " + "XYZ"[axis] + " 轴排 " + n + " 个 " + d(a.dims) + "，占 " + d(span)
+                : "放 1 个 " + d(a.dims)) +
+              "。"
+          )
+        );
+        i += n;
+      }
+      const axis=r.strips && "XY"[r.strips[0].across];
+      const label=copy("Start at (0, 0, 0). Read sizes as X, Y, Z.","从 (0, 0, 0) 起，长、宽、高对应 X、Y、Z。")+
+        (axis ? copy(" Rows run along "+axis+".","每排沿 "+axis+" 轴摆。") : "");
+      const floor=r.strips && layout.every(t=>t.at[2]===0);
+      out.append(make("p", (floor ? copy("One layer on the floor. ","只摆一层。") : "")+label,"guide-hint"));
+      const steps=make("ol",null,"packing-steps");
+      for(const row of rows) steps.append(make("li",row));
+      if (rows.length>7) {
+        const more=make("details");
+        more.append(make("summary",copy("Placement steps","查看分步摆法")),steps);
+        out.append(more);
+      } else out.append(steps);
+      if (floor && Math.max(...container.slice(0,2))/Math.min(...container.slice(0,2))<=5) {
+        const figure=make("figure",null,"packing-floor");
+        const [w,h]=container;
+        const node=(tag,attrs)=>{
+          const n=document.createElementNS("http://www.w3.org/2000/svg",tag);
+          for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);
+          return n;
+        };
+        const title=copy("Top view · X goes right, Y goes up. White space is unused.","俯视图 · X 向右，Y 向上，白色部分为空地。");
+        const svg=node("svg",{viewBox:"0 0 "+w+" "+h,role:"img","aria-label":title});
+        svg.append(node("rect",{x:0,y:0,width:w,height:h,fill:"#fff"}));
+        const colors=["#08736d","#2e619b","#a35a1b","#7b5080","#517839","#a63f60","#43626e","#635546"];
+        for (const t of layout) {
+          const [x,y]=t.at, [dx,dy]=t.dims;
+          svg.append(node("rect",{x,y:h-y-dy,width:dx,height:dy,fill:colors[t.group],stroke:"white",
+            "vector-effect":"non-scaling-stroke","stroke-width":"1.1"}));
+        }
+        const legend=make("div",null,"packing-key");
+        for (const b of r.strips) {
+          const entry=make("span");
+          const mini=node("svg",{width:12,height:12,"aria-hidden":"true"});
+          mini.append(node("rect",{width:12,height:12,rx:3,fill:colors[b.group]}));
+          entry.append(mini," "+d(groups[b.group].dims)+" · "+b.count+copy(b.count===1?" box":" boxes"," 个"));
+          legend.append(entry);
+        }
+        figure.append(svg,legend,make("figcaption",title));
+        out.append(figure);
+      }
+      const details=make("details",null,"packing-coordinates"), coords=make("ol");
+      for(const t of layout) coords.append(make("li",d(t.dims)+" @ ("+t.at.join(", ")+")"));
+      details.append(make("summary",copy("Check all coordinates", "核对每个箱子的起点")),coords);
+      const pct=Number((100*volume/capacity).toFixed(2));
+      out.append(make("p",copy("Checked orientations, bounds and overlap. Volume ","已核对朝向、边界和重叠。体积占用 ")+
+        volume+" / "+capacity+" ("+pct+"%)"+copy(". Geometry only.", "。仅验证几何摆放。"),"guide-hint"),details);
+    } else if (state === "volume")
+      out.append(
+        make(
+          "p",
+          copy("Total box volume exceeds capacity. ", "箱子总体积超过容器容量。") + volume + " > " + capacity
+        )
+      );
+    else if (state === "side")
+      out.append(
+        make(
+          "p",
+          copy(
+            "Even one " + d(group.dims) + " box cannot fit in the allowed orientations.",
+            d(group.dims) + " 的箱子在允许的朝向下，单个也放不下。"
+          )
+        )
+      );
+    else if (state === "grid") {
+      const bound = d(r.grid) + " = " + r.grid.reduce((a, b) => a * b);
+      out.append(
+        make(
+          "p",
+          copy(
+            "The " +
+              group.count +
+              " boxes of size " +
+              d(group.dims) +
+              " can only use " +
+              d(r.dims) +
+              ". At most " +
+              bound +
+              " fit.",
+            "这 " +
+              group.count +
+              " 个 " +
+              d(group.dims) +
+              " 箱子只能按 " +
+              d(r.dims) +
+              " 摆。最多放 " +
+              bound +
+              " 个。"
+          )
+        )
+      );
+      out.append(
+        make(
+          "p",
+          copy(
+            "Divide each start coordinate by that box side and round down. No two boxes can have the same three indices without overlapping.",
+            "把每个箱子的起点坐标分别除以对应边长，向下取整。三个编号都相同的两个箱子一定重叠。"
+          ),
+          "guide-hint"
+        )
+      );
+    } else
+      out.append(
+        make(
+          "p",
+          copy(
+            "Volume fits, but that alone proves nothing. The local search stopped at its limit. Other arrangements may work.",
+            "体积足够，空间形状还要匹配。本机只搜索部分摆法，仍可能有解。"
+          )
+        )
+      );
+  }
+
   function local(t, zh) {
     const tr = (a,b) => zh ? a : b;
     if (t.denied) return tr("请一次只提交一组计算参数。", "Please give one calculation at a time.");
@@ -152,8 +381,8 @@
       "我是董骐与个人网站的 AI 助手。站主的 RTX 3070 Laptop 按需运行 Qwen3.5 4B（Q8_0）。Cloudflare 负责中转，节点忙时网站可用云端备用。这段介绍来自网页本身。",
       "I’m the assistant on Qiyu Dong’s website. His RTX 3070 Laptop runs Qwen3.5 4B (Q8_0) on demand. Cloudflare relays questions, with a separate cloud fallback. This description comes from the website.");
     if (t.kind==="pack") return tr(
-      "请用相同单位给出容器尺寸、箱子数量和尺寸。例如“容器 10×10×10，8 个 5×5×5”。站主程序接受最多 4 类共 24 件，边长为 1–1000 的整数。",
-      "Give the container size, quantity and box dimensions in one unit. Try “container 10x10x10, 8 boxes 5x5x5”. The site program accepts up to 4 types and 24 boxes, with integer sides from 1 to 1000.");
+      "请用相同单位给出容器尺寸、箱子数量和尺寸。例如“容器 10×10×10，8 个 5×5×5”。每类都要写数量。浏览器最多试排 8 类共 128 件，边长为 1–10000 的整数，暂不支持混合单位和特殊摆放限制。",
+      "Give the container size, quantity and box dimensions in one unit. Try “container 10x10x10, 8 boxes 5x5x5”. Use a count per type, integer sides 1–10000 and one shared unit. The browser supports 8 types and 128 boxes.");
     if (!t.braid) return tr(
       "请写出股数和有符号辫字，例如“3 股辫 [1,-2,1,-2] 求 Jones”。支持 2–5 股、最多 16 个生成元，编号绝对值须小于股数。只算闭包的约化 Jones。",
       "Include a strand count and a signed word, e.g. “Jones of B3 [1,-2,1,-2]”. Use 2–5 strands and at most 16 crossings with indices ±1 to ±(n−1). Only reduced Jones of the closure is supported.");
@@ -187,7 +416,7 @@
     return text.replace(/q\^(-?\d+)/g, (_, power) =>
       "q" + [...power].map(c => c === "-" ? "⁻" : "⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(c)]).join(""));
   }
-  const api = Object.freeze({classify,local,result,jones,display});
+  const api = Object.freeze({classify,local,result,jones,display,packingView,fitsStation});
   if (typeof module!=="undefined") module.exports=api;
   else window.siteCalculators=api;
 })();

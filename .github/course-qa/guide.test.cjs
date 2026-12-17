@@ -28,8 +28,15 @@ function routeQuestion(q, id) {
 test("separate guide and course releases, reproducible classifier, pinned references and follow-ups", () => {
   execFileSync(process.execPath, [path.join(__dirname, "train.cjs"), "--check"]);
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  for (const resource of ["guide.js", "guide.css", "guide-plus.js", "guide-plus.css"])
+  const ui = html.match(/assets\/guide\.js\?v=([\w.-]+)"/)[1];
+  assert.ok(html.includes('data-guide-version="' + data.edition + '"'));
+  for (const resource of ["guide.js","guide-plus.js","guide-tools.js","packing.css"])
+    assert.ok(html.includes("assets/" + resource + "?v=" + ui + '"'));
+  for (const resource of ["guide.css", "guide-plus.css"])
     assert.ok(html.includes("assets/" + resource + "?v=" + data.edition + '"'));
+  const chat = fs.readFileSync(path.join(root,"chat/index.html"), "utf8");
+  for (const resource of ["app.js","guide-tools.js","guide-core.js","packing.css"])
+    assert.ok(chat.includes(resource + "?v=" + ui + '"'));
   assert.ok(html.includes('data-course-version="' + courseData.edition + '"'));
   assert.equal(data.topics.length, model.labels.length);
   const js = fs.readFileSync(path.join(root, "assets/guide.js"), "utf8");
@@ -164,7 +171,7 @@ test("dimension order, rotation constraints, invalid inputs and conversational s
     "2.5×4×5 盒子装入 3×5×6",
     "2×3×4cm into 2×3×4m",
     "2x2x2in into 3x3x3ft",
-    "33 boxes 3x3x3 in 8x8x8",
+    "129 boxes 3x3x3 in 8x8x8",
     "2 boxes 3x3x3 at 45 degrees in 8x8x8",
     "1x1x1 box inside 2x2x2 at 45 degrees",
     "1×1×1 只能竖着放入 2×2×2",

@@ -1,0 +1,18 @@
+/* Shared by the homepage guide and chat. All positions come from checked boxes. */
+.packing-head{font-size:1.1rem;line-height:1.45;margin:8px 0 5px;letter-spacing:-.015em}
+.reply .guide-hint,.packing-floor figcaption{font-size:.85rem;color:#465b60;line-height:1.6}
+.packing-steps,.packing-coordinates ol{padding-inline-start:1.65em;margin:8px 0}
+.packing-steps li{margin:5px 0;line-height:1.65}
+.packing-steps li::marker{color:#00665e;font-weight:700}
+.packing-floor{white-space:normal;margin:14px 0;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(118px,1fr);gap:8px 16px;align-items:center;max-width:462px}
+.packing-floor>svg{display:block;max-height:260px;width:100%;outline:1px solid #93aaa9;background:white}
+.packing-key{display:grid;gap:6px;font-size:.86rem;line-height:1.45;font-variant-numeric:tabular-nums}
+.packing-key svg{vertical-align:middle}
+.packing-floor figcaption{grid-column:1/-1}
+.packing-coordinates ol{max-height:16rem;overflow-y:auto;overscroll-behavior:contain;font-variant-numeric:tabular-nums;line-height:1.7}
+.packing-coordinates li{overflow-wrap:anywhere}
+@media(max-width:480px){
+ .packing-floor{grid-template-columns:1fr}
+ .packing-floor>svg{max-width:245px;justify-self:center}
+ .packing-key{display:flex;flex-wrap:wrap;gap:7px 14px;font-size:.8rem}
+}
