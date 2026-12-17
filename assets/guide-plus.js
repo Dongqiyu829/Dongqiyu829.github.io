@@ -52,8 +52,8 @@
       ? say("Daily limit reached. Back at 00:00 UTC.", "今日额度已用完，北京时间 8 点重置。")
       : enabled
         ? say(
-            "Only this question and source ID go via Cloudflare to the site GPU or cloud AI. Leave out private details.",
-            "当前问题和资料编号经 Cloudflare 发给站主显卡或云端。请勿填写隐私。"
+            "Cloudflare relays this question and any source ID to the site computer or cloud. Calculator requests use the chat quota. No private details.",
+            "当前问题及相关资料编号经 Cloudflare 转发给站主电脑或云端。计算请求计入聊天额度。请勿填写隐私。"
           )
         : say("Local search. Turn on to send your question.", "本机检索，开启后发送当次提问。");
   }
@@ -90,6 +90,72 @@
     task?.onStop?.();
     repaint = undefined;
   };
+  // Calculators use the existing v3 chat transport. Never send guide history, a
+  // selected example from a prior turn, a lecture excerpt, or a tool invocation.
+  function toolReply(target, task, zh, question) {
+    if (!enabled || !window.siteCalculators || task.denied) return;
+    const say = (en, cn) => zh ? cn : en;
+    const main = el("div", null, "plus-reply calculator-reply");
+    const status = el("div", null, "plus-status");
+    const answer = el("div", null, "plus-result");
+    main.setAttribute("aria-live", "polite");
+    main.append(status, answer);
+    target.querySelector(".said")?.after(main);
+    if (!safeQuestion(question)) {
+      status.textContent = say("Long or sensitive input stayed in this tab.", "问题较长或可能含隐私，仅在本页处理。");
+      return;
+    }
+    if (task.kind === "jones" && !task.braid) return;
+    queueMicrotask(async () => {
+      if (!enabled || active || !main.isConnected || until > Date.now()) return;
+      const ac = new AbortController();
+      active = ac;
+      ac.direct = true;
+      const timer = setTimeout(() => ac.abort(), 24000);
+      ac.onStop = () => { clearTimeout(timer); main.remove(); };
+      const fallback = () => {
+        status.textContent = say("No confirmed reply from the site computer. Browser result below.",
+          "本次未收到站主电脑的可核对结果，请看下方浏览器答复。");
+      };
+      status.textContent = say("Checking with the site computer…", "正在请求站主电脑，下方浏览器结果可先查看。");
+      try {
+        const res = await fetch(endpoint.replace(/\/explain$/, "/chat"), {
+          method: "POST", mode: "cors", credentials: "omit", referrerPolicy: "no-referrer",
+          redirect: "error", cache: "no-store", headers: {"Content-Type":"application/json"},
+          signal: ac.signal, body: JSON.stringify({question, lang:zh?"zh":"en", turns:[]})
+        });
+        if (!res.ok) throw Error("unavailable");
+        const data = await res.json();
+        if (active !== ac || !enabled || !main.isConnected) return;
+        const matched = window.siteCalculators.result(task, data);
+        if (!matched) return fallback();
+        if (matched === "mismatch") {
+          status.textContent = say("The two calculations disagree. Check the input and normalization.",
+            "两端结果不一致，请核对辫字和归一化约定。");
+          return;
+        }
+        status.textContent = "";
+        const labels = {
+          pack: say("Site computer · C++ packing", "站主电脑 · C++ 装箱程序"),
+          jones: say("Site computer · Jones calculator", "站主电脑 · Jones 计算器"),
+          both: say("Site computer · Matches the browser calculation", "站主电脑 · 与浏览器计算一致"),
+          notice: say("Site computer · Input check", "站主电脑 · 参数检查"),
+          identity: say("Site computer · Assistant profile", "站主电脑 · 助手介绍"),
+        };
+        if (matched === "both") {
+          status.textContent = labels.both;
+        } else {
+          if (matched === "identity") target.querySelectorAll(".static-profile").forEach(n => { n.hidden=true; });
+          answer.append(el("strong", labels[matched]), el("p", data.text));
+        }
+      } catch {
+        if (active === ac && enabled && main.isConnected) fallback();
+      } finally {
+        clearTimeout(timer);
+        if (active === ac) active = null;
+      }
+    });
+  }
   function attach(target, { edition, key, zh, question, automatic = false }) {
     if (!/^[a-zA-Z0-9_.-]{1,24}$/.test(edition) || !/^[a-zA-Z0-9_./-]{1,85}$/.test(key)) return;
     const lang = zh ? "zh" : "en";
@@ -331,6 +397,7 @@
   }
   window.studyCoach = Object.freeze({
     attach,
+    toolReply,
     cancel,
     mount,
     get enabled() {

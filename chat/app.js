@@ -35,11 +35,11 @@ function update() {
   $("title").textContent = local ? tr("想复习哪一节？","Which topic shall we revisit?") :
     tr("今天想聊什么？","What’s on your mind?");
   $("intro").textContent = local ? tr("查找站内的中文讲义，点开出处即可回到原文。","Search this site’s Chinese lesson notes on your device.") :
-    tr("可以聊日常，也可以追问讲义里没看懂的一步。","Bring a question from a lesson, or just start a conversation.");
+    tr("可以聊日常、问课程，也能直接给尺寸试装箱，或输入辫字计算 Jones 多项式。","Chat, ask about lessons, or give box dimensions or a braid word to run a calculation.");
   $("ideas").replaceChildren();
   const ideas = local ?
     [["什么是核空间？","What is a null space?"],["为什么逆序对可以一次数好几个？","How do we count inversions?"],["二分查找的不变量是什么？","Binary search invariant"]] :
-    [["用投影解释核空间","Explain null space using a projection"],["帮我想一个周末小项目","Suggest a weekend project"],["陪我练英语口语","Practise English with me"]];
+    [["用投影解释核空间","Explain null space using a projection"],["容器 10×10×10，8 个 5×5×5 能装下吗？","Can a 10×10×10 container hold 8 boxes 5×5×5?"],["求 3 股辫 [1,-2,1,-2] 的 Jones 多项式","Jones of B3 [1,-2,1,-2]"]];
   for (const idea of ideas) {
     const btn = el("button",tr(...idea));
     btn.type="button";
@@ -59,7 +59,7 @@ function update() {
   $("close").textContent=tr("知道了","Close");
   $("explain").replaceChildren(...[
     tr("在线发送时才传出问题、语言和本次对话的最近完整问答。历史最多 4 轮，共 1,800 字节，站主设备最多接收 2 轮。长对话会舍弃早期内容。","Online sends include your question, language and up to four recent pairs (1,800 bytes total). The site GPU receives up to two. Older context is dropped."),
-    tr("勾选参考讲义时，浏览器会在匹配时附一段公开讲义的编号与版本。模型可能答错，请对照原文。取消勾选只影响新检索，换话题可点新对话。","With notes enabled, a match adds one public reference ID and edition. Check AI answers against the source. Turn it off to skip new retrieval, or start a new chat to clear context."),
+    tr("计算请求会自动选择站主电脑上的程序，来源会随结果显示。装箱按同一单位的整数边长试排，最多 4 类共 24 件。Jones 计算支持 2–5 股、最多 16 个生成元。普通问题勾选参考讲义时，浏览器会在匹配时附一段公开讲义的编号与版本。模型可能答错，请对照原文。取消勾选只影响新检索，换话题可点新对话。","Calculator requests use the site computer when available. See each result for its source. Packing takes up to 24 boxes of four types in whole units. Jones takes 2–5 strands and up to 16 crossings. Other requests can include one matching public note ID and edition. Check AI answers against the source. Turn it off to skip new retrieval, or start a new chat to clear context."),
     tr("聊天只留在标签页内存中。本站后端不把聊天正文写进数据库。Cloudflare 会处理在线请求，请勿输入身份信息、密码或密钥。停止和清空无法撤回已发送的内容。","The tab keeps the conversation in memory. The app does not save chat text to its database. Cloudflare processes online requests. Avoid sensitive information. Stopping or clearing cannot recall a request."),
     tr("同一出口网络每天 30 次聊天，按北京时间 08:00 重置。派发后失败也计次，切换后端只计一次。课程问答另计。设备或云端繁忙时，仍可在本机查讲义。","30 chat requests per shared network, reset at 00:00 UTC. Dispatched attempts count even on failure. Failover counts once. Lesson Q&A has a separate allowance. Local search stays available.")
   ].map(t=>el("p",t)));
@@ -158,9 +158,10 @@ $("compose").addEventListener("submit", async event=>{
   }
   const ac=new AbortController(), started=Date.now();
   pending=ac;
-  const requested=!local && $("refs").checked;
+  const tool=local ? null : window.siteCalculators?.classify(question);
+  const requested=!local && !tool && $("refs").checked;
   const blocked=!local && !validQuestion(question);
-  const shouldSend=!local && !blocked && !(left===0 && reset>started);
+  const shouldSend=!local && !blocked && !tool?.denied && !(left===0 && reset>started);
   const user=el("p",question,"ask");
   feed.append(user); $("welcome").hidden=true;
   input.value="";
@@ -168,7 +169,7 @@ $("compose").addEventListener("submit", async event=>{
   update();showLast();
   let timer, data, note, reason=blocked?"private":local?"empty":shouldSend?"local":"limit";
   try {
-    if (local || requested || !shouldSend) {
+    if (local || requested || (!shouldSend && (!tool || blocked))) {
       try {note=await findNote(question,ac.signal);}catch{reason="missing";}
     }
     if(ac.signal.aborted) return;
@@ -197,13 +198,38 @@ $("compose").addEventListener("submit", async event=>{
       const success=data?.state==="answer" && ["station","cloud"].includes(data.via) &&
         typeof data.text==="string" && data.text.trim() && data.text.length<=1300 && !sensitive(data.text) &&
         (!note||data.key===note.key);
-      if(success) {
+      const api = window.siteCalculators;
+      const matched = success && tool ? api.result(tool,data) : "";
+      const calculatorFollowUp = success && !tool && data.via==="station" && data.engine==="qwen35-4b" &&
+        /^(?:本机计算|Local calculation|本机工具|Local tool) · /.test(data.text);
+      if(tool && !blocked && (!matched || matched==="mismatch")) {
+        const notice=matched==="mismatch"
+          ? tr("两端计算结果不一致，请核对输入和约定。","The calculations disagree. Check the input and convention.")
+          : success && data.via==="cloud"
+            ? tr("本次转到云端，未收到站主电脑的结果。","This request reached the cloud. No result from the site computer.")
+            : tr("没有收到站主电脑的可核对结果。","No confirmed result from the site computer.");
+        const fallback=api.local(tool,zh);
+        const origin=tool.kind==="identity" ? tr("网页介绍","Site profile") :
+          tool.kind==="jones" && tool.braid ? tr("浏览器计算","Browser calculation") : tr("输入提示","Input help");
+        reply.append(el("span",origin,"source"),el("p",api.display(fallback)),el("small",notice));
+        // Local fallback is never sent as a prior station answer.
+        previous=null;
+      } else if(success) {
         const models={"gemma4":"Gemma 4","qwen35-4b":"Qwen3.5 4B","qwen35-9b":"Qwen3.5 9B","gemma3-4b":"Gemma 3 4B"};
         const label=data.via==="station"?tr("站主设备","Site GPU"):tr("云端","Cloud");
-        const detail=[label, Object.hasOwn(models,data.engine)?models[data.engine]:""];
+        const engines={
+          pack:tr("C++ 装箱程序","C++ packing"),
+          both:tr("Jones 计算器 · 浏览器复核一致","Jones · browser verified"),
+          jones:tr("Jones 计算器","Jones calculator"),
+          notice:tr("参数检查","Input check"),
+          identity:tr("助手介绍","Assistant profile")
+        };
+        const detail=matched || calculatorFollowUp
+          ? [tr("站主设备","Site computer"),engines[matched] || tr("计算工具","Calculator")]
+          : [label, Object.hasOwn(models,data.engine)?models[data.engine]:""];
         if (data.turnsUsed>0)detail.push(tr("参考 "+data.turnsUsed+" 轮","Used "+data.turnsUsed+" prior turn"+(data.turnsUsed===1?"":"s")));
         if(Number.isInteger(left))detail.push(tr("本网络余 "+left+" 次",left+" left on this network"));
-        reply.append(el("span",detail.filter(Boolean).join(" · "),"source"),el("p",data.text));
+        reply.append(el("span",detail.filter(Boolean).join(" · "),"source"),el("p",api && (matched || calculatorFollowUp) ? api.display(data.text) : data.text));
         if(data.truncated)reply.append(el("small",tr("已达单次输出上限。可以追问「继续」。","Output limit reached. Ask me to continue.")));
         turns=recent([...turns,[question,data.text]]);
         previous=note;

@@ -1,4 +1,4 @@
-/* Home guide. Local retrieval. Optional Gemma actions are isolated in guide-plus.js. No query ever goes into a URL. */
+/* Home guide. Local retrieval and calculators. Optional AI actions are isolated in guide-plus.js. No query ever goes into a URL. */
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
@@ -100,7 +100,7 @@
     const lines = Array.from(out.querySelectorAll(":scope > :is(p,h3,ol)"), (n) =>
       n.tagName === "OL"
         ? Array.from(n.children, (li, i) => i + 1 + ". " + li.textContent).join("\n")
-        : n.textContent
+        : n.dataset.plain || n.textContent
     );
     const sources = new Set(Array.from(out.querySelectorAll(".refs a"), (a) => a.href));
     const text = [...lines, "", ...sources].join("\n");
@@ -387,6 +387,11 @@
       ]);
     else addRefs(out, projectRef(info.id));
     buttons(out, item.also);
+    const choices = out.querySelector(".again");
+    if (group === "knots" && choices && window.siteCalculators) {
+      const example = copy("Jones of B3 [1,-2,1,-2]", "求 3 股辫 [1,-2,1,-2] 的 Jones 多项式");
+      choices.append(button(copy("Compute a Jones polynomial", "试算 Jones 多项式"), () => submit(example)));
+    }
     if (!info.id.endsWith("/app") && info.id !== "svd" && !uncertain) offerExplanation(out, item).catch(() => {});
   }
 
@@ -753,13 +758,13 @@
       ["pack/app", "knots/app"],
     ],
     intro: [
-      "I can explain the public projects, check a multi-box layout, or look up a step in the course notes. Ask in English or Chinese.",
-      "我可以解释公开项目、试排多个箱子、帮你查一行推导或代入自己的数字。中英文都可以问。",
+      "I can explain the projects, check a 3D layout, compute a braid’s reduced Jones polynomial or find a step in the notes. Ask in English or Chinese.",
+      "我可以解释公开项目、试排多个箱子、计算辫子闭包的 Jones 多项式，也能帮你查一行推导。中英文都可以问。",
       ["projects", "learn", "about"],
     ],
     about: [
-      "Search and calculations run locally. Opt in to AI answers to send the current question and source ID through Cloudflare to the site GPU, with cloud AI as backup. No chat history. Explain and Quiz send only a public reference, version, language and action. Clear or reload to switch off. Five new requests per network daily, including failed attempts. Fallback counts once and cached answers are free. Reset at 00:00 UTC.",
-      "默认在本机检索和试算。开启 AI 问答才会把当前问题和资料编号经 Cloudflare 发给站主显卡或云端，不发对话历史。讲解和自测只发公开资料编号、版本、语言和操作。清空或刷新后回到本机。每个出口网络每天 5 次新生成，失败也计入，自动切换只计一次，命中缓存不扣次数。北京时间 8 点重置。",
+      "Search and calculations run locally. Opt in to AI answers to send the current question and source ID through Cloudflare to the site GPU, with cloud AI as backup. No chat history. Calculator and assistant-profile requests use the chat quota (30 per network daily) and send only the current question and language. Explain and Quiz send only a public reference, version, language and action. Clear or reload to switch off. Five new course requests per network daily, including failed attempts. Fallback counts once and cached answers are free. Reset at 00:00 UTC.",
+      "默认在本机检索和试算。开启 AI 问答才会把当前问题和资料编号经 Cloudflare 发给站主显卡或云端，不发对话历史。计算和助手身份查询只发当次问题和语言，用每天 30 次的聊天额度。讲解和自测只发公开资料编号、版本、语言和操作。清空或刷新后回到本机。每个出口网络每天 5 次新课程生成，失败也计入，自动切换只计一次，命中缓存不扣次数。北京时间 8 点重置。",
       ["projects", "learn"],
     ],
     learn: [
@@ -953,7 +958,29 @@
     if (rect.top < 50 || rect.bottom > height - 5)
       root.scrollIntoView({ block: rect.height + 68 > height ? "start" : "center", behavior: "instant" });
   }
-  function render({ q, selected, info, results, error }, automatic = false) {
+  function calculator(out, task, info) {
+    const api = window.siteCalculators;
+    if (task.kind === "pack" && !task.denied && (info?.multi || info?.fit)) {
+      out.append(make("small", copy("Browser calculation · independently arranged", "浏览器计算 · 本页独立试排"), "plus-info"));
+      if (info.multi) packingPlan(out, info.multi);
+      else packingExample(out, info.fit);
+      return;
+    }
+    const title = task.kind === "identity" ? copy("About this assistant", "关于本站助手") :
+      task.kind === "jones" ? copy("Browser calculation · Jones", "浏览器计算 · Jones 多项式") :
+      task.kind === "pack" ? copy("3D packing · inputs", "三维装箱 · 输入格式") : copy("Check the input", "请核对输入");
+    const raw = api.local(task, zh);
+    const cls = task.kind === "identity" ? "static-profile" : "";
+    const body = make("p", api.display(raw), cls);
+    body.dataset.plain = raw;
+    out.append(make("h3", title, cls), body);
+    if (task.kind === "jones") {
+      addRefs(out, [[copy("Normalization and implementation", "核对归一化与实现"),
+        "https://github.com/Dongqiyu829/Calculator-of-Knots-and-Links/blob/cac0420934a0fa62e4f4d4119b9f2a22426ef1ca/src/invariants/temperley_lieb.py"]]);
+    } else if (task.kind === "pack") addRefs(out, [projectRef("pack/check")[0]]);
+    else if (task.kind === "identity") addRefs(out, [[copy("How the assistant works", "了解本站助手"), "projects/assistant/"]]);
+  }
+  function render({ q, selected, info, results, error, tool }, automatic = false) {
     const out = make("article");
     out.lang = zh ? "zh-Hans" : "en";
     const said = make("p", q, "said");
@@ -974,14 +1001,17 @@
         [copy("Lessons", "课程"), "#learning"],
       ]);
       out.append(button(copy("Retry", "重试"), () => submit(q, selected)));
-    } else if (info?.multi) packingPlan(out, info.multi);
+    } else if (tool) calculator(out, tool, info);
+    else if (info?.multi) packingPlan(out, info.multi);
     else if (info?.fit) packingExample(out, info.fit);
     else if (projects.entries.has(info?.id)) project(out, info);
     else if (info?.id) home(out, info.id);
     else course(out, results);
-    if (!error && (info?.fit || info?.multi || projects.entries.has(info?.id) || results?.some((r) => r.primary)))
+    if (!error && (tool || info?.fit || info?.multi || projects.entries.has(info?.id) || results?.some((r) => r.primary)))
       offerCopy(out);
-    if (!error && window.studyCoach) {
+    if (!error && tool) {
+      if (automatic) window.studyCoach?.toolReply?.(out, tool, zh, q);
+    } else if (!error && window.studyCoach) {
       if (projects.entries.has(info?.id))
         window.studyCoach.attach(out, {
           edition: version,
@@ -1021,7 +1051,7 @@
     reset.hidden = false;
     window.studyCoach?.cancel();
     stopExplanation();
-    const turn = { q, selected };
+    const turn = { q, selected, tool:selected ? null : window.siteCalculators?.classify(q) };
     let info,
       next = null,
       pass = true;
@@ -1030,7 +1060,7 @@
       if (id !== token) return;
       const route = selected ? { answer: { id: selected } } : projects.route(q, prior);
       info = route.answer;
-      if (!info || route.checkTitle || ["linear", "algorithms"].includes(info.id)) {
+      if (!turn.tool && (!info || route.checkTitle || ["linear", "algorithms"].includes(info.id))) {
         try {
           await loadCourses();
           if (id !== token) return;
@@ -1041,7 +1071,8 @@
         }
       }
       turn.info = info;
-      if (info?.fit || info?.multi || projects.entries.has(info?.id)) next = info;
+      if (turn.tool && !info?.fit && !info?.multi) next = turn.tool.kind==="jones" ? {id:"knots/jones"} : null;
+      else if (info?.fit || info?.multi || projects.entries.has(info?.id)) next = info;
       else if (info?.id === "demo") next = { fit: window.siteGuide.fit([4, 2, 3], [3, 4, 2]) };
       else if (!info) {
         turn.results = window.guideCourses.ask(reader, q, prior?.course);
@@ -1051,7 +1082,7 @@
       out = render(turn, automatic);
     } catch {
       pass = false;
-      turn.error = true;
+      turn.error = !turn.tool;
       out = render(turn);
     }
     if (id !== token) return;
