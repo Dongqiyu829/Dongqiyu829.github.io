@@ -15,6 +15,8 @@
   }
   let active = null,
     until = 0,
+    toolsUntil = 0,
+    withTools = false,
     left,
     reset = 0,
     wake;
@@ -48,7 +50,7 @@
     repaint;
   window.addEventListener("site-device-change", () => {
     left = undefined;
-    reset = until = 0;
+    reset = until = toolsUntil = 0;
     clearTimeout(wake);
     modeText();
     repaint?.();
@@ -57,17 +59,45 @@
     if (!modeRoot) return;
     const zh = bilingual;
     const say = (en, cn) => (zh ? cn : en);
-    const blocked = until > Date.now();
+    const now = Date.now();
+    const coursesOut = until > now, chatOut = toolsUntil > now;
+    clearTimeout(wake);
+    if (coursesOut || chatOut) {
+      const next = Math.min(coursesOut ? until : Infinity, chatOut ? toolsUntil : Infinity);
+      wake = setTimeout(() => {
+        if (repaint) repaint();
+        else modeText();
+      }, next - now + 100);
+    }
+    const blocked = coursesOut && (!withTools || chatOut);
     toggle.textContent = blocked
       ? say("Local mode", "本机问答")
-      : enabled
-        ? say("AI answers · on", "AI 问答已开")
-        : say("AI answers", "AI 问答");
+      : coursesOut
+        ? enabled ? say("Online tools · on", "在线试算已开") : say("Online tools", "在线试算")
+        : enabled
+          ? say("AI answers · on", "AI 问答已开")
+          : say("AI answers", "AI 问答");
     toggle.disabled = blocked;
     toggle.setAttribute("aria-pressed", String(enabled && !blocked));
-    notice.textContent = blocked
-      ? say("Daily limit reached. Back at 00:00 UTC.", "今日额度已用完，北京时间 8 点重置。")
-      : enabled
+    if (blocked) {
+      notice.textContent = say("Daily limit reached. Back at 00:00 UTC.", "今日额度已用完，北京时间 8 点重置。");
+      return;
+    }
+    if (coursesOut) {
+      notice.textContent = enabled
+        ? say("Lessons stay local. Only tools and assistant profile requests go via Cloudflare, using chat quota.",
+          "课程留在本机。在线试算和助手介绍仍经 Cloudflare 转发，使用聊天额度。")
+        : say("Lesson limit reached. Turn on to send tool and assistant profile requests using chat quota.",
+          "课程额度已用完。开启后仅转发试算和助手介绍，使用聊天额度。");
+      return;
+    }
+    if (withTools && chatOut) {
+      notice.textContent = enabled
+        ? say("Tools stay local. AI lesson requests still go through Cloudflare.", "聊天额度已用完，试算留在本机。课程问答仍经 Cloudflare 转发。")
+        : say("Tools stay local. Turn on to send AI lesson requests.", "聊天额度已用完，试算留在本机。仍可开启课程问答。");
+      return;
+    }
+    notice.textContent = enabled
         ? say(
             "Cloudflare relays online questions and source IDs. Online calculations use chat quota. No private details.",
             "在线请求经 Cloudflare 转发给站主电脑或云端。仅在线试算扣聊天次数。请勿填写隐私。"
@@ -77,6 +107,7 @@
   function mount(host, zh = true) {
     if (!host) return;
     bilingual = zh;
+    withTools = host.id === "guide-form";
     if (!modeRoot) {
       modeRoot = el("div", null, "coach-mode");
       toggle = el("button");
@@ -124,7 +155,9 @@
     }
     if (task.kind === "jones" && !task.braid) return;
     queueMicrotask(async () => {
-      if (!enabled || active || !main.isConnected || until > Date.now()) return;
+      if (!enabled || active || !main.isConnected) return;
+      const localOnly = () => { status.textContent = say("Chat limit reached. Using the browser result.", "聊天额度已用完，请看下方本机结果。"); };
+      if (toolsUntil > Date.now()) return localOnly();
       const ac = new AbortController();
       active = ac;
       ac.direct = true;
@@ -150,6 +183,13 @@
           device?.rejected();
           status.textContent = say("Check device access. Browser result below.", "请检查受信设备授权，下方为本机结果。");
           return;
+        }
+        if (data?.left === 0 && Number.isSafeInteger(data.reset) &&
+            data.reset > Date.now() && data.reset < Date.now() + 90000000) {
+          toolsUntil = data.reset;
+          if (until > Date.now()) enabled = false;
+          modeText();
+          if (data.state === "limit") return localOnly();
         }
         const matched = window.siteCalculators.result(task, data);
         if (!matched) return fallback();
@@ -223,25 +263,16 @@
       }
       const blocked = until > Date.now();
       modeText();
-      clearTimeout(wake);
-      if (blocked)
-        wake = setTimeout(
-          () => {
-            if (group.isConnected) refresh();
-            else modeText();
-          },
-          until - Date.now() + 100
-        );
       const copy = say("Explain & Quiz don’t send your question", "讲解和自测不发提问");
       const limit = blocked
-        ? say("Daily limit · local answers until 00:00 UTC", "今日额度已用完，已切回本机，北京时间 8 点重置")
+        ? say("Lesson limit · local answers until 00:00 UTC", "课程额度已用完，已切回本机，北京时间 8 点重置")
         : device?.active()
           ? left === undefined
             ? say("Trusted browser · 50 lesson requests daily", "受信设备每天 50 次课程问答")
             : say(left + " of 50 left on this browser", "本设备今日剩 " + left + " / 50 次")
           : left === undefined
-          ? say("5 new requests per network daily", "同一网络每天 5 次新生成")
-          : say(left + " of 5 new requests left today", "本网络今日剩 " + left + " 次");
+            ? say("5 new requests per network daily", "同一网络每天 5 次新生成")
+            : say(left + " of 5 new requests left today", "本网络今日剩 " + left + " 次");
       info.textContent = copy + " · " + limit;
       direct.hidden = !enabled || attempted || !safe || blocked;
       direct.disabled = !!active;
@@ -305,7 +336,7 @@
       }
       const fallback = (message) => feedback(message, isAsk);
       if (until > Date.now()) {
-        fallback(say("Daily limit reached.", "今日额度已用完。"));
+        fallback(say("Daily lesson limit reached.", "课程额度已用完。"));
         refresh();
         return;
       }
@@ -368,7 +399,7 @@
           reset = data.reset;
           if (left === 0) {
             until = reset;
-            enabled = false;
+            if (!withTools || toolsUntil > Date.now()) enabled = false;
           }
         }
         if (data.state === "budget") {
@@ -376,7 +407,7 @@
           return;
         }
         if (data.state === "limit") {
-          fallback(say("Daily limit reached.", "今日额度已用完。"));
+          fallback(say("Daily lesson limit reached.", "课程额度已用完。"));
           return;
         }
         if (data.state === "busy" || data.state === "cooldown") {
@@ -416,7 +447,7 @@
     repaint = refresh;
     target.append(group);
     refresh();
-    if (enabled && automatic) {
+    if (enabled && automatic && until <= Date.now()) {
       if (safe)
         queueMicrotask(() => {
           if (enabled && group.isConnected) run("ask");

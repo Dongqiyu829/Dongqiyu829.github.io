@@ -1,4 +1,4 @@
-import { recent, validQuestion, length, sensitive } from "./guard.js?v=20261218b";
+import { recent, validQuestion, length, sensitive } from "./guard.js?v=20261218c";
 
 const $ = id => document.getElementById(id);
 const input = $("question"), feed = $("messages"), thread = $("thread");

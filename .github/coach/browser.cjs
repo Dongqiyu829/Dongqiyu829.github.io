@@ -256,7 +256,8 @@ async function test(browser, width, home) {
     if (!live) {
       state = "answer";
       const ai = page.locator("#coach-toggle");
-      assert.equal(await ai.isDisabled(), true);
+      assert.equal(await ai.isDisabled(), !home);
+      if (home) assert.match(await ai.textContent(), /在线试算/);
       const count = requests.length;
       await submit("为什么归并时能一次数出好几个逆序对？", /跨区间逆序对为什么一次加一段/);
       assert.equal(requests.length, count);

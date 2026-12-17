@@ -114,6 +114,36 @@ module.exports=async (t,{post,admin,desk},site)=>{
   await a.go("chat/index.html#device");
   await a.remaining(298,48);
 
+  // Depleting either bucket must leave the other usable, on the same page.
+  for(const lessonsFirst of [true,false]) {
+    const key="device:"+id;
+    await desk.fixture({chatVisitors:{[key]:299},visitors:{[key]:49}});
+    await a.go("index.html");
+    await a.click("#coach-toggle");
+    const submit=async isLesson=>{
+      const input=a.$("#guide-input");
+      await input.fill(isLesson?"为什么归并时能一次数出好几个逆序对？":"容器 10×10×10，8 个 5×5×5 能装下吗？");
+      const waiting=a.p.waitForResponse(r=>r.url()===relay+(isLesson?"explain":"chat")&&r.request().method()==="POST");
+      await input.press("Enter");
+      await waiting;
+      assert.equal(calls.at(-1).left,0);
+    };
+    await submit(lessonsFirst);
+    await a.p.locator("#coach-notice").filter({hasText:lessonsFirst?/课程留在本机/:/聊天额度已用完/}).waitFor();
+    assert.equal(await a.$("#coach-toggle").isEnabled(),true);
+    const latest=calls.length;
+    const again=a.$("#guide-input");
+    await again.fill(lessonsFirst?"为什么基既要生成，又要线性无关？":"容器 9×9×9，8 个 4×4×4 能装下吗？");
+    await again.press("Enter");
+    await a.$("#conversation").getByText(lessonsFirst?/课程额度已用完/:/聊天额度已用完/).first().waitFor();
+    assert.equal(calls.length,latest,"Exhausted bucket should stay local");
+    await submit(!lessonsFirst);
+    await a.$("#coach-toggle:disabled").waitFor();
+    assert.deepEqual(calls.slice(-2).map(c=>c.name),lessonsFirst?["explain","chat"]:["chat","explain"]);
+  }
+  await a.go("chat/index.html#device");
+  await a.remaining(0,0);
+
   const b=await open(320);
   await b.draw("invite");
   const invite=await issue(), before=calls.length;
