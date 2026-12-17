@@ -287,6 +287,14 @@ async function faults(browser) {
     await p.locator("#conversation article > button").click();
     await done(/共有 2 个逆序对/);
   }
+  for (const file of ["guide-core.js","guide-data.json"]) {
+    await fail(file);
+    await enter();
+    await p.locator("#coach-toggle").click();
+    await ask("容器4x4x4，45个2x2x2，最多能放下几个？", /加载失败/);
+    await p.locator("#conversation article > button").click();
+    await done(/最多装下 8 个/);
+  }
   for (const value of [
     undefined,
     { edition: guide.edition, labels: guide.topics.map((t) => t.id), params: { a: [-1, 1] } },

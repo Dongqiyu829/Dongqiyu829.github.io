@@ -939,7 +939,9 @@
       out = render(turn, automatic);
     } catch {
       pass = false;
-      turn.error = !turn.tool;
+      // Packing needs the geometry and reference modules. A missing script is
+      // recoverable and must not fall through to projectRef() or online chat.
+      turn.error = !turn.tool || turn.tool.kind === "pack";
       out = render(turn);
     }
     if (id !== token) return;
