@@ -6,9 +6,9 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'">
   <title>一句提问的旅程 · Hybrid AI Assistant</title>
-  <meta name="description" content="在浏览器中模拟一次提问如何经过讲义检索、站主设备和云端，观察设备离线与额度用完时的回退。">
+  <meta name="description" content="了解董骐与个人网站的 Qwen3.5 4B 助手怎样在旧笔记本上回答课程问题，调用三维装箱与辫子 Jones 计算器。">
   <link rel="icon" href="../../assets/cube.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=20261217b">
+  <link rel="stylesheet" href="style.css?v=20261217c">
   <script defer src="demo.js?v=20261217b"></script>
 </head>
 <body>
@@ -23,7 +23,7 @@
       <div>
         <p class="eyebrow">PROJECT &nbsp; / &nbsp; HYBRID AI ASSISTANT</p>
         <h1 data-en="Who answers your question?">谁在回答你的问题？</h1>
-        <p data-en="I paired my course notes with a spare laptop GPU. Try taking the laptop offline, then use up the cloud allowance. What can the browser still do?">我把自己的课程讲义接到一台闲置笔记本的显卡上。试着让它离线，再用完云端额度，看看浏览器还能做什么。</p>
+        <p data-en="I turned a spare Windows laptop into a course assistant. Its RTX 3070 Laptop GPU runs Qwen3.5 4B on demand. For packing and knot theory, the same computer runs two of my own calculators.">我把一台闲置的 Windows 笔记本改成了课程助手。它用 RTX 3070 Laptop 按需运行 Qwen3.5 4B。遇到装箱或辫子计算题，这台电脑还能直接调用我写的两个程序。</p>
       </div>
       <img src="../../assets/cube.svg" width="108" height="108" alt="">
     </div>
@@ -64,19 +64,55 @@
       </div>
       <noscript>打开 JavaScript 可以切换路径。下方说明和讲义可直接阅读。</noscript>
     </section>
+    <section class="calculators" aria-labelledby="tools-heading">
+      <div class="panel-top">
+        <h2 id="tools-heading" data-en="Two questions for my calculators">让两个程序各算一题</h2>
+        <span data-en="Verified examples · Dec 2026">实测样例 · 2026 年 12 月</span>
+      </div>
+      <p class="sample-intro" data-en="Ask in chat or turn on AI answers in the site guide. The laptop recognizes the question and passes only numbers to the matching program. The examples below use no quota.">在自由聊天里直接提问，或打开站内问答的 AI 开关。笔记本识别计算需求后，只把数字交给对应程序。查看下面的样例不消耗额度。</p>
+      <div class="sample-grid">
+        <article>
+          <svg class="sample" viewBox="0 0 360 172" aria-hidden="true">
+            <g stroke="#f6faf9" stroke-width="2" stroke-linejoin="round"><polygon fill="#95dbcc" points="180,16 220,35 180,54 140,35"/><polygon fill="#319b92" points="100,116 140,135 140,104 100,85"/><polygon fill="#116070" points="260,116 220,135 220,104 260,85"/><polygon fill="#95dbcc" points="140,35 180,54 140,73 100,54"/><polygon fill="#319b92" points="100,85 140,104 140,73 100,54"/><polygon fill="#bd7b32" points="260,85 220,104 220,73 260,54"/><polygon fill="#ecc781" points="220,35 260,54 220,73 180,54"/><polygon fill="#319b92" points="140,135 180,154 180,123 140,104"/><polygon fill="#116070" points="220,135 180,154 180,123 220,104"/><polygon fill="#95dbcc" points="180,54 220,73 180,92 140,73"/><polygon fill="#319b92" points="140,104 180,123 180,92 140,73"/><polygon fill="#116070" points="220,104 180,123 180,92 220,73"/></g>
+            <g fill="#1b5457" font-size="13" font-weight="600"><text x="73" y="89">10</text><text x="275" y="89">10</text></g>
+          </svg>
+          <p class="eyebrow">01 &nbsp; / &nbsp; C++</p>
+          <h3 data-en="Will eight 5 × 5 × 5 boxes fit in a 10 × 10 × 10 container?">10×10×10 的容器能放下 8 个 5×5×5 的箱子吗？</h3>
+          <p class="value" data-en="8 of 8 placed · 100% by volume">8 件全部装入 · 体积利用率 100%</p>
+          <p data-en="Two boxes fit along each axis. The C++ solver returned a placement for each box. A separate check confirmed valid rotations, no overlaps and no protruding edges.">沿长、宽、高各摆两个。C++ 程序给出每个箱子的坐标，另一步检查确认朝向合规、没有重叠或越界。</p>
+          <a href="https://github.com/Dongqiyu829/3d-container-loading-optimization/blob/8fa40ed672990b001bff1a98b1fb020d90272305/Bin_packing_3D.cpp" data-en="Inspect the packing solver ↗">查看装箱算法 ↗</a>
+        </article>
+        <article>
+          <svg class="sample" viewBox="0 0 360 172" aria-hidden="true"><g fill="none" stroke-width="5" stroke-linecap="round"><circle cx="34" cy="39" r="5" fill="#08786f"/><circle cx="34" cy="82" r="5" fill="#245081"/><circle cx="34" cy="125" r="5" fill="#ad6c19"/><path d="M34 82 C69 82 72 39 107 39" stroke="#245081"/><path d="M34 125 C69 125 72 125 107 125" stroke="#ad6c19"/><path d="M34 39 C69 39 72 82 107 82" stroke="#f4f8f7" stroke-width="12" pathLength="100" stroke-dasharray="0 21 58 21" stroke-linecap="butt"/><path d="M34 39 C69 39 72 82 107 82" stroke="#08786f"/><path d="M107 39 C142 39 145 39 180 39" stroke="#245081"/><path d="M107 82 C142 82 145 125 180 125" stroke="#08786f"/><path d="M107 125 C142 125 145 82 180 82" stroke="#f4f8f7" stroke-width="12" pathLength="100" stroke-dasharray="0 21 58 21" stroke-linecap="butt"/><path d="M107 125 C142 125 145 82 180 82" stroke="#ad6c19"/><path d="M180 82 C215 82 218 39 253 39" stroke="#ad6c19"/><path d="M180 125 C215 125 218 125 253 125" stroke="#08786f"/><path d="M180 39 C215 39 218 82 253 82" stroke="#f4f8f7" stroke-width="12" pathLength="100" stroke-dasharray="0 21 58 21" stroke-linecap="butt"/><path d="M180 39 C215 39 218 82 253 82" stroke="#245081"/><path d="M253 39 C288 39 291 39 326 39" stroke="#ad6c19"/><path d="M253 82 C288 82 291 125 326 125" stroke="#245081"/><path d="M253 125 C288 125 291 82 326 82" stroke="#f4f8f7" stroke-width="12" pathLength="100" stroke-dasharray="0 21 58 21" stroke-linecap="butt"/><path d="M253 125 C288 125 291 82 326 82" stroke="#08786f"/><circle cx="326" cy="39" r="5" fill="#ad6c19"/><circle cx="326" cy="82" r="5" fill="#08786f"/><circle cx="326" cy="125" r="5" fill="#245081"/></g></svg>
+          <p class="eyebrow">02 &nbsp; / &nbsp; PYTHON · SYMPY</p>
+          <h3 data-en="What is the reduced Jones polynomial of the closure of B3 [1, −2, 1, −2]?">3 股辫 [1, −2, 1, −2] 闭包的约化 Jones 多项式？</h3>
+          <p class="value">P₂(q) = q⁴ − q² + 1 − q⁻² + q⁻⁴</p>
+          <p data-en="The three strands form one component after closure. My Python program uses the Temperley–Lieb algebra. An independent browser implementation gave the same polynomial in q.">这三股辫闭合后只有一个分支。Python 程序用 Temperley–Lieb 代数计算，浏览器用同一变量约定独立复算，两个多项式一致。</p>
+          <a href="https://github.com/Dongqiyu829/Calculator-of-Knots-and-Links/blob/cac0420934a0fa62e4f4d4119b9f2a22426ef1ca/src/invariants/temperley_lieb.py" data-en="Inspect the Jones calculation ↗">查看 Jones 计算过程 ↗</a>
+        </article>
+      </div>
+      <div class="sample-bottom">
+        <p data-en="Try either example in chat. Selecting a suggestion fills the input. You choose when to send it.">在聊天页选择这两道示例之一即可填入问题，点击发送才会联网计算。</p>
+        <a href="../../chat/index.html" data-en="Try a calculation →">去试算 →</a>
+      </div>
+    </section>
     <div class="walk">
       <h2 data-en="Under the hood">实际服务怎么工作</h2>
+      <article>
+        <h3 data-en="How did I test the calculators?">我怎样核对程序的结果？</h3>
+        <p data-en="I ran 100 packing cases through an independent layout checker and compared the Python and JavaScript polynomials for 32 braid words. All 32 matched. The site caps each packing request at 24 boxes across four types and each braid at five strands and 16 crossings. A greedy search can miss a better packing.">我用独立校验器检查了 100 组装箱结果，又对照 Python 和 JavaScript 计算的 32 组辫字，多项式全部一致。网站每次最多处理 4 类共 24 件箱子，或 2–5 股、最多 16 个交叉的辫字。装箱采用贪心搜索，可能还有更好的排法。</p>
+      </article>
       <article>
         <h3 data-en="Where does a citation come from?">出处是怎么选的？</h3>
         <p data-en="The browser looks for the reasoning step in a public index. For inversions, if the right head is smaller than the left head, every remaining value on the sorted left is larger too. You can check this in the source without AI.">浏览器从公开索引里找对应的推理步骤。比如右边队首小于左边队首，因为左半段有序，左边剩下的数也都更大，可以一次计入。关掉 AI 也能读到原文。</p>
       </article>
       <article>
         <h3 data-en="Why keep a relay?">为什么需要中转？</h3>
-        <p data-en="GitHub Pages serves static files. A Cloudflare Worker checks the request. A Durable Object tracks daily limits and the laptop’s outbound WebSocket. It can sleep between jobs. When the single GPU is busy, an eligible request can go straight to the cloud.">GitHub Pages 提供静态页面。Cloudflare Worker 校验请求，Durable Object 管理额度和笔记本主动连出的 WebSocket，空闲时可以休眠。显卡一次接一单，忙时符合条件的请求直接转云端。</p>
+        <p data-en="GitHub Pages serves static files. A Cloudflare Worker checks the request. A Durable Object tracks daily limits and the laptop’s outbound WebSocket. The local model exits after each answer. If the laptop is paused or busy, an eligible question can go to a cloud model. A cloud answer cannot confirm a calculator result.">GitHub Pages 提供静态页面。Cloudflare Worker 校验请求，Durable Object 管理额度和笔记本主动连出的 WebSocket，本机模型回答后退出，释放显存。笔记本暂停或忙碌时，符合条件的提问可由云端模型回答。页面仅在收到站主电脑的计算回执后标明程序来源。</p>
       </article>
       <article>
         <h3 data-en="Which messages are sent?">会发送哪些内容？</h3>
-        <p data-en="Lesson Q&amp;A sends only the current question and public reference metadata when enabled. Chat can include up to four recent turns and one reference. Local mode keeps the question in your browser. Use the source label to distinguish the GPU, cloud and local results.">课程 AI 问答只发当前问题和公开资料标识等必要信息。独立聊天可附最近最多四轮及一条讲义引用。本地模式下问题留在浏览器。回复标签可区分站主设备、云端与本机检索。</p>
+        <p data-en="Lesson Q&amp;A sends only the current question and public reference metadata when enabled. Guide calculations send only the current question and language. Chat can include up to four prior turns and a reference. The laptop receives at most two prior turns. Local mode keeps the question in your browser. Use the source label to distinguish the GPU, cloud and local results.">课程 AI 问答只发当前问题和公开资料标识等必要信息。站内试算只发当次问题和语言。自由聊天可附最近四轮及一条讲义引用，电脑最多接收两轮对话。本地模式下问题留在浏览器。回复标签可区分站主设备、云端与本机检索。</p>
       </article>
     </div>
     <footer><span data-en="The demo shows a successful route for an uncached lesson question. Real requests can time out.">示例模拟未命中缓存的课程问题。实际请求也可能超时。</span><a href="../../chat/index.html" data-en="Try a real conversation →">试一次真实对话 →</a></footer>

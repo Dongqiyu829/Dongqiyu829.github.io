@@ -738,8 +738,8 @@
       ["projects", "learn"],
     ],
     tech: [
-      "Packing uses C++ and Python with OR-Tools CP-SAT. The knot calculator uses Python, SymPy and PySide6. This assistant combines browser retrieval, a laptop GPU running Gemma and Cloudflare Workers.",
-      "装箱项目用 C++、Python 和 OR-Tools CP-SAT。结理论计算器用 Python、SymPy 和 PySide6。本站助手结合浏览器检索、笔记本显卡上的 Gemma 和 Cloudflare Workers。",
+      "Packing uses C++ and Python with OR-Tools CP-SAT. The knot calculator uses Python, SymPy and PySide6. This assistant combines browser retrieval, Qwen3.5 4B on an RTX 3070 Laptop GPU, Cloudflare Workers and the two calculators.",
+      "装箱项目用 C++、Python 和 OR-Tools CP-SAT。结理论计算器用 Python、SymPy 和 PySide6。本站助手结合浏览器检索、RTX 3070 Laptop 上的 Qwen3.5 4B、Cloudflare Workers 和这两个计算器。",
       ["pack", "knots"],
     ],
     cv: [
@@ -763,8 +763,8 @@
       ["projects", "learn", "about"],
     ],
     about: [
-      "Search and calculations run locally. Opt in to AI answers to send the current question and source ID through Cloudflare to the site GPU, with cloud AI as backup. No chat history. Calculator and assistant-profile requests use the chat quota (30 per network daily) and send only the current question and language. Explain and Quiz send only a public reference, version, language and action. Clear or reload to switch off. Five new course requests per network daily, including failed attempts. Fallback counts once and cached answers are free. Reset at 00:00 UTC.",
-      "默认在本机检索和试算。开启 AI 问答才会把当前问题和资料编号经 Cloudflare 发给站主显卡或云端，不发对话历史。计算和助手身份查询只发当次问题和语言，用每天 30 次的聊天额度。讲解和自测只发公开资料编号、版本、语言和操作。清空或刷新后回到本机。每个出口网络每天 5 次新课程生成，失败也计入，自动切换只计一次，命中缓存不扣次数。北京时间 8 点重置。",
+      "I’m the guide on Qiyu Dong’s website. Search and calculations run in your browser. The site computer runs Qwen3.5 4B on demand. Opt in to AI answers to send the current question and source ID through Cloudflare to the site GPU, with cloud AI as backup. No chat history. Calculator and assistant-profile requests use the chat quota (30 per network daily) and send only the current question and language. Explain and Quiz send only a public reference, version, language and action. Clear or reload to switch off. Five new course requests per network daily, including failed attempts. Fallback counts once and cached answers are free. Reset at 00:00 UTC.",
+      "我是董骐与个人网站的助手，默认在浏览器中检索和试算。站主电脑按需运行 Qwen3.5 4B。开启 AI 问答才会把当前问题和资料编号经 Cloudflare 发给站主显卡或云端，不发对话历史。计算和助手身份查询只发当次问题和语言，用每天 30 次的聊天额度。讲解和自测只发公开资料编号、版本、语言和操作。清空或刷新后回到本机。每个出口网络每天 5 次新课程生成，失败也计入，自动切换只计一次，命中缓存不扣次数。北京时间 8 点重置。",
       ["projects", "learn"],
     ],
     learn: [
