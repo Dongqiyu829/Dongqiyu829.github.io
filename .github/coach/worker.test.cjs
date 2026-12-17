@@ -427,6 +427,29 @@ test("an explicit question is bounded and separate from public explanations", as
   assert.ok(clean(job, "左半有序，剩下的数都不小于左队首，所以它们都严格大于右队首。"));
   assert.ok(!clean(sample("qa-v2"), "如果向量线性相关，将无法生成整个空间，因此需要线性无关才能保证唯一的配方。"));
   assert.ok(clean(sample("qa-v2"), "生成保证存在，线性无关保证至多一种表示，两者合起来就是唯一性。"));
+  assert.ok(!clean(sample("qa-v2"), "线性无关保证每个向量表示唯一，从而保证了基的唯一性。"));
+  const enBasis = select({
+    edition: notes.edition,
+    key: "l03/read-20",
+    lang: "en",
+    mode: "ask",
+    question: "Why does a basis need independent vectors?",
+  });
+  assert.ok(!clean(enBasis, "Linear independence guarantees the basis is unique."));
+  assert.ok(clean(enBasis, "Linear independence makes the coordinates unique for a fixed basis."));
+  assert.ok(clean(sample("qa-v2"), "固定一组基后，线性无关保证坐标唯一。基的选择本身可以不同。"));
+  const math = clean(job, String.raw`左半有序，故所有剩下的元素满足 $L[t]\geq L[i]>R[j]$，不需要逐一比较。`);
+  assert.equal(math?.text, "左半有序，故所有剩下的元素满足 L[t]≥ L[i]>R[j]，不需要逐一比较。");
+  assert.ok(!clean(job, "左半有序，剩下所有数都大于它，因此需要逐一比较。"));
+  assert.ok(!clean(job, "左半有序，剩下所有数都大于它。\\input{other}"));
+  assert.ok(!clean(job, "左半有序，剩下所有数都大于它。<script>alert()</script>"));
+  assert.equal(
+    clean(
+      job,
+      "因左半部分已排序，若 $L[i] > R[j]$，则左队中 $i$ 及其后所有元素都大于 $R[j]$。因此可直接增加 $len(L)-i$ 个逆序对，无需逐一比较。"
+    )?.text.includes("$"),
+    false
+  );
   let signal = false;
   assert.ok(
     !(await callGemma(
