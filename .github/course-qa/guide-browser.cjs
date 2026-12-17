@@ -148,13 +148,18 @@ async function pageTest(browser, width) {
   await p.locator("#conversation details summary").first().click();
   const first = await p.locator("#conversation details a").first().getAttribute("href");
   assert.match(first, /algorithms\/lessons\/0007-[a-z-]+\.html#read-18$/);
+  if(zh) {
+    await ask("啥叫做核空间？用通俗易懂的方式解释解释", /纵轴/);
+    assert.doesNotMatch(await p.locator("#conversation").innerText(), /这部分还没有可靠依据/);
+  }
   await ask(
     zh ? "隐私问题会上传吗？" : "What model powers this site?",
     zh ? /开启 AI 问答才会.*不发对话历史/ : /Opt in to AI answers.*No chat history/
   );
   await ask("<img src=x onerror=alert(1)>", zh ? /没有找到可靠/ : /couldn.t find/);
   assert.equal(await p.locator("#conversation img").count(), 0);
-  await ask(zh ? "给我推荐个项目看看" : "What have you built?", zh ? /三项公开/ : /Three projects/);
+  await ask(zh ? "给我推荐个项目看看" : "What have you built?", zh ? /四项公开/ : /Four projects/);
+  assert.equal(await p.locator("#conversation a[href='projects/assistant/index.html']").count(), 1);
   await ask(
     zh ? "这些软件有多少用户？" : "How many users does your packing app have?",
     zh ? /没有找到可靠/ : /couldn.t find/
@@ -196,7 +201,7 @@ async function pageTest(browser, width) {
     assert.equal(url.origin, origin);
     const file = url.pathname.split("/").at(-1);
     if (/guide.*\.(css|js|json)$/.test(file)) assert.equal(url.search, "?v=" + guide.edition);
-    else if (file === "retrieve.js") assert.equal(url.search, "?v=" + course.edition + "&ui=" + guide.edition);
+    else if (file === "retrieve.js" || file === "passages.json") assert.equal(url.search, "?v=" + course.edition + "&ui=" + guide.edition);
     else if (url.pathname.includes("/learn/ask/")) assert.equal(url.search, "?v=" + course.edition);
     else assert.equal(url.search, "");
     fetched.add(file);
@@ -248,7 +253,8 @@ async function plain(browser) {
     assert.equal(await p.locator("#guide-form").isVisible(), false);
     assert.equal(await p.locator(".starters a").count(), 3);
     assert.equal(await p.locator(".nav-ask").getAttribute("href"), "learn/ask/index.html");
-    assert.equal(await p.locator("#projects article").count(), 3);
+    assert.equal(await p.locator("#projects article").count(), 4);
+    assert.equal(await p.locator("#hybrid-ai a[href='chat/index.html']").count(), 1);
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.deepEqual(errors, []);
     await ctx.close();

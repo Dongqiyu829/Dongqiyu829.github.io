@@ -152,6 +152,13 @@
     root.lang = locale;
     window.studyCoach?.mount(form, zh);
     $("ask-label").textContent = copy("AI guide", "AI 站内助手");
+    const switcher = root.querySelector(".guide-switch");
+    if (switcher) {
+      switcher.querySelector("span").textContent = copy("Site guide", "站内问答");
+      switcher.querySelector("a").textContent = copy("Open chat ↗", "自由聊天 ↗");
+    }
+    const chatLink = document.querySelector(".nav-chat");
+    if (chatLink) chatLink.textContent = copy("Chat", "聊天");
     for (const action of document.querySelectorAll(".ask-project")) {
       action.lang = locale;
       action.textContent = copy("Ask about this ↑", "问这个项目 ↑");
@@ -196,7 +203,7 @@
       url +
       "?v=" +
       encodeURIComponent(edition) +
-      (url === "learn/ask/retrieve.js" ? "&ui=" + encodeURIComponent(version) : "");
+      (["learn/ask/retrieve.js", "learn/ask/passages.json"].includes(url) ? "&ui=" + encodeURIComponent(version) : "");
     if (script)
       return new Promise((resolve, reject) => {
         const node = make("script");
@@ -716,9 +723,9 @@
 
   const homeNotes = {
     projects: [
-      "Three projects are documented here. Try a packing example, see how knot invariants are checked, or explore the image classification study.",
-      "这里有三项公开工作。可以试算一批箱子能否放入容器，了解结不变量如何核对，或查看图像二分类研究。",
-      ["pack", "knots", "svd"],
+      "Four projects are here. Try a packing problem, explore the AI assistant, see how knot invariants are checked or read the SVD-DNN study.",
+      "这里有四项公开工作。可以试算装箱、体验 AI 问答与聊天、核对结不变量，或查看图像二分类研究。",
+      ["pack", "knots", "svd", "about"],
     ],
     profile: [
       "Qiyu Dong studies mathematics at HKUST. His projects cover 3D packing and computational knot theory. His interactive lessons are in Chinese.",
@@ -726,8 +733,8 @@
       ["projects", "learn"],
     ],
     tech: [
-      "The 3D packing project uses C++ and Python with OR-Tools CP-SAT. The knot calculator uses Python, SymPy and PySide6.",
-      "三维装箱项目用 C++、Python 和 OR-Tools CP-SAT。结理论计算器使用 Python、SymPy 和 PySide6。",
+      "Packing uses C++ and Python with OR-Tools CP-SAT. The knot calculator uses Python, SymPy and PySide6. This assistant combines browser retrieval, a laptop GPU running Gemma and Cloudflare Workers.",
+      "装箱项目用 C++、Python 和 OR-Tools CP-SAT。结理论计算器用 Python、SymPy 和 PySide6。本站助手结合浏览器检索、笔记本显卡上的 Gemma 和 Cloudflare Workers。",
       ["pack", "knots"],
     ],
     cv: [
@@ -817,10 +824,20 @@
     else if (id === "projects" || id === "tech")
       addRefs(out, [
         [copy("Projects", "项目简介"), "#projects"],
+        [copy("AI architecture", "AI 架构演示"), "projects/assistant/index.html"],
         ["GitHub", "https://github.com/Dongqiyu829"],
       ]);
     else if (id === "learn") addRefs(out, [["Learning Studio", "#learning"]]);
-    else if (id === "about") addRefs(out, [[copy("How it works", "实现说明"), guideDocs]]);
+    else if (id === "about") addRefs(out, [
+      [copy("Try the architecture demo", "体验架构演示"), "projects/assistant/index.html"],
+      [copy("Chat about other topics", "自由聊天"), "chat/index.html"],
+      [copy("How it works", "实现说明"), guideDocs],
+    ]);
+    else if (id === "unknown") {
+      const chat = make("a", copy("Start a separate chat ↗", "到自由聊天另开话题 ↗"), "off-topic");
+      chat.href = "chat/index.html";
+      out.append(chat);
+    }
     buttons(out, row[2]);
   }
 

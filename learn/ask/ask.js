@@ -4,6 +4,7 @@
   const form = $("ask"), field = $("question"), answers = $("answers"), scope = $("scope");
   const from = new URL(location.href).searchParams.get("from");
   const release = new URL(document.currentScript.src).searchParams.get("v");
+  const ui = new URL(document.currentScript.src).searchParams.get("ui");
   const catalogs = {a:"算法", l:"线性代数", k:"结理论"};
   const examples = {
     a01: "[1,2,2,4]，x=2 的 lower_bound 是多少？",
@@ -239,7 +240,7 @@
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 12000);
     try {
-      const response = await fetch("passages.json?v=" + encodeURIComponent(release), {
+      const response = await fetch("passages.json?v=" + encodeURIComponent(release) + "&ui=" + encodeURIComponent(ui), {
         signal: controller.signal, credentials:"omit", cache:"no-cache", redirect:"error"
       });
       if (!response.ok) throw Error("Index unavailable");

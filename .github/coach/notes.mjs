@@ -1,6 +1,8 @@
 import courses from "../../learn/ask/passages.json";
 import projects from "../../assets/guide-data.json";
 
+import { chatAnswer, chatTask } from "./chat.mjs";
+
 // Only an explicit ask adds a question. The reference always resolves here.
 export const MODEL = "@cf/google/gemma-4-26b-a4b-it",
   LIMIT = 5,
@@ -38,9 +40,9 @@ export function select(input) {
   if (asking && !safeQuestion(input.question)) return;
   const { edition, key, lang, mode } = input,
     entry = catalog.get(key);
-  // Only the UI changed between these two project editions. Keep already open tabs working.
-  const previousUI =
-    !asking && entry?.version === "20261217a" && edition === "20261215e" && key.startsWith("project/");
+  // Project passages are unchanged. Allow older open tabs for these UI-only releases.
+  const previousUI = entry?.version === "20261217b" && key.startsWith("project/") &&
+    (edition === "20261217a" || (!asking && edition === "20261215e"));
   if (
     !entry ||
     (!previousUI && entry.version !== edition) ||
@@ -103,7 +105,7 @@ export function select(input) {
 // The paired station can verify a round trip against one fixed public lesson.
 export function sample(feature) {
   const key = "a06/read-12";
-  if (feature === "qa-v2")
+  if (feature === "qa-v2" || feature === "chat-v3")
     return select({
       edition: courses.edition,
       key: "l03/read-20",
@@ -113,11 +115,12 @@ export function sample(feature) {
     });
   return select({ edition: courses.edition, key, mode: "quiz", lang: "zh" });
 }
-// Both generations can select a quiz gap. Only qa-v2 may compose an explanation.
+// V3 adds free chat. Both v2 and v3 can explain a published excerpt.
 const terms =
   /时间复杂度|必要条件|充分条件|充分必要|充要条件|非负权|非负|有序|排好序|已排序|严格大于|严格小于|大于|小于|左侧|右侧|左半|右半|两侧|每一层|合并|剩余|逆序对|下界|上界|紧确界|不变量|边界|递归树|递归|相等|二分|连通分量|边权|最短路|生成树|最大流|最小割|残量|增广|反例|归纳|可行|最优|线性无关|线性相关|零空间|列空间|正交|单位向量|张成|对角化|行列式|特征值|特征向量|零向量|零矩阵|可逆|核空间|内积|正定|转置|对称|矩阵|投影|奇异值|链环|辫子|多项式|贪心|体积|约束|启发式|朝向|旋转|重叠|越界|验证|样例|分类|校验|最小|最大|均匀|概率|独立|期望|Θ\([^)]+\)|\b(?:greedy|rotations?|volume|orientations?|invariants?|CP-SAT|overlap|validated|constraints?|optimality|classifier|matrix|polynomial|tensor|layout|inversions?)\b/gi;
 export function stationTask(job, feature = "cloze-v1") {
-  if (feature === "qa-v2" && job.mode !== "quiz") {
+  if (job.mode === "chat") return chatTask(job, feature);
+  if ((feature === "qa-v2" || feature === "chat-v3") && job.mode !== "quiz") {
     const question =
       job.question ||
       (job.lang === "zh"
@@ -276,11 +279,12 @@ export function clean(job, raw) {
   }
   return { text: txt };
 }
-export async function callGemma(ai, job, throttled) {
+export async function callGemma(ai, job, throttled, usage) {
+  const chat = job.mode === "chat";
   const req = {
-    messages: [{ role: "user", content: job.prompt }],
-    temperature: 0.15,
-    max_completion_tokens: 220,
+    messages: chat ? job.messages : [{ role: "user", content: job.prompt }],
+    temperature: chat ? 0.65 : 0.15,
+    max_completion_tokens: chat ? 320 : 220,
     chat_template_kwargs: { enable_thinking: false },
     stream: false,
   };
@@ -292,15 +296,21 @@ export async function callGemma(ai, job, throttled) {
         timeout = setTimeout(() => resolve(null), 15500);
       }),
     ]);
+    const prompt = r?.usage?.prompt_tokens, completion = r?.usage?.completion_tokens;
+    if (Number.isSafeInteger(prompt) && Number.isSafeInteger(completion) &&
+        prompt >= 0 && completion >= 0 && prompt <= 1000000 && completion <= 1000000)
+      usage?.(prompt, completion);
     const top = r?.choices?.[0];
+    if (chat) {
+      if (top && !["stop", "length"].includes(top.finish_reason)) return;
+      return chatAnswer(top?.message?.content ?? r?.response, top?.finish_reason === "length");
+    }
     if (top && top.finish_reason !== "stop") return;
     return clean(job, top?.message?.content ?? r?.response);
   } catch (err) {
-    if (
-      err?.status === 429 ||
-      /\b429\b|quota exceeded|rate limit|daily free allocation/i.test(String(err?.message))
-    )
-      throttled?.();
+    const info = [err?.code,err?.status,err?.message].join(" ");
+    if (/\b3036\b|daily free allocation/i.test(info)) throttled?.("daily");
+    else if (/\b(?:429|3040)\b|quota exceeded|rate limit|temporarily exceeded/i.test(info)) throttled?.("busy");
     return;
   } finally {
     clearTimeout(timeout);

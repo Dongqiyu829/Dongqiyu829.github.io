@@ -108,7 +108,7 @@
     inline.append(mainStatus, mainResult);
     const safe = safeQuestion(question);
     const choices = ["teach", "quiz"];
-    const labels = [say("Gemma · Explain", "Gemma 讲解"), say("Gemma · Quiz", "Gemma 自测")];
+    const labels = [say("AI · Explain", "AI 讲解"), say("AI · Quiz", "AI 自测")];
     const cacheKey = (m) => [edition, key, lang, m].join("|");
     const buttons = choices.map((mode, i) => {
       const b = el("button", labels[i]);
@@ -161,7 +161,11 @@
     function show(data, reused, directAnswer = false) {
       const target = directAnswer ? mainResult : result;
       const source =
-        data.via === "station" ? say("RTX 3070 · Gemma 3", "站主 RTX 3070 · Gemma 3") : "Cloudflare · Gemma 4";
+        data.via === "station"
+          ? say("RTX 3070", "站主 RTX 3070") +
+            (data.engine === "qwen35-9b" ? " · Qwen3.5 9B" : data.engine === "qwen35-4b" ? " · Qwen3.5 4B" :
+              data.engine === "station" ? "" : " · Gemma 3")
+          : "Cloudflare · Gemma 4";
       target.replaceChildren(
         el(
           "small",
@@ -226,8 +230,8 @@
         attempted = true;
         mainResult.replaceChildren();
         mainStatus.textContent = say(
-          "Gemma is answering. The local source is ready below.",
-          "Gemma 正在回答，可以先看下方本机解答。"
+          "AI is answering. The local source is ready below.",
+          "AI 正在回答，可以先看下方本机解答。"
         );
       } else result.replaceChildren();
       refresh();
@@ -290,7 +294,7 @@
         show(data, false, isAsk);
       } catch {
         if (active === ac && group.isConnected)
-          fallback(say("Gemma is unavailable for this excerpt.", "这段资料暂时没有可用的 Gemma 回复。"));
+          fallback(say("No AI response for this excerpt.", "这段资料暂时没有可用的 AI 回复。"));
       } finally {
         clearTimeout(timer);
         if (active === ac) {

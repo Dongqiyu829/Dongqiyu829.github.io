@@ -27,7 +27,10 @@ async function check(browser, width) {
   };
   await visit("ask/index.html");
   await page.locator("#question").waitFor();
-  assert.ok(requests.some(url => url.endsWith("/passages.json?v="+index.edition)));
+  const version = new URL(await page.locator('script[src*="ask.js?"]').getAttribute("src"), page.url());
+  assert.equal(version.searchParams.get("v"), index.edition);
+  assert.ok(version.searchParams.get("ui"));
+  assert.ok(requests.some(url => url === new URL("passages.json"+version.search,version).href));
   const ask = async (q, expected) => {
     await page.locator("#question").fill(q);
     await page.locator("button[type=submit]").click();
@@ -37,6 +40,7 @@ async function check(browser, width) {
   const state = () => page.evaluate(() => JSON.stringify([localStorage,sessionStorage,location.href]));
   const initial = await state();
   requests.length = 0;
+  await ask("啥叫做核空间？用通俗易懂的方式解释解释",/纵轴/);
   await ask("[2,4,1,3,5] 有几个逆序对？",/共有 3 个逆序对/);
   await ask("相等呢？",/相等|重复/);
   await ask("[[2,1],[1,2]] 的特征值",/3 和 1/);

@@ -79,6 +79,24 @@ test("a combined explanation needs both sources in scope", () => {
   }
 });
 
+test("kernel aliases and a separate style request stay one question, unrelated parts stay separate", () => {
+  const original = "啥叫做核空间？用通俗易懂的方式解释解释";
+  for (const q of [original, "核空间", "什么是零空间", "什么叫核空间？简单说说", "给我用大白话解释一下核空间",
+    "What is the kernel of a matrix? Explain in simple terms.", "null space", "核空间的定义"]) {
+    const rows=reader.ask(q);
+    assert.equal(rows.length,1,q);
+    assert.equal(rows[0].key,"l06/kernel",q);
+    assert.equal(rows[0].suggestion,false,q);
+    assert.match(rows[0].primary.text,/投影到横轴.*纵轴/);
+  }
+  assert.equal(first("核空间的维数怎么求").key,"l06/37");
+  assert.equal(first("核空间和列空间的区别").key,"l06/11");
+  assert.equal(first("怎么求核空间").key,"l06/13");
+  assert.deepEqual(reader.ask("啥叫核空间？什么是秩？").map(x=>x.key),["l06/kernel","l06/11"]);
+  assert.ok(reader.ask("啥叫核空间？明天在哪里考试？")[1].help);
+  assert.ok(first(original,"a").help);
+  for(const q of ["Linux kernel 是什么？","什么是机器学习里的 kernel 方法"])assert.notEqual(first(q).key,"l06/kernel");
+});
 test("scope, follow-up and partial refusal never leak a result from another page", () => {
   for (const [page, expected] of [["a01","a01/6"],["a04","a04/19"],["a06","a06/21"]])
     assert.equal(first("空数组怎么办",page).key, expected);

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://qiyu-study-guide.1520027980.workers.dev; base-uri 'none'; form-action 'none'; object-src 'none'">
+  <meta name="description" content="和 AI 多轮聊一个问题，或在本机查找算法、线性代数和结理论的公开讲义。">
+  <title>AI 对话 · Dong Qiyu</title>
+  <link rel="icon" href="../assets/cube.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=20261217b">
+  <script defer src="../learn/ask/examples.js?v=20261215b"></script>
+  <script defer src="../learn/ask/retrieve.js?v=20261215b&amp;ui=20261217b"></script>
+  <script type="module" src="app.js?v=20261217b"></script>
+</head>
+<body>
+  <header>
+    <nav aria-label="导航">
+      <a class="brand" href="../index.html">Dong Qiyu</a>
+      <a id="project" href="../projects/assistant/index.html">工作原理</a>
+      <a id="notes" href="../learn/ask/index.html">课程问答</a>
+      <button id="lang" type="button">EN</button>
+    </nav>
+  </header>
+  <main>
+    <div class="tools">
+      <div class="modes">
+        <button id="online" type="button" aria-pressed="true">在线聊天</button>
+        <button id="local" type="button" aria-pressed="false">本地查讲义</button>
+      </div>
+      <button id="clear" type="button">新对话</button>
+    </div>
+    <section id="thread" aria-label="对话" tabindex="0">
+      <div id="welcome">
+        <img src="../assets/cube.svg" width="60" height="60" alt="">
+        <h1 id="title">今天想聊什么？</h1>
+        <p id="intro">可以聊日常，也可以追问讲义里没看懂的一步。</p>
+        <div id="ideas"></div>
+        <noscript>聊天需要 JavaScript。可直接阅读<a href="../learn/algorithms/">算法</a>与<a href="../learn/linear-algebra/">线性代数</a>。</noscript>
+      </div>
+      <div id="messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
+    </section>
+    <div class="dock">
+      <div id="status" role="status"></div>
+      <form id="compose" autocomplete="off">
+        <label class="sr" for="question" id="label">你的问题</label>
+        <textarea id="question" rows="2" maxlength="800" spellcheck="false" placeholder="写下问题…" disabled></textarea>
+        <div class="controls">
+          <label id="ref-label"><input id="refs" type="checkbox" checked> <span id="ref-text">参考公开讲义</span></label>
+          <span id="count">0 / 400</span>
+          <button id="submit" type="submit" disabled>发送 ↑</button>
+        </div>
+      </form>
+      <div class="foot">
+        <span id="notice">发送会经 Cloudflare 转交站主设备或云端，最多附最近 4 轮。请勿输入隐私。</span>
+        <button id="about" type="button">隐私与额度</button>
+      </div>
+    </div>
+  </main>
+  <dialog id="privacy" aria-labelledby="heading">
+    <h2 id="heading">隐私与额度</h2>
+    <div id="explain"></div>
+    <button id="close" type="button">知道了</button>
+  </dialog>
+</body>
+</html>

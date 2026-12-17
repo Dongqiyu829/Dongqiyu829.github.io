@@ -8,11 +8,11 @@
   <meta name="description" content="Dong Qiyu (董骐与), HKUST Mathematics. Explore 3D packing, computational knot theory and interactive lessons in algorithms and linear algebra.">
   <title>Dong Qiyu · 董骐与 — HKUST Mathematics</title>
   <link rel="stylesheet" href="styles.css">
-  <link rel="stylesheet" href="assets/guide.css?v=20261217a">
+  <link rel="stylesheet" href="assets/guide.css?v=20261217b">
   <link rel="icon" href="assets/cube.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="assets/guide-plus.css?v=20261217a">
-  <script defer src="assets/guide-plus.js?v=20261217a"></script>
-  <script defer src="assets/guide.js?v=20261217a" data-course-version="20261215b"></script>
+  <link rel="stylesheet" href="assets/guide-plus.css?v=20261217b">
+  <script defer src="assets/guide-plus.js?v=20261217b"></script>
+  <script defer src="assets/guide.js?v=20261217b" data-course-version="20261215b"></script>
 </head>
 <body>
   <nav class="nav">
@@ -23,6 +23,7 @@
       <a href="#learning">Learning</a>
       <a href="#contact">Contact</a>
       <a href="assets/Qiyu_Dong_CV_AIMed.pdf">CV</a>
+      <a class="nav-chat" href="chat/index.html">Chat</a>
       <a class="nav-ask" href="learn/ask/index.html">Ask <span aria-hidden="true">↗</span></a>
     </div>
   </nav>
@@ -45,6 +46,10 @@
           <h2 id="ask-label">Site guide</h2>
           <button type="button" id="switch-lang" hidden lang="zh-Hans">中文</button>
           <button type="button" id="new-chat" hidden>Reset</button>
+        </div>
+        <div class="guide-switch">
+          <span aria-current="page">Site guide</span>
+          <a href="chat/index.html">Free chat ↗</a>
         </div>
         <div id="welcome">
           <p class="guide-intro">Explore the projects and lessons</p>
@@ -87,6 +92,18 @@
           </ul>
         </div>
         <a class="textlink" href="https://github.com/Dongqiyu829/3d-container-loading-optimization">Repository →</a>
+      </article>
+
+      <article class="project project-ai" id="hybrid-ai">
+        <div>
+          <p class="meta">RETRIEVAL · GEMMA · CLOUDFLARE WORKERS</p>
+          <h3>Hybrid AI Assistant</h3>
+          <p>Where does an answer come from? I built a browser search engine for my notes and connected a spare laptop GPU to a cloud fallback. Try a conversation, then switch off parts of the system in the simulator.</p>
+        </div>
+        <div class="project-actions">
+          <a class="textlink" href="projects/assistant/index.html">Explore the architecture →</a>
+          <a class="chat-link" href="chat/index.html">Open chat ↗</a>
+        </div>
       </article>
 
       <article class="project" data-guide="knots">
@@ -183,4 +200,3 @@
   </footer>
 </body>
 </html>
-

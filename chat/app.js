@@ -1,0 +1,229 @@
+import { recent, validQuestion, length, sensitive } from "./guard.js?v=20261217b";
+
+const $ = id => document.getElementById(id);
+const input = $("question"), feed = $("messages"), thread = $("thread");
+const api = "https://qiyu-study-guide.1520027980.workers.dev/v1/chat";
+let zh = /^zh/i.test(navigator.language), local = false, pending, library, previous, turns = [];
+let left, reset;
+const tr = (cn,en) => zh ? cn : en;
+const el = (tag, text, cls) => {
+  const e = document.createElement(tag);
+  e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+};
+const status = message => { $("status").textContent = message; };
+const showLast = () => { thread.scrollTop = thread.scrollHeight; };
+function resize() {
+  $("count").textContent = length(input.value) + " / " + (local ? 300 : 400);
+  input.style.height = "";
+  if (input.scrollHeight > input.clientHeight) input.style.height = input.scrollHeight + "px";
+  $("submit").disabled = !pending && !input.value.trim();
+}
+function update() {
+  document.documentElement.lang = zh ? "zh-CN" : "en";
+  document.title = tr("AI 对话","AI chat") + " · Dong Qiyu";
+  $("lang").textContent = tr("EN","中文");
+  $("project").textContent = tr("工作原理","How it works");
+  $("notes").textContent = tr("课程问答","Lessons");
+  $("online").textContent = tr("在线聊天","AI chat");
+  $("local").textContent = tr("本地查讲义","Local notes");
+  $("online").setAttribute("aria-pressed",String(!local));
+  $("local").setAttribute("aria-pressed",String(local));
+  $("clear").textContent = tr("新对话","New chat");
+  thread.setAttribute("aria-label",tr("对话","Conversation"));
+  $("title").textContent = local ? tr("想复习哪一节？","Which topic shall we revisit?") :
+    tr("今天想聊什么？","What’s on your mind?");
+  $("intro").textContent = local ? tr("查找站内的中文讲义，点开出处即可回到原文。","Search this site’s Chinese lesson notes on your device.") :
+    tr("可以聊日常，也可以追问讲义里没看懂的一步。","Bring a question from a lesson, or just start a conversation.");
+  $("ideas").replaceChildren();
+  const ideas = local ?
+    [["什么是核空间？","What is a null space?"],["为什么逆序对可以一次数好几个？","How do we count inversions?"],["二分查找的不变量是什么？","Binary search invariant"]] :
+    [["用投影解释核空间","Explain null space using a projection"],["帮我想一个周末小项目","Suggest a weekend project"],["陪我练英语口语","Practise English with me"]];
+  for (const idea of ideas) {
+    const btn = el("button",tr(...idea));
+    btn.type="button";
+    btn.onclick=()=>{ input.value=btn.textContent; input.focus(); resize(); };
+    $("ideas").append(btn);
+  }
+  $("label").textContent = tr("你的问题","Your question");
+  input.placeholder = local ? tr("输入课程问题，内容只在本机处理…","Search notes on this device…") :
+    tr("写下问题，或接着上句话聊…","Ask a question or follow up…");
+  $("ref-label").hidden=local;
+  $("ref-text").textContent=tr("参考公开讲义","Use course notes");
+  $("refs").disabled = !!pending;
+  $("submit").textContent = pending ? tr("停止","Stop") : local ? tr("查找","Search") : tr("发送 ↑","Send ↑");
+  $("notice").textContent = local ? tr("问题留在本机。切回在线时将另开对话。","Questions stay here. Switching to AI starts a new chat.") :
+    tr("经 Cloudflare 发给站主设备或云端，最多附最近 4 轮。请勿输入隐私。","Cloudflare relays your message and up to 4 recent turns to the site GPU or cloud. No private data.");
+  $("heading").textContent = $("about").textContent=tr("隐私与额度","Privacy & limits");
+  $("close").textContent=tr("知道了","Close");
+  $("explain").replaceChildren(...[
+    tr("在线发送时才传出问题、语言和本次对话的最近完整问答。历史最多 4 轮，共 1,800 字节，站主设备最多接收 2 轮。长对话会舍弃早期内容。","Online sends include your question, language and up to four recent pairs (1,800 bytes total). The site GPU receives up to two. Older context is dropped."),
+    tr("勾选参考讲义时，浏览器会在匹配时附一段公开讲义的编号与版本。模型可能答错，请对照原文。取消勾选只影响新检索，换话题可点新对话。","With notes enabled, a match adds one public reference ID and edition. Check AI answers against the source. Turn it off to skip new retrieval, or start a new chat to clear context."),
+    tr("聊天只留在标签页内存中。本站后端不把聊天正文写进数据库。Cloudflare 会处理在线请求，请勿输入身份信息、密码或密钥。停止和清空无法撤回已发送的内容。","The tab keeps the conversation in memory. The app does not save chat text to its database. Cloudflare processes online requests. Avoid sensitive information. Stopping or clearing cannot recall a request."),
+    tr("同一出口网络每天 30 次聊天，按北京时间 08:00 重置。派发后失败也计次，切换后端只计一次。课程问答另计。设备或云端繁忙时，仍可在本机查讲义。","30 chat requests per shared network, reset at 00:00 UTC. Dispatched attempts count even on failure. Failover counts once. Lesson Q&A has a separate allowance. Local search stays available.")
+  ].map(t=>el("p",t)));
+  resize();
+}
+function cancel() {
+  if (pending) pending.abort();
+  pending = null;
+}
+function fresh(mode) {
+  cancel();
+  local=mode;
+  turns=[];
+  previous=undefined;
+  input.value="";
+  feed.replaceChildren();
+  $("welcome").hidden=false;
+  status("");
+  update();
+  thread.scrollTop=0;
+}
+$("lang").onclick=()=>{zh=!zh;update();};
+$("clear").onclick=()=>{fresh(local);input.focus();};
+$("local").onclick=()=>{if(!local)fresh(true);};
+$("online").onclick=()=>{if(local)fresh(false);};
+$("about").onclick=()=>$("privacy").showModal();
+$("close").onclick=()=>$("privacy").close();
+input.oninput=resize;
+input.addEventListener("keydown",e=>{
+  if (e.key!=="Enter" || e.isComposing || e.keyCode===229 || e.shiftKey || matchMedia("(pointer:coarse)").matches) return;
+  e.preventDefault();
+  if (!pending) $("compose").requestSubmit();
+});
+
+async function findNote(q, signal) {
+  if (q.length > 300 || !window.courseQuestions) return;
+  if (!library) {
+    const controller = new AbortController();
+    const abort = () => controller.abort();
+    const timer = setTimeout(abort, 4500);
+    signal.addEventListener("abort", abort, {once:true});
+    try {
+      const res = await fetch("../learn/ask/passages.json?v=20261215b&ui=20261217b",{signal:controller.signal,credentials:"omit"});
+      if (!res.ok) throw Error();
+      const data = await res.json();
+      library={reader:window.courseQuestions.create(data),edition:data.edition};
+    } finally {
+      clearTimeout(timer);
+      signal.removeEventListener("abort",abort);
+    }
+  }
+  const result=library.reader.ask(q,{previous});
+  if (result.length===1 && result[0].primary) return result[0];
+}
+function renderReference(note,reply,open) {
+  const item=note.primary, page=library.reader.pages.get(item.page);
+  const link=el("a",tr("阅读原文 ↗","Read source ↗"));
+  link.href="../learn/"+page.path+"#"+encodeURIComponent(item.id);
+  link.target="_blank";
+  link.rel="noopener noreferrer";
+  const details=document.createElement("details");
+  details.open=open;
+  details.ontoggle=()=>{if(details.open && reply===feed.lastElementChild)showLast();};
+  details.append(el("summary",tr("讲义 · ","Notes · ")+item.topic),el("p",item.text),link);
+  reply.append(details);
+}
+function failText(state) {
+  return ({
+    paused:tr("在线服务已暂停。","Online service is paused."),
+    budget:tr("可用的在线生成额度已用完。","No online generation budget remains."),
+    limit:tr("这个网络的聊天次数已用完，北京时间 08:00 重置。","Network chat limit reached. Resets at 00:00 UTC."),
+    daily:tr("云端今天的免费额度已用完。","Today’s free cloud allowance is exhausted."),
+    busy:tr("正在处理其他问题，请稍后再试。","Busy with other questions. Please try later."),
+    throttled:tr("请求较多，请稍后再试。","Requests are temporarily limited. Please try later."),
+    cooldown:tr("设备正在休息，请稍后再试。","The site GPU is cooling down. Try later."),
+    stopped:tr("已停止等待。","Stopped waiting."),
+    private:tr("可能含隐私或特殊标记，未发送。","Possible sensitive data or control text. Kept on device."),
+    missing:tr("讲义索引暂时无法加载。","The notes could not be loaded."),
+    empty:tr("没有找到直接对应的讲义。试着换一个具体的课程概念。","No direct match. Try a specific course topic."),
+    timeout:tr("未能及时收到回答。","Timed out waiting for a response.")
+  })[state] || tr("这次没有收到可用的在线回答。","No usable AI response this time.");
+}
+function stop() {
+  cancel();
+  status(tr("已停止等待。先前发出的请求可能已计次。","Stopped. A sent request may still count."));
+  update();
+}
+$("compose").addEventListener("submit", async event=>{
+  event.preventDefault();
+  if(pending) return stop();
+  const question=input.value.trim(), lang=zh?"zh":"en";
+  if(!question) return;
+  if(local ? question.length>300 : length(question)>400) {
+    status(tr("请缩短到限制以内再发送。","Please shorten your message."));
+    return;
+  }
+  const ac=new AbortController(), started=Date.now();
+  pending=ac;
+  const requested=!local && $("refs").checked;
+  const blocked=!local && !validQuestion(question);
+  const shouldSend=!local && !blocked && !(left===0 && reset>started);
+  const user=el("p",question,"ask");
+  feed.append(user); $("welcome").hidden=true;
+  input.value="";
+  status(shouldSend?tr("正在准备回答…","Preparing an answer…"):tr("正在查讲义…","Checking notes…"));
+  update();showLast();
+  let timer, data, note, reason=blocked?"private":local?"empty":shouldSend?"local":"limit";
+  try {
+    if (local || requested || !shouldSend) {
+      try {note=await findNote(question,ac.signal);}catch{reason="missing";}
+    }
+    if(ac.signal.aborted) return;
+    if(shouldSend) {
+      const payload={question,lang,turns:recent(turns)};
+      if(note) Object.assign(payload,{edition:library.edition,key:note.key});
+      status(note ? tr("已找到讲义，正在生成…","Found a note. Generating…") : tr("正在生成回答…","Generating…"));
+      timer=setTimeout(()=>{reason="timeout";ac.abort();},45000);
+      const res=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},
+        body:JSON.stringify(payload),credentials:"omit",cache:"no-store",redirect:"error",referrerPolicy:"no-referrer",signal:ac.signal});
+      if(res.ok) {
+        data=await res.json();
+        if (Number.isInteger(data?.left) && data.left>=0 && data.left<=30 &&
+            Number.isSafeInteger(data.reset) && data.reset>Date.now() && data.reset<started+90000000) {
+          left=data.left;reset=data.reset;
+        }
+        reason=data?.state;
+      } else if(res.status===429) reason="throttled";
+    }
+  } catch {
+    // One POST only. A timeout may still consume a server slot.
+  } finally {
+    clearTimeout(timer);
+    if(pending===ac) {
+      const reply=el("div","","reply");
+      const success=data?.state==="answer" && ["station","cloud"].includes(data.via) &&
+        typeof data.text==="string" && data.text.trim() && data.text.length<=1300 && !sensitive(data.text) &&
+        (!note||data.key===note.key);
+      if(success) {
+        const models={"gemma4":"Gemma 4","qwen35-4b":"Qwen3.5 4B","qwen35-9b":"Qwen3.5 9B","gemma3-4b":"Gemma 3 4B"};
+        const label=data.via==="station"?tr("站主设备","Site GPU"):tr("云端","Cloud");
+        const detail=[label, Object.hasOwn(models,data.engine)?models[data.engine]:""];
+        if (data.turnsUsed>0)detail.push(tr("参考 "+data.turnsUsed+" 轮","Used "+data.turnsUsed+" prior turn"+(data.turnsUsed===1?"":"s")));
+        if(Number.isInteger(left))detail.push(tr("本网络余 "+left+" 次",left+" left on this network"));
+        reply.append(el("span",detail.filter(Boolean).join(" · "),"source"),el("p",data.text));
+        if(data.truncated)reply.append(el("small",tr("已达单次输出上限。可以追问「继续」。","Output limit reached. Ask me to continue.")));
+        turns=recent([...turns,[question,data.text]]);
+        previous=note;
+      } else {
+        reply.append(el("span",note?tr("本机检索","Local notes"):tr("提示","Notice"),"source"));
+        if(!local||!note)reply.append(el("p",failText(reason)));
+        if(!local && !note) {
+          const btn=el("button",tr("只在本机查讲义","Search locally"));
+          btn.type="button";
+          btn.onclick=()=>{fresh(true);input.value=question;resize();$("compose").requestSubmit();};
+          reply.append(btn);
+        } else previous=note;
+      }
+      if(note)renderReference(note,reply,!success);
+      feed.append(reply);
+      pending=null;
+      status("");
+      update();showLast();
+    }
+  }
+});
+input.disabled=false;
+update();

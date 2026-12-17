@@ -77,6 +77,39 @@ body {
 .project .textlink {
   align-self: start;
 }
+.guide-switch {
+  margin: 17px 0 6px;
+  display: flex;
+  gap: 5px;
+  padding: 4px;
+  background: #f1f5f3;
+  border-radius: 12px;
+  font-weight: 650;
+  font-size: .9rem;
+}
+.guide-switch > * {
+  flex: 1 1 0;
+  padding: 8px 4px;
+  text-align: center;
+  color: var(--sea);
+  border-radius: 9px;
+}
+.guide-switch > span {
+  color: var(--ink);
+  background: white;
+  box-shadow: 0 1px 4px #193a3420;
+}
+.guide-switch a:hover, .chat-link:hover, .off-topic:hover { text-decoration: underline; }
+.nav-chat, .chat-link, #ask .off-topic {
+  color: var(--accent);
+  font-weight: 650;
+}
+.chat-link, #ask .off-topic {font-size:.93rem; padding-block:7px}
+.project-ai .project-actions {flex-wrap:wrap}
+@media(max-width:400px){
+  .navlinks .nav-chat {display:none}
+  .project-ai .project-actions {gap:6px 15px}
+}
 .project-actions {
   display: flex;
   align-items: flex-start;

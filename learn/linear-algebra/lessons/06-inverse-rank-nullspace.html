@@ -64,6 +64,7 @@
 </p>
 <h2 id="guide-2">输出方向有几个？哪些输入变成零？
 </h2>
+<p id="kernel" data-ask="核空间和零空间是什么意思">把平面上的点竖直投影到横轴，<code>T(x,y)=(x,0)</code>。哪些点会落到原点？只要 <code>x=0</code>，无论 <code>y</code> 多大都可以，所以整条纵轴都会落到原点。这些被送到零的<strong>输入</strong>合起来，就是这个投影的<strong>核空间</strong>（kernel），也叫零空间（null space）。一般地，线性映射 T 的核是 <code>ker(T)={v | T(v)=0}</code>。</p>
 <p id="read-11" data-ask="秩、列空间和零空间的区别">矩阵所有可能输出组成的集合叫<strong>列空间</strong>，因为每个输出都是列向量的线性组合。<strong>秩（rank）</strong>是这些输出中<strong>最多可选出的线性无关向量数</strong>，也就是列空间的维数；在二维例子中，只可能是 0、1、2。<strong>零空间（null space）</strong>是所有满足 Mx=0 的输入集合。注意：列空间位于输出端，零空间位于输入端。两者都是集合，秩才是一个数字。
 </p>
 <div class="example">

@@ -106,6 +106,8 @@
       "AB applies B first, then A. Switching the order can move even the first basis vector to a different point. The lesson gives outputs (2,1) and (3,1).",
     "l04t/1":
       "The trace of a square matrix is the sum of its main diagonal entries. In a 2 × 2 matrix, add the upper left and lower right entries.",
+    "l06/kernel":
+      "The kernel (null space) of a linear map T is the set of inputs that map to zero. Project (x,y) onto (x,0). The output is zero exactly when x = 0, so the entire y-axis is the kernel.",
     "l06/11":
       "Rank is the dimension of the column space, the space of possible outputs. The null space collects all inputs x satisfying Ax = 0.",
     "l06/15":

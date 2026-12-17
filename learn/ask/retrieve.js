@@ -32,7 +32,7 @@
     [/subspace/g, "子空间"], [/线性空间/g, "向量空间"], [/向量组的张成空间|\bspan\b/g, "张成"], [/linearly independent/g, "线性无关"],
     [/change of basis|基变换/g, "换基"], [/\bbasis\b|基底/g, "基"], [/线性映射|linear transformation/g, "线性变换"],
     [/matrix multiplication|矩阵相乘/g, "矩阵乘法"], [/不满足交换律|不交换|不对易/g, "不可交换"],
-    [/\btrace\b|矩阵的迹/g, "迹"], [/\brank\b|矩阵的秩/g, "秩"], [/null[ -]?space|零核/g, "零空间"],
+    [/\btrace\b|矩阵的迹/g, "迹"], [/\brank\b|矩阵的秩/g, "秩"], [/null[ -]?space|零核|核空间|核空間|零空間/g, "零空间"],
     [/column space/g, "列空间"], [/determinant|\bdet\b(?!\s*\()|行列式的值/g, "行列式"], [/不可逆矩阵|奇异矩阵/g, "不可逆"],
     [/dot product|数量积/g, "点积"], [/inner product/g, "内积"], [/orthogonal|垂直/g, "正交"], [/projection/g, "投影"],
     [/欧几里得|euclidean/g, "欧氏"], [/\bnorm\b/g, "范数"],
@@ -101,6 +101,11 @@
   // Preserve conditions a bag of words loses, e.g. N²=0 vs N²≠0, or a strict bound.
   // Each branch points to reviewed HTML, including an optional second step.
   function contrast(q) {
+    if (/零空间/.test(q) && /列空间|值域/.test(q)) return ["l06/11","l06/kernel"];
+    if (/零空间/.test(q) && /可逆|唯一|一一|单射/.test(q)) return ["l06/15","l06/kernel"];
+    if (/零空间/.test(q) && !/维数|维度|列数|零度/.test(q) && /求出|怎么求|如何求|计算|怎么算/.test(q)) return ["l06/13","l06/kernel"];
+    if (/^(?:请问|请|给我|能否|能不能|麻烦|用|大白话|简单|通俗易懂|通俗|的方式|的话|来|解释|讲解|讲讲|介绍|一下|什么是|什么叫做?|啥是|啥叫做?|怎么理解|线性代数中|线代里|线性映射|线性变换|矩阵|的|whatis|explain|the|a|an|inlinearalgebra)*(?:零空间|kernel|ker\([amt]\)|(?:矩阵|线性映射|线性变换)的核)(?:到底|指什么|是什么|是啥|是干嘛的|怎么理解|是什么意思|什么意思|的定义|的直觉|呢|吗|呀|啊|inlinearalgebra|ofamatrix|ofalinearmap|insimpleterms|[。!,.])*$/.test(q))
+      return ["l06/kernel"];
     if (/最早开始|开始(?:时间|时刻)?最早|最先开始/.test(q) && !/带权|收益/.test(q)) return ["a10/earliest-start","a10/14"];
     if (/边|dijkstra|最短路/.test(q) && /加(?:上)?(?:同一|相同|一个|常数)|统一加|同时加|都加/.test(q)) return ["a17/edge-shift","a17/19"];
     if (/归约|np困难|np完全/.test(q) && /方向|箭头|写反|谁到谁|证明|怎样归约/.test(q)) return ["a21/12","a21/18"];
@@ -142,7 +147,7 @@
     if (/代数重数|几何重数/.test(q)) return ["l10/multiplicities","l10/43"];
     if (/奇异值/.test(q) && /a\^?ta|转置乘自身|平方根|开方/.test(q)) return ["l12/15","l12/6"];
     if (/特征值|特征分解/.test(q) && /奇异值/.test(q)) return ["l12/6","l10/12"];
-    if (/零空间|零度|秩-?nullity/.test(q) && /维数|列数|零度|秩-?nullity/.test(q)) return ["l06/37","l06/11"];
+    if (/零空间|零度|秩-?nullity/.test(q) && /维数|维度|列数|零度|秩-?nullity/.test(q)) return ["l06/37","l06/11"];
     if (/夹角|余弦/.test(q) && !/带权|权重|零向量/.test(q)) return ["l08/angle","l08/19"];
     if (/残差|最小二乘/.test(q) && /正交/.test(q) && /列空间|每一列|最小二乘/.test(q)) return ["l12/36","l12/37"];
     if (/点积|内积/.test(q) && /(?:为|等于|是|=)(?:0|零)/.test(q) && !/权重/.test(q)) return ["l08/15", "l08/19"];
@@ -268,7 +273,7 @@
     "a01/13":"a01/4","a01/binary-cost":"a01/32","a04/5":"a04/17","a05/15":"a05/master-cost",
     "a06/14":"a06/29","a06/23":"a06/12","a09/14":"a09/17","a13/15":"a13/12",
     "a15/14":"a15/13","a17/18":"a17/11","a20/11":"a20/17","a20/17":"a20/16",
-    "l02/28":"l02/40","l03/27":"l03/20","l06/11":"l06/13","l10/16":"l10/12",
+    "l02/28":"l02/40","l03/27":"l03/20","l06/11":"l06/13","l06/kernel":"l06/13","l10/16":"l10/12",
     "a01/4":"a01/29", "a01/23":"a01/29", "a01/25":"a01/26", "a01/29":"a01/26", "a02/10":"a02/18",
     "a03/linear-work":"a03/17", "a03/25":"a03/linear-work", "a04/level-sum":"a04/38", "a05/master-cost":"a05/14",
     "a05/20":"a05/15", "a07/18":"a07/17", "a08/3":"a08/12", "a10/11":"a10/12", "a16/11":"a16/12",
@@ -448,11 +453,30 @@
         input:example ? normalize(context || question) : null, contrast:refs.length > 1};
     }
 
+    // A request for plainer language often follows a question mark. Only
+    // consume complete style clauses, never an additional substantive question.
+    const style = /^(?:(?:请|可以|能不能|能否|帮我|给我|麻烦|再|用|以|更|尽量|说得|讲得|能|通俗|简单|浅显|直白|大白话|人话|小白|易懂|一点|点|的|地|方式|语言|来|说|讲|解释|描述|一下|下|一遍|清楚|吗|吧|呀|啊|呢)+|(?:please)?(?:explain(?:it|this)?(?:in)?|sayitin)?(?:simpleterms|plainenglish|simply|simplyplease|simplerterms|likeimfive))(?:[。.!！]*)$/i;
+    function isStyle(s) {
+      const x = s.replace(/\s+/g, "");
+      return /通俗|直白|简单|浅显|大白话|人话|易懂|小白|simple|simply|plainenglish|likeimfive/i.test(x) && style.test(x);
+    }
     function ask(question, options = {}) {
       if (question.length > 300) return [{help:"请把问题缩短到 300 个字符以内。"}];
       const parts = question.replace(/([\]］])\s*[;；,，]\s*(?=[\[［])/g, "$1,")
         .split(/(?:[?？；;\n]+|另外|顺便问(?:一下)?|还有一个问题)/).map(p => p.replace(/^[，,、\s]+|[，,、\s]+$/g, "")).filter(Boolean);
       if (!parts.length) return [{help:"请先写下问题。"}];
+      if (parts.length === 1 && isStyle(parts[0]) && options.previous?.primary) {
+        const prev = options.previous;
+        if (prev.primary.page === "l06" && ["l06/11", "l06/13","l06/kernel"].includes(prev.key) && /零空间|核空间|kernel|null.?space/i.test(prev.question || ""))
+          return [one("核空间", options)];
+      }
+      if (parts.length > 1 && parts.some(p => !isStyle(p))) {
+        for (let i = parts.length - 1; i >= 0; i--) if (isStyle(parts[i])) parts.splice(i,1);
+      }
+      for (let i = 0; i < parts.length; i++) {
+        const two = parts[i].split(/[，,。]/);
+        if (two.length === 2 && two[0].trim() && two[1].trim() && isStyle(two[1])) parts[i] = two[0].trim();
+      }
       // Keep a short qualifier with the preceding sentence. A separate out-of-scope
       // request must not cause the supported part to be silently dropped.
       if (parts.length === 2 && /(?:时|情况|怎么办)呢$/.test(parts[1]) && !unsupported.test(parts[1])) parts.splice(0, 2, parts.join("，"));

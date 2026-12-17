@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; form-action 'none'; object-src 'none'; base-uri 'none'">
+  <title>一句提问的旅程 · Hybrid AI Assistant</title>
+  <meta name="description" content="在浏览器中模拟一次提问如何经过讲义检索、站主设备和云端，观察设备离线与额度用完时的回退。">
+  <link rel="icon" href="../../assets/cube.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css?v=20261217b">
+  <script defer src="demo.js?v=20261217b"></script>
+</head>
+<body>
+  <nav aria-label="导航">
+    <a class="brand" href="../../index.html#projects">← Dong Qiyu</a>
+    <a href="../../learn/ask/index.html" data-en="Lessons">课程问答</a>
+    <button type="button" id="lang">EN</button>
+    <a class="action" href="../../chat/index.html" data-en="Chat ↗">去聊天 ↗</a>
+  </nav>
+  <main>
+    <div class="lead">
+      <div>
+        <p class="eyebrow">PROJECT &nbsp; / &nbsp; HYBRID AI ASSISTANT</p>
+        <h1 data-en="Who answers your question?">谁在回答你的问题？</h1>
+        <p data-en="I paired my course notes with a spare laptop GPU. Try taking the laptop offline, then use up the cloud allowance. What can the browser still do?">我把自己的课程讲义接到一台闲置笔记本的显卡上。试着让它离线，再用完云端额度，看看浏览器还能做什么。</p>
+      </div>
+      <img src="../../assets/cube.svg" width="108" height="108" alt="">
+    </div>
+    <section aria-labelledby="demo">
+      <div class="panel-top">
+        <h2 id="demo" data-en="Simulate one question">模拟一次提问</h2>
+        <span data-en="Offline demo · No live usage">离线演示 · 不消耗额度</span>
+      </div>
+      <p class="question" data-en="“Why can merge sort count several inversions at once?”">“归并时，为什么可以一次数出好几个逆序对？”</p>
+      <div class="switches" id="switches">
+        <label><input type="checkbox" id="ai" checked> <span data-en="AI enabled">启用 AI</span></label>
+        <label><input type="checkbox" id="visitor" checked> <span data-en="Visitor has quota">访客有余量</span></label>
+        <label><input type="checkbox" id="gpu" checked> <span data-en="GPU ready">显卡可接单</span></label>
+        <label><input type="checkbox" id="cloud" checked> <span data-en="Cloud available">云端可用</span></label>
+      </div>
+      <div class="diagram">
+        <div class="step active" id="search">
+          <small>01 · BROWSER</small>
+          <strong data-en="Find the passage">本机检索</strong>
+          <span data-en="Lesson 06 · Inversions">第 6 课 · 逆序对</span>
+        </div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="step" id="routing">
+          <small>02 · WORKER</small>
+          <strong data-en="Check limits">检查额度</strong>
+          <span data-en="Route one request">选择回答路径</span>
+        </div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="branches">
+          <div class="step" id="station"><small>03 A · GPU</small><strong data-en="Laptop GPU">站主显卡</strong></div>
+          <div class="step" id="fallback"><small>03 B · CLOUD</small><strong>Workers AI</strong></div>
+        </div>
+      </div>
+      <div class="result" aria-live="polite">
+        <div class="result-title"><h3 id="outcome">站主显卡生成</h3><span id="usage">云端模型调用 0 次</span></div>
+        <p id="why" data-en="When the laptop is available, the Worker relays the question and excerpt to it.">设备空闲且通过自检，Worker 把问题和讲义片段交给它。</p>
+        <a href="../../learn/algorithms/lessons/0006-counting-inversions.html#read-12" data-en="Check the original explanation ↗">回到讲义核对推理 ↗</a>
+      </div>
+      <noscript>打开 JavaScript 可以切换路径。下方说明和讲义可直接阅读。</noscript>
+    </section>
+    <div class="walk">
+      <h2 data-en="Under the hood">实际服务怎么工作</h2>
+      <article>
+        <h3 data-en="Where does a citation come from?">出处是怎么选的？</h3>
+        <p data-en="The browser looks for the reasoning step in a public index. For inversions, if the right head is smaller than the left head, every remaining value on the sorted left is larger too. You can check this in the source without AI.">浏览器从公开索引里找对应的推理步骤。比如右边队首小于左边队首，因为左半段有序，左边剩下的数也都更大，可以一次计入。关掉 AI 也能读到原文。</p>
+      </article>
+      <article>
+        <h3 data-en="Why keep a relay?">为什么需要中转？</h3>
+        <p data-en="GitHub Pages serves static files. A Cloudflare Worker checks the request. A Durable Object tracks daily limits and the laptop’s outbound WebSocket. It can sleep between jobs. When the single GPU is busy, an eligible request can go straight to the cloud.">GitHub Pages 提供静态页面。Cloudflare Worker 校验请求，Durable Object 管理额度和笔记本主动连出的 WebSocket，空闲时可以休眠。显卡一次接一单，忙时符合条件的请求直接转云端。</p>
+      </article>
+      <article>
+        <h3 data-en="Which messages are sent?">会发送哪些内容？</h3>
+        <p data-en="Lesson Q&amp;A sends only the current question and public reference metadata when enabled. Chat can include up to four recent turns and one reference. Local mode keeps the question in your browser. Use the source label to distinguish the GPU, cloud and local results.">课程 AI 问答只发当前问题和公开资料标识等必要信息。独立聊天可附最近最多四轮及一条讲义引用。本地模式下问题留在浏览器。回复标签可区分站主设备、云端与本机检索。</p>
+      </article>
+    </div>
+    <footer><span data-en="The demo shows a successful route for an uncached lesson question. Real requests can time out.">示例模拟未命中缓存的课程问题。实际请求也可能超时。</span><a href="../../chat/index.html" data-en="Try a real conversation →">试一次真实对话 →</a></footer>
+  </main>
+</body>
+</html>
