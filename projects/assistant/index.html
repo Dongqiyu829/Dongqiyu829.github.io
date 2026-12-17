@@ -111,6 +111,11 @@
         <p data-en="GitHub Pages serves static files. A Cloudflare Worker checks the request. A Durable Object tracks daily limits and the laptop’s outbound WebSocket. The local model exits after each answer. If the laptop is paused or busy, an eligible question can go to a cloud model. A cloud answer cannot confirm a calculator result.">GitHub Pages 提供静态页面。Cloudflare Worker 校验请求，Durable Object 管理额度和笔记本主动连出的 WebSocket，本机模型回答后退出，释放显存。笔记本暂停或忙碌时，符合条件的提问可由云端模型回答。页面仅在收到站主电脑的计算回执后标明程序来源。</p>
       </article>
       <article>
+        <h3 data-en="How does a trusted browser work?">换了网络，额度怎么算？</h3>
+        <div><p data-en="Visitors on one network share 30 chats and 5 lesson requests a day. Activating a single-use code gives one browser 300 chats and 50 lesson requests per day, even across networks. The browser signs requests locally. The model never receives the code or key. Shared service limits still apply.">访客同一网络每天共享 30 次聊天、5 次课程问答。用一次性邀请码激活后，这个浏览器每天有 300 次聊天、50 次课程问答，切换网络也保留余额。浏览器在本地签名，模型收不到邀请码或密钥。全站服务上限仍然有效。</p>
+        <a href="../../chat/index.html#device" data-en="Check device access →">查看受信设备额度 →</a></div>
+      </article>
+      <article>
         <h3 data-en="Which messages are sent?">会发送哪些内容？</h3>
         <p data-en="Lesson Q&amp;A sends only the current question and public reference metadata when enabled. Guide calculations send only the current question and language. Chat can include up to four prior turns and a reference. The laptop receives at most two prior turns. Local mode keeps the question in your browser. Use the source label to distinguish the GPU, cloud and local results.">课程 AI 问答只发当前问题和公开资料标识等必要信息。站内试算只发当次问题和语言。自由聊天可附最近四轮及一条讲义引用，电脑最多接收两轮对话。本地模式下问题留在浏览器。回复标签可区分站主设备、云端与本机检索。</p>
       </article>

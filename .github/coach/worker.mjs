@@ -1,13 +1,18 @@
 import { DurableObject } from "cloudflare:workers";
+import { DEVICE_LIMITS, acceptDevice, deviceInfo, hasActiveBrowser, manageDevices, proof } from "./devices.mjs";
 import { LIMIT, DAILY, catalog, select, sample, stationTask, callGemma, block } from "./notes.mjs";
 import { chatJob, CHAT_LIMIT, CHAT_CLOUD, CHAT_NODE } from "./chat.mjs";
 const ORIGIN = "https://dongqiyu829.github.io";
 const DAY = 86400000,
-  MAX_LESSON_NODE = 30;
-const nodeReady = (d, chat, now) => chat
-  ? (d.chatNode || 0) < CHAT_NODE && !(d.chatNodeAfter > now) &&
-      (d.chatWindow || []).filter(t => t > now - 600000).length < 6
-  : d.node - (d.chatNode || 0) < MAX_LESSON_NODE;
+  MAX_LESSON_NODE = 30, MAX_RESERVE_CHECKS = 6;
+// Trusted requests count toward their own 300/50 daily limits. They do not
+// displace the ordinary 90/30 allocations. Keep one device, one job at a time.
+const nodeBudget = (d,chat,trusted) => trusted || (chat
+  ? (d.chatNode || 0) - (d.deviceChats || 0) < CHAT_NODE
+  : d.node - (d.chatNode || 0) - (d.deviceLessons || 0) < MAX_LESSON_NODE);
+const nodeReady = (d, chat, now, trusted=false) => nodeBudget(d,chat,trusted) &&
+  ((!chat && !trusted) || (!(d.chatNodeAfter > now) &&
+    (d.chatWindow || []).filter(t => t > now - 600000).length < 6));
 const encoder = new TextEncoder();
 const hash = async (s) =>
   Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", encoder.encode(s))), (n) =>
@@ -55,7 +60,8 @@ export default {
         origin = req.headers.get("Origin");
       if (u.search || !env.SERVER_KEY || env.SERVER_KEY.length < 40) return reject(404);
       const chat = path === "/v1/chat";
-      const publicRequest = chat || path === "/v1/explain";
+      const device = path === "/v1/device";
+      const publicRequest = chat || device || path === "/v1/explain";
       if (publicRequest) {
         if (origin !== ORIGIN) return reject();
         if (req.method === "OPTIONS")
@@ -64,7 +70,7 @@ export default {
             headers: {
               "Access-Control-Allow-Origin": ORIGIN,
               "Access-Control-Allow-Methods": "POST",
-              "Access-Control-Allow-Headers": "Content-Type",
+              "Access-Control-Allow-Headers": "Content-Type, X-Site-Device",
               "Access-Control-Max-Age": "600",
               "Vary": "Origin",
             },
@@ -89,10 +95,14 @@ export default {
       if (!data) return reject(400);
       if (path === "/v1/owner") return response(await service.owner(data));
       if (path === "/v1/pair") return response(await service.pair(credential(req), data));
+      const signed=req.headers.get("X-Site-Device");
+      const browser=signed ? await proof(signed,path,data) : undefined;
+      if ((device || signed!==null) && !browser) return response({state:"invalid-proof"},403);
+      if (device) return response(await service.device(browser,data));
       if (!(chat ? chatJob(data, catalog) : select(data))) return reject(400);
       // The canonical address is supplied by Cloudflare, never by request JSON.
       const visitor = await hash(env.SERVER_KEY + "|daily|" + Math.floor(Date.now() / DAY) + "|" + net);
-      return response(await service.explain(visitor, data, chat));
+      return response(await service.explain(visitor, data, chat, browser));
     } catch {
       return reject(503);
     }
@@ -117,7 +127,11 @@ export class StudyDesk extends DurableObject {
     }
     return d;
   }
+  device(browser,data) {
+    return deviceInfo(this.kv,browser,data,()=>this.day());
+  }
   async owner(data) {
+    if (data.action==="devices" || String(data.action).startsWith("device-")) return manageDevices(this.kv,data);
     const d = this.day();
     if (data.action === "enroll" && /^[0-9a-f]{64}$/.test(data.digest)) {
       if (this.kv.get("paired")) return { state: "already-paired" };
@@ -144,6 +158,8 @@ export class StudyDesk extends DurableObject {
       day: d.day,
       cloud: d.cloud,
       node: d.node,
+      trustedNode: { chat:d.deviceChats||0, lesson:d.deviceLessons||0 },
+      reserveChecks: d.reserveChecks || 0,
       nodeAnswers: d.nodeAnswers || 0,
       fallbacks: d.fallbacks || 0,
       measured: { calls: d.measured || 0, input: d.input || 0, output: d.output || 0 },
@@ -170,8 +186,15 @@ export class StudyDesk extends DurableObject {
       if (!equal(await hash(pin), this.kv.get("paired"))) return { state: "denied" };
       const ws = this.connection(),
         d = this.day();
-      if (!ws || this.pending.size || this.kv.get("paused") || !nodeReady(d, false, Date.now())) return { state: "unavailable" };
+      if (!ws || this.pending.size || this.kv.get("paused")) return { state: "unavailable" };
       if (ws.deserializeAttachment().checked) return { state: "verified" };
+      // A reconnect after the ordinary 30 attempts must still be able to
+      // verify the station. The paired station alone can use this reserve.
+      if (!nodeReady(d, false, Date.now())) {
+        if ((d.reserveChecks || 0) >= MAX_RESERVE_CHECKS || !hasActiveBrowser(this.kv))
+          return { state: "unavailable" };
+        d.reserveChecks = (d.reserveChecks || 0) + 1;
+      }
       const { feature, engine } = ws.deserializeAttachment();
       const job = stationTask(sample(feature), feature);
       if (!job) return { state: "unavailable" };
@@ -305,18 +328,24 @@ export class StudyDesk extends DurableObject {
       }
     });
   }
-  async explain(visitor, data, chat = false) {
+  async explain(visitor, data, chat = false, browser) {
     const job = chat ? chatJob(data, catalog) : select(data);
     if (!job || !/^[0-9a-f]{64}$/.test(visitor)) return { state: "local" };
     const d = this.day(),
       now = Date.now();
-    // Share global ceilings but reserve compute for lessons. Never store chat text.
+    const trusted=!!browser;
+    if (trusted) {
+      if (!acceptDevice(this.kv,browser)) return {state:"untrusted"};
+      visitor="device:"+browser.id;
+    }
+    // Share global cloud ceilings, never store chat text.
     const counter = chat ? "chatVisitors" : "visitors";
     const used = d[counter]?.[visitor] || 0;
-    const limit = chat ? CHAT_LIMIT : LIMIT;
+    const limit = trusted ? (chat ? DEVICE_LIMITS.chat : DEVICE_LIMITS.lesson) : (chat ? CHAT_LIMIT : LIMIT);
     // DAILY covers every Workers AI attempt, including invalid outputs and failovers.
     const hasCloud = (v) => v.cloud < DAILY && (!chat || (v.chatCloud || 0) < CHAT_CLOUD);
-    const quota = (state, left = limit - used) => ({ state, left, reset: (d.day + 1) * DAY });
+    const quota = (state, left = limit - used) => ({ state, left, reset: (d.day + 1) * DAY,
+      ...(trusted ? {scope:"device",limit} : {}) });
     if (this.kv.get("paused")) return quota(chat ? "paused" : "local");
     if (used >= limit) return quota("limit", 0);
     // Private questions have no durable cache, cool-down key or shared result.
@@ -330,12 +359,12 @@ export class StudyDesk extends DurableObject {
       ready = ws?.deserializeAttachment();
     const task =
       ready?.checked &&
-      nodeReady(d, chat, now) &&
+      nodeReady(d, chat, now, trusted) &&
       !this.pending.size &&
       !(ready.retryAt > now) &&
       stationTask(job, ready.feature);
-    const cooling = chat && ready?.checked && ready.feature === "chat-v3" && (d.chatNode || 0) < CHAT_NODE &&
-      !nodeReady(d, true, now);
+    const cooling = (chat || trusted) && ready?.checked && ready.feature === "chat-v3" &&
+      nodeBudget(d,chat,trusted) && !nodeReady(d,chat,now,trusted);
     if (!task && !hasCloud(d)) return quota(cooling ? "cooldown" : "budget");
     const cloudState = (v) => v.cloudSpent ? "daily" : v.retryCloud > Date.now() ? "throttled" : null;
     if (!task && cloudState(d)) return quota(cooling ? "cooldown" : chat ? cloudState(d) : "local");
@@ -349,8 +378,12 @@ export class StudyDesk extends DurableObject {
     }
     if (task) {
       d.node++;
-      if (chat) {
-        d.chatNode = (d.chatNode || 0) + 1;
+      if (trusted) {
+        const bucket=chat ? "deviceChats" : "deviceLessons";
+        d[bucket]=(d[bucket]||0)+1;
+      }
+      if (chat) d.chatNode = (d.chatNode || 0) + 1;
+      if (chat || trusted) {
         d.chatWindow = [...(d.chatWindow || []).filter(t => t > now - 600000), now];
         d.chatNodeAfter = now + 12000;
       }

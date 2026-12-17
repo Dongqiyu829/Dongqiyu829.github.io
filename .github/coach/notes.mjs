@@ -23,6 +23,7 @@ export function safeQuestion(q) {
     q === q.trim() &&
     q.length >= 2 &&
     q.length <= 220 &&
+    !/\b(?:dq[- ]?)?(?:[a-f0-9]{4}[- ]?){7}[a-f0-9]{4}\b/i.test(q) &&
     new TextEncoder().encode(q).length <= 640 &&
     /[A-Za-z\u3400-\u9fff]/.test(q) &&
     !/[\p{C}@＠]|https?:|www\.|(?:\d[\s-]?){7}|[A-Za-z0-9_-]{32}|<\||\|>|_of_turn|<\/?[a-z]+[ >]|<unused|<start_of|<end_of|(?:password|api[ _-]?key|bearer\s|secret|token\b|ignore (?:all|previous)|system\s*:)|密码|验证码|密钥|手机号|身份证|银行卡|住址|忽略(?:之前|上面|所有)|系统提示/iu.test(

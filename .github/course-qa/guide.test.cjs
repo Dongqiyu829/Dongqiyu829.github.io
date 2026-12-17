@@ -30,13 +30,17 @@ test("separate guide and course releases, reproducible classifier, pinned refere
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
   const ui = html.match(/assets\/guide\.js\?v=([\w.-]+)"/)[1];
   assert.ok(html.includes('data-guide-version="' + data.edition + '"'));
-  for (const resource of ["guide.js","guide-plus.js","guide-tools.js","packing.css"])
+  for (const resource of ["guide.js","guide-plus.js","site-device.js","guide-tools.js","packing.css"])
     assert.ok(html.includes("assets/" + resource + "?v=" + ui + '"'));
   for (const resource of ["guide.css", "guide-plus.css"])
     assert.ok(html.includes("assets/" + resource + "?v=" + data.edition + '"'));
   const chat = fs.readFileSync(path.join(root,"chat/index.html"), "utf8");
-  for (const resource of ["app.js","guide-tools.js","guide-core.js","packing.css"])
+  for (const resource of ["app.js","style.css","site-device.js","device-panel.js","guide-tools.js","guide-core.js","packing.css"])
     assert.ok(chat.includes(resource + "?v=" + ui + '"'));
+  const lessons = fs.readFileSync(path.join(root, "learn/ask/index.html"), "utf8");
+  for (const file of ["site-device.js","guide-plus.js"])
+    assert.ok(lessons.includes("assets/" + file + "?v=" + courseData.edition + "&amp;ui=" + ui + '"'));
+  assert.ok(fs.readFileSync(path.join(root,"chat/app.js"),"utf8").includes("guard.js?v=" + ui));
   assert.ok(html.includes('data-course-version="' + courseData.edition + '"'));
   assert.equal(data.topics.length, model.labels.length);
   const js = fs.readFileSync(path.join(root, "assets/guide.js"), "utf8");

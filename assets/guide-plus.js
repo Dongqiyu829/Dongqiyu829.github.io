@@ -3,7 +3,16 @@
 (() => {
   "use strict";
   const endpoint = "https://qiyu-study-guide.1520027980.workers.dev/v1/explain";
+  const device = window.siteDevice;
   const memory = new Map();
+  function needsProof() {
+    if (device) return device.active();
+    // Never silently spend the visitor pool if the signing module failed.
+    let active;
+    try { active = localStorage.getItem("qiyu-browser-v1") === "active"; } catch {}
+    if (active) throw Error("device");
+    return false;
+  }
   let active = null,
     until = 0,
     left,
@@ -23,6 +32,7 @@
       q === q.trim() &&
       q.length >= 2 &&
       q.length <= 220 &&
+      !/\b(?:dq[- ]?)?(?:[a-f0-9]{4}[- ]?){7}[a-f0-9]{4}\b/i.test(q) &&
       new TextEncoder().encode(q).length <= 640 &&
       /[A-Za-z\u3400-\u9fff]/.test(q) &&
       !/[\p{C}@＠]|https?:|www\.|(?:\d[\s-]?){7}|[A-Za-z0-9_-]{32}|<\||\|>|_of_turn|<\/?[a-z]+[ >]|<unused|<start_of|<end_of|(?:password|api[ _-]?key|bearer\s|secret|token\b|ignore (?:all|previous)|system\s*:)|密码|验证码|密钥|手机号|身份证|银行卡|住址|忽略(?:之前|上面|所有)|系统提示/iu.test(
@@ -36,6 +46,13 @@
     notice,
     bilingual = true,
     repaint;
+  window.addEventListener("site-device-change", () => {
+    left = undefined;
+    reset = until = 0;
+    clearTimeout(wake);
+    modeText();
+    repaint?.();
+  });
   function modeText() {
     if (!modeRoot) return;
     const zh = bilingual;
@@ -119,14 +136,21 @@
       };
       status.textContent = say("Checking with the site computer…", "正在请求站主电脑，下方浏览器结果可先查看。");
       try {
+        const payload = {question, lang:zh?"zh":"en", turns:[]};
+        const headers = needsProof() ? await device.headers("/v1/chat", payload) : {"Content-Type":"application/json"};
         const res = await fetch(endpoint.replace(/\/explain$/, "/chat"), {
           method: "POST", mode: "cors", credentials: "omit", referrerPolicy: "no-referrer",
-          redirect: "error", cache: "no-store", headers: {"Content-Type":"application/json"},
-          signal: ac.signal, body: JSON.stringify({question, lang:zh?"zh":"en", turns:[]})
+          redirect: "error", cache: "no-store", headers,
+          signal: ac.signal, body: JSON.stringify(payload)
         });
         if (!res.ok) throw Error("unavailable");
         const data = await res.json();
         if (active !== ac || !enabled || !main.isConnected) return;
+        if (data?.state === "untrusted") {
+          device?.rejected();
+          status.textContent = say("Check device access. Browser result below.", "请检查受信设备授权，下方为本机结果。");
+          return;
+        }
         const matched = window.siteCalculators.result(task, data);
         if (!matched) return fallback();
         if (matched === "mismatch") {
@@ -211,7 +235,11 @@
       const copy = say("Explain & Quiz don’t send your question", "讲解和自测不发提问");
       const limit = blocked
         ? say("Daily limit · local answers until 00:00 UTC", "今日额度已用完，已切回本机，北京时间 8 点重置")
-        : left === undefined
+        : device?.active()
+          ? left === undefined
+            ? say("Trusted browser · 50 lesson requests daily", "受信设备每天 50 次课程问答")
+            : say(left + " of 50 left on this browser", "本设备今日剩 " + left + " / 50 次")
+          : left === undefined
           ? say("5 new requests per network daily", "同一网络每天 5 次新生成")
           : say(left + " of 5 new requests left today", "本网络今日剩 " + left + " 次");
       info.textContent = copy + " · " + limit;
@@ -307,6 +335,8 @@
         status.textContent = say("Reading the published excerpt…", "正在解读公开资料…");
       }
       try {
+        const payload = { edition, key, lang, mode, ...(isAsk ? { question } : {}) };
+        const headers = needsProof() ? await device.headers("/v1/explain", payload) : { "Content-Type": "application/json" };
         const res = await fetch(endpoint, {
           method: "POST",
           mode: "cors",
@@ -314,17 +344,22 @@
           referrerPolicy: "no-referrer",
           redirect: "error",
           cache: "no-store",
-          headers: { "Content-Type": "application/json" },
+          headers,
           signal: ac.signal,
-          body: JSON.stringify({ edition, key, lang, mode, ...(isAsk ? { question } : {}) }),
+          body: JSON.stringify(payload),
         });
         if (!res.ok) throw Error("offline");
         const data = await res.json();
         if (active !== ac || !group.isConnected) return;
+        if (data?.state === "untrusted") {
+          device?.rejected();
+          fallback(say("Check device access. No quota used.", "请检查设备授权，未扣次数。"));
+          return;
+        }
         if (
           Number.isInteger(data.left) &&
           data.left >= 0 &&
-          data.left <= 5 &&
+          data.left <= (data.scope === "device" ? 50 : 5) &&
           Number.isSafeInteger(data.reset) &&
           data.reset > Date.now() &&
           data.reset < Date.now() + 90000000
@@ -336,11 +371,15 @@
             enabled = false;
           }
         }
-        if (data.state === "limit" || data.state === "budget") {
+        if (data.state === "budget") {
+          fallback(say("Shared service capacity is exhausted.", "在线服务的共享额度暂时不可用。"));
+          return;
+        }
+        if (data.state === "limit") {
           fallback(say("Daily limit reached.", "今日额度已用完。"));
           return;
         }
-        if (data.state === "busy") {
+        if (data.state === "busy" || data.state === "cooldown") {
           fallback(say("Service busy.", "服务暂忙。"));
           return;
         }

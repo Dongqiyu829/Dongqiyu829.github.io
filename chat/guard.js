@@ -3,7 +3,7 @@
 const bytes = (s) => new TextEncoder().encode(s).byteLength;
 const bad = /[\p{Cc}\p{Cs}\u200b\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]|<\||\|>|_of_turn|<\/?s>|<(?:bos|eos|pad|unused|start_of|end_of|image|audio)|-----BEGIN|[^\s@]+@[^\s@]+\.[^\s@]+|(?:\d[ .()\-]?){8}|(?:[a-z]:[\\/](?:users|documents and settings)[\\/]|\/(?:users|home)\/[^/\s]+\/)|(?:^|\s)bearer\s+\S+|(?:password|api[ _-]?key|access[ _-]?token|secret|密码|验证码|密钥|令牌|住址|身份证|手机号)\s*(?:是|为|[=:])\s*\S|(?:sk-|gh[pousr]_|github_pat_|AKIA|AIza)[a-z0-9_-]{10,}|[a-z0-9+/_=-]{36,}/iu;
 export function sensitive(s) {
-  return typeof s !== "string" || bad.test(s.normalize("NFKC").replace(/[\n\t]/g, " "));
+  return typeof s !== "string" || /\b(?:dq[- ]?)?(?:[a-f0-9]{4}[- ]?){7}[a-f0-9]{4}\b/i.test(s) || bad.test(s.normalize("NFKC").replace(/[\n\t]/g, " "));
 }
 export const length = (s) => Array.from(s).length;
 export function validQuestion(s) {

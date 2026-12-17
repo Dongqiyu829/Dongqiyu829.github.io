@@ -191,6 +191,7 @@
     about.setAttribute("aria-label", readyMessage() + " · " + about.title);
     infoPanel.replaceChildren(
       make("p", pick(homeNotes.about)),
+      link(copy("Trusted devices", "受信设备"), "chat/index.html#device"), " · ",
       link(copy("Implementation notes", "实现说明"), guideDocs)
     );
     const nav = document.querySelector(".nav-ask");
@@ -617,8 +618,8 @@
       ["projects", "learn", "about"],
     ],
     about: [
-      "I’m the guide on Qiyu Dong’s website. Search and calculations run in your browser. The site computer runs Qwen3.5 4B on demand. Opt in to AI answers to send the current question and source ID through Cloudflare to the site GPU, with cloud AI as backup. No chat history. Larger packing jobs stay in this browser. Online calculations and assistant-profile requests use the chat quota (30 per network daily) and send only the current question and language. Explain and Quiz send only a public reference, version, language and action. Clear or reload to switch off. Five new course requests per network daily, including failed attempts. Fallback counts once and cached answers are free. Reset at 00:00 UTC.",
-      "我是董骐与个人网站的助手，默认在浏览器中检索和试算。站主电脑按需运行 Qwen3.5 4B。开启 AI 问答才会把当前问题和资料编号经 Cloudflare 发给站主显卡或云端，不发对话历史。超出站主程序范围的装箱题在本页处理。在线计算和助手身份查询只发当次问题和语言，用每天 30 次的聊天额度。讲解和自测只发公开资料编号、版本、语言和操作。清空或刷新后回到本机。每个出口网络每天 5 次新课程生成，失败也计入，自动切换只计一次，命中缓存不扣次数。北京时间 8 点重置。",
+      "I’m the guide on Qiyu Dong’s website. Search and calculations run in your browser. The site computer runs Qwen3.5 4B on demand. Opt in to AI answers to send the current question and source ID through Cloudflare to the site GPU, with cloud AI as backup. No chat history. Larger packing jobs stay in this browser. Online calculations and assistant-profile requests use the chat quota (30 per network daily) and send only the current question and language. Explain and Quiz send only a public reference, version, language and action. Clear or reload to switch off. Visitors get 5 new lesson requests per network daily. Trusted browsers get 300 chats and 50 lesson requests daily. Dispatched attempts count even on failure. Fallback counts once and cached answers are free. Reset at 00:00 UTC.",
+      "我是董骐与个人网站的助手，默认在浏览器中检索和试算。站主电脑按需运行 Qwen3.5 4B。开启 AI 问答才会把当前问题和资料编号经 Cloudflare 发给站主显卡或云端，不发对话历史。超出站主程序范围的装箱题在本页处理。在线计算和助手身份查询只发当次问题和语言，计入聊天额度（访客同一网络每天 30 次）。讲解和自测只发公开资料编号、版本、语言和操作。清空或刷新后回到本机。访客同一网络每天 5 次新课程生成。受信浏览器每天 300 次聊天、50 次课程问答。派发后失败也计入，自动切换只计一次，命中缓存不扣次数。北京时间 8 点重置。",
       ["projects", "learn"],
     ],
     learn: [

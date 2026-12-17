@@ -201,7 +201,7 @@ async function pageTest(browser, width) {
     const url = new URL(raw);
     assert.equal(url.origin, origin);
     const file = url.pathname.split("/").at(-1);
-    if (["guide.js","guide-core.js","guide-plus.js","guide-tools.js","packing.css"].includes(file)) assert.equal(url.search,ui);
+    if (["guide.js","guide-core.js","guide-plus.js","site-device.js","guide-tools.js","packing.css"].includes(file)) assert.equal(url.search,ui);
     else if (/guide.*\.(css|js|json)$/.test(file)) assert.equal(url.search, "?v=" + guide.edition);
     else if (file === "retrieve.js" || file === "passages.json") assert.equal(url.search, "?v=" + course.edition + "&ui=" + guide.edition);
     else if (url.pathname.includes("/learn/ask/")) assert.equal(url.search, "?v=" + course.edition);
@@ -209,6 +209,7 @@ async function pageTest(browser, width) {
     fetched.add(file);
   }
   for (const expected of [
+    "site-device.js",
     "guide-model.json",
     "guide-data.json",
     "guide-core.js",

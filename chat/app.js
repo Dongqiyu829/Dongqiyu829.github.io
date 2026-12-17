@@ -1,10 +1,15 @@
-import { recent, validQuestion, length, sensitive } from "./guard.js?v=20261217b";
+import { recent, validQuestion, length, sensitive } from "./guard.js?v=20261218b";
 
 const $ = id => document.getElementById(id);
 const input = $("question"), feed = $("messages"), thread = $("thread");
 const api = "https://qiyu-study-guide.1520027980.workers.dev/v1/chat";
 let zh = /^zh/i.test(navigator.language), local = false, pending, library, previous, turns = [];
 let left, reset, packingPrevious;
+const device=window.siteDevice;
+function quotaText() {
+  return device?.active() ? tr("本设备余 "+left+" / 300 次",left+" / 300 left on this device")
+    : tr("本网络余 "+left+" 次",left+" left on this network");
+}
 const tr = (cn,en) => zh ? cn : en;
 const el = (tag, text, cls) => {
   const e = document.createElement(tag);
@@ -55,13 +60,14 @@ function update() {
   $("submit").textContent = pending ? tr("停止","Stop") : local ? tr("查找","Search") : tr("发送 ↑","Send ↑");
   $("notice").textContent = local ? tr("问题留在本机。切回在线时将另开对话。","Questions stay here. Switching to AI starts a new chat.") :
     tr("在线请求经 Cloudflare 转发，最多附最近 4 轮。本页试排不上传。请勿输入隐私。","Online requests send up to 4 turns via Cloudflare. Browser-only packing stays here. No private data.");
-  $("heading").textContent = $("about").textContent=tr("隐私与额度","Privacy & limits");
+  $("heading").textContent=tr("隐私与额度","Privacy & limits");
+  $("about").textContent=device?.active()?tr("受信 · 额度","Device quota"):tr("隐私与额度","Privacy & limits");
   $("close").textContent=tr("知道了","Close");
   $("explain").replaceChildren(...[
     tr("在线发送时才传出问题、语言和本次对话的最近完整问答。历史最多 4 轮，共 1,800 字节，站主设备最多接收 2 轮。长对话会舍弃早期内容。","Online sends include your question, language and up to four recent pairs (1,800 bytes total). The site GPU receives up to two. Older context is dropped."),
     tr("装箱请用相同单位的整数边长。站主 C++ 程序支持 4 类共 24 件，边长 1–1000。较大的清单由本页试排，最多 8 类共 128 件、边长 1–10000，不发给站主或云端，不扣聊天次数。Jones 计算支持 2–5 股、最多 16 个生成元。普通问题勾选参考讲义时，浏览器会在匹配时附一段公开讲义的编号与版本。模型可能答错，请对照原文。取消勾选只影响新检索，换话题可点新对话。","Packing uses whole units. The site computer handles up to 24 boxes across 4 types, sides 1–1000. Larger lists stay in this browser with no chat charge, up to 128 boxes across 8 types, sides 1–10000. Jones takes 2–5 strands and up to 16 crossings. Other requests can include one matching public note ID and edition. Check AI answers against the source. Turn it off to skip new retrieval, or start a new chat to clear context."),
     tr("聊天只留在标签页内存中。本站后端不把聊天正文写进数据库。Cloudflare 会处理在线请求，请勿输入身份信息、密码或密钥。停止和清空无法撤回已发送的内容。","The tab keeps the conversation in memory. The app does not save chat text to its database. Cloudflare processes online requests. Avoid sensitive information. Stopping or clearing cannot recall a request."),
-    tr("同一出口网络每天 30 次聊天，按北京时间 08:00 重置。派发后失败也计次，切换后端只计一次。课程问答另计。设备或云端繁忙时，仍可在本机查讲义。","30 chat requests per shared network, reset at 00:00 UTC. Dispatched attempts count even on failure. Failover counts once. Lesson Q&A has a separate allowance. Local search stays available.")
+    tr("访客同一网络每天 30 次聊天、5 次课程问答。受信浏览器分别为 300 和 50 次。北京时间 08:00 重置。派发失败仍计次，后端切换只计一次。本站仅保存受信公钥摘要、授权记录和限额信息。","Visitors share 30 chats and 5 lesson requests per network. Trusted browsers get 300 and 50. Limits reset at 00:00 UTC. Dispatch counts once even on failover or failure. Device access uses a public key digest, a grant and quota records.")
   ].map(t=>el("p",t)));
   resize();
 }
@@ -86,7 +92,14 @@ $("lang").onclick=()=>{zh=!zh;update();};
 $("clear").onclick=()=>{fresh(local);input.focus();};
 $("local").onclick=()=>{if(!local)fresh(true);};
 $("online").onclick=()=>{if(local)fresh(false);};
-$("about").onclick=()=>$("privacy").showModal();
+function openQuota() {
+  if(!$("privacy").open)$("privacy").showModal();
+  $("privacy").scrollTop=0;
+  window.devicePanel?.();
+}
+$("about").onclick=openQuota;
+window.addEventListener("site-device-change",()=>{left=reset=undefined;update();});
+window.addEventListener("site-quota",({detail})=>{left=detail.chat;reset=detail.reset;update();});
 $("close").onclick=()=>$("privacy").close();
 input.oninput=resize;
 input.addEventListener("keydown",e=>{
@@ -131,7 +144,10 @@ function failText(state) {
   return ({
     paused:tr("在线服务已暂停。","Online service is paused."),
     budget:tr("可用的在线生成额度已用完。","No online generation budget remains."),
-    limit:tr("这个网络的聊天次数已用完，北京时间 08:00 重置。","Network chat limit reached. Resets at 00:00 UTC."),
+    limit:tr("今日聊天次数已用完，北京时间 08:00 重置。","Daily chat limit reached. Resets at 00:00 UTC."),
+    untrusted:tr("设备授权无效，请到“隐私与额度”检查授权。未扣次数。","Check this browser’s access in Privacy & limits. No charge."),
+    proof:tr("设备验证失败，请检查浏览器存储和系统时间。未扣次数。","Check site storage and the system clock. No quota used."),
+    invite:tr("请在“隐私与额度”里输入邀请码。未发送到模型。","Enter a code under Privacy & limits. It was not sent to a model."),
     daily:tr("云端今天的免费额度已用完。","Today’s free cloud allowance is exhausted."),
     busy:tr("正在处理其他问题，请稍后再试。","Busy with other questions. Please try later."),
     throttled:tr("请求较多，请稍后再试。","Requests are temporarily limited. Please try later."),
@@ -153,6 +169,9 @@ $("compose").addEventListener("submit", async event=>{
   if(pending) return stop();
   const question=input.value.trim(), lang=zh?"zh":"en";
   if(!question) return;
+  if(device?.isInvite(question)) {
+    input.value="";resize();status(failText("invite"));openQuota();return;
+  }
   if(local ? question.length>300 : length(question)>400) {
     status(tr("请缩短到限制以内再发送。","Please shorten your message."));
     return;
@@ -189,16 +208,30 @@ $("compose").addEventListener("submit", async event=>{
       if(note) Object.assign(payload,{edition:library.edition,key:note.key});
       status(note ? tr("已找到讲义，正在生成…","Found a note. Generating…") : tr("正在生成回答…","Generating…"));
       timer=setTimeout(()=>{reason="timeout";ac.abort();},45000);
-      const res=await fetch(api,{method:"POST",headers:{"Content-Type":"application/json"},
+      let headers;
+      try {
+        if(!device) {
+          let saved;
+          try { saved=localStorage.getItem("qiyu-browser-v1"); } catch {}
+          if(saved==="active") throw Error("device");
+        }
+        headers=device?await device.headers("/v1/chat",payload):{"Content-Type":"application/json"};
+      }
+      catch { reason="proof";return; }
+      if(ac.signal.aborted)return;
+      const res=await fetch(api,{method:"POST",headers,
         body:JSON.stringify(payload),credentials:"omit",cache:"no-store",redirect:"error",referrerPolicy:"no-referrer",signal:ac.signal});
       if(res.ok) {
         data=await res.json();
-        if (Number.isInteger(data?.left) && data.left>=0 && data.left<=30 &&
+        if(data?.state==="untrusted")device?.rejected();
+        const cap=data?.scope==="device" ? 300 : 30;
+        if (Number.isInteger(data?.left) && data.left>=0 && data.left<=cap &&
             Number.isSafeInteger(data.reset) && data.reset>Date.now() && data.reset<started+90000000) {
           left=data.left;reset=data.reset;
         }
         reason=data?.state;
       } else if(res.status===429) reason="throttled";
+      else if(res.status===403 && device?.active())reason="proof";
     }
   } catch {
     // One POST only. A timeout may still consume a server slot.
@@ -223,8 +256,8 @@ $("compose").addEventListener("submit", async event=>{
           ? tr("浏览器计算 · 未发送问题 · 不扣次数","Browser calculation · no request or quota used")
           : tr("浏览器计算 · 未收到可核对的站主装箱结果","Browser calculation · no confirmed station layout"),"source"));
         helpers.packingView(reply,packing,zh);
-        if (shouldSend && Number.isInteger(left))
-          reply.append(el("small",tr("本网络聊天剩 "+left+" 次。",left+" chats left on this network.")));
+        if (shouldSend && Number.isInteger(data?.left))
+          reply.append(el("small",quotaText()));
         previous=null;
         turns=[];
       } else if(tool && !blocked && (!matched || matched==="mismatch")) {
@@ -255,7 +288,7 @@ $("compose").addEventListener("submit", async event=>{
           ? [tr("站主设备","Site computer"),engines[matched] || tr("计算工具","Calculator")]
           : [label, Object.hasOwn(models,data.engine)?models[data.engine]:""];
         if (data.turnsUsed>0)detail.push(tr("参考 "+data.turnsUsed+" 轮","Used "+data.turnsUsed+" prior turn"+(data.turnsUsed===1?"":"s")));
-        if(Number.isInteger(left))detail.push(tr("本网络余 "+left+" 次",left+" left on this network"));
+        if(Number.isInteger(data?.left))detail.push(quotaText());
         reply.append(el("span",detail.filter(Boolean).join(" · "),"source"),el("p",api && (matched || calculatorFollowUp) ? api.display(data.text) : data.text));
         if (solved && matched==="pack") {
           const check=el("details","","packing-check");
@@ -287,3 +320,4 @@ $("compose").addEventListener("submit", async event=>{
 });
 input.disabled=false;
 update();
+if (location.hash==="#device")openQuota();

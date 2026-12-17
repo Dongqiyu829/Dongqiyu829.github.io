@@ -1,0 +1,156 @@
+// Browser → intercepted Worker origin → real local workerd + SQLite. Fake inference.
+// No authentication data from the user's browser or production environment.
+const {launch,path}=require("../../learn/algorithms/scripts/test-utils.cjs");
+const {randomBytes,createHash}=require("node:crypto");
+const assert=require("node:assert/strict");
+
+module.exports=async (t,{post,admin,desk},site)=>{
+  const base=new URL(site);
+  assert.ok(["localhost","127.0.0.1"].includes(base.hostname));
+  const relay="https://qiyu-study-guide.1520027980.workers.dev/v1/";
+  const origin="https://dongqiyu829.github.io";
+  const browser=await launch();
+  t.after(()=>browser.close());
+  const errors=[], calls=[];
+  const issue=async()=>{
+    const raw=randomBytes(16).toString("hex");
+    const digest=createHash("sha256").update("qiyu-invite-v1|"+raw).digest("hex");
+    const grant=await admin({action:"device-invite",digest});
+    assert.equal(grant.state,"issued");
+    return {slot:grant.slot,code:"DQ-"+raw.match(/.{4}/g).join("-").toUpperCase()};
+  };
+  async function open(width,blocked=false) {
+    const ctx=await browser.newContext({locale:"zh-CN",viewport:{width,height:width<600?680:890},
+      isMobile:width<600,hasTouch:width<600,serviceWorkers:"block"});
+    const p=await ctx.newPage();
+    p.setDefaultTimeout(9000);
+    p.on("pageerror",e=>errors.push(e.message));
+    if(blocked)await p.addInitScript(()=>Object.defineProperty(window,"indexedDB",{value:null}));
+    await ctx.route("**/*",async r=>{
+      const q=r.request(),url=q.url();
+      if(url.startsWith(base.origin+"/"))return r.continue();
+      if(!url.startsWith(relay)){errors.push("extra origin");return r.abort();}
+      const method=q.method(),name=url.slice(relay.length);
+      const cors={"Access-Control-Allow-Origin":base.origin,"Access-Control-Allow-Methods":"POST",
+        "Access-Control-Allow-Headers":"Content-Type, X-Site-Device"};
+      if(method==="OPTIONS")return r.fulfill({status:204,headers:cors});
+      if(!["device","explain","chat"].includes(name)||method!=="POST"){errors.push("bad route");return r.abort();}
+      const h=q.headers(),body=q.postDataJSON();
+      if(h.cookie||h.authorization||h.referer)errors.push("unexpected headers");
+      const signature=h["x-site-device"];
+      const res=await post(name,body,{Origin:origin,...(signature?{"X-Site-Device":signature}:{})});
+      const json=await res.json();
+      calls.push({name,signed:!!signature,state:json.state,left:json.left,scope:json.scope});
+      return r.fulfill({status:res.status,headers:cors,json});
+    });
+    const go=async path=>{const res=await p.goto(new URL(path,base).href);assert.equal(res.status(),200);};
+    await go("chat/index.html#device");
+    const $=s=>p.locator(s);
+    await $("#privacy").waitFor();
+    const click=s=>$(s).click();
+    const draw=async name=>{
+      assert.ok(await p.evaluate(()=>document.querySelector("#device-title").getBoundingClientRect().top >=
+        document.querySelector(".dialog-top").getBoundingClientRect().bottom-1),"Device heading hidden by sticky header");
+      assert.equal(await p.evaluate(()=>[document.documentElement,document.querySelector("#privacy"),document.querySelector("#device")]
+        .every(n=>n.scrollWidth<=n.clientWidth+1)),true);
+      if(process.env.DEVICE_SHOTS)await p.screenshot({path:path.join(process.env.DEVICE_SHOTS,name+"-"+width+".png")});
+    };
+    const activate=async code=>{
+      await $("#device-code").fill(code);
+      await click("#activate");
+    };
+    const send=async question=>{
+      await $("#question").fill(question);
+      await click("#submit");
+    };
+    const remaining=async (c,l)=>p.getByText(new RegExp("聊天 "+c+" / 300.*课程 "+l+" / 50")).waitFor();
+    const reject=async()=>$("#device-status[data-error='true']").waitFor();
+    return {p,$,go,click,draw,activate,send,remaining,reject};
+  }
+  const a=await open(1120);
+  await a.draw("register");
+  await a.click("#device-more");
+  await a.click("#device-create");
+  await a.$("#public-id").waitFor();
+  const id=await a.$("#public-id").textContent();
+  assert.match(id,/^[a-f0-9]{64}$/);
+  assert.equal(calls.length,0);
+  const grant=await admin({action:"device-grant",id});
+  await a.click("#device-check");
+  await a.remaining(300,50);
+  await a.draw("owner");
+  await a.p.reload();
+  await a.remaining(300,50);
+  await a.click("#close");
+  await a.send("今天写点什么好？");
+  await a.p.getByText(/本设备余 299/).waitFor();
+  assert.equal(calls.at(-1).scope,"device");
+
+  // Same browser, different entry points. Read operations spend no quota.
+  for (const home of [false,true]) {
+    await a.go(home?"index.html":"learn/ask/index.html");
+    await a.click("#coach-toggle");
+    const input=a.$(home?"#guide-input":"#question");
+    const before=calls.length;
+    await input.fill((await issue()).code);
+    if(home)await input.press("Enter");
+    else await input.press("Control+Enter");
+    await a.$("#device-hint").waitFor();
+    assert.equal(await input.inputValue(),"");
+    assert.equal(calls.length,before);
+    await input.fill("为什么归并时能一次数出好几个逆序对？");
+    if(home)await input.press("Enter");
+    else await a.click('#ask button[type="submit"]');
+    await a.p.getByText(home?/本设备今日剩 48/:/本设备今日剩 49/).first().waitFor();
+    assert.equal(calls.at(-1).name,"explain");
+    assert.equal(calls.at(-1).scope,"device");
+  }
+  const online=a.p.waitForResponse(r=>r.url()===relay+"chat"&&r.request().method()==="POST");
+  await a.$("#guide-input").fill("容器 10×10×10，8 个 5×5×5 能装下吗？");
+  await a.$("#guide-input").press("Enter");
+  await online;
+  assert.equal(calls.at(-1).left,298);
+  assert.ok(calls.every(c=>c.signed));
+  await a.go("chat/index.html#device");
+  await a.remaining(298,48);
+
+  const b=await open(320);
+  await b.draw("invite");
+  const invite=await issue(), before=calls.length;
+  await b.click("#close");
+  await b.send(invite.code);
+  await b.$("#device-code").waitFor();
+  assert.equal(calls.length,before);
+  assert.equal(await b.$("#messages").innerText(),"");
+  await b.activate(invite.code);
+  await b.remaining(300,50);
+  await b.draw("mobile");
+  assert.ok(!b.p.url().includes(invite.code));
+  assert.equal(await b.$("#device-code").inputValue(),"");
+  const flags=await b.p.evaluate(()=>[localStorage.getItem("qiyu-browser-v1"),sessionStorage.length]);
+  assert.deepEqual(flags,["active",0]);
+  assert.ok(!(await desk.stored()).includes(invite.code.toLowerCase().slice(3).replace(/-/g,"")));
+  await b.p.reload(); await b.remaining(300,50);
+
+  const c=await open(390);
+  await c.activate(invite.code);await c.reject();
+  assert.equal(calls.at(-1).state,"untrusted");
+  await c.click("#close");await c.send("我想读一本小说");
+  await c.p.getByText(/本网络余 29/).waitFor();
+  assert.equal(calls.at(-1).signed,false);
+
+  assert.equal((await admin({action:"device-remove",slot:grant.slot})).state,"removed");
+  await a.click("#device-check");await a.reject();
+  assert.equal(await a.$("#device-form").isVisible(),true);
+  await b.click("#device-check");await b.remaining(300,50);
+  await b.click("#device-forget");await b.click("#device-forget");
+  await b.p.getByText("本机密钥已移除。").waitFor();
+  assert.equal(await b.p.evaluate(()=>localStorage.getItem("qiyu-browser-v1")),null);
+  const locked=await open(375,true);
+  const fresh=await issue();
+  const count=calls.length;
+  await locked.activate(fresh.code);await locked.reject();
+  assert.equal(calls.length,count);
+  assert.ok((await admin({action:"devices"})).entries.find(r=>r.slot===fresh.slot)?.expires);
+  assert.deepEqual(errors,[]);
+};

@@ -18,6 +18,7 @@ const harness=async (t)=>{
     'export class StudyDesk extends Parent { '+
     'fixture(change) {const d=this.day(); this.kv.put("counts",{...d,...change});}'+
     'async stored(){return JSON.stringify([...(await this.ctx.storage.list())]);}'+
+    'expire(){const k="browser-grants-v1";this.kv.put(k,this.kv.get(k).map(r=>r.expires?{...r,expires:1}:r))}'+
     'constructor(ctx,env){ super(ctx,{...env,AI:{ run:async(model,r)=>{'+
     'const q=r.messages.at(-1).content;'+
     'if (q==="daily") throw Object.assign(Error(),{code:3036});'+
@@ -43,7 +44,7 @@ const harness=async (t)=>{
   });
   const send=async(obj=chat)=>await(await post("chat",obj)).json();
   const admin=async(data={action:"status"})=>(await post("owner",data,{Authorization:"Bearer "+owner})).json();
-  const connect=async(feature,hold)=>{
+  const connect=async(feature,hold,expected="verified")=>{
     const auth={Authorization:"Bearer "+key};
     await admin({action:"invite",fingerprint:digest(key).slice(0,16)});
     assert.equal((await(await post("pair",{action:"register"},auth)).json()).state,"paired");
@@ -60,7 +61,7 @@ const harness=async (t)=>{
       reply({text:frame.question==="fail"?"SKIP":frame.type==="chat"?"豆包，晚安。":"生成保证存在，线性无关保证在给定基下的坐标唯一。"});
     }));
     s.send(JSON.stringify({type:"ready",feature,engine:"qwen35-9b",build:3,ac:true}));await ready;
-    assert.equal((await(await post("pair",{action:"selfcheck"},auth)).json()).state,"verified");
+    assert.equal((await(await post("pair",{action:"selfcheck"},auth)).json()).state,expected);
     return frames;
   };
   return {post,send,admin,connect,desk,mf,endpoint};
@@ -161,3 +162,191 @@ test("v2 stays course-only, v3 receives bounded chat, cloud 429 or exhaustion ne
   assert.equal((await send()).via,"cloud");
   await admin({action:"pause"});assert.equal((await send()).state,"paused");
 });
+
+async function makeDevice(post) {
+  const pair=await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},false,["sign","verify"]);
+  const pub=Buffer.from(await crypto.subtle.exportKey("raw",pair.publicKey)).toString("base64url");
+  async function header(path,data,time=Date.now()) {
+    const nonce=randomBytes(16).toString("hex");
+    const bytes=Buffer.from(["qiyu-device-v1","POST","/v1/"+path,time,nonce,JSON.stringify(data)].join("\n"));
+    const sig=await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},pair.privateKey,bytes);
+    return {Origin:origin,"X-Site-Device":["v1",time,nonce,pub,Buffer.from(sig).toString("base64url")].join(".")};
+  }
+  const use=async(path,data)=> (await post(path,data,await header(path,data))).json();
+  return {id:digest(pub),header,use,check:()=>use("device",{action:"check"}),
+    claim:code=>use("device",{action:"activate",code})};
+}
+test("Browser invite is single-use, expires, and is independent of server pairing",async t=>{
+  const {admin,post,desk,connect}=await harness(t);
+  await connect("chat-v3");
+  const a=await makeDevice(post),b=await makeDevice(post);
+  const code=randomBytes(16).toString("hex"), invite={action:"device-invite",digest:digest("qiyu-invite-v1|"+code)};
+  assert.equal((await post("owner",invite)).status,404);
+  assert.equal((await a.check()).state,"untrusted");
+  assert.equal((await post("device",{action:"activate",code})).status,403);
+  assert.equal((await a.use("device",{action:"device-grant",id:a.id})).state,"untrusted");
+  const receipt=await admin(invite);
+  assert.equal(receipt.state,"issued");
+  assert.equal((await admin(invite)).state,"duplicate");
+  assert.equal((await a.claim(randomBytes(16).toString("hex"))).state,"untrusted");
+  const race=await Promise.all([a.claim(code),b.claim(code)]);
+  assert.deepEqual(race.map(x=>x.state).sort(),["active","untrusted"]);
+  const [win,lose]=race[0].state==="active"?[a,b]:[b,a];
+  assert.equal((await win.check()).slot,receipt.slot);
+  assert.equal((await lose.check()).state,"untrusted");
+  assert.equal((await win.claim(code)).state,"active");
+  const list=await admin({action:"devices"});
+  assert.equal(list.entries.length,1);
+  assert.ok(!JSON.stringify(list).includes(invite.digest));
+  const saved=await desk.stored();
+  assert.ok(!saved.includes(code)&&!saved.includes(invite.digest));
+  assert.equal((await admin({action:"device-remove",slot:receipt.slot})).state,"removed");
+  assert.equal((await win.use("chat",chat)).state,"untrusted");
+  assert.equal((await win.claim(code)).state,"untrusted");
+  const retired=randomBytes(16).toString("hex");
+  await admin({...invite,digest:digest("qiyu-invite-v1|"+retired)});
+  await desk.expire();
+  assert.equal((await b.claim(retired)).state,"untrusted");
+  assert.equal((await admin({action:"devices"})).entries.length,0);
+  const status=await admin();
+  assert.ok(status.connected&&status.paired&&status.verified);
+  assert.equal(status.chat.accepted,0);
+});
+test("Only a current signed request for its path and payload can spend a device allowance",async t=>{
+  const {admin,post,desk,send}=await harness(t);
+  const a=await makeDevice(post),b=await makeDevice(post);
+  const list=await admin({action:"device-grant",id:a.id});
+  assert.equal(list.state,"active");
+  assert.equal((await admin({action:"device-grant",id:a.id})).slot,list.slot);
+  assert.equal((await b.use("chat",chat)).state,"untrusted");
+  assert.equal((await post("chat",chat,{Origin:origin,"X-Site-Device":"true"})).status,403);
+  assert.equal((await post("chat",{...chat,scope:"device"})).status,400);
+  const h=await a.header("chat",chat);
+  assert.equal((await post("chat",chat,{...h,Origin:"https://untrusted.invalid"})).status,403);
+  assert.equal((await post("chat",{...chat,question:"another"},h)).status,403);
+  assert.equal((await post("explain",chat,h)).status,403);
+  assert.equal((await post("chat",chat,await a.header("chat",chat,Date.now()-300000))).status,403);
+  const first=await (await post("chat",chat,h)).json();
+  assert.equal(first.scope,"device");assert.equal(first.left,299);
+  assert.equal((await (await post("chat",chat,h)).json()).state,"untrusted");
+  assert.equal((await send()).left,29);
+  assert.equal((await a.use("explain",lesson)).left,49);
+  assert.equal((await (await post("explain",lesson)).json()).left,4);
+  const status=await a.check();
+  assert.deepEqual([status.chat,status.lesson,status.limits.chat,status.limits.lesson],[299,49,300,50]);
+  assert.equal((await admin()).cloud,4);
+  assert.doesNotMatch(await desk.stored(),/私密|猫叫|投影|晚安|hello/i);
+});
+test("300 chats and 50 lessons per browser. Preserve station cooling, daily cloud limits and ordinary access",async t=>{
+  const {admin,desk,post,connect,send}=await harness(t);
+  const dev=await makeDevice(post),other=await makeDevice(post);
+  for (const x of [dev,other])await admin({action:"device-grant",id:x.id});
+  const frames=await connect("chat-v3");
+  const key="device:"+dev.id;
+  await desk.fixture({node:120,chatNode:90,cloud:96,chatCloud:72,chatVisitors:{[key]:299},visitors:{[key]:49}});
+  assert.equal((await send()).state,"budget");
+  let answer=await dev.use("chat",chat);
+  assert.deepEqual([answer.via,answer.scope,answer.limit,answer.left],["station","device",300,0]);
+  assert.equal((await dev.use("chat",chat)).state,"limit");
+  assert.equal((await other.use("chat",chat)).state,"cooldown");
+  await desk.fixture({chatNodeAfter:0});
+  answer=await dev.use("explain",lesson);
+  assert.deepEqual([answer.via,answer.limit,answer.left],["station",50,0]);
+  assert.equal((await dev.use("explain",lesson)).state,"limit");
+  const untouched=await other.check();
+  assert.deepEqual([untouched.chat,untouched.lesson],[300,50]);
+  assert.equal((await admin()).cloud,96);
+  assert.deepEqual((await admin()).trustedNode,{chat:1,lesson:1});
+  assert.equal(frames.length,3);
+  assert.ok(!JSON.stringify(frames).includes(dev.id));
+  await desk.fixture({day:0});
+  assert.equal((await dev.check()).chat,300);assert.equal((await dev.check()).lesson,50);
+  assert.equal((await send()).left,29);
+});
+
+test("Exhausted visitor pools, bounded station restart and revoked key replay",async t=>{
+  const {admin,post,connect,desk,send}=await harness(t);
+  const a=await makeDevice(post);
+  const visitor=await admin({action:"device-grant",id:a.id});
+  const formatted="DQ-"+randomBytes(16).toString("hex").match(/.{4}/g).join("-");
+  assert.equal((await post("chat",{...chat,question:formatted})).status,400);
+  assert.equal((await post("explain",{...lesson,question:"解释核空间 "+formatted})).status,400);
+  const initial=await a.header("chat",chat);
+  assert.equal((await(await post("chat",chat,initial)).json()).left,299);
+  assert.equal((await admin({action:"device-remove",slot:visitor.slot})).state,"removed");
+  await admin({action:"device-grant",id:a.id});
+  assert.equal((await(await post("chat",chat,initial)).json()).state,"untrusted");
+  for(let i=0;i<30;i++)assert.equal((await send()).left,29-i);
+  for(let i=0;i<5;i++)assert.equal((await(await post("explain",lesson)).json()).left,4-i);
+  assert.equal((await send()).state,"limit");
+  assert.equal((await(await post("explain",lesson)).json()).state,"limit");
+  await desk.fixture({node:120,chatNode:90,cloud:96,chatCloud:72});
+  await connect("chat-v3");
+  assert.equal((await admin()).reserveChecks,1);
+  const used=await a.use("chat",chat);
+  assert.deepEqual([used.via,used.left],["station",298]);
+  await desk.fixture({chatNodeAfter:0});
+  assert.equal((await a.use("explain",lesson)).left,49);
+  assert.equal((await admin()).cloud,96);
+  await desk.fixture({reserveChecks:5});
+  await connect("chat-v3");
+  assert.equal((await admin()).reserveChecks,6);
+  const blocked=await connect("chat-v3",null,"unavailable");
+  assert.deepEqual(blocked,[]);
+  assert.equal((await admin()).verified,false);
+  assert.equal((await admin()).cloud,96);
+});
+
+test("Ordinary station access stays available after device usage, chat cloud cap and credential checks",async t=>{
+  const {admin,post,mf,endpoint,connect,desk,send}=await harness(t);
+  const a=await makeDevice(post);
+  const preflight=await mf.dispatchFetch(endpoint+"device",{method:"OPTIONS",headers:{Origin:origin}});
+  assert.equal(preflight.status,204);
+  assert.match(preflight.headers.get("Access-Control-Allow-Headers"),/X-Site-Device/i);
+  const outsider=await mf.dispatchFetch(endpoint+"device",{method:"OPTIONS",headers:{Origin:"https://invalid.example"}});
+  assert.equal(outsider.status,403);
+  await admin({action:"device-grant",id:a.id});
+  const pub={...lesson,mode:"teach"};
+  delete pub.question;
+  assert.equal((await a.use("explain",pub)).left,49);
+  const copy=await a.use("explain",pub);
+  assert.ok(copy.cached);
+  assert.equal(copy.left,49);
+  assert.equal((await (await post("explain",pub)).json()).left,5);
+  await desk.fixture({chatCloud:72,cloud:72});
+  assert.equal((await a.use("chat",chat)).state,"budget");
+  assert.equal((await a.check()).chat,300);
+  await connect("chat-v3");
+  await desk.fixture({node:118,chatNode:89,cloud:96});
+  assert.equal((await a.use("chat",chat)).via,"station");
+  await desk.fixture({chatNodeAfter:0});
+  assert.equal((await a.use("explain",lesson)).via,"station");
+  await desk.fixture({chatNodeAfter:0});
+  assert.equal((await send()).via,"station");
+  assert.equal((await (await post("explain",lesson)).json()).via,"station");
+  await desk.fixture({chatNodeAfter:0});
+  assert.equal((await send()).state,"budget");
+  assert.equal((await (await post("explain",lesson)).json()).state,"budget");
+  assert.equal((await admin()).cloud,96);
+});
+
+test("At most 32 invite or browser entries. Expired invites free up their slots",async t=>{
+  const {admin,desk}=await harness(t);
+  const invite=()=>admin({action:"device-invite",digest:randomBytes(32).toString("hex")});
+  for(let i=0;i<32;i++)assert.equal((await invite()).state,"issued");
+  assert.equal((await invite()).state,"full");
+  const records=await admin({action:"devices"});
+  assert.equal(records.entries.length,32);
+  assert.equal((await admin({action:"device-remove",slot:records.entries[0].slot})).state,"removed");
+  assert.equal((await invite()).state,"issued");
+  await desk.expire();
+  assert.equal((await invite()).state,"issued");
+  assert.equal((await admin({action:"devices"})).entries.length,1);
+});
+
+// Opt in to a real browser with a local site + workerd. No live model requests.
+if(process.env.SITE_DEVICE_TEST) {
+  test("Trusted browser registration, cross-page allowances and revocation",async t=>{
+    await require("./device-browser.cjs")(t,await harness(t),process.env.SITE_DEVICE_TEST);
+  });
+}

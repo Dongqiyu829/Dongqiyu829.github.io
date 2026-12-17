@@ -12,7 +12,8 @@
   <script defer src="examples.js?v=20261215b"></script>
   <script defer src="retrieve.js?v=20261215b&amp;ui=20261217b"></script>
   <link rel="stylesheet" href="../../assets/guide-plus.css?v=20261215b&amp;ui=20261217b">
-  <script defer src="../../assets/guide-plus.js?v=20261215b&amp;ui=20261217b"></script>
+  <script defer src="../../assets/site-device.js?v=20261215b&amp;ui=20261218b"></script>
+  <script defer src="../../assets/guide-plus.js?v=20261215b&amp;ui=20261218b"></script>
   <script defer src="ask.js?v=20261215b&amp;ui=20261217b"></script>
 </head>
 <body>
@@ -56,7 +57,7 @@
     </section>
     <details id="help">
       <summary>可以问什么？怎样输入公式？</summary>
-      <p>从算法、线性代数和结理论讲义中检索原文，按问题组合解释或生成计算步骤。可点出处核对语境。支持在本页追问。开启 AI 问答后，匹配到单段讲义的提问会经 Cloudflare 交给站主 RTX 3070 上的 Gemma 3。离线、繁忙或超时时改用云端 Gemma 4，再失败则沿用本机答案。只发当前问题和资料标识，不发历史。清空或刷新后关闭 AI 问答。按出口网络每天 5 次新生成，失败也计入，自动切换只计一次，缓存命中不扣次数。北京时间 8 点重置。请核对原文。最多连问三小问，用问号分开。</p>
+      <p>从算法、线性代数和结理论讲义中检索原文，按问题组合解释或生成计算步骤。可点出处核对语境。支持在本页追问。开启 AI 问答后，匹配到单段讲义的提问会经 Cloudflare 交给站主 RTX 3070 运行的模型。离线、繁忙或超时时改用云端 Gemma 4，再失败则沿用本机答案。只发当前问题和资料标识，不发历史。清空或刷新后关闭 AI 问答。访客同一网络每天 5 次新生成，<a href="../../chat/index.html#device">受信浏览器</a>每天 50 次。派发后失败也计入，自动切换只计一次，缓存命中不扣次数。北京时间 8 点重置。请核对原文。最多连问三小问，用问号分开。</p>
       <ul>
         <li>输入 <code>[2,4,1,3,5] 的逆序对</code>，或 <code>[1,2,2,4] x=2 的 upper_bound</code>。每个数组最多 24 个整数。</li>
         <li>试算 <code>倍增循环 n=10</code> 或 <code>T(n)=2T(n/2)+n^2</code>。递推式的自身工作支持 1 和 n 的非负整数次幂（至多 9 次）。</li>
