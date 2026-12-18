@@ -176,6 +176,46 @@ async function makeDevice(post) {
   return {id:digest(pub),header,use,check:()=>use("device",{action:"check"}),
     claim:code=>use("device",{action:"activate",code})};
 }
+test("Mobile connection probe uses the same preflight and never grants access or runs a model",async t=>{
+  const {admin,post,desk,mf,endpoint}=await harness(t);
+  const headers={Origin:origin,"X-Site-Device":"probe"};
+  const data={action:"probe"};
+  const initial=await desk.stored();
+  const res=await post("device",data,headers);
+  assert.equal(res.status,200);
+  assert.match(res.headers.get("Cache-Control"),/no-store/);
+  assert.equal(res.headers.get("Access-Control-Allow-Origin"),origin);
+  const reply=await res.json();
+  assert.deepEqual(Object.keys(reply).sort(),["state","time"]);
+  assert.equal(reply.state,"reachable");
+  assert.ok(Math.abs(Date.now()-reply.time)<5000);
+  for(const [path,body,h] of [
+    ["device",data,{...headers,Origin:"https://invalid.example"}],
+    ["device",data,{Origin:origin}],
+    ["device",{...data,code:"a".repeat(32)},headers],
+    ["device",{action:"check"},headers],["device",{action:"activate",code:"0".repeat(32)},headers],
+    ["explain",lesson,headers],["chat",chat,headers]
+  ])assert.equal((await post(path,body,h)).status,403);
+  assert.equal(await desk.stored(),initial);
+  const stream=async (parts,h=headers)=>{
+    const body=new ReadableStream({start(c){
+      for(const part of parts)c.enqueue(typeof part==="string"?Buffer.from(part):part);
+      c.close();
+    }});
+    return mf.dispatchFetch(endpoint+"device",{method:"POST",headers:{"Content-Type":"application/json",...h},body,duplex:"half"});
+  };
+  const json=JSON.stringify(data);
+  assert.equal((await stream([json.slice(0,4),json.slice(4)," ".repeat(1024-json.length)])).status,200);
+  assert.equal((await stream([json,"界".repeat(336)])).status,400);
+  assert.equal((await stream(['{"action":"',Buffer.from([0xff]),'"}'])).status,400);
+  assert.equal((await stream([])).status,400);
+  const user=await makeDevice(post),code=randomBytes(16).toString("hex");
+  const issued=await admin({action:"device-invite",digest:digest("qiyu-invite-v1|"+code)});
+  const claim={action:"activate",code};
+  const activated=await stream([JSON.stringify(claim)],await user.header("device",claim));
+  assert.equal((await activated.json()).slot,issued.slot);
+  assert.equal((await user.check()).chat,300);
+});
 test("Browser invite is single-use, expires, and is independent of server pairing",async t=>{
   const {admin,post,desk,connect}=await harness(t);
   await connect("chat-v3");

@@ -42,14 +42,30 @@ function equal(a, b) {
 }
 async function body(req, max = 1024) {
   if (!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers.get("Content-Type") || "")) return;
-  const n = Number(req.headers.get("Content-Length"));
-  if (!Number.isInteger(n) || n < 2 || n > max) return;
-  const data = await req.text();
-  if (encoder.encode(data).length > max) return;
+  // HTTP/2 and streamed subrequests can omit the length. Enforce the same
+  // byte limit while reading instead of buffering an unbounded request.
+  const length = req.headers.get("Content-Length");
+  if (length !== null && (!/^\d+$/.test(length) || +length < 2 || +length > max)) return;
+  if (!req.body) return;
+  const reader = req.body.getReader(), bytes = new Uint8Array(max);
+  let used = 0;
   try {
-    return JSON.parse(data);
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      if (used + value.byteLength > max) {
+        reader.cancel().catch(() => {});
+        return;
+      }
+      bytes.set(value, used);
+      used += value.byteLength;
+    }
+    if (length !== null && +length !== used) return;
+    return JSON.parse(new TextDecoder("utf-8", {fatal:true}).decode(bytes.subarray(0, used)));
   } catch {
     return;
+  } finally {
+    reader.releaseLock();
   }
 }
 export default {
@@ -96,6 +112,9 @@ export default {
       if (path === "/v1/owner") return response(await service.owner(data));
       if (path === "/v1/pair") return response(await service.pair(credential(req), data));
       const signed=req.headers.get("X-Site-Device");
+      // Same CORS preflight as activation. No browser identity, DO call or AI.
+      if (device && signed==="probe" && data.action==="probe" && Object.keys(data).length===1)
+        return response({state:"reachable",time:Date.now()});
       const browser=signed ? await proof(signed,path,data) : undefined;
       if ((device || signed!==null) && !browser) return response({state:"invalid-proof"},403);
       if (device) return response(await service.device(browser,data));

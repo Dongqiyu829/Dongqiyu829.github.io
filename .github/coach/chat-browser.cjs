@@ -82,6 +82,10 @@ async function check(browser,width,locale){
   assert.equal(calls.length,7);
   await $("#refs").check();
   mode="offline";assert.match(await ask(q),/纵轴/);assert.equal(calls.at(-1).turns.length,0);
+  const last=calls.length;
+  await $(".reply").last().getByRole("button",{name:/检查连接与额度|Check connection/}).click();
+  await $("#device-probe").waitFor();await $("#close").click();
+  assert.equal(calls.length,last);
   mode="429";assert.match(await ask(q),/稍后|later/);
   mode="slow";await $("#question").fill("later");
   await Promise.all([page.waitForRequest(r=>r.url()===api && r.method()==="POST"),$("#submit").click()]);

@@ -9,7 +9,8 @@ module.exports=async (t,{post,admin,desk},site)=>{
   assert.ok(["localhost","127.0.0.1"].includes(base.hostname));
   const relay="https://qiyu-study-guide.1520027980.workers.dev/v1/";
   const origin="https://dongqiyu829.github.io";
-  const browser=await launch();
+  const webkit=process.env.DEVICE_WEBKIT==="1";
+  const browser=webkit ? await require("playwright").webkit.launch({headless:true}) : await launch();
   t.after(()=>browser.close());
   const errors=[], calls=[];
   const issue=async()=>{
@@ -23,8 +24,10 @@ module.exports=async (t,{post,admin,desk},site)=>{
     const ctx=await browser.newContext({locale:"zh-CN",viewport:{width,height:width<600?680:890},
       isMobile:width<600,hasTouch:width<600,serviceWorkers:"block"});
     const p=await ctx.newPage();
-    p.setDefaultTimeout(9000);
+    p.setDefaultTimeout(webkit?24000:9000);
     p.on("pageerror",e=>errors.push(e.message));
+    const fault={unreachable:false,drop:false};
+    if(width<600)await p.addInitScript(()=>Object.defineProperty(AbortSignal,"timeout",{value:undefined}));
     if(blocked)await p.addInitScript(()=>Object.defineProperty(window,"indexedDB",{value:null}));
     await ctx.route("**/*",async r=>{
       const q=r.request(),url=q.url();
@@ -38,9 +41,14 @@ module.exports=async (t,{post,admin,desk},site)=>{
       const h=q.headers(),body=q.postDataJSON();
       if(h.cookie||h.authorization||h.referer)errors.push("unexpected headers");
       const signature=h["x-site-device"];
+      if(body.action==="probe"){
+        assert.equal(signature,"probe");assert.deepEqual(body,{action:"probe"});
+        if(fault.unreachable){ calls.push({name,action:body.action});return r.abort("failed"); }
+      }
       const res=await post(name,body,{Origin:origin,...(signature?{"X-Site-Device":signature}:{})});
       const json=await res.json();
-      calls.push({name,signed:!!signature,state:json.state,left:json.left,scope:json.scope});
+      calls.push({name,action:body.action,signed:!!signature&&signature!=="probe",state:json.state,left:json.left,scope:json.scope});
+      if(body.action==="activate"&&fault.drop){fault.drop=false;return r.abort("failed");}
       return r.fulfill({status:res.status,headers:cors,json});
     });
     const go=async path=>{const res=await p.goto(new URL(path,base).href);assert.equal(res.status(),200);};
@@ -65,13 +73,14 @@ module.exports=async (t,{post,admin,desk},site)=>{
     };
     const remaining=async (c,l)=>p.getByText(new RegExp("聊天 "+c+" / 300.*课程 "+l+" / 50")).waitFor();
     const reject=async()=>$("#device-status[data-error='true']").waitFor();
-    return {p,$,go,click,draw,activate,send,remaining,reject};
+    return {p,$,go,click,draw,activate,send,remaining,reject,fault};
   }
   const a=await open(1120);
   await a.draw("register");
   await a.click("#device-more");
   await a.click("#device-create");
-  await a.$("#public-id").waitFor();
+  await a.p.locator("#public-id:not(:empty),#device-status[data-error=true]").first().waitFor();
+  assert.equal(await a.$("#device-status").getAttribute("data-error"),"false",await a.$("#device-status").textContent());
   const id=await a.$("#public-id").textContent();
   assert.match(id,/^[a-f0-9]{64}$/);
   assert.equal(calls.length,0);
@@ -145,6 +154,10 @@ module.exports=async (t,{post,admin,desk},site)=>{
   await a.remaining(0,0);
 
   const b=await open(320);
+  await b.click("#device-probe");
+  await b.p.getByText(/问答接口已连通/).waitFor();
+  assert.equal(await b.p.evaluate(()=>localStorage.getItem("qiyu-browser-v1")),null);
+  assert.equal(calls.at(-1).signed,false);
   await b.draw("invite");
   const invite=await issue(), before=calls.length;
   await b.click("#close");
@@ -152,8 +165,19 @@ module.exports=async (t,{post,admin,desk},site)=>{
   await b.$("#device-code").waitFor();
   assert.equal(calls.length,before);
   assert.equal(await b.$("#messages").innerText(),"");
+  b.fault.unreachable=true;
   await b.activate(invite.code);
+  await b.reject();
+  assert.match(await b.$("#device-status").textContent(),/邀请码未发送/);
+  assert.equal(await b.$("#device-code").inputValue(),invite.code);
+  assert.deepEqual(calls.slice(before).map(c=>c.action),["probe"]);
+  assert.ok((await admin({action:"devices"})).entries.find(r=>r.slot===invite.slot)?.expires);
+  await b.draw("unreachable");
+  b.fault.unreachable=false;
+  b.fault.drop=true;
+  await b.click("#activate");
   await b.remaining(300,50);
+  assert.deepEqual(calls.slice(before).map(c=>c.action),["probe","probe","activate","check"]);
   await b.draw("mobile");
   assert.ok(!b.p.url().includes(invite.code));
   assert.equal(await b.$("#device-code").inputValue(),"");
@@ -161,6 +185,9 @@ module.exports=async (t,{post,admin,desk},site)=>{
   assert.deepEqual(flags,["active",0]);
   assert.ok(!(await desk.stored()).includes(invite.code.toLowerCase().slice(3).replace(/-/g,"")));
   await b.p.reload(); await b.remaining(300,50);
+  await b.$("#device-probe").click();
+  await b.p.getByText(/已连通，可刷新余额/).waitFor();
+  await b.remaining(300,50);
 
   const c=await open(390);
   await c.activate(invite.code);await c.reject();

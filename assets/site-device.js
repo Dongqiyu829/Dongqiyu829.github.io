@@ -2,7 +2,7 @@
    Web Crypto private keys stay non-exportable in the site's IndexedDB. */
 (() => {
   "use strict";
-  const url="https://qiyu-study-guide.1520027980.workers.dev/v1/device";
+  const host="https://qiyu-study-guide.1520027980.workers.dev";
   const marker="qiyu-browser-v1", enc=new TextEncoder();
   const hex=bytes=>Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,"0")).join("");
   const base64=buffer=>btoa(String.fromCharCode(...new Uint8Array(buffer)))
@@ -62,6 +62,10 @@
     });
   }
   async function browserKey(create=false){
+    try { return await readKey(create); }
+    catch { throw Error("storage"); }
+  }
+  async function readKey(create){
     if(!window.isSecureContext || !crypto.subtle || !window.indexedDB)throw Error("storage");
     let entry=await storage("get");
     if(!entry && create) {
@@ -81,8 +85,10 @@
   async function sign(entry,path,data){
     const time=Date.now(),nonce=hex(crypto.getRandomValues(new Uint8Array(16)));
     const bytes=enc.encode(["qiyu-device-v1","POST",path,time,nonce,JSON.stringify(data)].join("\n"));
-    const sig=await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},entry.key,bytes);
-    return ["v1",time,nonce,entry.pub,base64(sig)].join(".");
+    try {
+      const sig=await crypto.subtle.sign({name:"ECDSA",hash:"SHA-256"},entry.key,bytes);
+      return ["v1",time,nonce,entry.pub,base64(sig)].join(".");
+    } catch { throw Error("sign"); }
   }
   async function headers(path,data){
     const h={"Content-Type":"application/json"};
@@ -92,24 +98,56 @@
     }
     return h;
   }
-  async function check(code) {
+  // A probe follows the activation request's cross-origin path without sending
+  // any key or code. Bound both the connection and the response body on Safari.
+  async function request(endpoint,data,signature,timeout=16000){
+    const ctl=new AbortController(), timer=setTimeout(()=>ctl.abort(),timeout);
+    let response;
+    try {
+      response=await fetch(endpoint+"/v1/device",{method:"POST",credentials:"omit",redirect:"error",cache:"no-store",
+        referrerPolicy:"no-referrer",signal:ctl.signal,
+        headers:{"Content-Type":"application/json","X-Site-Device":signature},body:JSON.stringify(data)});
+      if(response.ok)return await response.json();
+    } catch {
+      if(ctl.signal.aborted)throw Error("timeout");
+      throw Error(response?"reply":"network");
+    } finally { clearTimeout(timer); }
+    if(response.status===429)throw Error("slow");
+    if(response.status===403)throw Error(signature==="probe"?"forbidden":"clock");
+    throw Error(response.status>=500?"service":"reply");
+  }
+  async function probe(){
+    const start=Date.now();
+    const result=await request(host,{action:"probe"},"probe",12000);
+    if(result?.state!=="reachable" || !Number.isSafeInteger(result.time))throw Error("reply");
+    if(result.time<start-120000 || result.time>Date.now()+120000)throw Error("clock");
+    return host;
+  }
+  async function check(code,onSend){
     const entry=await browserKey(!!code);
+    const endpoint=code?await probe():host;
     const data=code?{action:"activate",code}:{action:"check"};
     const signature=await sign(entry,"/v1/device",data);
-    const res=await fetch(url,{method:"POST",credentials:"omit",redirect:"error",cache:"no-store",
-      referrerPolicy:"no-referrer",signal:AbortSignal.timeout(14000),
-      headers:{"Content-Type":"application/json","X-Site-Device":signature},body:JSON.stringify(data)});
-    if(!res.ok)throw Error(res.status===429?"slow":res.status===403?"clock":"network");
-    const result=await res.json();
-    if(result.state==="active" && /^[a-f0-9]{16}$/.test(result.slot) && Number.isSafeInteger(result.reset) &&
+    onSend?.();
+    let result;
+    try {
+      result=await request(endpoint,data,signature);
+    } catch(err) {
+      if(!code || !["network","timeout","reply","service"].includes(err.message)) throw err;
+      // A receipt may be lost after the server commits. Never replay an invite.
+      const lookup={action:"check"};
+      result=await request(endpoint,lookup,await sign(entry,"/v1/device",lookup),8000);
+      if(result?.state==="untrusted")throw Error("interrupted");
+    }
+    if(result?.state==="active" && /^[a-f0-9]{16}$/.test(result.slot) && Number.isSafeInteger(result.reset) &&
        result.limits?.chat===300 && result.limits?.lesson===50 &&
        Number.isInteger(result.chat) && result.chat>=0 && result.chat<=300 &&
        Number.isInteger(result.lesson) && result.lesson>=0 && result.lesson<=50) {
-      if(state()!=="active")mark("active");
+      try { if(state()!=="active")mark("active"); } catch { throw Error("storage"); }
       return result;
     }
-    if(result.state==="untrusted"){rejected();throw Error("denied");}
-    throw Error("network");
+    if(result?.state==="untrusted"){rejected();throw Error(code?"denied":"inactive");}
+    throw Error("reply");
   }
   function rejected(){ if(state()==="active")mark("pending"); }
   async function forget(){
@@ -118,5 +156,5 @@
   }
   window.siteDevice=Object.freeze({active:()=>state()==="active",pending:()=>state()==="pending",
     isInvite:q=>invitePattern.test(q),
-    check,headers,forget,rejected,publicId:async()=>(await browserKey(true)).id});
+    check,probe,headers,forget,rejected,publicId:async()=>(await browserKey(true)).id});
 })();

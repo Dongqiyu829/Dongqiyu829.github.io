@@ -1,4 +1,4 @@
-import { recent, validQuestion, length, sensitive } from "./guard.js?v=20261218c";
+import { recent, validQuestion, length, sensitive } from "./guard.js?v=20261218d";
 
 const $ = id => document.getElementById(id);
 const input = $("question"), feed = $("messages"), thread = $("thread");
@@ -156,6 +156,7 @@ function failText(state) {
     private:tr("可能含隐私或特殊标记，未发送。","Possible sensitive data or control text. Kept on device."),
     missing:tr("讲义索引暂时无法加载。","The notes could not be loaded."),
     empty:tr("没有找到直接对应的讲义。试着换一个具体的课程概念。","No direct match. Try a specific course topic."),
+    network:tr("无法连接问答服务。请测试连接或换个网络，已激活的设备无需重新输入邀请码。","Cannot reach the Q&A service. Test the connection or try another network. No new code is needed for an activated browser."),
     timeout:tr("未能及时收到回答。","Timed out waiting for a response.")
   })[state] || tr("这次没有收到可用的在线回答。","No usable AI response this time.");
 }
@@ -235,6 +236,7 @@ $("compose").addEventListener("submit", async event=>{
     }
   } catch {
     // One POST only. A timeout may still consume a server slot.
+    if(!ac.signal.aborted && shouldSend)reason="network";
   } finally {
     clearTimeout(timer);
     if(pending===ac) {
@@ -302,6 +304,11 @@ $("compose").addEventListener("submit", async event=>{
       } else {
         reply.append(el("span",note?tr("本机检索","Local notes"):tr("提示","Notice"),"source"));
         if(!local||!note)reply.append(el("p",failText(reason)));
+        if(reason==="network" || reason==="timeout") {
+          const test=el("button",tr("检查连接与额度","Check connection & quota"));
+          test.type="button";test.onclick=openQuota;
+          reply.append(test);
+        }
         if(!local && !note) {
           const btn=el("button",tr("只在本机查讲义","Search locally"));
           btn.type="button";
