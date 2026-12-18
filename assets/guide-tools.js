@@ -148,12 +148,25 @@
   // The C++ node and the browser have different input limits. Check the
   // parsed stock before reserving an online request, even with AI enabled.
   function fitsStation(info) {
-    if (info?.limit || info?.id === "format") return false;
+    if (info?.limit || info?.id === "format" || info?.followUp || info?.objective==="volume" ||
+        (info?.maximum && info.multi?.state!=="fits")) return false;
     const r = info?.multi || info?.fit;
     if (!r) return true; // Let the node interpret other input forms.
     const groups = r.groups || [{dims:r.box}];
     return (r.total || 1) <= 24 && groups.length <= 4 && r.container.every(x => x<=1000) &&
       groups.every(g=>g.dims.every(x=>x<=1000));
+  }
+
+  // Shared suggestions are ordinary follow-ups understood by both chat inputs.
+  function packingPrompts(info) {
+    if (!info?.multi) return [];
+    const volume=["Volume first","体积优先"], count=["Box count first","件数优先"];
+    const options=info.objective==="all" ? [volume,count] : [info.objective==="volume"?count:volume];
+    const {multi:r,followUp}=info;
+    if (followUp!=="why") options.push(["Why?","为什么？"]);
+    if (r.best && followUp!=="left") options.push(["What's left?","还剩哪些？"]);
+    if (["why","left","rate","size","space","all"].includes(followUp) && (r.state==="fits" || r.best)) options.push(["Show layout","怎么装？"]);
+    return options;
   }
 
   function packingView(out, info, zh) {
@@ -181,36 +194,152 @@
     }
     const stock=info.multi, r=stock.best || stock;
     const { total, container, layout, volume, capacity, groups, fixed, state } = r;
-    const d=(a)=>a.join("×");
+    const d=a=>a.join("×");
     const count=stock.total;
-    let head;
-    if (stock.upper !== undefined) {
+    const byVolume=info.objective==="volume";
+    const placed=state==="fits", used=placed ? volume : 0;
+    const pct=Number((100*used/capacity).toFixed(2));
+    // Rounding must never turn a nearly full layout into a claim of a perfect fill.
+    const percent=used===capacity ? "100%" : pct===100 ? "<100%" : used && !pct ? "<0.01%" : pct+"%";
+    const ratio=used+" / "+capacity+" ("+percent+")";
+    const list=rows=>rows.map(g=>copy(g.count+" × "+d(g.dims),g.count+" 个 "+d(g.dims))).join(zh?"、":", ");
+    const remaining=new Map();
+    for (const g of stock.groups) {
+      const key=d(g.dims);
+      remaining.set(key,{dims:g.dims,count:(remaining.get(key)?.count||0)+g.count});
+    }
+    if (placed) for (const g of groups) remaining.get(d(g.dims)).count-=g.count;
+    const leftovers=list([...remaining.values()].filter(g=>g.count));
+    const left=leftovers ? copy("This leaves "+(count-(placed?total:0))+" boxes unpacked. "+leftovers+".","还剩 "+(count-(placed?total:0))+" 件没装，包括 "+leftovers+"。")
+      : copy("All the boxes are in.","所有箱子都装进去了。");
+    const remainingSpace=copy("Unused volume is "+(capacity-used)+".","剩余空间为 "+(capacity-used)+"。");
+    const exactVolume=placed && used===(stock.volumeUpper ?? stock.volume);
+    const complete=placed && total===count;
+    const knownZero=stock.volumeUpper===0 || stock.upper===0;
+    let head, proof="";
+    if (knownZero) {
+      head=copy("No box fits. Utilization is 0%.","连一个箱子都放不下，体积利用率为 0%。");
+      proof=copy("Each size exceeds the container on at least one axis in every allowed orientation.",
+        "每种箱子在允许的朝向下，都至少有一条边超出容器。");
+    } else if (byVolume && placed) {
+      head=copy("Volume first · "+total+" boxes, "+percent+" full","体积优先，装 "+total+" 个，利用率 "+percent);
+      const sum=groups.map(g=>g.count+" × "+g.dims.reduce((a,b)=>a*b)).join(" + ")+" = "+used;
+      proof=used===capacity
+        ? copy(sum+" matches the container volume. No layout can use more.",sum+"，刚好等于容器体积。再多放一个就会超出容量。")
+        : complete ? copy(sum+". All available boxes fit.",sum+"，已经放下了全部库存。")
+        : exactVolume ? copy(sum+". The inventory cannot supply a larger volume within the capacity and size limits.",
+            sum+"。根据库存、尺寸和容量上限，找不到体积更大的可选组合。")
+        : copy(sum+". The upper bound is "+stock.volumeUpper+". Optimality is unproven.",
+            sum+"。体积上界为 "+stock.volumeUpper+"，尚未证明最优。");
+    } else if (stock.upper !== undefined) {
       const lower=stock.best?.total || 0;
       head=lower===stock.upper
         ? copy("The maximum is "+lower+" of "+count+" boxes.", "最多装下 "+lower+" 个，共 "+count+" 个。")
         : copy("Placed "+lower+" of "+count+". Upper bound "+stock.upper+". Optimum unknown.",
             "已摆下 "+lower+" 个，上界为 "+stock.upper+" 个。尚未证明最优。");
-    } else if (state === "fits") {
+      const n=stock.upper+1;
+      const smallest=stock.groups.flatMap(g=>Array(g.count).fill(g.dims.reduce((a,b)=>a*b)))
+        .sort((a,b)=>a-b).slice(0,n).reduce((a,b)=>a+b,0);
+      proof=n<=count && smallest>capacity
+        ? copy("Even the "+n+" smallest boxes need "+smallest+" > "+capacity+".",
+          "即使选体积最小的 "+n+" 件，也要 "+smallest+" > "+capacity+"，所以最多 "+stock.upper+" 件。")
+        : copy("For the bound, exclude impossible sizes, cap single-orientation types by their grids, then take the smallest volumes first.",
+          "先排除放不下的规格，用网格限制只有一种朝向的箱子，再从小到大累加体积，得到件数上界。");
+    } else if (placed) {
       head=info.maximum
         ? copy("All "+total+" boxes fit. That is the maximum.", "最多装下 "+total+" 个（全部）")
         : copy("Yes. All " + total + " boxes fit.", total + " 个箱子都能放下。");
+      proof=copy("The coordinate list places every available box inside the container with no overlaps.",
+        "逐件核对坐标后，全部箱子都在容器内，而且互不重叠。");
     } else head=state==="unsure"?copy("No layout found yet.", "暂时没找到摆法。"):copy("They won't all fit.", "无法全部放下。");
-    const orientation=fixed ? copy("Fixed orientation","固定原朝向") : copy("Right-angle turns allowed","允许直角旋转");
-    out.append(make("h3",head,"packing-head"),
-      make("p",d(container)+" · "+orientation,"guide-hint"));
-    if (stock.upper !== undefined) {
-      out.append(make("p",copy(
-        "For the bound, discard impossible sizes, cap single-orientation types by their grid, then count the smallest volumes first.",
-        "上界的算法是先排除单件放不下的规格，按网格限制只有一种可用朝向的数量，再按体积从小到大计算能容纳的件数。"),"guide-hint"));
+
+    if (info.followUp==="clarify") {
+      out.append(make("p",copy("I kept the previous plan. Enter one matching size and the new quantity, or give a new inventory.",
+        "清单没有改动。请指定清单里唯一的一种尺寸和新数量，或直接发一份新清单。")));
+      return;
     }
-    if (!r.strips) out.append(make("p",groups.map(g=>g.count+" × ("+d(g.dims)+")").join(" + "),"guide-hint"));
+    if (info.followUp==="all") {
+      out.append(make("p",copy("All "+count+" boxes need "+stock.volume+" > "+capacity+".",
+        "如果把 "+count+" 件都装进去，总体积是 "+stock.volume+" > "+capacity+"，所以装不完。")));
+      if (placed) out.append(make("p",copy("This layout uses "+total+" boxes and fills "+percent+" of the space.",
+        "当前选了 "+total+" 件，利用率为 "+percent+"。")));
+      return;
+    }
+    if (placed || knownZero) {
+      if (info.followUp==="space" || info.followUp==="size") {
+        const key=info.followUp==="size" && d(info.size);
+        if (key) {
+          const line=remaining.get(key);
+          if (!line) {
+            out.append(make("p",copy("There is no "+key+" in this inventory.","清单里没有 "+key+" 这一规格。")));
+            return;
+          }
+          const loaded=placed ? groups.filter(g=>d(g.dims)===key).reduce((n,g)=>n+g.count,0) : 0;
+          out.append(make("p",copy(key+" · "+loaded+" loaded, "+line.count+" left.",
+            key+" 的箱子装了 "+loaded+" 个，还剩 "+line.count+" 个。")));
+          if (!line.count) return;
+        }
+        const pending=[...remaining.values()].filter(g=>g.count && (!key || d(g.dims)===key));
+        const min=Math.min(...pending.map(g=>g.dims.reduce((a,b)=>a*b)));
+        const fact=!pending.length ? left
+          : min>capacity-used ? copy("Even the smallest remaining box in question needs "+min+". You cannot add one without removing another box.",
+            "要再放一件至少需要 "+min+"，现有摆法里加不进去。")
+          : copy("Space alone does not guarantee a fit. Check the dimensions of the gaps as well.",
+            "还要核对空隙的形状，单看剩余体积无法确认能否再装。");
+        out.append(make("p",remainingSpace+" "+fact));
+        return;
+      }
+      if (info.followUp==="left") {
+        out.append(make("p",left),make("p",remainingSpace));
+        return;
+      }
+      if (info.followUp==="rate") {
+        out.append(make("p",copy("Packed "+(placed?total:0)+" boxes. Occupied volume is ",
+          "装了 "+(placed?total:0)+" 个，体积利用率为 ")+ratio+copy(".","。")),make("p",remainingSpace));
+        return;
+      }
+      if (info.followUp==="why") {
+        out.append(make("p",proof));
+        if (placed && !complete) out.append(make("p",copy("Use ","选中的箱子是 ")+list(groups)+copy(". ","。")+
+          (byVolume ? copy("The goal is to use the most space.","目标是让箱子占用尽可能多的空间。")
+            : copy("The goal is the most boxes. Utilization is "+percent+".","目标是装下尽可能多的件数。这时体积利用率是 "+percent+"。"))));
+        return;
+      }
+    }
+    const orientation=fixed ? copy("Fixed orientation","固定原朝向") : copy("Right-angle turns allowed","允许直角旋转");
+    out.append(make("h3",head,"packing-head"));
+    if (knownZero) {
+      out.append(make("p",proof),make("p",d(container)+" · "+orientation,"guide-hint"));
+      return;
+    }
+    if (placed && (byVolume || stock.best)) {
+      let how=copy("Choose "+list(groups)+".","选 "+list(groups)+"。");
+      const band=r.strips?.length===1 && r.strips[0];
+      if (band && total===band.rows*band.columns*band.layers && d(band.dims)===d(groups[band.group].dims)) {
+        const {columns,rows,layers}=band;
+        how+=copy(" Use "+columns+" per row, "+rows+" rows per layer, "+layers+" layer"+(layers===1?"":"s")+".",
+          "每排 "+columns+" 个，每层 "+rows+" 排，共摆 "+layers+" 层。");
+      } else if (r.pattern) {
+        const {outer,inner,base,cell,h,perLayer}=r.pattern;
+        const layers=Math.ceil(groups[inner].count/perLayer);
+        how+=copy(" Arrange the "+d(groups[outer].dims)+" boxes on a grid. Reserve the "+d(cell)+" space at ("+base.join(", ")+
+          ") for the other size. Turn each successive box a quarter turn, up to four per layer, "+layers+" layers of height "+h+".",
+          "先把 "+d(groups[outer].dims)+" 排成网格，在 ("+base.join(", ")+") 留出 "+d(cell)+" 的空间。把 "+d(groups[inner].dims)+
+          " 放进去，每层沿四边围一圈，最多 4 个，共 "+layers+" 层，每层高 "+h+"。");
+      }
+      out.append(make("p",how),make("p",proof));
+      if (leftovers) out.append(make("p",left));
+    }
+    out.append(make("p",d(container)+" · "+orientation,"guide-hint"));
+    if (!placed && !r.strips) out.append(make("p",groups.map(g=>g.count+" × ("+d(g.dims)+")").join(" + "),"guide-hint"));
     const group=groups[r.group];
     if (state==="fits") {
       const rows=[];
       if (r.strips) {
         for (const band of r.strips) {
           const {start,depth,along,group,dims,columns,rows:n,layers,count}=band;
-          const region="XY"[along]+" = "+start+"–"+(start+depth);
+          const region="XY"[along]+" = "+start+"–"+(start+depth)+
+            (band.lift?copy(" · stack on "," · 叠在 ")+d(groups[band.below].dims)+copy(" at Z = "," 上，从 Z = ")+band.lift+copy(""," 起"):"");
           const original=d(groups[group].dims), turned=d(dims);
           const box=original===turned ? original : original+" → "+turned;
           const perLayer=n*columns;
@@ -219,7 +348,12 @@
           if (layers>1) pattern+=copy(" per layer, "+layers+" layers"," × "+layers+" 层");
           if (last!==perLayer) pattern+=copy(layers>1?" ("+last+" on the top layer)":" ("+last%columns+" in the last row)",
             layers>1?"（顶层 "+last+" 个）":"（末排 "+last%columns+" 个）");
-          rows.push(region+" · "+box+copy(" — "+pattern+". "+count+" boxes.","。"+pattern+"，共 "+count+" 个。"));
+          const size=dims.slice();
+          size[band.across]*=columns;
+          size[along]*=n;
+          size[2]*=layers;
+          const span=layers>1 && last===perLayer ? copy(" Occupies ","占 ")+d(size)+copy(".","。") : "";
+          rows.push(region+" · "+box+copy(" — "+pattern+". "+count+" boxes.","。"+pattern+"，共 "+count+" 个。")+span);
         }
       }
       // Describe consecutive equal boxes arranged along a common axis.
@@ -266,14 +400,20 @@
       const label=copy("Start at (0, 0, 0). Read sizes as X, Y, Z.","从 (0, 0, 0) 起，长、宽、高对应 X、Y、Z。")+
         (axis ? copy(" Rows run along "+axis+".","每排沿 "+axis+" 轴摆。") : "");
       const floor=r.strips && layout.every(t=>t.at[2]===0);
-      out.append(make("p", (floor ? copy("One layer on the floor. ","只摆一层。") : "")+label,"guide-hint"));
+      const compact=(byVolume || !!stock.best) && info.followUp!=="steps" && (rows.length===1 || rows.length>3 || !!r.pattern);
+      const section=compact ? make("details",null,"packing-layout") : out;
+      if (compact) {
+        section.append(make("summary",copy("See the layout","查看分步摆法")));
+        out.append(section);
+      }
+      section.append(make("p", (floor ? copy("One layer on the floor. ","只摆一层。") : "")+label,"guide-hint"));
       const steps=make("ol",null,"packing-steps");
       for(const row of rows) steps.append(make("li",row));
-      if (rows.length>7) {
+      if (rows.length>7 && !compact) {
         const more=make("details");
         more.append(make("summary",copy("Placement steps","查看分步摆法")),steps);
         out.append(more);
-      } else out.append(steps);
+      } else section.append(steps);
       if (floor && Math.max(...container.slice(0,2))/Math.min(...container.slice(0,2))<=5) {
         const figure=make("figure",null,"packing-floor");
         const [w,h]=container;
@@ -300,14 +440,13 @@
           legend.append(entry);
         }
         figure.append(svg,legend,make("figcaption",title));
-        out.append(figure);
+        section.append(figure);
       }
       const details=make("details",null,"packing-coordinates"), coords=make("ol");
       for(const t of layout) coords.append(make("li",d(t.dims)+" @ ("+t.at.join(", ")+")"));
       details.append(make("summary",copy("Check all coordinates", "核对每个箱子的起点")),coords);
-      const pct=Number((100*volume/capacity).toFixed(2));
       out.append(make("p",copy("Checked orientations, bounds and overlap. Volume ","已核对朝向、边界和重叠。体积占用 ")+
-        volume+" / "+capacity+" ("+pct+"%)"+copy(". Geometry only.", "。仅验证几何摆放。"),"guide-hint"),details);
+        ratio+copy(". Geometry only.", "。仅验证几何摆放。"),"guide-hint"),details);
     } else if (state === "volume")
       out.append(
         make(
@@ -416,7 +555,7 @@
     return text.replace(/q\^(-?\d+)/g, (_, power) =>
       "q" + [...power].map(c => c === "-" ? "⁻" : "⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(c)]).join(""));
   }
-  const api = Object.freeze({classify,local,result,jones,display,packingView,fitsStation});
+  const api = Object.freeze({classify,local,result,jones,display,packingView,packingPrompts,fitsStation});
   if (typeof module!=="undefined") module.exports=api;
   else window.siteCalculators=api;
 })();

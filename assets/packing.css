@@ -1,4 +1,7 @@
 /* Shared by the homepage guide and chat. All positions come from checked boxes. */
+.packing-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.reply .packing-actions button{min-height:44px;font-size:.88rem;padding:6px 12px}
+.reply .packing-actions button:hover:not(:disabled){background:var(--wash);border-color:#78b4a9}
 .packing-head{font-size:1.1rem;line-height:1.45;margin:8px 0 5px;letter-spacing:-.015em}
 .reply .guide-hint,.packing-floor figcaption{font-size:.85rem;color:#465b60;line-height:1.6}
 .packing-steps,.packing-coordinates ol{padding-inline-start:1.65em;margin:8px 0}

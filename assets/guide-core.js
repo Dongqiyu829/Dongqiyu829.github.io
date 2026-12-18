@@ -190,6 +190,43 @@
   }
   const packingLimit = 128;
 
+  // A regular, complete stack can carry one more layer of another type
+  // within its footprint. Coordinates still go through validateLayout.
+  function shareBand(strips,container,choices,across) {
+    const along=1-across;
+    const excess=strips.reduce((n,b)=>n+b.depth,0)-container[along];
+    for (const base of strips) {
+      if (base.columns*base.rows*base.layers!==base.count) continue;
+      const lift=base.layers*base.dims[2], width=base.columns*base.dims[across];
+      for (const top of strips) {
+        if (top===base || top.depth<excess) continue;
+        for (const dims of choices[top.group]) {
+          if (lift+dims[2]>container[2]) continue;
+          const columns=Math.min(top.count,Math.floor(width/dims[across]));
+          if (!columns) continue;
+          const rows=Math.ceil(top.count/columns), depth=rows*dims[along];
+          if (depth>base.depth) continue;
+          Object.assign(top,{columns,rows,dims,depth,layers:1,lift,below:base.group});
+          strips.splice(strips.indexOf(top),1);
+          strips.splice(strips.indexOf(base)+1,0,top);
+          // If another band can be a single flat stack in the remaining
+          // room, prefer that simpler instruction over many upright rows.
+          let spare=container[along]-strips.reduce((n,b)=>n+(b.lift?0:b.depth),0);
+          for (const band of strips) {
+            if (band===top || band===base || band.rows===1) continue;
+            const flat=choices[band.group].find(d=>d[along]<=band.depth+spare &&
+              band.count*d[2]<=container[2] && d[2]<band.dims[2]);
+            if (!flat) continue;
+            spare+=band.depth-flat[along];
+            Object.assign(band,{dims:flat,columns:1,rows:1,depth:flat[along],layers:band.count});
+          }
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+
   // Give each type a separate band on the floor. Within a band, use a
   // rectangular grid. Try one layer before allowing stacks of identical boxes.
   function bands(groups, container, choices) {
@@ -206,26 +243,56 @@
           });
           return candidates.sort((a,b) => a.depth-b.depth || a.rows-b.rows || a.layers-b.layers)[0];
         }).sort((a,b) => b.depth-a.depth || b.count-a.count);
-        if (strips.reduce((n,s) => n+s.depth, 0) > container[along]) continue;
+        if (strips.reduce((n,s) => n+s.depth, 0) > container[along] &&
+            (!stack || !shareBand(strips,container,choices,across))) continue;
         const layout = [];
         let start = 0;
         for (const strip of strips) {
           const {group,dims,columns,rows,count,depth} = strip;
-          Object.assign(strip, {across, along, start});
+          const origin=strip.lift ? strips.find(b=>b.group===strip.below).start : start;
+          Object.assign(strip, {across, along, start:origin});
           for (let i=0; i<count; i++) {
-            const at = [0,0,Math.floor(i / (columns*rows)) * dims[2]];
+            const at = [0,0,(strip.lift||0)+Math.floor(i / (columns*rows)) * dims[2]];
             at[across] = i % columns * dims[across];
-            at[along] = start + Math.floor(i / columns) % rows * dims[along];
+            at[along] = origin + Math.floor(i / columns) % rows * dims[along];
             layout.push({group,dims,at});
           }
-          start += depth;
+          if (!strip.lift) start+=depth;
         }
         return {strips,layout};
       }
     }
   }
 
-  function packMany(groups, container, fixed = false) {
+  // A regular grid may leave one cell for a repeated four-box pinwheel.
+  // The four rectangles fit a square of side a+b, leaving a central gap.
+  // This also covers layouts that no sequence of full planar cuts can make.
+  function nestedGrid(groups, container, choices) {
+    if (groups.length !== 2) return;
+    for (const outer of [0,1]) {
+      const inner = 1-outer, n = groups[outer].count, m = groups[inner].count;
+      if (m<4) continue;
+      for (const cell of choices[outer]) {
+        const [cols,rows,levels] = cell.map((d,k)=>Math.floor(container[k]/d));
+        if (n>=cols*rows*levels) continue;
+        const origin = i=>[i%cols*cell[0], Math.floor(i/cols)%rows*cell[1], Math.floor(i/(cols*rows))*cell[2]];
+        for (const [a,b,h] of choices[inner]) {
+          if (a+b>Math.min(cell[0],cell[1]) || Math.ceil(m/4)*h>cell[2] ||
+              !choices[inner].some(d=>compareDims(d,[b,a,h]))) continue;
+          const base = origin(n), offsets = [[0,0],[a,0],[b,a],[0,b]];
+          const layout = Array.from({length:n},(_,i)=>({group:outer,dims:cell,at:origin(i)}));
+          for (let i=0;i<m;i++) {
+            const [x,y]=offsets[i%4];
+            layout.push({group:inner, dims:i%2?[b,a,h]:[a,b,h],
+              at:[base[0]+x,base[1]+y,base[2]+Math.floor(i/4)*h]});
+          }
+          return {layout, pattern:{outer,inner,base,cell,h,perLayer:4}};
+        }
+      }
+    }
+  }
+
+  function packMany(groups, container, fixed = false, quick = false) {
     const triple = (a) =>
       Array.isArray(a) && a.length === 3 && a.every((n) => Number.isInteger(n) && n > 0 && n <= 10000);
     if (
@@ -252,7 +319,7 @@
         if (product(grid) < groups[i].count) return { ...result, state: "grid", grid, group: i, dims: options[0] };
       }
     }
-    const plan = bands(groups, container, choices);
+    const plan = bands(groups, container, choices) || nestedGrid(groups, container, choices);
     if (plan && validateLayout({ ...result, layout: plan.layout })) return { ...result, state:"fits", ...plan };
     const order = groups
       .flatMap((g, i) => Array(g.count).fill(i))
@@ -300,25 +367,90 @@
       }
     }
     for (const bias of [1, 0, 2]) {
-      budget = 11000;
+      budget = quick ? 1800 : 11000;
       cuts = [...orientations].sort((a, b) => a.indexOf(bias) - b.indexOf(bias));
       const layout = place(0, [{ at: [0, 0, 0], dims: container }], [], bias);
       if (layout && validateLayout({ ...result, layout })) return { ...result, state: "fits", layout };
     }
     return { ...result, state: "unsure" };
   }
+  // Keep geometric evidence and optimistic bounds separate. Never allocate a
+  // table indexed by volume: a container can have 10^12 unit cells.
+  function byVolume(all, available) {
+    const {groups, container, fixed, capacity} = all;
+    const upper = Math.min(capacity, available.reduce((v,g)=>v+g.volume*g.cap,0));
+    const amounts = groups.map(()=>0);
+    let best;
+    function tryPlan(counts) {
+      const subset=groups.flatMap(({dims},i)=>counts[i]?[{dims,count:counts[i]}]:[]);
+      const v=subset.reduce((s,g)=>s+g.count*product(g.dims),0);
+      if (v<=(best?.volume || 0) || v>capacity) return;
+      const placement=packMany(subset,container,fixed,true);
+      if (placement?.state==="fits") best=placement;
+    }
+    // Always try the largest rectangular grid of each type. This gives a
+    // constructive starting point even if no mixed inventory can be placed.
+    for (const {group,cap} of available) {
+      if (!cap) continue;
+      const grid=fit(groups[group].dims,container,fixed).fits.map(dims=>
+        product(dims.map((d,i)=>Math.floor(container[i]/d))));
+      amounts[group]=Math.min(cap,Math.max(...grid));
+      tryPlan(amounts);
+      amounts[group]=0;
+      if (best?.volume===upper) break;
+    }
+    // Enumerate stock combinations, larger boxes first. Ignore geometry for
+    // this bound. Once interrupted, keep the original safe upper bound.
+    let budget=8192, relaxed=0;
+    const candidates=[];
+    function visit(i,used) {
+      budget--;
+      if (i<0 || used===capacity) {
+        relaxed=Math.max(used,relaxed);
+        if (used>(best?.volume || 0)) candidates.push({used,counts:amounts.slice()});
+        return;
+      }
+      const {group,cap,volume}=available[i];
+      const max=Math.min(cap, Math.floor((capacity-used)/volume));
+      for(let n=max;n>=0 && budget>0;n--) {
+        amounts[group]=n;
+        visit(i-1,used+n*volume);
+      }
+      amounts[group]=0;
+    }
+    if ((best?.volume || 0)<upper) {
+      visit(available.length-1,0);
+      candidates.sort((a,b)=>b.used-a.used);
+      for (const item of candidates.slice(0,16)) {
+        if (item.used<=(best?.volume || 0)) break;
+        tryPlan(item.counts);
+      }
+      // The densest combinations may all rely on the same awkward size.
+      // Keep any better placement already achievable by the count strategy.
+      if ((best?.volume || 0)<(budget>0?relaxed:upper)) {
+        const alternative=byCount(all,available).best;
+        if (alternative && alternative.volume>(best?.volume || 0)) best=alternative;
+      }
+    }
+    return {...all,best,volumeUpper:budget>0?Math.max(relaxed,best?.volume || 0):upper};
+  }
+
   // A real placement proves a lower bound. The smallest volumes first, each
   // capped by its own geometric bound, give an optimistic count upper bound.
   // Failure of a bounded search must never lower that upper bound.
-  function inventoryPlan(groups, container, fixed, maximum) {
+  function inventoryPlan(groups, container, fixed, objective) {
     const all = packMany(groups, container, fixed);
-    if (!all || all.state === "fits" || !maximum) return all;
+    if (!all || all.state === "fits" || objective==="all") return all;
     const available = groups.map(({count,dims},group) => {
       const choices = fit(dims,container,fixed).fits;
       const grid = choices.length === 1 && choices[0].map((d,k) => Math.floor(container[k]/d));
       const cap = !choices.length ? 0 : grid ? Math.min(count,product(grid)) : count;
       return {group,cap,volume:product(dims)};
     }).sort((a,b) => a.volume-b.volume);
+    return objective==="volume" ? byVolume(all,available) : byCount(all,available);
+  }
+  function byCount(all,available) {
+    const {groups,container,fixed}=all;
     let space = all.capacity, upper = 0;
     for (const item of available) {
       const take = Math.min(item.cap,Math.floor(space/item.volume));
@@ -344,17 +476,17 @@
     }
     return {...all, upper, best};
   }
-  function inventory(groups,container,fixed,maximum) {
+  function inventory(groups,container,fixed,objective) {
     const total=groups.reduce((n,g)=>n+g.count,0);
     if (!groups.every(g=>Number.isSafeInteger(g.count) && g.count>0) || !Number.isSafeInteger(total)) return;
     if (groups.length>8 || total>packingLimit) return {id:"format", limit:{total,kinds:groups.length}};
-    const multi=inventoryPlan(groups,container,fixed,maximum);
-    if (multi) return {multi,maximum};
+    const multi=inventoryPlan(groups,container,fixed,objective);
+    if (multi) return {multi,objective,maximum:objective==="count"};
   }
   // A group is a count immediately followed by dimensions. The container is
   // explicit (first or last) and never silently counted as another box.
   function parseMany(q, fixed) {
-    const maximum=/最多|多少|几(?:个|件|箱)|\b(?:how many|max(?:imum)?|most)\b/.test(q);
+    const objective=packingGoal(q) || "all";
     if (
       /[#[\]−﹣－]|斜|竖|直立|横放|只能|倾|角度|至少|最多\s*\d|最少|任意角|不超过|固定一部分|各自|各有|仅限|部分|厘米|毫米|千米|公斤|重量|承重|间隙|留缝|不可堆叠|不能堆叠|不堆叠|不叠|限高|层高|单位|米|寸|cm\b|mm\b|\b(?:feet|ft|kg|inch|units?|only|degrees|upright|angled|or|diagonal)\b|或者|还是|或是|比较|[+-]?\d+\.\d+|(?:^|[^\d])[-+]\s*\d/i.test(
         q
@@ -400,20 +532,102 @@
     if (groups.length !== explicit || /\d|[×*]|[一两二三四五六七八九十][个件只]|box(?:es)? of/.test(split.at(-1)))
       return;
     if (!/(?:放|装|进|塞|容器|容纳|里|柜|↦|→|into|inside|\bin\b|contain|fit|hold)/.test(q)) return;
-    return inventory(groups,container,fixed,maximum);
+    return inventory(groups,container,fixed,objective);
+  }
+
+  // Feasibility, occupied volume and piece count are distinct questions.
+  function packingGoal(text) {
+    const s=text.replace(/(?:不看|不要|不是|不按|不考虑)(?:按)?(?:件数|数量|个数|体积|利用率)(?:优先)?/g,"")
+      .replace(/(优先)(?:看|考虑)/g,"$1");
+    if (/(?:体积|空间|容积|装载|填充)?(?:利用率|占用率|装载率|填充率|体积|空间|容积)(?:优先|为主|最大|最多|最高)|(?:优先|最大化|尽量利用)(?:装载)?(?:体积|空间|容积|利用率)|volume first/.test(s)) return "volume";
+    if (/件数|数量|个数|箱数|箱子数|(?:box|item|piece) count|as many (?:boxes|items)|most (?:boxes|items)/.test(s)) return "count";
+    if (/利用率|装满|填满|塞满|用满|按(?:装载)?(?:体积|空间|容积)|\b(?:volume|utili[sz]ation|fill rate|fill the container|maximi[sz]e (?:the )?(?:space|fill))\b/.test(s)) return "volume";
+    if (/最多|多少|几(?:个|件|箱)|how many|\b(?:max(?:imum)?|most)\b|maximi[sz]e (?:boxes|count)/.test(s)) return "count";
+  }
+
+  // Only a specific reply continues the last inventory. Never use the
+  // previously selected subset as the stock for a different objective.
+  function packingFollowUp(q, prior) {
+    if (q.length>100 || /\d\.\d/.test(q)) return;
+    const {groups,container,fixed}=prior.multi, current=prior.objective;
+    const again=(goal,stock=groups,box=container,lock=fixed)=>{
+      const next=inventory(stock,box,lock,goal);
+      if (next) return {...next,followUp:"change"};
+    };
+    const answer=followUp=>({...prior,followUp});
+    const s=q.replace(/[\s,，。!?.、]+/g,"").replace(/[呢吗吧呀啊]+$/,"")
+      .replace(/^(?:那|所以|如果|要是|假如|具体|到底|请问|请|能不能|你|我(?:刚刚|刚才)?说(?:的是|了)|我是说|我想要|我想|我要|不是|还是|现在|再|重新|帮我|麻烦|这次|改成|改为|变成|换成|换回|按照|按|以)+/,"");
+    const en=q.replace(/[.?! ]+$/,"").replace(/^(?:then |what if |and |please )/,"");
+
+    // Questions about the checked result do not start another search.
+    if (/^(?:为什么|为啥)(?:不能|不|没)(?:全部|全|都)(?:装|放)(?:下)?$/.test(s))
+      return prior.multi.state==="volume" ? answer("all") : again("all");
+    if (/^(?:为什么|为啥|怎么证明|凭什么)(?:这样|这么|是|能|可以|说|就|这|最优|最多|最好的|装满|装下|放下|装|摆|放|选|的|了|只|不|个|件|%|[0-9])*$/.test(s) ||
+        /^(?:解释一下|解释下|怎么算的|怎么算出来的|怎么得出来的|有证明|(?:这|这个)?(?:是不是|已经|是)?最优[的了]?|怎样算的|如何证明)$/.test(s) ||
+        /^why(?: is (?:this|that) (?:the )?(?:best|optimal))?$|^explain(?: that)?$/.test(en)) return answer("why");
+    if (/^(?:还(?:能|可以)(?:再|多)?|(?:能|可以)(?:再|多))(?:加|装|放|塞)(?:下|进去)?(?:多少|几)?(?:个|件|箱|箱子)?$/.test(s) ||
+        /^(?:还剩|剩下|剩余)(?:多少)?(?:空间|体积)(?:有多少)?$/.test(s) ||
+        /^(?:can (?:i|we) fit (?:any )?more|how much space is left)$/.test(en)) return answer("space");
+    if (/^(?:还|有|没装下的|没放下的|没装的|没放的|箱子)?剩(?:下|余)?(?:了|的|有)?(?:哪|哪些|什么|多少|几个|几件|多少[件个])?(?:箱子|货物)?$/.test(s) ||
+        /^(?:还有|有)?(?:哪些|什么|多少|哪几种|几个|几件|多少个)?(?:箱子|货物)?没(?:有)?(?:装|放)(?:下|进去|进)?(?:的)?(?:还有哪些|有哪些)?$/.test(s) ||
+        /^(?:what(?:'s| is) left(?: over)?|leftovers|which boxes (?:are left|didn't fit))$/.test(en)) return answer("left");
+    if (/^(?:(?:空间|体积|容积)?(?:利用率|占用率)|装了多少|用了多少空间|装了几件|装了几个)(?:是|有)?(?:多少|多高)?$/.test(s) ||
+        /^(?:what(?:'s| is) the )?(?:utili[sz]ation|fill rate|occupied volume)$/.test(en)) return answer("rate");
+    if (/^(?:怎么(?:摆|放|装|排)|如何(?:摆放|装箱|装|摆)|摆法|摆放方式|步骤|详细步骤|看摆法|给个摆法)(?:的|进去|放|更好|最好|一下)?$/.test(s) ||
+        /^(?:可以)?(?:给我|给出|看看|给我看)?(?:每个箱子的|具体|实际)?坐标$/.test(s) ||
+        /^(?:how (?:to|do i) (?:pack|place) (?:them|these)|show (?:me )?(?:the )?(?:layout|coordinates))$/.test(en))
+      return current==="all" && prior.multi.state!=="fits" ? again("count") : answer("steps");
+
+    // Change the goal or orientation while retaining the container and stock.
+    if (/^(?:能|可以)?(?:全|全部|都)(?:能)?(?:装|放)(?:下|进去|得下)$/.test(s) || /^can (?:they|these) all fit$/.test(en))
+      return again("all");
+    const rotation=s.match(/^(不能旋转|不旋转|禁止旋转|固定朝向|固定方向|允许旋转|可以旋转)(?:改成|按)?/);
+    const lock=rotation ? /不能|不旋转|禁止|固定/.test(rotation[1]) : fixed;
+    const goal=s.slice(rotation?.[0].length||0)
+      .replace(/^(?:不要|不看|不用|不要求|不需要|并非)(?:按)?(?:件数|数量|全装|全部装下|个数)(?:而是|按|要|看)?/,"")
+      .replace(/(?:而?不是|不要)(?:全装|装全部|全部装下|按件数|按数量|件数优先)$/,"")
+      .replace(/^(?:把|是|怎么才能|怎么能|追求最大|最大化|看|要|我更看重|优先看|优先考虑|优先|怎么装)/,"");
+    if (/^(?:体积|空间|容积|利用率|装载率|填充率|件数|数量|箱数|个数|箱子数)(?:利用率|占用率)?(?:优先|为主|最多|最大化?|提到最高|最高|来算|考虑)?(?:怎么装|怎么摆|装满|(?:还)?能(?:装|放)(?:下)?(?:几|多少)(?:件|个)?)?$/.test(goal) ||
+        /^(?:尽量)?(?:装满|塞满|填满|利用空间|用满空间)$|^(?:最多)?(?:可以|能)?(?:装|放|塞)?(?:得下|下)?(?:多少|几)(?:个|件|箱)?(?:箱子)?$|^(?:想)?(?:多装|装最多|装更多)(?:的)?(?:件数|箱子|数量)$/.test(goal) ||
+        /^(?:switch to |by |prioriti[sz]e |maximi[sz]e )?(?:volume|space utili[sz]ation|fill rate|(?:box|piece|item) count|count|how many (?:fit|can fit)|as many boxes as possible)(?: first| instead)?$/.test(en))
+      return again(/体积|空间|容积|利用率|装载率|填充率|满|volume|utili[sz]ation|fill rate/.test(goal) ? "volume" : "count",groups,container,lock);
+
+    // One explicit size can refer to a new container, one existing type,
+    // or an edit to a single inventory line. Do not guess between them.
+    const box=s.match(/^(?:把)?(?:容器|集装箱|柜子)(?:尺寸)?(?:换成|变成|改成|改为|用)(\d{1,5})[x×*](\d{1,5})[x×*](\d{1,5})$/)
+      || s.match(/^(\d{1,5})[x×*](\d{1,5})[x×*](\d{1,5})(?:的)?(?:容器|集装箱|柜子)$/);
+    if (box) return again(current,groups,box.slice(1).map(Number)) || answer("clarify");
+    const focus=s.match(/^(?:(?:为什么|为啥)(?:(?:不|没|不用|没有)(?:放|装|用|选|选择)?)?|剩下的)?(\d{1,5})[x×*](\d{1,5})[x×*](\d{1,5})(?:的)?(?:箱子)?(?:怎么办|装了几个|怎么不装|没装|都不装|不装|为什么没装|为什么不装)?$/);
+    if (focus && /为什么|为啥|怎么办|装了几个|怎么不装|没装|都不装/.test(s))
+      return {...answer("size"),size:focus.slice(1).map(Number)};
+    const edit=s.match(/^(?:把|去掉|不用|不要|没有|不放|不装)?(\d{1,5})[x×*](\d{1,5})[x×*](\d{1,5})(?:的)?(?:箱子)?(?:(?:只有|只剩|剩|有|改成|改为|换成|变成|只要)(\d{1,6})(?:个|件|箱)|没有了?|不装了?|不要了?|不用了?|去掉|了)?$/);
+    if (edit && (edit[4] || /去掉|不装|不放|不要|不用|没有/.test(s))) {
+      const dims=edit.slice(1,4).map(Number);
+      const matches=groups.filter(g=>compareDims(g.dims,dims));
+      if (matches.length===1) {
+        const changed=groups.map(g=>g===matches[0]?{dims,count:Number(edit[4]||0)}:g).filter(g=>g.count);
+        if (changed.length) return again(current,changed);
+      }
+      return answer("clarify");
+    }
   }
 
   const dimensionQuestion = (q, prior) => {
     q=q.trim().normalize("NFKC").toLowerCase().replace(/’/g,"'").replace(/(\d)\s*(?:乘|by)\s*(?=\d)/g,"$1×");
-    if (prior?.multi && /^(?:那|所以|具体|到底|请问)?(?:怎么(?:摆|放|装)|摆法|给我坐标|坐标|具体步骤|最多(?:能)?(?:装|放)(?:下)?(?:多少|几)(?:个|件|箱)?|how (?:to|do i) (?:pack|place) (?:them|these)|show (?:me )?(?:the )?(?:layout|coordinates)|how many (?:fit|can fit))[?？呢吗。!. ]*$/.test(q)) {
-      return inventory(prior.multi.groups,prior.multi.container,prior.multi.fixed,true);
+    // Expand only an explicit cube with a positive integer edge. Keep
+    // the original quantity, and leave units or partial dimensions invalid.
+    q=q.replace(/(?:边长|棱长)\s*(?:为|是|等于|:)?\s*(\d{1,5})\s*(?:的)?\s*(?:正方体|立方体)/g, "$1×$1×$1")
+      .replace(/\b(cubes?) (?:with |of )?(?:side|edge)(?: length)?(?: of)?\s*(\d{1,5})\b/g,"boxes $2×$2×$2");
+    if (prior?.multi) {
+      const next=packingFollowUp(q,prior);
+      if (next) return next;
     }
-    const unit = /\d\s*[×x*]\s*[+-]?\d\s*[×x*]\s*[+-]?\d/i;
+    const unit = /\d\s*[×x*]\s*[+-]?\d+\s*[×x*]\s*[+-]?\d/i;
     const dim = /\d{1,5}\s*[x×*]\s*\d{1,5}\s*[x×*]\s*\d{1,5}/gi;
     if (prior?.fit || prior?.multi) {
       const change = q
-        .replace(/^(?:现在|那|如果|改成|要是|假如|what if |and |with |if )/, "")
-        .replace(/^(?:如果|可以|能|允许|还是|we |i |you )/, "")
+        .replace(/^(?:现在|那|如果|改成|换成|要是|假如|what if |and |with |if )/, "")
+        .replace(/^(?:如果|可以|能|允许|改成|换成|还是|we |i |you )/, "")
         .replace(/[\s?？呢吗么时。了!.,]*$/, "");
       if (
         /^(?:不(?:能|可|允许|准|可以|让|许)?(?:旋转|转|翻转)|转|固定(?:朝向|方向)|不给转|禁止旋转|旋转|转一下|allow rotation|rotate|no rotations?|fixed|rotations?(?: allowed)?|it can rotate|cannot rotate(?: it)?|can't rotate(?: it)?|don't rotate(?: it)?|without (?:any )?rotat(?:ing|ion))$/i.test(
@@ -422,7 +636,7 @@
       ) {
         const fixed = /不|固定|禁止|without|no |fixed|cannot|n't/.test(change);
         return prior?.multi
-          ? inventory(prior.multi.groups,prior.multi.container,fixed,prior.maximum)
+          ? {...inventory(prior.multi.groups,prior.multi.container,fixed,prior.objective || "all"),followUp:"change"}
           : { fit: fit(prior.fit.box, prior.fit.container, fixed) };
       }
     }
@@ -446,7 +660,7 @@
       ) {
         const plan = parseMany(q, fixed);
         if (!plan) return { id: "format" };
-        if (plan.multi?.total===1 && !plan.maximum)
+        if (plan.multi?.total===1 && plan.objective==="all")
           return {fit:fit(plan.multi.groups[0].dims,plan.multi.container,fixed)};
         return plan;
       }

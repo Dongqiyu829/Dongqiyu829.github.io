@@ -1,4 +1,4 @@
-import { recent, validQuestion, length, sensitive } from "./guard.js?v=20261218d";
+import { recent, validQuestion, length, sensitive } from "./guard.js?v=20261218e";
 
 const $ = id => document.getElementById(id);
 const input = $("question"), feed = $("messages"), thread = $("thread");
@@ -24,6 +24,7 @@ function resize() {
   input.style.height = "";
   if (input.scrollHeight > input.clientHeight) input.style.height = input.scrollHeight + "px";
   $("submit").disabled = !pending && !input.value.trim();
+  for (const btn of feed.querySelectorAll(".packing-actions button")) btn.disabled=!!input.value.trim();
 }
 function update() {
   document.documentElement.lang = zh ? "zh-CN" : "en";
@@ -65,7 +66,7 @@ function update() {
   $("close").textContent=tr("知道了","Close");
   $("explain").replaceChildren(...[
     tr("在线发送时才传出问题、语言和本次对话的最近完整问答。历史最多 4 轮，共 1,800 字节，站主设备最多接收 2 轮。长对话会舍弃早期内容。","Online sends include your question, language and up to four recent pairs (1,800 bytes total). The site GPU receives up to two. Older context is dropped."),
-    tr("装箱请用相同单位的整数边长。站主 C++ 程序支持 4 类共 24 件，边长 1–1000。较大的清单由本页试排，最多 8 类共 128 件、边长 1–10000，不发给站主或云端，不扣聊天次数。Jones 计算支持 2–5 股、最多 16 个生成元。普通问题勾选参考讲义时，浏览器会在匹配时附一段公开讲义的编号与版本。模型可能答错，请对照原文。取消勾选只影响新检索，换话题可点新对话。","Packing uses whole units. The site computer handles up to 24 boxes across 4 types, sides 1–1000. Larger lists stay in this browser with no chat charge, up to 128 boxes across 8 types, sides 1–10000. Jones takes 2–5 strands and up to 16 crossings. Other requests can include one matching public note ID and edition. Check AI answers against the source. Turn it off to skip new retrieval, or start a new chat to clear context."),
+    tr("装箱请用相同单位的整数边长。站主 C++ 程序支持 4 类共 24 件，边长 1–1000。体积优先、切换目标、装箱追问及较大的清单由本页试排，最多 8 类共 128 件、边长 1–10000，不发给站主或云端，不扣聊天次数。Jones 计算支持 2–5 股、最多 16 个生成元。普通问题勾选参考讲义时，浏览器会在匹配时附一段公开讲义的编号与版本。模型可能答错，请对照原文。取消勾选只影响新检索，换话题可点新对话。","Packing uses whole units. The site computer handles up to 24 boxes across 4 types, sides 1–1000. Volume-first requests, layout follow-ups and larger lists stay in this browser with no chat charge, up to 128 boxes across 8 types, sides 1–10000. Jones takes 2–5 strands and up to 16 crossings. Other requests can include one matching public note ID and edition. Check AI answers against the source. Turn it off to skip new retrieval, or start a new chat to clear context."),
     tr("聊天只留在标签页内存中。本站后端不把聊天正文写进数据库。Cloudflare 会处理在线请求，请勿输入身份信息、密码或密钥。停止和清空无法撤回已发送的内容。","The tab keeps the conversation in memory. The app does not save chat text to its database. Cloudflare processes online requests. Avoid sensitive information. Stopping or clearing cannot recall a request."),
     tr("访客同一网络每天 30 次聊天、5 次课程问答。受信浏览器分别为 300 和 50 次。北京时间 08:00 重置。派发失败仍计次，后端切换只计一次。本站仅保存受信公钥摘要、授权记录和限额信息。","Visitors share 30 chats and 5 lesson requests per network. Trusted browsers get 300 and 50. Limits reset at 00:00 UTC. Dispatch counts once even on failover or failure. Device access uses a public key digest, a grant and quota records.")
   ].map(t=>el("p",t)));
@@ -160,6 +161,23 @@ function failText(state) {
     timeout:tr("未能及时收到回答。","Timed out waiting for a response.")
   })[state] || tr("这次没有收到可用的在线回答。","No usable AI response this time.");
 }
+function offerPackingChoices(reply,info) {
+  const prompts=window.siteCalculators?.packingPrompts?.(info);
+  if (!prompts?.length) return;
+  const bar=el("div","","packing-actions");
+  for (const [en,cn] of prompts) {
+    const btn=el("button",tr(cn,en));
+    btn.type="button";
+    btn.onclick=()=>{
+      if (pending || input.value.trim() || packingPrevious!==info) return;
+      input.value=btn.textContent;
+      resize();
+      $("compose").requestSubmit();
+    };
+    bar.append(btn);
+  }
+  reply.append(bar);
+}
 function stop() {
   cancel();
   status(tr("已停止等待。先前发出的请求可能已计次。","Stopped. A sent request may still count."));
@@ -184,7 +202,7 @@ $("compose").addEventListener("submit", async event=>{
   const blocked=!local && !validQuestion(question);
   // Keep a browser-only layout and its placement/rotation follow-ups out of the online history.
   const parse=window.siteGuide?.dimensionQuestion;
-  const packing=!local && !blocked && !tool?.denied && (tool?.kind==="pack" || (!tool && (packingPrevious || !helpers)))
+  const packing=!local && !blocked && !tool?.denied && (tool?.kind==="pack" || (!tool && (packingPrevious || !helpers || /\d\s*(?:x|×|\*|乘|by)\s*\d/i.test(question))))
     ? parse?.(question, packingPrevious) : null;
   const unavailable=!local && !blocked && (!parse || !helpers?.packingView || !helpers?.fitsStation) &&
     (tool?.kind==="pack" || packing || (!helpers && /\d\s*(?:x|×|\*|乘|by)\s*\d/i.test(question)));
@@ -192,6 +210,7 @@ $("compose").addEventListener("submit", async event=>{
   const requested=!local && !tool && !browserOnly && $("refs").checked;
   const shouldSend=!local && !blocked && !browserOnly && !tool?.denied && !(left===0 && reset>started);
   packingPrevious=undefined;
+  feed.querySelector(".packing-actions")?.remove();
   const user=el("p",question,"ask");
   feed.append(user); $("welcome").hidden=true;
   input.value="";
@@ -262,6 +281,10 @@ $("compose").addEventListener("submit", async event=>{
           reply.append(el("small",quotaText()));
         previous=null;
         turns=[];
+      } else if (packing?.id==="format" && !tool) {
+        reply.append(el("span",tr("输入提示","Input help"),"source"),el("p",api.local({kind:"pack"},zh)));
+        previous=null;
+        turns=[];
       } else if(tool && !blocked && (!matched || matched==="mismatch")) {
         const notice=matched==="mismatch"
           ? tr("两端计算结果不一致，请核对输入和约定。","The calculations disagree. Check the input and convention.")
@@ -317,6 +340,7 @@ $("compose").addEventListener("submit", async event=>{
         } else previous=note;
       }
       if(note)renderReference(note,reply,!success);
+      if (packingPrevious?.multi && !unavailable) offerPackingChoices(reply,packingPrevious);
       feed.append(reply);
       pending=null;
       status("");
