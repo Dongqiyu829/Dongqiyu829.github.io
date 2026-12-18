@@ -1,5 +1,5 @@
 // No network or storage here. A model request uses the existing v3 chat contract.
-import { recent, validQuestion, validTurns, sensitive } from "./guard.js?v=20261218j";
+import { recent, validQuestion, validTurns, sensitive } from "./guard.js?v=20261218k";
 
 const dims=/\d\s*(?:x|×|\*|乘|by)\s*\d/i;
 const toolText=/^(?:本机计算|Local calculation|本机工具|Local tool) · /;
@@ -81,10 +81,11 @@ export function replyCaution(q,answer,helpers,zh,subject) {
     return zh ? "回复给出了知识日期，本站参考的模型卡未确认该日期。请核查后再使用。" :
       "The cited model card does not verify the knowledge date in this reply. Check before relying on it.";
   if (subject==="owner" || helpers?.mentionsOwner?.(q)) return;
-  // A bare owner guess or single-line bio is suspicious. A name alone
-  // must not be a condition for accepting or hiding a substantive answer.
-  if (helpers?.ownerAnswer?.(answer) && answer.length<=90 &&
-      !/[。！？!?\n]\s*\S|\.\s+\S/.test(answer.trim())) return zh ?
+  // An unrelated identity claim can also be followed by an explanation.
+  // Don't suppress a useful answer just because it mentions the website.
+  const lead=answer.trim().split(/[。！？!?\n]|\.\s+/,1)[0];
+  if (lead.length<=90 && helpers?.ownerAnswer?.(lead) &&
+      !/(?:网站|本站|助手|个人主页|\b(?:website|assistant|homepage)\b)/i.test(lead)) return zh ?
     "回复提到了站主，可能与问题无关。请核对原文，这条回复不会带入下一轮。" :
     "The reply may have confused your topic with the site owner. Check the original. It won’t be used as context.";
 }
@@ -158,6 +159,9 @@ export function modelRequest(q,turns,lang,route,helpers) {
         "Answer the preceding user question. Use the supplied order and cycles, keep the verified values and do not claim to have run code.")
       : say("请用简短的自然语言解释上一条问题的摆放思路。网页会展示全部数字，请勿重复件数和尺寸。按核实的布局解释，不可仅凭体积判定可行，不要声称运行过程序。",
         "Explain the preceding question using the supplied layout, without repeating counts or dimensions. The page shows the figures. Volume alone cannot prove feasibility. Never claim to have run code.")
+    : route.recheck
+    ? say("请独立复核上一条用户原问题。核对前提，按题目给出的条件回答并简述依据。若证据不足，请指出缺少什么，不要猜测。",
+      "Recheck the preceding user question independently. Check its premises, address the given conditions and briefly justify the answer. Identify missing evidence instead of guessing.")
     : say("请直接回答上一条用户原问题，按原要求完成各部分。引用的内容按原意处理。紧扣题目，不确定的事实请明确说明。",
       "Answer all parts of the user’s preceding message as requested. Respect quotations. Stay on topic and acknowledge uncertainty.");
   const pair=[q,fact ? label+fact : info ? say("本站公开资料 · ","Public site information · ")+info :

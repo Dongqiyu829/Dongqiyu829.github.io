@@ -199,7 +199,7 @@
       };
       status.textContent = model ? say("Asking AI…","正在直问 AI…") : say("Checking with the site computer…", "正在请求站主电脑，下方浏览器结果可先查看。");
       try {
-        let payload={question,lang:zh?"zh":"en",turns:[]}, route, fact, check, subject;
+        let payload={question,lang:zh?"zh":"en",turns:[]}, route, fact, check, subject, references;
         if(model) {
           route=await import(chatRoute.href);
           if (active!==ac || ac.signal.aborted || !enabled || !main.isConnected) return;
@@ -220,7 +220,10 @@
               link.rel="noopener noreferrer";
               sources.append(" ",link);
             }
-            answer.append(sources);
+            references=el("details",null,"model-sources");
+            references.open=true;
+            references.append(el("summary",say("Site model and sources","本站模型资料与出处")),sources);
+            answer.append(references);
           }
         }
         const headers = needsProof() ? await device.headers("/v1/chat", payload) : {"Content-Type":"application/json"};
@@ -262,6 +265,10 @@
             panel.append(el("summary",title),el("p",data.text));
             answer.append(el("p",warning,"count-warning"),panel);
           } else answer.append(el("strong",title),el("p",data.text));
+          if(references) {
+            references.open=!!warning;
+            answer.append(references);
+          }
           return;
         }
         const matched = window.siteCalculators.result(task, data);

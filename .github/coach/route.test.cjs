@@ -231,6 +231,7 @@ test("Replies need no owner name. Off-topic boilerplate stays reviewable but out
   assert.equal(replyCaution("请介绍站主的项目",bio,helpers,true),undefined);
   assert.ok(replyCaution(q,bio,helpers,true));
   assert.ok(replyCaution("他是故事里的谁？","Qiyu Dong.",helpers,false));
+  assert.ok(replyCaution("这本书的作者是谁？","Qiyu Dong. He wrote the book.",helpers,false));
   assert.equal(replyCaution(q,"我是董骐与网站的助手。已知条件之后，两件事就互不影响。",helpers,true),undefined);
   assert.ok(replyCaution(q,"我是本站的 AI 助手。Cloudflare 负责转发。",helpers,true));
   assert.equal(replyCaution(q,"I am a teaching assistant. Given A, the remaining events are independent.",helpers,false),undefined);

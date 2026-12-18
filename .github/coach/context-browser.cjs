@@ -113,6 +113,11 @@ async function flow(browser,width,locale){
     assert.equal(calls.at(-1).turns.at(-1)[0],mixed);
     assert.equal(await released.locator(".reply-text").innerText(),onTopic);
     assert.equal(await released.locator(".ai-comment").count(),0);
+    assert.equal(await released.locator(".model-sources a").count(),2);
+    assert.ok(await released.locator(".model-sources a").first().isHidden());
+    await released.locator(".model-sources summary").click();
+    assert.match(await released.locator(".model-sources").innerText(),/Qwen/);
+    await released.locator(".model-sources summary").click();
     await shot("mixed");
     text=legacy;
     const unexpected=await ask("为什么你的模型有时会答错？");
@@ -128,6 +133,16 @@ async function flow(browser,width,locale){
     text="新回答";
     await $("#clear").click();await reopen();
     assert.ok(await $(".reply").last().locator(".reply-text").isHidden());
+    const retry=$(".reply").last().locator(".ask-model");
+    assert.match(await retry.innerText(),/复核|recheck/i);
+    const beforeRetry=calls.length;
+    await retry.click();
+    assert.equal(calls.length,beforeRetry);
+    assert.equal(await $("#question").inputValue(),stale);
+    await ask(null);
+    assert.match(calls.at(-1).question,/独立复核|recheck/i);
+    assert.equal(calls.at(-1).turns.at(-1)[0],stale);
+    assert.doesNotMatch(JSON.stringify(calls.at(-1)),/董骐与|Cloudflare|站主的设备/);
     await ask("接着说。");
     assert.doesNotMatch(JSON.stringify(calls.at(-1)),/董骐与|Cloudflare|站主的设备/);
     await ask(shift);
@@ -135,6 +150,16 @@ async function flow(browser,width,locale){
     await $("#clear").click();await reopen();
     await ask("再来一段。");
     assert.deepEqual(calls.at(-1).turns,[[shift,text]]);
+    const initial=text;
+    text="复核后的回答。";
+    await $(".reply").last().locator(".ask-model").click();
+    await ask(null);
+    assert.equal(calls.at(-1).turns.at(-1)[0],"再来一段。");
+    assert.match(calls.at(-1).question,/独立复核|recheck/i);
+    assert.deepEqual(calls.at(-1).turns.slice(0,-1),[[shift,initial]]);
+    await $("#clear").click();await reopen();
+    await ask("接下来呢？");
+    assert.deepEqual(calls.at(-1).turns,[[shift,initial],["再来一段。",text]]);
     await $("#clear").click();
     const more=await ask("你是谁？",0);
     const n=calls.length;
@@ -153,6 +178,7 @@ async function flow(browser,width,locale){
     const unverified=await ask("When was your model trained? What is your knowledge cutoff?");
     assert.match(await unverified.locator(".source").innerText(),/Gemma 4/);
     assert.ok(await unverified.locator(".reply-text").isHidden());
+    assert.ok(await unverified.locator(".model-sources a").first().isVisible());
     await shot("cloud");
     const count=calls.length;
     const existing=JSON.stringify([{id:"a".repeat(24),time:Date.now(),title:"Legacy chat",local:false,refs:false,
@@ -186,6 +212,10 @@ async function flow(browser,width,locale){
     assert.equal(calls.at(-1).turns.length,1);
     assert.equal(calls.at(-1).turns[0][0],mixed);
     assert.ok((await $("#conversation").innerText()).includes(text));
+    assert.ok(await $("#conversation .model-sources a").first().isHidden());
+    await $("#conversation .model-sources summary").click();
+    assert.ok(await $("#conversation .model-sources a").first().isVisible());
+    await $("#conversation .model-sources summary").click();
     await tidy();await shot("home");
     await $("#guide-direct").click();
     await home("你是谁？");await $("#conversation .calculator-reply strong").waitFor();
