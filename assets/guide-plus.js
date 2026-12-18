@@ -100,10 +100,10 @@
     }
     if (coursesOut) {
       notice.textContent = enabled
-        ? say("Lessons stay local. Online tools, profile and Ask AI use chat quota.",
-          "课程留在本机。在线试算、助手介绍和直问 AI 使用聊天额度。")
-        : say("Lesson limit reached. Online tools, profile and Ask AI are still available.",
-          "课程额度已用完。仍可开启在线试算、助手介绍和直问 AI。");
+        ? say("Lessons stay local. Online tools and written AI replies use chat quota.",
+          "课程留在本机。在线试算和 AI 文字回复使用聊天额度。")
+        : say("Lesson limit reached. Online tools and Ask AI are still available.",
+          "课程额度已用完。仍可开启在线试算和直问 AI。");
       return;
     }
     if (withTools && chatOut) {
@@ -172,7 +172,7 @@
     if (!enabled || !window.siteCalculators || (task?.denied && !interpretation) ||
         window.siteCalculators.localOnly(question)) return;
     const model=!!interpretation;
-    if (!model && task.kind==="jones" && !task.braid) return;
+    if (!model && (task.kind==="identity" || task.kind==="jones" && !task.braid)) return;
     const say = (en, cn) => zh ? cn : en;
     const main = el("div", null, "plus-reply calculator-reply");
     const status = el("div", null, "plus-status");
@@ -199,7 +199,7 @@
       };
       status.textContent = model ? say("Asking AI…","正在直问 AI…") : say("Checking with the site computer…", "正在请求站主电脑，下方浏览器结果可先查看。");
       try {
-        let payload={question,lang:zh?"zh":"en",turns:[]}, route, fact, check;
+        let payload={question,lang:zh?"zh":"en",turns:[]}, route, fact, check, subject;
         if(model) {
           route=await import(chatRoute.href);
           if (active!==ac || ac.signal.aborted || !enabled || !main.isConnected) return;
@@ -209,6 +209,19 @@
           payload=request.payload;
           fact=request.fact;
           check=plan.check;
+          subject=plan.subject;
+          if(subject==="model") {
+            const api=window.siteCalculators;
+            const sources=el("small",api.modelInfo(zh));
+            for(const [label,url] of api.profileLinks(subject,zh)) {
+              const link=el("a",label+" ↗");
+              link.href=url;
+              link.target="_blank";
+              link.rel="noopener noreferrer";
+              sources.append(" ",link);
+            }
+            answer.append(sources);
+          }
         }
         const headers = needsProof() ? await device.headers("/v1/chat", payload) : {"Content-Type":"application/json"};
         if(active!==ac || ac.signal.aborted || !enabled || !main.isConnected) return;
@@ -241,7 +254,8 @@
           status.textContent="";
           const origin=data.via==="station" ? say("Site computer","站主设备") : say("Cloud","云端");
           if(fact) answer.append(el("small",say("Browser check · ","网页验算 · ")+fact));
-          const warning=route.packingCaution(data.text,check,zh);
+          const warning=route.packingCaution(data.text,check,zh) ||
+            route.replyCaution(question,data.text,window.siteCalculators,zh,subject);
           const title=origin+say(" · AI reply"," · AI 解读");
           if(warning) {
             const panel=el("details");
@@ -274,12 +288,10 @@
           jones: say("Site computer · Jones calculator", "站主电脑 · Jones 计算器"),
           both: say("Site computer · Matches the browser calculation", "站主电脑 · 与浏览器计算一致"),
           notice: say("Site computer · Input check", "站主电脑 · 参数检查"),
-          identity: say("Site computer · Assistant profile", "站主电脑 · 助手介绍"),
         };
         if (matched === "both") {
           status.textContent = labels.both;
         } else {
-          if (matched === "identity") target.querySelectorAll(".static-profile").forEach(n => { n.hidden=true; });
           answer.append(el("strong", labels[matched]), el("p", data.text));
         }
       } catch {

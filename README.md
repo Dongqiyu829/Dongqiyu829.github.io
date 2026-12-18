@@ -8,7 +8,7 @@ This GitHub Pages site presents my projects, course notes and CV. The guide can 
 
 | Entry point | What happens |
 | --- | --- |
-| [Homepage guide](https://dongqiyu829.github.io/#ask) | Search and calculations start in the browser. With AI answers enabled, supported packing, braid and assistant identity questions use `/v1/chat` with an empty history. |
+| [Homepage guide](https://dongqiyu829.github.io/#ask) | Search and calculations start in the browser. Basic profile questions stay local. With AI enabled, eligible calculations and written replies use `/v1/chat` without earlier homepage conversations. |
 | [Course Q&A](https://dongqiyu829.github.io/learn/ask/) | Search retrieves public notes. Optional explanations, quizzes and supported single-source questions use `/v1/explain`. |
 | [Chat](https://dongqiyu829.github.io/chat/) | Online messages use `/v1/chat`. A verified station can answer follow-ups or run a supported calculator. The relay can fall back to cloud generation when the station is unavailable. |
 

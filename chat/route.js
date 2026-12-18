@@ -1,12 +1,12 @@
 // No network or storage here. A model request uses the existing v3 chat contract.
-import { recent, validQuestion, validTurns, sensitive } from "./guard.js?v=20261218i";
+import { recent, validQuestion, validTurns, sensitive } from "./guard.js?v=20261218j";
 
 const dims=/\d\s*(?:x|×|\*|乘|by)\s*\d/i;
 const toolText=/^(?:本机计算|Local calculation|本机工具|Local tool) · /;
 
 // Automatic calculations stay on their original path unless the question is
 // clearly about a concept. Never inherit a browser inventory in an online job.
-export function choose(question, {local, direct, prior, helpers, parse}) {
+export function choose(question, {local, direct, prior, profile, helpers, parse}) {
   if (local || !validQuestion(question)) return {mode:local?"notes":"private"};
   const task=helpers?.classify(question);
   const offline=helpers?.localOnly?.(question) ?? /本地|本机|不上网|联网|上传|发送|发给|传给|send|upload|offline|local only/i.test(question);
@@ -21,21 +21,72 @@ export function choose(question, {local, direct, prior, helpers, parse}) {
   const unavailable=missing && (task?.kind==="pack" || shape || prior);
   if (hazardous) return {mode:"denied",tool:task};
   if (offline && !layout && !task?.braid) return {mode:"offline"};
+  if (!direct && task?.kind==="identity") return {mode:"profile",tool:task};
   // A missing script must not cause a tool input to go online by accident.
   if (!direct && (unavailable || (!helpers?.discussion && /装箱|容器|箱子|辫|jones|braid|packing/i.test(question)))) return {mode:"missing"};
-  const explain=!offline && (direct || helpers?.discussion?.(question,task,checked));
+  const subject=!layout && !checked && (!task || task.kind==="identity") ?
+    task?.subject || helpers?.subjectFor?.(question,profile) : undefined;
+  const discussion=helpers?.discussion?.(question,task,checked);
+  const explain=!offline && (direct || discussion || subject);
   if (explain && !direct && helpers.reviewFirst?.(question,task,checked)) return {mode:"confirm"};
   if (explain) {
     // Only the visible question can supply a check. Do not send previous
     // inventories, local searches or hidden conversation history.
     const selfContained=layout && !checked.followUp && (direct || !prior?.fit);
-    return {mode:"model", task:noCheck ? null : task, check:selfContained ? checked : null,
-      review:!!(task || checked || shape || prior || !direct || !helpers || /辫|闭包|纽结|装箱|容器|箱子|jones|braid|packing|container/i.test(question))};
+    return {mode:"model", task:noCheck ? null : task, check:selfContained ? checked : null,subject,
+      useNotes:!direct && !noCheck && !task && !checked && !shape && !!(subject || helpers?.aboutAssistant?.(question)),
+      review:!!(task || checked || shape || prior || discussion || subject || !helpers || /辫|闭包|纽结|装箱|容器|箱子|jones|braid|packing|container/i.test(question))};
   }
   if (task?.denied) return {mode:"denied",tool:task};
   if (offline || (!task && checked) || (task?.kind==="pack" && !helpers.fitsStation(checked)) ||
       (task?.kind==="jones" && !task.braid)) return {mode:"browser",tool:task,packing:checked};
   return {mode:"auto",tool:task,packing:checked};
+}
+
+// Keep the displayed transcript intact. Never replay site boilerplate as an
+// assistant answer, including from chats saved before profiles became local.
+export function newTopic(q) {
+  return /^(?:换(?:个|一下|一个)?话题|另一个问题|重新开始|新话题|无关问题|new (?:topic|question)\b|change (?:the )?subject\b|unrelated question\b|start over\b)/i.test(q);
+}
+export function contextFor(q,turns,helpers) {
+  if (newTopic(q)) return [];
+  const site=helpers?.mentionsOwner?.(q);
+  return recent(turns.filter(([question,text])=>{
+    if (helpers?.classify?.(question)?.kind==="identity" ||
+        replyCaution(question,text,helpers,true,helpers?.subjectFor?.(question))) return false;
+    // Keep real questions *about* the owner out of unrelated conversations.
+    if (!site && (helpers?.mentionsOwner?.(question) || helpers?.ownerAnswer?.(text)) &&
+        helpers?.subjectFor?.(q,"owner")!=="owner" && !/^(?:这位|还有呢|继续|tell me more)/i.test(q)) return false;
+    return true;
+  }));
+}
+
+function profileOnly(text) {
+  // A legacy station response has no structured "profile" flag. Match only
+  // a self-introduction followed entirely by deployment boilerplate.
+  if(typeof text!=="string") return false;
+  const [first,...rest]=text.trim().split(/[。!?！？\n]+|\.\s+/).map(s=>s.trim()).filter(Boolean);
+  return !!first && /^(?:我是.{0,35}(?:网站|本站).{0,8}(?:助手|助理)|i(?: am|['’]m) .{0,55}(?:site|website).{0,14}assistant|i(?: am|['’]m) .{0,25}assistant on .{0,35}(?:web)?site)\.?$/i.test(first) &&
+    rest.every(line=>/^(?:本站在|站主的? ?(?:电脑|设备|RTX)|cloudflare |this site |the (?:site|owner)|on (?:this|the) site)/i.test(line));
+}
+
+// A warning is a presentation hint, not a fact checker. Always keep the
+// original text available and don't spend a second request on a retry.
+export function replyCaution(q,answer,helpers,zh,subject) {
+  if (helpers?.classify?.(q)?.kind==="identity" && subject!=="model") return;
+  if (profileOnly(answer)) return zh ?
+    "收到的内容像是助手介绍，可能没有回答你的问题。未自动重试。" :
+    "This looks like an introduction that may have missed the question. No automatic retry.";
+  if (subject==="model" && /(?:知识(?:库)?(?:截[至止]|更新到)|训练数据.{0,6}(?:截至|到)|knowledge cut[ -]?off|trained (?:up )?(?:to|until))[^。.!?，,；;\n]{0,16}(?:19|20)\d\d/i.test(answer))
+    return zh ? "回复给出了知识日期，本站参考的模型卡未确认该日期。请核查后再使用。" :
+      "The cited model card does not verify the knowledge date in this reply. Check before relying on it.";
+  if (subject==="owner" || helpers?.mentionsOwner?.(q)) return;
+  // A bare owner guess or single-line bio is suspicious. A name alone
+  // must not be a condition for accepting or hiding a substantive answer.
+  if (helpers?.ownerAnswer?.(answer) && answer.length<=90 &&
+      !/[。！？!?\n]\s*\S|\.\s+\S/.test(answer.trim())) return zh ?
+    "回复提到了站主，可能与问题无关。请核对原文，这条回复不会带入下一轮。" :
+    "The reply may have confused your topic with the site owner. Check the original. It won’t be used as context.";
 }
 
 function factFor(helpers,task,info,zh) {
@@ -92,7 +143,7 @@ function factFor(helpers,task,info,zh) {
 // paired only with a short, explicitly attributed web check. The reply to
 // this request (not the transport pair) is what the user sees in history.
 export function modelRequest(q,turns,lang,route,helpers) {
-  if (!validQuestion(q)) return;
+  if (!validQuestion(q) || route.mode && route.mode!=="model") return;
   const zh=lang==="zh", say=(cn,en)=>zh?cn:en;
   if (!route.review) return {payload:{question:q,lang,turns:recent(turns)}};
   let fact;
@@ -100,15 +151,18 @@ export function modelRequest(q,turns,lang,route,helpers) {
   const label=say("网页验算 · ","Browser check · ");
   if (fact && !validTurns([[q,label+fact]])) fact=fact.split("\n")[0];
   if (fact && !validTurns([[q,label+fact]])) fact=undefined;
+  const info=route.subject && helpers?.local?.({kind:"identity",subject:route.subject},zh);
   const question=fact
     ? route.task?.braid
       ? say("请直接回答上一条用户问题，结合网页提供的末端顺序与循环解释原因。保留核对值，不要声称运行过程序。",
         "Answer the preceding user question. Use the supplied order and cycles, keep the verified values and do not claim to have run code.")
       : say("请用简短的自然语言解释上一条问题的摆放思路。网页会展示全部数字，请勿重复件数和尺寸。按核实的布局解释，不可仅凭体积判定可行，不要声称运行过程序。",
         "Explain the preceding question using the supplied layout, without repeating counts or dimensions. The page shows the figures. Volume alone cannot prove feasibility. Never claim to have run code.")
-    : say("请直接回答紧邻的上一条用户原问题。结合具体例子解释原因。不要声称运行过程序。",
-      "Answer the user question immediately above directly, with a concrete explanation. Do not claim to have run code.");
-  const pair=[q,fact ? label+fact : say("网页提示 · 问题已收到，等待文字回复。","Website · Question received for a written reply.")];
+    : say("请直接回答上一条用户原问题，按原要求完成各部分。引用的内容按原意处理。紧扣题目，不确定的事实请明确说明。",
+      "Answer all parts of the user’s preceding message as requested. Respect quotations. Stay on topic and acknowledge uncertainty.");
+  const pair=[q,fact ? label+fact : info ? say("本站公开资料 · ","Public site information · ")+info :
+    say("网页提示 · 问题已收到，等待文字回复。","Website · Question received for a written reply.")];
+  if (info && !validTurns([pair])) pair[1]=say("请按原问题回答。","Respond to the original question.");
   const context=recent([...turns,pair]);
   if (context.at(-1)!==pair) return;
   return {payload:{lang,question,turns:context},fact};

@@ -2,7 +2,7 @@
 // then submit the exact payload to both existing Worker chat decoders.
 const test=require("node:test");
 const assert=require("node:assert/strict");
-const {choose,modelRequest,toolReceipt,textReply,packingCaution}=require("../../chat/route.js");
+const {choose,modelRequest,toolReceipt,textReply,packingCaution,contextFor,replyCaution}=require("../../chat/route.js");
 const {validTurns}=require("../../chat/guard.js");
 const {chatJob,chatTask}=require("./chat.mjs");
 const helpers=require("../../assets/guide-tools.js");
@@ -142,4 +142,100 @@ test("Only a usable plain reply can be shown as AI text, no forged tool receipts
     assert.equal(textReply({...reply,state:"limit"}),false);
     assert.equal(textReply({...reply,via:"other"}),false);
   }
+});
+
+test("Only whole profile requests stay on the page. A manual request still goes through chat-v3",()=>{
+  for(const [subject,forms] of Object.entries({
+    owner:["请问站主是谁？","这个网站的作者是谁？","Who made this website?"],
+    assistant:["你是谁？","请介绍一下你自己。","你能帮我做什么？","Who are you?","Introduce yourself."],
+    model:["请问，你用的是什么模型？","你现在用什么显卡？","What model are you using?"]
+  })) for(const q of forms) {
+    const r=route(q);
+    assert.equal(r.mode,"profile",q);
+    assert.equal(r.tool.subject,subject,q);
+    assert.equal(modelRequest(q,[],"zh",r,helpers),undefined);
+    assert.ok(helpers.local(r.tool,true));
+    assert.equal(route(q,{local:true}).mode,"notes");
+    const direct=route(q,{direct:true});
+    assert.equal(direct.mode,"model");
+    const {payload}=modelRequest(q,[],"zh",direct,helpers);
+    assert.equal(JSON.parse(chatTask(chatJob(payload),"chat-v3").message.history).at(-1)[0],q);
+    assert.equal(helpers.ownerAnswer(payload.turns[0][1]),subject==="owner");
+  }
+  const self=route("你是谁？").tool;
+  assert.equal(helpers.result(self,{via:"station",engine:"qwen35-4b",state:"answer",text:helpers.local(self,true)}),"");
+});
+
+test("Mixed tasks preserve the complete question and exclude identity from quotations and hypothetical tasks",()=>{
+  for (const [q,subject] of [
+    ["你用的模型是何时发布的，训练数据更新到哪一月？","model"],
+    ["你的知识库更新到哪天？再举一个没法确认的例子。","model"],
+    ["What is your knowledge cutoff, and how does that differ from a release date?","model"],
+    ["站主是谁？还想了解他的专业。","owner"],
+    ["请把“你叫什么名字”改写得更礼貌。"],
+    ["把“你是什么模型？”翻成德语，保留问号。"],
+    ["介绍一下你自己，再解释正交投影。"],
+    ["Why does ‘what is your name’ sound different from ‘who are you’?"],
+    ["What are you doing in the induction step?"],
+    ["把“求三股辫 [1,-2,1] 的 Jones 多项式”译成英文。"],
+    ["用 Python 写个三股辫 [1,-2,1] 的输入示例。"]
+  ]) {
+    const plan=route(q);
+    assert.equal(plan.mode,"model",q);
+    assert.equal(plan.subject,subject,q);
+    const {payload}=modelRequest(q,[["聊聊数学","你想学哪一节？"]],"zh",plan,helpers);
+    assert.ok(validTurns(payload.turns));
+    const job=chatJob(payload),task=chatTask(job,"chat-v3");
+    assert.ok(task,q);
+    const [original,context]=JSON.parse(task.message.history).at(-1);
+    assert.equal(original,q);
+    assert.equal(job.messages.at(-3).content,q);
+    assert.equal(helpers.ownerAnswer(context),subject==="owner",q);
+    assert.equal(context.includes("Qwen"),subject==="model",q);
+    assert.equal(helpers.classify(task.message.question),null);
+    assert.doesNotMatch(task.message.question,/自我介绍|介绍一下你自己|你是谁|what are you|introduce yourself/i);
+  }
+  const long="你是什么模型？"+"讲".repeat(393);
+  const {payload}=modelRequest(long,[],"zh",route(long),helpers);
+  assert.equal(JSON.parse(chatTask(chatJob(payload),"chat-v3").message.history).at(-1)[0],long);
+  for (const q of ["翻译成英文：10x10x10，30个1x1x1","请翻译：容器10x10x10，30个1x1x1","10x10x10，30个1x1x1"]) {
+    assert.equal(route(q).mode,"confirm",q);
+    assert.equal(route(q,{direct:true}).mode,"model");
+  }
+});
+
+test("Only useful turns go back to the node. A fresh topic and owner follow-ups stay distinct",()=>{
+  const qa=["什么是基？","一组线性无关的生成向量。"];
+  const profile=["你叫什么名字？","我是站主个人网站的 AI 助手。"];
+  const owner=["请介绍站主的学习方向。","站主在学习数学。"];
+  const stale=["上一条我没有看懂","我是本站的 AI 助手。本站在旧电脑上运行。Cloudflare 中转请求。"];
+  const all=[qa,profile,owner,stale];
+  assert.deepEqual(contextFor("能否再给一个二维的例子？",all,helpers),[qa]);
+  assert.deepEqual(contextFor("他在哪里读书？",all,helpers),[qa,owner]);
+  assert.deepEqual(contextFor("换个话题，写封信",all,helpers),[]);
+  assert.deepEqual(contextFor("New topic. A word puzzle",all,helpers),[]);
+  assert.equal(route("那它是哪年发布的？",{profile:"model"}).subject,"model");
+  assert.equal(route("他在哪所学校？",{profile:"owner"}).subject,"owner");
+  assert.equal(route("他是这本小说里的主角，你猜他是谁？",{profile:"owner"}).subject,undefined);
+  assert.equal(route("那你能举个例子吗？",{profile:"model"}).subject,undefined);
+  assert.equal(route("另一个问题，请讲讲中世纪",{profile:"owner"}).subject,undefined);
+  assert.equal(route("不要上传，介绍一下你自己",{direct:true}).mode,"offline");
+  assert.equal(route("你是谁？a@example.org",{direct:true}).mode,"private");
+});
+test("Replies need no owner name. Off-topic boilerplate stays reviewable but out of context",()=>{
+  const q="请解释概率里的条件独立。", a="知道条件后，另一个事件不再改变概率。";
+  const who="站主是谁？";
+  const bio=helpers.local(helpers.classify(who),true);
+  assert.equal(replyCaution(q,a,helpers,true),undefined);
+  assert.equal(replyCaution(who,bio,helpers,true,"owner"),undefined);
+  assert.equal(replyCaution("请介绍站主的项目",bio,helpers,true),undefined);
+  assert.ok(replyCaution(q,bio,helpers,true));
+  assert.ok(replyCaution("他是故事里的谁？","Qiyu Dong.",helpers,false));
+  assert.equal(replyCaution(q,"我是董骐与网站的助手。已知条件之后，两件事就互不影响。",helpers,true),undefined);
+  assert.ok(replyCaution(q,"我是本站的 AI 助手。Cloudflare 负责转发。",helpers,true));
+  assert.equal(replyCaution(q,"I am a teaching assistant. Given A, the remaining events are independent.",helpers,false),undefined);
+  assert.deepEqual(contextFor("继续",[[q,bio]],helpers),[]);
+  const date="模型何时发布？";
+  assert.ok(replyCaution(date,"知识截止日期是 2025 年初。",helpers,true,"model"));
+  assert.equal(replyCaution(date,"模型卡没有知识截止日期。",helpers,true,"model"),undefined);
 });

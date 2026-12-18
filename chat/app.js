@@ -1,11 +1,11 @@
-import { recent, validQuestion, length, sensitive } from "./guard.js?v=20261218i";
-import { choose, modelRequest, toolReceipt, textReply, packingCaution } from "./route.js?v=20261218i";
+import { recent, validQuestion, length, sensitive } from "./guard.js?v=20261218j";
+import { choose, contextFor, newTopic, modelRequest, toolReceipt, textReply, packingCaution, replyCaution } from "./route.js?v=20261218j";
 
 const $ = id => document.getElementById(id);
 const input = $("question"), feed = $("messages"), thread = $("thread");
 const api = "https://qiyu-study-guide.1520027980.workers.dev/v1/chat";
 let zh = /^zh/i.test(navigator.language), local = false, pending, library, previous, turns = [];
-let left, reset, packingPrevious, archive, direct=false, seeded="";
+let left, reset, packingPrevious, profile, archive, direct=false, seeded="";
 const device=window.siteDevice;
 function quotaText() {
   return device?.active() ? tr("本设备余 "+left+" / 300 次",left+" / 300 left on this device")
@@ -47,6 +47,22 @@ function showFact(reply,fact) {
   panel.open=true;
   panel.append(el("summary",tr("网页验算","Browser check")),el("p",fact));
   reply.append(panel);
+}
+// Sources are fixed by the site, never read from a saved reply or a model.
+function showProfile(reply,subject,extra=false) {
+  const api=window.siteCalculators;
+  if(!api?.profileLinks || !subject) return;
+  const refs=el("small","","route-info");
+  if(extra) refs.append(el("span",api.modelInfo(zh)),el("br"));
+  for(const [title,url] of api.profileLinks(subject,zh)) {
+    const a=el("a",title+" ↗");
+    a.href=url;
+    a.target="_blank";
+    a.rel="noopener noreferrer";
+    if(refs.lastChild?.tagName==="A") refs.append(" · ");
+    refs.append(a);
+  }
+  reply.append(refs);
 }
 // Show any inventory before sending. A changed quantity is already in the new
 // stock list, so appending the edit instruction would apply it twice.
@@ -152,7 +168,8 @@ function update() {
   $("close").textContent=tr("知道了","Close");
   $("explain").replaceChildren(...[
     tr("在线发送时会传出问题和语言，最多附带当前对话的最近 4 轮完整问答，合计不超过 1,800 字节。站主设备最多接收其中 2 轮。查看本地历史不会发送这些内容。","Online sends include your question, language and up to four recent pairs (1,800 bytes total). The site GPU receives up to two. Older context is dropped."),
-    tr("「直问 AI」只对本条有效，要求文字回复。点击「让 AI 解释」先将原题或清单放回输入框。确认发送后才使用聊天额度。涉及计算时，网页可将本题和简短验算作为一轮上下文，再请模型解读。请以已核对的坐标和多项式为准。旧机忙或离线时可能由云端回答，显示的来源以本次回执为准。","Ask AI requests a written reply for one message. Review the filled question before you send. A calculation question and a short browser check may be packaged as one context turn for the model. Trust the checked coordinates and polynomial over generated text. Normal chat limits and cloud fallback apply."),
+    tr("单独问助手、站主或本站使用的模型时，网页可直接介绍，不发请求或扣次数。这些固定介绍不会当成聊天记录转发。明确的追问可附相关的公开资料。输入「换个话题」开始新问题时，前面的问答仍可阅读，不再发送。","Standalone profile questions can be answered on this page without using quota. Profile cards stay out of online history. Related questions can include relevant public facts. Start a message with “New topic” to leave earlier turns on screen but out of the next requests."),
+    tr("「直问 AI」只对本条有效，要求文字回复。点击「让 AI 解释」先将原题或清单放回输入框。确认发送后才使用聊天额度。网页可将本题和公开资料或简短验算作为一轮上下文，再请模型解读。请以已核对的坐标和多项式为准。旧机忙或离线时可能由云端回答，显示的来源以本次回执为准。","Ask AI requests a written reply for one message. Review the filled question before sending. This question and a public site fact or brief check may use one context turn. Trust checked coordinates and polynomials over generated text. Normal chat limits and cloud fallback apply."),
     tr("装箱请用相同单位的整数边长。站主 C++ 程序支持 4 类共 24 件，边长 1–1000。自动模式下，体积优先、切换目标、装箱追问及较大的清单由本页试排，最多 8 类共 128 件、边长 1–10000，不发给站主或云端，不扣聊天次数。Jones 计算支持 2–5 股、最多 16 个生成元。普通问题勾选参考讲义时，浏览器会在匹配时附一段公开讲义的编号与版本。模型可能答错，请对照原文。取消勾选只影响新检索，换话题可点新对话。","Packing uses whole units. The site computer handles up to 24 boxes across 4 types, sides 1–1000. In automatic mode, volume-first requests, layout follow-ups and larger lists stay in this browser with no chat charge, up to 128 boxes across 8 types, sides 1–10000. Jones takes 2–5 strands and up to 16 crossings. Other requests can include one matching public note ID and edition. Check AI answers against the source. Turn it off to skip new retrieval, or start a new chat to clear context."),
     tr("默认在此标签页暂存对话，刷新或关闭即清除。打开「历史」可选择在本浏览器保留、查看或删除。查看历史不会发出聊天请求。继续在线提问时，只附本对话内符合条件的近期问答。本站后端不保存聊天正文。Cloudflare 会处理在线请求，请勿输入隐私。删除历史无法撤回已发送的内容。","History lasts until you close or reload this tab by default. Open History to keep or delete chats in this browser. Opening a chat sends nothing. Continuing online shares only recent eligible replies from that conversation. Our backend does not store chat text. Cloudflare processes requests. Avoid sensitive data. Deleting history cannot recall a request."),
     tr("访客同一网络每天 30 次聊天、5 次课程问答。受信浏览器分别为 300 和 50 次。北京时间 08:00 重置。派发失败仍计次，后端切换只计一次。本站后端仅保存受信公钥摘要、授权记录和限额信息。","Visitors share 30 chats and 5 lesson requests per network. Trusted browsers get 300 and 50. Limits reset at 00:00 UTC. Dispatch counts once even on failover or failure. Device access uses a public key digest, a grant and quota records.")
@@ -169,6 +186,7 @@ function fresh(mode) {
   local=mode;
   direct=false;seeded="";
   turns=[];
+  profile=undefined;
   previous=undefined;
   packingPrevious=undefined;
   input.value="";
@@ -216,7 +234,8 @@ async function findNote(q, signal) {
     }
   }
   const result=library.reader.ask(q,{previous});
-  if (result.length===1 && result[0].primary) return result[0];
+  const matches=result.filter(item=>item.primary);
+  if (matches.length===1 && (result.length===1 || window.siteCalculators?.aboutAssistant?.(q))) return matches[0];
 }
 function renderReference(note,reply,open) {
   const item=note.primary;
@@ -256,11 +275,19 @@ function restoreChat(chat) {
   let last;
   for(const entry of chat.rows) {
     const {q,label,body,kind,note,answer}=entry;
+    if (newTopic(q)) {turns=[];previous=profile=packingPrevious=undefined;}
     const reply=el("div","","reply");
     feed.append(el("p",q,"ask"),reply);
     reply.append(el("span",label,"source"));
     showFact(reply,entry.fact);
-    showResponse(reply,body,entry.warning);
+    const api=window.siteCalculators;
+    const oldProfile=/(?:助手介绍|Assistant profile|网页介绍|Site profile)/.test(label);
+    profile=!local && (oldProfile || answer) ?
+      api?.classify?.(q)?.subject || api?.subjectFor?.(q,profile) : undefined;
+    const caution=entry.warning || (!oldProfile && answer && replyCaution(q,answer,api,zh,profile));
+    showResponse(reply,body,caution);
+    if (oldProfile) showProfile(reply,profile);
+    else if (profile==="model") showProfile(reply,profile,true);
     if (kind==="packing" || kind==="checked" || (kind==="sent" && entry.fact)) {
       let info;
       try {
@@ -282,7 +309,7 @@ function restoreChat(chat) {
       renderReference(previous,reply,!answer);
     } else previous=undefined;
     if (kind==="packing" || kind==="reset") turns=[];
-    else if(!local && answer && !entry.warning) turns=recent([...turns,[q,answer]]);
+    else if(!local && !oldProfile && answer && !caution) turns=recent([...contextFor(q,turns,api),[q,answer]]);
     if(entry.truncated) reply.append(el("small",tr("已达单次输出上限。","Output limit reached.")));
     last=reply;
   }
@@ -368,6 +395,7 @@ $("compose").addEventListener("submit", async event=>{
   }
   const ac=new AbortController(), started=Date.now();
   const helpers=window.siteCalculators, parse=window.siteGuide?.dimensionQuestion;
+  if(newTopic(question)) {turns=[];previous=profile=packingPrevious=undefined;}
   if (direct && !local && packingPrevious?.multi && validQuestion(question) &&
       !helpers?.localOnly?.(question) && !helpers?.textOnly?.(question)) {
     const reviewed=visibleReview(parse?.(question,packingPrevious),question);
@@ -379,17 +407,20 @@ $("compose").addEventListener("submit", async event=>{
       return;
     }
   }
-  const route=choose(question,{local,direct,prior:packingPrevious,helpers,parse});
+  const route=choose(question,{local,direct,prior:packingPrevious,profile,helpers,parse});
   const {mode,tool,packing}=route;
   const blocked=mode==="private" || mode==="denied" || mode==="offline";
   const unavailable=mode==="missing", textMode=mode==="model";
-  const browserOnly=mode==="browser" || unavailable || mode==="confirm";
-  const requested=!local && !blocked && !tool && !browserOnly && $("refs").checked && !route.review;
+  const browserOnly=mode==="browser" || unavailable || mode==="confirm" || mode==="profile";
+  const requested=!local && !blocked && !tool && !browserOnly && $("refs").checked &&
+    !helpers?.transformText?.(question) && (!route.review || route.useNotes);
   const shouldSend=!local && !blocked && !browserOnly && !(left===0 && reset>started);
   const base=packing?.followUp ? packingSeed(packingPrevious) : undefined;
   // Build only from this input and the eligible online turns. A checked plan
   // is local unless this message explicitly requested model interpretation.
-  const interpretation=textMode ? modelRequest(question,turns,lang,route,helpers) : null;
+  const context=contextFor(question,turns,helpers);
+  if (turns.length && !context.length) previous=undefined;
+  const interpretation=textMode ? modelRequest(question,context,lang,route,helpers) : null;
   pending=ac;
   direct=false;seeded="";
   packingPrevious=undefined;
@@ -398,7 +429,7 @@ $("compose").addEventListener("submit", async event=>{
   const user=el("p",question,"ask");
   feed.append(user); $("welcome").hidden=true;
   input.value="";
-  status(browserOnly ? tr("正在本页试排…","Checking a layout…") :
+  status(mode==="profile" ? "" : browserOnly ? tr("正在本页试排…","Checking a layout…") :
     shouldSend ? tr("正在准备回答…","Preparing an answer…") : tr("正在查讲义…","Checking notes…"));
   update();showLast();
   let timer, data, note, reason=blocked?mode:local?"empty":shouldSend?"local":"limit";
@@ -408,7 +439,7 @@ $("compose").addEventListener("submit", async event=>{
     }
     if(ac.signal.aborted) return;
     if(shouldSend) {
-      const payload=textMode ? interpretation?.payload : {question,lang,turns:recent(turns)};
+      const payload=textMode ? interpretation?.payload : {question,lang,turns:context};
       if (!payload) {reason="private";return;}
       if(note) Object.assign(payload,{edition:library.edition,key:note.key});
       status(note ? tr("已找到讲义，正在生成…","Found a note. Generating…") : tr("正在生成回答…","Generating…"));
@@ -456,6 +487,8 @@ $("compose").addEventListener("submit", async event=>{
       const unexpected=success && toolReceipt(data) && (textMode || data.via!=="station");
       const matched=unexpected ? "" : special;
       const calculatorFollowUp=routedTool && !tool && !textMode;
+      profile=route.subject;
+      if(shouldSend) turns=context;
       const solved=packing && (packing.multi || packing.fit || packing.limit);
       if (packing?.multi || packing?.fit) packingPrevious=packing;
       let kind="other", onlineAnswer, offer;
@@ -465,7 +498,13 @@ $("compose").addEventListener("submit", async event=>{
       const comment=success && tool && !matched && textReply(data) ?
         {via:data.via,text:data.text} : undefined;
       if(unexpected) reason=data.via==="station"?"noModel":"unverified";
-      if (mode==="confirm") {
+      if (mode==="profile") {
+        profile=tool.subject;
+        reply.append(el("span",tr("网页介绍 · 未发送问题 · 不扣次数","Site profile · no request or quota used"),"source"),
+          el("p",api.local(tool,zh)));
+        showProfile(reply,profile);
+        offer="retry";
+      } else if (mode==="confirm") {
         reply.append(el("span",tr("清单留在本页","Inventory kept here"),"source"),
           el("p",tr("这份清单尚未发送。要让模型解释，点「改为直问 AI」核对原题，再发送。",
             "Nothing sent. Select Ask AI instead to review the list, then send.")));
@@ -503,8 +542,7 @@ $("compose").addEventListener("submit", async event=>{
             ? tr("本次转到云端，未收到站主电脑的结果。","This request reached the cloud. No result from the site computer.")
             : tr("没有收到站主电脑的可核对结果。","No confirmed result from the site computer.");
         const fallback=api.local(tool,zh);
-        const origin=tool.kind==="identity" ? tr("网页介绍","Site profile") :
-          tool.kind==="jones" && tool.braid ? tr("浏览器计算","Browser calculation") : tr("输入提示","Input help");
+        const origin=tool.kind==="jones" && tool.braid ? tr("浏览器计算","Browser calculation") : tr("输入提示","Input help");
         reply.append(el("span",origin,"source"),el("p",api.display(fallback)),el("small",notice));
         // Local fallback is never sent as a prior station answer.
         previous=null;
@@ -518,8 +556,7 @@ $("compose").addEventListener("submit", async event=>{
           pack:tr("C++ 装箱程序","C++ packing"),
           both:tr("Jones 计算器 · 浏览器复核一致","Jones · browser verified"),
           jones:tr("Jones 计算器","Jones calculator"),
-          notice:tr("参数检查","Input check"),
-          identity:tr("助手介绍","Assistant profile")
+          notice:tr("参数检查","Input check")
         };
         const detail=matched || calculatorFollowUp
           ? [tr("站主设备","Site computer"),engines[matched] || tr("计算工具","Calculator")]
@@ -530,17 +567,21 @@ $("compose").addEventListener("submit", async event=>{
         if(Number.isInteger(data?.left))detail.push(quotaText());
         reply.append(el("span",detail.filter(Boolean).join(" · "),"source"));
         showFact(reply,fact);
-        const warning=packingCaution(data.text,route.check,zh);
+        const warning=packingCaution(data.text,route.check,zh) ||
+          (!matched && !calculatorFollowUp && replyCaution(question,data.text,api,zh,profile));
+        if (profile==="model") showProfile(reply,profile,true);
         if (fact && !warning) reply.append(el("small",tr("以下为 AI 解释，数字以网页验算为准。","AI explanation follows. Rely on the checked figures above."),"model-note"));
         showResponse(reply,api && (matched || calculatorFollowUp) ? api.display(data.text) : data.text,warning);
+        if (warning && !fact) offer="retry";
         if (matched || calculatorFollowUp) offer=matched==="notice"?"retry":"explain";
         if (solved && matched==="pack") showLayout(reply,packing);
         if(data.truncated)reply.append(el("small",tr("已达单次输出上限。可以追问「继续」。","Output limit reached. Ask me to continue.")));
-        if (!warning) turns=recent([...turns,[question,data.text]]);
-        previous=note;
+        if (!warning) turns=recent([...context,[question,data.text]]);
+        previous=warning ? undefined : note;
       } else {
         reply.append(el("span",note?tr("本机检索","Local notes"):tr("提示","Notice"),"source"));
         if(!local||!note)reply.append(el("p",failText(reason)));
+        if(profile==="model") showProfile(reply,profile,true);
         if(reason==="network" || reason==="timeout") {
           const test=el("button",tr("检查连接与额度","Check connection & quota"));
           test.type="button";test.onclick=openQuota;

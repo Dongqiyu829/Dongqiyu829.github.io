@@ -619,8 +619,8 @@
       ["projects", "learn", "about"],
     ],
     about: [
-      "I’m the guide on Qiyu Dong’s website. Search and calculations run in your browser. The site computer runs Qwen3.5 4B on demand. Opt in to AI answers to send the current question and source ID through Cloudflare to the site GPU, with cloud AI as backup. No chat history. Larger packing jobs, volume optimization and layout follow-ups stay in this browser by default. Ask AI sends one message. For written explanations, the site may include a short check of the submitted data. Online calculations, profile requests and direct replies use chat quota (30 per network daily). Explain and Quiz send only a public reference, version, language and action. Clear or reload to switch off. Visitors get 5 new lesson requests per network daily. Trusted browsers get 300 chats and 50 lesson requests daily. Dispatched attempts count even on failure. Fallback counts once and cached answers are free. Reset at 00:00 UTC.",
-      "我是董骐与个人网站的助手，默认在浏览器中检索和试算。站主电脑按需运行 Qwen3.5 4B。开启 AI 问答才会把当前问题和资料编号经 Cloudflare 发给站主显卡或云端，不发对话历史。体积优先、装箱追问和超出站主程序范围的清单默认在本页处理。「直问 AI」只对下一条生效。请求文字解释时，可随本题附上网页验算摘要。在线试算、助手身份查询和直问 AI 使用聊天额度（访客同一网络每天 30 次）。讲解和自测只发公开资料编号、版本、语言和操作。清空或刷新后回到本机。访客同一网络每天 5 次新课程生成。受信浏览器每天 300 次聊天、50 次课程问答。派发后失败也计入，自动切换只计一次，命中缓存不扣次数。北京时间 8 点重置。",
+      "I’m the guide on Qiyu Dong’s website. Search and calculations run in your browser. The site computer runs Qwen3.5 4B on demand. Opt in to AI answers to send the current question and source ID through Cloudflare to the site GPU, with cloud AI as backup. No chat history. Larger packing jobs, volume optimization and layout follow-ups stay in this browser by default. Ask AI sends one message. For written explanations, the site may include a public site fact or a short check of the submitted data. Basic introductions stay in the browser. Online calculations and written AI replies use chat quota (30 per network daily). Explain and Quiz send only a public reference, version, language and action. Clear or reload to switch off. Visitors get 5 new lesson requests per network daily. Trusted browsers get 300 chats and 50 lesson requests daily. Dispatched attempts count even on failure. Fallback counts once and cached answers are free. Reset at 00:00 UTC.",
+      "我是董骐与个人网站的助手，默认在浏览器中检索和试算。站主电脑按需运行 Qwen3.5 4B。开启 AI 问答才会把当前问题和资料编号经 Cloudflare 发给站主显卡或云端，不发对话历史。体积优先、装箱追问和超出站主程序范围的清单默认在本页处理。「直问 AI」只对下一条生效。请求文字解释时，可随本题附上相关的本站资料或网页验算摘要。基本介绍由本页提供，不扣次数。在线试算和 AI 文字回复使用聊天额度（访客同一网络每天 30 次）。讲解和自测只发公开资料编号、版本、语言和操作。清空或刷新后回到本机。访客同一网络每天 5 次新课程生成。受信浏览器每天 300 次聊天、50 次课程问答。派发后失败也计入，自动切换只计一次，命中缓存不扣次数。北京时间 8 点重置。",
       ["projects", "learn"],
     ],
     learn: [
@@ -826,21 +826,20 @@
       else packingExample(out, info.fit);
       return;
     }
-    const title = task.kind === "identity" ? copy("About this assistant", "关于本站助手") :
+    const title = task.kind === "identity" ? copy("Site information · no chat charge","网页介绍 · 不扣次数") :
       task.kind === "jones" ? copy("Browser calculation · Jones", "浏览器计算 · Jones 多项式") :
       task.kind === "pack" ? copy("3D packing · inputs", "三维装箱 · 输入格式") : copy("Check the input", "请核对输入");
     const raw = api.local(task, zh);
-    const cls = task.kind === "identity" ? "static-profile" : "";
-    const body = make("p", api.display(raw), cls);
+    const body = make("p", api.display(raw));
     body.dataset.plain = raw;
-    out.append(make("h3", title, cls), body);
+    out.append(make("h3",title),body);
     if (task.kind === "jones") {
       addRefs(out, [[copy("Normalization and implementation", "核对归一化与实现"),
         "https://github.com/Dongqiyu829/Calculator-of-Knots-and-Links/blob/cac0420934a0fa62e4f4d4119b9f2a22426ef1ca/src/invariants/temperley_lieb.py"]]);
     } else if (task.kind === "pack") addRefs(out, [projectRef("pack/check")[0]]);
-    else if (task.kind === "identity") addRefs(out, [[copy("How the assistant works", "了解本站助手"), "projects/assistant/"]]);
+    else if (task.kind === "identity") addRefs(out, api.profileLinks(task.subject,zh));
   }
-  function render({ q, selected, info, results, error, tool, model }, automatic = false) {
+  function render({ q, selected, info, results, error, tool, model, subject }, automatic = false) {
     const out = make("article");
     out.lang = zh ? "zh-Hans" : "en";
     const said = make("p", q, "said");
@@ -861,6 +860,12 @@
         [copy("Lessons", "课程"), "#learning"],
       ]);
       out.append(button(copy("Retry", "重试"), () => submit(q, selected)));
+    } else if (model==="local") {
+      if (subject) calculator(out,{kind:"identity",subject});
+      if (results?.length) course(out,results);
+      out.append(make("p",copy("Local search only. For a full written reply, use online chat. Nothing was sent.",
+        "本次仅查站内资料，未发送问题。需要按原句作答时，可以使用在线聊天。"),"guide-hint"));
+      addRefs(out, [[copy("Open chat","打开在线聊天"),"chat/"]]);
     } else if (model==="confirm") {
       out.append(make("p",copy("This list stayed here. To send it for an explanation, review the question first.",
         "这份清单留在本页。要发给模型解释，可先把原题填回输入框。")));
@@ -885,7 +890,7 @@
     if (!error && (tool || info?.fit || info?.multi || projects.entries.has(info?.id) || results?.some((r) => r.primary)))
       offerCopy(out);
     if (!error && tool) {
-      if (automatic && (tool.kind !== "pack" || window.siteCalculators.fitsStation(info)))
+      if (automatic && tool.kind!=="identity" && (tool.kind !== "pack" || window.siteCalculators.fitsStation(info)))
         window.studyCoach?.toolReply?.(out, tool, zh, q);
     } else if (!error && window.studyCoach) {
       if (projects.entries.has(info?.id))
@@ -946,6 +951,20 @@
         if (!blocked && (direct || helper.discussion(q,turn.tool,geometry))) {
           turn.model=!direct && helper.reviewFirst(q,turn.tool,info)?"confirm":true;
           info=turn.model==="confirm" || noCheck ? null : window.siteGuide.dimensionQuestion(q);
+        }
+      }
+      // A second task must not turn into an owner biography just because
+      // the input also contains “who are you”. Respect the homepage opt-in.
+      if (fromInput && !turn.model && !turn.tool && helper?.aboutAssistant(q) &&
+          (!info || ["profile","about","intro"].includes(info.id))) {
+        turn.model="local";
+        turn.subject=helper.subjectFor(q);
+        if (!helper.textOnly(q)) {
+          try {
+            await loadCourses();
+            if (id!==token) return;
+            turn.results=window.guideCourses.ask(reader,q).filter(r=>r.primary);
+          } catch { /* The static facts still work without course notes. */ }
         }
       }
       if (!turn.model && !turn.tool && (!info || route.checkTitle || ["linear", "algorithms"].includes(info.id))) {

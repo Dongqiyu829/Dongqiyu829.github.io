@@ -128,6 +128,66 @@
     return {value, components};
   }
 
+  // Only a complete, standalone site question has a local answer. A phrase
+  // inside a quotation, comparison or second task must not consume the rest.
+  const owner={zh:"董骐与",en:"Qiyu Dong"};
+  function profile(s) {
+    const q=s.replace(/^(?:你好|您好|hey|hi|hello)[,!\s]+/,"")
+      .replace(/^(?:请问|请|麻烦|我想知道|能否|可以|please |could you |can you )[,\s]*/,"")
+      .replace(/[?!.。\s]+$/,"").replace(/^(?:那|那么)(?=你|知识)/,"").trim();
+    if (/^(?:(?:(?:本站|(?:这个)?网站|这个站点|你)的?)?(?:站主|站长|网站作者|网站主人)|(?:本站|(?:这个)?网站)的?(?:作者|主人))(?:是谁|叫什么(?:名字)?)$/.test(q) ||
+        /^(?:谁是(?:本站|这个网站)?的?站主|谁做的这个网站|who (?:owns|made|built) (?:this|the) (?:site|website)|who is (?:the |this )?(?:site|website) owner)$/.test(q))
+      return "owner";
+    if (/^(?:你(?:到底|究竟|现在|具体)?是(?:谁|哪位|什么(?:助手|ai)|啥助手|站主吗|董骐与吗)|你叫(?:什么|啥)(?:名字)?|你的名字(?:是(?:什么|啥))?|(?:你能|能)?(?:介绍|说)(?:一下|下)?你?自己吗?|自我介绍|你(?:能|会)(?:帮我)?(?:做什么|干什么|干嘛|干啥)|你能提供(?:哪些|什么)帮助|who are you|what are you|introduce yourself|what(?:'s| is) your name|what can you (?:do|help with)|are you the (?:site )?owner)$/.test(q))
+      return "assistant";
+    if (/^(?:(?:你|本站|这个网站)(?:现在|具体|到底)?(?:是|(?:使用|用|跑)(?:的是|的|了)?)(?:什么|啥|哪个|哪种|哪款)(?:大语言|语言|大|ai)?(?:模型|显卡)|你(?:是本地运行|运行在云端|是外接的|是云端模型)吗|你(?:的)?(?:模型|显卡)(?:是(?:什么|哪款|哪个))?)$/.test(q) ||
+        /^(?:(?:what|which) (?:ai |language )?(?:model|gpu) (?:are you(?: using| running)?|do you (?:use|run)|is this)|what is your (?:model|gpu))$/.test(q))
+      return "model";
+    return "";
+  }
+  // The old node may also match a substring. In that case request a written
+  // reply to the full user turn. This hint never selects an identity answer.
+  function aboutAssistant(raw) {
+    const s=clean(raw);
+    return /你(?:是(?:谁|什么|啥|哪|站主|董骐与)|叫(?:什么|啥)|能做什么|.{0,12}(?:模型|显卡|名字|知识库|知识截|联网|本地|外接))|(?:站主|网站作者)是谁|自我介绍|介绍一下你自己|知识(?:库)?(?:截[至止]|更新到)|\b(?:who are you|introduce yourself|what (?:can you do|are you|is your name)|(?:which|what) (?:ai )?(?:model|gpu) (?:do|is|are)|your (?:model|name|knowledge|training data)|knowledge cut[ -]?off|are you an? (?:api|external api|chatgpt))\b/.test(s);
+  }
+  function mentionsOwner(raw) {
+    const s=clean(raw);
+    return ownerAnswer(s) || /站主|站长|网站作者|这个网站|本站|\b(?:site owner|this (?:web)?site)\b/.test(s);
+  }
+  function ownerAnswer(raw) {
+    const s=clean(raw);
+    return s.includes(owner.zh) || s.includes(owner.en.toLowerCase()) || s.includes("dong qiyu");
+  }
+  // Background for a self-referential question only. Quoted content and
+  // requests to transform text must not acquire a persona or extra facts.
+  function subjectFor(raw,prior) {
+    const s=clean(raw);
+    if (textOnly(s) || /[“”「」『』"‘’]|假设|假如|扮演|角色|pretend|role.play|imagine/.test(s)) return;
+    if (/(?:你|本站|这个助手|站主电脑)(?:的|是|现在|使用|用|了|跑|基于|目前|这个|自己){0,4}(?:什么(?:时候的)?|哪(?:款|年|个|一款|种)(?:的)?|啥)?(?:大语言|语言|大)?(?:模型|显卡|知识(?:库|范围|截|更新)|训练数据|发布时间)/.test(s) ||
+        /你(?:是|在|于|哪年|什么时候|怎么|哪一|年|的){1,5}(?:发布|训练|上线)|\b(?:your (?:model|knowledge|training data|gpu)|(?:what|which) (?:model|gpu) (?:are you|do you)|when were you (?:trained|released))\b/.test(s) ||
+        /^(?:那|请问)?知识(?:库)?(?:截[至止]|更新到)|^(?:what is (?:your )?)?knowledge cut[ -]?off/.test(s)) return "model";
+    if (/站主|站长|网站作者|site owner/.test(s)) return "owner";
+    if(prior==="owner" && /^(?:那?[他她](?:的|是|在|有|做|学|还|现|呢|读|叫|哪|会|怎么|为什么)|这位(?:站主|作者|同学)|what about (?:him|her)|(?:where|how|what|did|does) (?:does |did )?(?:he|she)\b)/.test(s) &&
+        !/猜|线索|谜|是谁|哪位|who (?:is|was)|guess|clue/.test(s)) return prior;
+    if(prior==="model" && /^(?:那?(?:它|这个模型)|那(?:参数|显存|哪年|什么时候)|what about (?:it|its|the model)|(?:when|where|how|what|does|can) (?:was |is |does )?it\b)/.test(s)) return prior;
+  }
+  // Published configuration, not a live receipt. Keep the evidence and the
+  // supported claim together. No inference about other models or training data.
+  function modelInfo(zh) {
+    return zh
+      ? "本站配置的首选模型是 Qwen3.5 4B，2026 年 3 月 2 日发布。官方模型卡没有注明知识截止日期。在线回复可能由云端接手，来源见每条回复的标签。"
+      : "The site’s primary model is Qwen3.5 4B, released on March 2, 2026. Its official model card gives no knowledge cutoff date. The cloud can take over. Check the label on each online reply.";
+  }
+  function profileLinks(topic,zh) {
+    if (topic==="model") return [
+      [zh?"发布记录":"Release notes","https://github.com/QwenLM/Qwen3.8#news"],
+      [zh?"模型卡":"Model card","https://huggingface.co/Qwen/Qwen3.5-4B"]
+    ];
+    return topic==="owner" ? [[zh?"个人主页":"Homepage","/index.html"]] :
+      [[zh?"助手工作原理":"How it works","/projects/assistant/"]];
+  }
+
   function classify(raw) {
     if (typeof raw !== "string" || !raw.trim() || raw.length > 800) return null;
     const s=clean(raw);
@@ -141,9 +201,8 @@
     if (isBraid && isPacking) return {kind:"mixed",denied:true};
     if (isBraid) return {kind:"jones",braid:braid(s),denied:control.test(s) || block.test(s)};
     if (isPacking) return {kind:"pack",denied:control.test(s) || block.test(s)};
-    if (s.length<=115 && !/什么是|如何训练|怎么训练|显卡推荐|如何使用|怎么使用|what (?:is|are) (?:a|an|the) (?:gpu|api|large language model)/.test(s) &&
-       /你(?:到底|究竟|现在|具体)?是(?:谁|什么(?:模型|助手|ai|大模型|[?啊呀呢。 ]|$)|啥(?:模型|助手|[?啊呀呢。 ]|$)|哪个(?:模型|网站)|董骐与|站主|云端|本机|外接)|你(?:用的|用什么|是什么|在|叫).{0,10}(?:模型|显卡|本地|名字)|介绍一下你自己|自我介绍|你能做什么|站主是谁|(?:你|助手|这个 ai|是).{0,10}(?:外接|api\b|本地运行|服务器ai)|who are you|introduce yourself|what (?:can you do|are you|is your name)|(?:which|what) (?:ai )?(?:model|gpu) (?:do|is|are)|are you an? (?:api|external api|chatgpt)/i.test(s))
-      return {kind:"identity"};
+    const subject=profile(s);
+    if (subject) return {kind:"identity",subject};
     return null;
   }
   // The C++ node and the browser have different input limits. Check the
@@ -161,15 +220,18 @@
   // A mention of dimensions or a braid word is not necessarily a solver request.
   // Only route clear discussion to text. A stock list, a local follow-up, a
   // conflict, or tool-control syntax must not silently become an upload.
+  function transformText(raw) {
+    return /翻译|翻成|译成|译为|改写|转述|造句|润色|怎么说|写(?:一段|个|一首)|示例代码|伪代码|\b(?:translate|rewrite|paraphrase|pseudocode|write (?:a |some )?code)\b/.test(clean(raw));
+  }
   function textOnly(raw) {
     const s=clean(raw);
-    return block.test(s) || (/python/.test(s) &&
-      /怎么|怎样|如何|解释|算法|举例|编程|表示|示例|\b(?:how|explain|represent|implement|example)\b/.test(s));
+    return block.test(s) || transformText(s) ||
+      (/python/.test(s) && /怎么|怎样|如何|解释|算法|举例|编程|表示|示例|写|实现|列出|\b(?:how|explain|represent|implement|example|write|code)\b/.test(s));
   }
   // When no layout was computed (e.g. "just explain"), do not assume a
   // multi-box list is small enough to upload. Ask before forwarding it.
   function reviewFirst(raw,task,info) {
-    if(task?.kind!=="pack" || (!textOnly(raw) && info?.id!=="format")) return false;
+    if((task || info) && !textOnly(raw) && info?.id!=="format") return false;
     const s=clean(raw);
     return /(?:\d|[一二三四五六七八九十两]|one|two|three|four|five|six|seven|eight|nine|ten)\s*(?:个|件|箱|只|盒|组|box(?:es)?\b|cartons?\b|crates?\b|pcs?\b)/.test(s) &&
       (s.match(/\d+\s*(?:x|×|\*|乘|by)\s*\d+\s*(?:x|×|\*|乘|by)\s*\d+|边长\s*\d+|cubes? (?:with )?side/g)||[]).length>1;
@@ -180,10 +242,11 @@
     const s=clean(raw);
     const physical=/容器|箱子|盒子|装箱|装柜|货柜|货物|集装箱|纸箱|长方体|能装|能放|\b(?:box(?:es)?|cargo|pack(?:ing)?|containers?|fit)\b/.test(s);
     const knot=/辫|闭包|纽结|琼斯|jones|σ\d|\bb\d+\s*[\[(]|\bbraid/.test(s);
-    if (!physical && !knot && !task && !info) return false;
     if (localOnly(s)) return false;
+    if (aboutAssistant(s) || subjectFor(s) || reviewFirst(raw,task,info)) return true;
+    if (!physical && !knot && !task && !info) return false;
     if (textOnly(raw)) return true;
-    if (/翻译|怎么说|取名|起名|写(?:一段|个|一首)|画一|定价|造句|改写|\b(?:translate|rewrite|describe|name|draw)\b/.test(s)) return true;
+    if (/取名|起名|画一|定价|\b(?:describe|name|draw)\b/.test(s)) return true;
     if (physical && /(?:css|docker|kubernetes|html|grid[- ]template|flexbox|网页布局|容器化|像素|矩阵|张量|\bmatrix\b|\barray\b)/.test(s)) return true;
     if (physical && !info?.multi && !info?.fit &&
         !/(?:装下|装得下|能放|能装|最多|装满|利用率|装载率|摆放|放进|into|fit inside|utilization)/.test(s) &&
@@ -579,9 +642,12 @@
   function local(t, zh) {
     const tr = (a,b) => zh ? a : b;
     if (t.denied) return tr("请一次只提交一组计算参数。", "Please give one calculation at a time.");
-    if (t.kind==="identity") return tr(
-      "我是董骐与个人网站的 AI 助手。站主的 RTX 3070 Laptop 按需运行 Qwen3.5 4B（Q8_0）。Cloudflare 负责中转，节点忙时网站可用云端备用。这段介绍来自网页本身。",
-      "I’m the assistant on Qiyu Dong’s website. His RTX 3070 Laptop runs Qwen3.5 4B (Q8_0) on demand. Cloudflare relays questions, with a separate cloud fallback. This description comes from the website.");
+    if (t.kind==="identity") {
+      if (t.subject==="owner") return tr("站主是"+owner.zh+"，在香港科技大学学习数学。","The site owner is "+owner.en+", a mathematics student at HKUST.");
+      if (t.subject==="model") return modelInfo(zh)+tr(" 站主电脑使用 RTX 3070 Laptop。"," The site computer uses an RTX 3070 Laptop GPU.");
+      return tr("我是本站的 AI 助手。可以和你聊天、查公开讲义、试排装箱，也能计算辫子闭包的 Jones 多项式。",
+        "I’m the site’s AI assistant. I can chat, find course notes, try packing layouts and calculate the Jones polynomial of a braid closure.");
+    }
     if (t.kind==="pack") return tr(
       "请用相同单位给出容器尺寸、箱子数量和尺寸。例如“容器 10×10×10，8 个 5×5×5”。每类都要写数量。浏览器最多试排 8 类共 128 件，边长为 1–10000 的整数，暂不支持混合单位和特殊摆放限制。",
       "Give the container size, quantity and box dimensions in one unit. Try “container 10x10x10, 8 boxes 5x5x5”. Use a count per type, integer sides 1–10000 and one shared unit. The browser supports 8 types and 128 boxes.");
@@ -602,7 +668,6 @@
         data.engine!=="qwen35-4b" || typeof data.text!=="string" || data.text.length>510 || data.truncated) return "";
     const x=data.text;
     if (/^(?:本机工具|Local tool) · /.test(x)) return "notice";
-    if (t.kind==="identity") return /董骐与|Qiyu Dong/.test(x) ? "identity" : "";
     if (t.kind==="pack") return /^(?:本机计算 · 三维装箱|Local calculation · 3D packing)/.test(x) ? "pack" : "";
     if (t.kind==="jones" && /^(?:本机计算 · B|Local calculation · The closure of B)/.test(x)) {
       if (!t.braid) return "jones";
@@ -618,7 +683,7 @@
     return text.replace(/q\^(-?\d+)/g, (_, power) =>
       "q" + [...power].map(c => c === "-" ? "⁻" : "⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(c)]).join(""));
   }
-  const api = Object.freeze({classify,discussion,textOnly,reviewFirst,localOnly,localReason,unsafeTool,local,result,jones,display,packingView,packingPrompts,fitsStation});
+  const api = Object.freeze({classify,aboutAssistant,subjectFor,mentionsOwner,ownerAnswer,modelInfo,profileLinks,discussion,textOnly,transformText,reviewFirst,localOnly,localReason,unsafeTool,local,result,jones,display,packingView,packingPrompts,fitsStation});
   if (typeof module!=="undefined") module.exports=api;
   else window.siteCalculators=api;
 })();
