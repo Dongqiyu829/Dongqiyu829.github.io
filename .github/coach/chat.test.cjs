@@ -86,6 +86,16 @@ test("four cloud pairs, two on v3, published citations only, shared hard ceiling
   assert.equal((await admin()).cloud,96);
   assert.doesNotMatch(await desk.stored(),/整个纵轴|第一句|被送到零/);
 });
+test("A short local reference is rejected, the public anchor reaches the paired node",async t=>{
+  const {post,send,connect}=await harness(t);
+  const v3=await connect("chat-v3");
+  const numeric={lang:"zh",edition,question:"为什么可以一次计数？",turns:[]};
+  assert.equal((await post("chat",{...numeric,key:"a06/12"})).status,400);
+  const full=await send({...numeric,key:"a06/read-12"});
+  assert.equal(full.key,"a06/read-12");
+  assert.equal(full.via,"station");
+  assert.match(v3.at(-1).question,/跨区间逆序对/);
+});
 test("one GPU, a second network goes directly to cloud, no same-visitor queue",async t=>{
   const {send,admin,desk,connect}=await harness(t);
   let signal,reply;

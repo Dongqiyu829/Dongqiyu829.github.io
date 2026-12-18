@@ -30,7 +30,7 @@
 
 ## 维护和验证
 
-首页和聊天页共用的计算界面为 `20261218m`。界面单独修改时，同步更新两个入口引用的计算脚本、`packing.css` 以及各自的入口脚本。首页按 `guide.js` 地址加载对应版本的 `guide-core.js`。首页语料版本由 `data-guide-version` 指定，仍为 `20261217b`，与课程版本 `20261215b` 独立。只修改计算界面无需重训或部署 Worker。更新语料时才同步修改 `guide-data.json` 的 edition、`data-guide-version` 和对应资源，重建分类器与服务端公开资料，再发布 Worker。更新课件时按课程流程更新 manifest 与静态页，运行 `python .github/course-qa/build.py` 重建讲义索引并同步首页的 data-course-version。不要把测试页、草稿或个人答案加入公开索引。
+首页和聊天页共用的计算界面为 `20261218n`。界面单独修改时，同步更新两个入口引用的计算脚本、`packing.css` 以及各自的入口脚本。首页按 `guide.js` 地址加载对应版本的 `guide-core.js`。首页语料版本由 `data-guide-version` 指定，仍为 `20261217b`，与课程版本 `20261215b` 独立。只修改计算界面无需重训或部署 Worker。更新语料时才同步修改 `guide-data.json` 的 edition、`data-guide-version` 和对应资源，重建分类器与服务端公开资料，再发布 Worker。更新课件时按课程流程更新 manifest 与静态页，运行 `python .github/course-qa/build.py` 重建讲义索引并同步首页的 data-course-version。不要把测试页、草稿或个人答案加入公开索引。
 
 分类器由 `train.cjs` 用 264 个自编问法和 20 个主题的问法与双语说明训练，参数稀疏化后约 42 KB。101 个词语扩展条目经过筛选，开发时用 [potion-multilingual-128M](https://huggingface.co/minishlab/potion-multilingual-128M/tree/73908c3438cf03b6a01bcb9611d62b23d0726f08) 离线寻找候选。发布包和重建过程均不需要该模型权重。
 

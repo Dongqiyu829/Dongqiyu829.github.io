@@ -105,6 +105,17 @@ async function flow(browser,width,locale){
     assert.doesNotMatch(JSON.stringify(calls.at(-1)),/董骐与|Qwen|Qiyu/);
     await $("#clear").click();
     text=onTopic;
+    const merge=await ask("为什么归并时能一次数出好几个逆序对？");
+    assert.equal(calls.at(-1).key,"a06/read-12");
+    assert.match(seen.at(-1).question,/跨区间逆序对/);
+    assert.ok(await merge.locator("a[href$='#read-12']").count());
+    await $("#clear").click();await reopen();
+    await ask("再举个例子");
+    assert.equal(calls.at(-1).key,"a06/read-8");
+    await $("#clear").click();
+    await ask("你是根据哪些条件判断的？");
+    assert.equal(calls.at(-1).key,undefined);
+    await $("#clear").click();
     await ask(lesson);
     assert.match(calls.at(-1).key,/^l06\//);
     assert.equal(JSON.parse(seen.at(-1).history).at(-1)[0],lesson);

@@ -1,5 +1,5 @@
-import { recent, validQuestion, length, sensitive } from "./guard.js?v=20261218m";
-import { choose, contextFor, newTopic, modelRequest, toolReceipt, textReply, packingCaution, replyCaution } from "./route.js?v=20261218m";
+import { recent, validQuestion, length, sensitive } from "./guard.js?v=20261218n";
+import { choose, contextFor, newTopic, modelRequest, toolReceipt, textReply, packingCaution, replyCaution, publicNoteKey, relevantSuggestion } from "./route.js?v=20261218n";
 
 const $ = id => document.getElementById(id);
 const input = $("question"), feed = $("messages"), thread = $("thread");
@@ -247,7 +247,7 @@ async function findNote(q, signal) {
     }
   }
   const result=library.reader.ask(q,{previous});
-  const matches=result.filter(item=>item.primary);
+  const matches=result.filter(item=>item.primary && (local || relevantSuggestion(item,library.reader)));
   if (matches.length===1 && (result.length===1 || window.siteCalculators?.aboutAssistant?.(q))) return matches[0];
 }
 function renderReference(note,reply,open) {
@@ -476,7 +476,7 @@ $("compose").addEventListener("submit", async event=>{
     if(shouldSend) {
       const payload=textMode ? interpretation?.payload : {question,lang,turns:context};
       if (!payload) {reason="private";return;}
-      if(note) Object.assign(payload,{edition:library.edition,key:note.key});
+      if(note) Object.assign(payload,{edition:library.edition,key:publicNoteKey(note)});
       status(note ? tr("已找到讲义，正在生成…","Found a note. Generating…") : tr("正在生成回答…","Generating…"));
       timer=setTimeout(()=>{reason="timeout";ac.abort();},45000);
       let headers;
@@ -513,7 +513,7 @@ $("compose").addEventListener("submit", async event=>{
       const reply=el("div","","reply");
       const success=data?.state==="answer" && ["station","cloud"].includes(data.via) &&
         typeof data.text==="string" && data.text.trim() && data.text.length<=1300 && !sensitive(data.text) &&
-        (!note||data.key===note.key);
+        (!note||data.key===publicNoteKey(note));
       const api = window.siteCalculators;
       const routedTool=success && data.via==="station" && toolReceipt(data);
       // An old node may return a parameter hint even for a request for text.

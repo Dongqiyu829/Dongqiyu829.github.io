@@ -1,8 +1,23 @@
 // No network or storage here. A model request uses the existing v3 chat contract.
-import { recent, validQuestion, validTurns, sensitive } from "./guard.js?v=20261218m";
+import { recent, validQuestion, validTurns, sensitive } from "./guard.js?v=20261218n";
 
 const dims=/\d\s*(?:x|×|\*|乘|by)\s*\d/i;
 const toolText=/^(?:本机计算|Local calculation|本机工具|Local tool) · /;
+
+// The local retriever shortens "read-12" to "12" for follow-ups. Only the
+// published page and full HTML anchor identify an excerpt on the Worker.
+export function publicNoteKey(note) {
+  const item=note?.primary;
+  return item && item.page+"/"+item.id;
+}
+export function relevantSuggestion(note,reader) {
+  // A fuzzy text match on generic words is not a reason to attach a lesson
+  // to an online chat. Accept an explicit course term or several distinctive
+  // features, e.g. "递归树的层数" is indexed under both merge sort and recurrences.
+  if (!note.suggestion) return true;
+  return reader.rank(note.question).some(hit=>hit.key===note.key &&
+    (hit.labelWeight>0 || hit.real>=3));
+}
 
 // Automatic calculations stay on their original path unless the question is
 // clearly about a concept. Never inherit a browser inventory in an online job.

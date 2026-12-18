@@ -2,7 +2,7 @@
 // then submit the exact payload to both existing Worker chat decoders.
 const test=require("node:test");
 const assert=require("node:assert/strict");
-const {choose,modelRequest,toolReceipt,textReply,packingCaution,contextFor,replyCaution}=require("../../chat/route.js");
+const {choose,modelRequest,toolReceipt,textReply,packingCaution,contextFor,replyCaution,publicNoteKey,relevantSuggestion}=require("../../chat/route.js");
 const {validTurns}=require("../../chat/guard.js");
 const {chatJob,chatTask}=require("./chat.mjs");
 const helpers=require("../../assets/guide-tools.js");
@@ -13,6 +13,30 @@ const stock="15 x 20 x 23的集装箱，然后有10个边长3的正方体，10�
 const braid="求 3 股辫 [1,-2,1,-2] 的 Jones 多项式";
 const theory="为什么 3 股辫 [1,-2,1,-2] 的闭包是一个分支？";
 const route=(q,options)=>choose(q,{helpers,parse,...options});
+test("Every local passage maps to its full published ID and both chat backends can read it",()=>{
+  const data=require("../../learn/ask/passages.json");
+  const reader=require("../../learn/ask/retrieve.js").create(data);
+  const catalog=new Map(data.pages.flatMap(p=>p.items.map(it=>[
+    p.id+"/"+it.id,{version:data.edition,zh:it.topic+"\n"+it.text}
+  ])));
+  const seen=new Set();
+  for(const primary of reader.items.values()) {
+    const key=publicNoteKey({primary});
+    const job=chatJob({lang:"zh",edition:data.edition,key,question:"请解释这一节",turns:[]},catalog);
+    assert.equal(job?.note,primary.topic+"\n"+primary.text,key);
+    assert.ok(chatTask(job,"chat-v3")?.message.question.includes(primary.topic),key);
+    seen.add(key);
+  }
+  assert.equal(seen.size,catalog.size);
+  for(const q of ["你是根据哪些条件判断的？","为什么不能把两个问题合起来","条件是什么？"]) {
+    const [match]=reader.ask(q);
+    assert.ok(!match?.primary || !relevantSuggestion(match,reader),q);
+  }
+  for(const q of ["如何判断正则条件？","请用投影解释核空间。","二分查找为什么能结束？","怎么证明递归树的层数？"]) {
+    const [match]=reader.ask(q);
+    assert.ok(match?.primary && relevantSuggestion(match,reader),q);
+  }
+});
 function review(q,opts={},turns=[],lang="zh") {
   const r=route(q,opts);
   assert.equal(r.mode,"model",q);
