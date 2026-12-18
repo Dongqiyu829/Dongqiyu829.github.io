@@ -32,6 +32,7 @@ async function flow(browser,width,locale,extra) {
     if(mode==="offline")return r.abort();
     const cloud=["cloud","spoof"].includes(mode);
     const answer={
+      full:"已放好所有货物，确保无重叠且填满空间。",
       conflict:"10 个 1×11×13 平铺底面，其余箱子放在另一边。",
       notice:"本机工具 · 未运行。请补充尺寸。",
       solver:"本机计算 · 三维装箱，8 件已摆下。",
@@ -164,6 +165,10 @@ async function flow(browser,width,locale,extra) {
       assert.ok(await $(".reply-text").isHidden());
       mode="station";await send("继续聊聊");
       assert.deepEqual(calls.at(-1).turns,[]);
+      mode="full";
+      const full=await direct(big);
+      assert.match(await full.locator(".count-warning").innerText(),/1610/);
+      assert.ok(await full.locator(".reply-text").isHidden());
       mode="offline";assert.match(await (await direct(big)).innerText(),/无法连接|Cannot reach/);
       mode="429";assert.match(await (await direct(big)).innerText(),/繁忙|频繁|太快|busy|quickly|稍后|moment/i);
       mode="limit";await direct(small);await toggle();await send("继续聊天",0);

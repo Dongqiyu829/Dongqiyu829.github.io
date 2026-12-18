@@ -82,7 +82,7 @@ test("Concept questions do not get a format hint or an unwanted calculation",()=
 test("One request carries the visible task and checked figures within both context budgets",()=>{
   const history=Array.from({length:6},(_,i)=>["Q"+i,"前情".repeat(65)]);
   const {payload,fact}=review(stock,{direct:true},history);
-  assert.match(fact,/40 \/ 40.*5290 \/ 6900.*76\.67%/);
+  assert.match(fact,/40 \/ 40.*5290 \/ 6900.*76\.67%.*剩余体积 1610/);
   assert.doesNotMatch(JSON.stringify(payload),/Q0|layout|coordinates/);
   assert.match(review(fill,{direct:true},history).fact,/8 \/ 37.*1000 \/ 1000.*100%/);
   assert.match(review(small,{direct:true},history,"en").fact,/8 \/ 8.*100%/);
@@ -120,6 +120,15 @@ test("A model count is checked against the chosen plan, not the whole inventory"
   assert.equal(packingCaution("10 层，每排 1 件",info,true),undefined);
   assert.equal(packingCaution("40 个 15x20x23",info,true),undefined);
   assert.equal(packingCaution("20 件 1x11x13",undefined,true),undefined);
+});
+test("All stock fitting is different from the container being full",()=>{
+  const layout=parse(stock);
+  for (const t of ["所有货物都放下了，确保无重叠且填满空间。","容器已经装满。","利用率达到 100%。","The container is full.","100% utilization"]) {
+    assert.match(packingCaution(t,layout,true),/1610/);
+    assert.equal(packingCaution(t,parse(fill),true),undefined);
+  }
+  for (const t of ["全部放下了，容器未满。","没有填满空间","不能保证装满整个容器","利用率不是 100%","利用率 76.67%","The container is not full.","not 100% full"])
+    assert.equal(packingCaution(t,layout,true),undefined,t);
 });
 test("Only a usable plain reply can be shown as AI text, no forged tool receipts",()=>{
   for(const via of ["cloud","station"]) {

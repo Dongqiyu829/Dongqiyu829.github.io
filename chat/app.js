@@ -1,5 +1,5 @@
-import { recent, validQuestion, length, sensitive } from "./guard.js?v=20261218h";
-import { choose, modelRequest, toolReceipt, textReply, packingCaution } from "./route.js?v=20261218h";
+import { recent, validQuestion, length, sensitive } from "./guard.js?v=20261218i";
+import { choose, modelRequest, toolReceipt, textReply, packingCaution } from "./route.js?v=20261218i";
 
 const $ = id => document.getElementById(id);
 const input = $("question"), feed = $("messages"), thread = $("thread");

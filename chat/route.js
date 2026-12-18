@@ -1,5 +1,5 @@
 // No network or storage here. A model request uses the existing v3 chat contract.
-import { recent, validQuestion, validTurns, sensitive } from "./guard.js?v=20261218h";
+import { recent, validQuestion, validTurns, sensitive } from "./guard.js?v=20261218i";
 
 const dims=/\d\s*(?:x|×|\*|乘|by)\s*\d/i;
 const toolText=/^(?:本机计算|Local calculation|本机工具|Local tool) · /;
@@ -54,6 +54,8 @@ function factFor(helpers,task,info,zh) {
       else if(plan.volume===stock.capacity) fact+=say("已装满。","The container is full.");
       else if(info.maximum && plan.total===stock.upper) fact+=say("达到件数上界。","Meets the count bound.");
       else fact+=say("这是可行方案。","This is a feasible plan.");
+      const unused=stock.capacity-plan.volume;
+      if(unused>0) fact+=say("容器未满，剩余体积 "+unused+"。"," Unused volume "+unused+". The container is not full.");
       if(plan.strips?.length) {
         const bands=plan.strips.map(b=>{
           const orig=plan.groups[b.group].dims.join("×"), placed=b.dims.join("×");
@@ -112,20 +114,30 @@ export function modelRequest(q,turns,lang,route,helpers) {
   return {payload:{lang,question,turns:context},fact};
 }
 
-// Conservative cross-check of explicit "N boxes L×W×H" claims. Compare
-// against totals by type, including rotations. This cannot validate prose.
+// Compare explicit quantities to totals by type, including rotations.
+// Flag clear full-container claims against exact volume. Not a proof checker.
 export function packingCaution(text,info,zh) {
   const stock=info?.multi, plan=stock?.best || stock;
   if(plan?.state!=="fits" || typeof text!=="string") return;
+  const normalized=text.normalize("NFKC");
   const key=dims=>dims.map(Number).sort((a,b)=>a-b).join("×");
   const count=new Map(stock.groups.map(g=>[key(g.dims),0]));
   for(const g of plan.groups) count.set(key(g.dims),count.get(key(g.dims))+g.count);
   const claims=/(\d+)\s*(?:个|件|只|箱|boxes?(?: of)?|cartons?)\s*(\d+)\s*[x×*]\s*(\d+)\s*[x×*]\s*(\d+)/gi;
-  for(const [_,n,a,b,c] of text.normalize("NFKC").matchAll(claims)) {
+  for(const [_,n,a,b,c] of normalized.matchAll(claims)) {
     const k=key([a,b,c]), total=count.get(k);
     if(total!==undefined && total!==Number(n)) return zh?
       "请核对件数。AI 提到 "+n+" 件 "+k+"，网页方案中这一规格合计装入 "+total+" 件。":
       "Check the count. AI mentions "+n+" boxes of "+k+". The verified layout contains "+total+" in total.";
+  }
+  const unused=stock.capacity-plan.volume;
+  if(unused<=0) return;
+  const fills=/(?:装满|填满|塞满)(?:了)?(?:整个|全部|所有)?(?:容器|集装箱|空间)|(?:容器|集装箱|空间)(?:已|已经|完全|刚好|恰好)*(?:满了|装满|填满)|(?:利用率|占用率|填充率)(?:达到|为|是|高达|约|达|[ :])*100(?:\.0+)?\s*%|(?:fills?|filled) (?:up )?(?:the |all |entire |whole )*(?:space|container)|(?:the )?container is (?:completely )?full|100(?:\.0+)?\s*%\s*(?:full|utili[sz]ation)/gi;
+  for(const m of normalized.matchAll(fills)) {
+    const before=normalized.slice(Math.max(0,m.index-22),m.index);
+    if(/(?:不|没|未|无法|无须|难以|不是|并非|别|并不意味着|不代表|不等于|不能|不到|低于|未达|不可能|还能否|是否|not|never|cannot|can't|doesn't|didn't|below|under|<)[^,。.!?！？]{0,7}$/i.test(before)) continue;
+    return zh ? "请核对装满的说法。按已验证的摆法，仍有 "+unused+" 立方单位空余。":
+      "Check the full-container claim. The verified layout leaves "+unused+" cubic units unused.";
   }
 }
 
