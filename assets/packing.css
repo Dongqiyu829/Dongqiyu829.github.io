@@ -19,3 +19,9 @@
  .packing-floor>svg{max-width:245px;justify-self:center}
  .packing-key{display:flex;flex-wrap:wrap;gap:7px 14px;font-size:.8rem}
 }
+/* One message only. Hidden until the visitor enables the online guide. */
+#conversation article>small.plus-info{display:block;line-height:1.65}
+#ask #guide-direct{color:var(--sea);font-size:.86rem;font-weight:650;min-height:40px;border:1px solid #b8d6d0;border-radius:9px;padding:6px 4px}
+#ask #guide-direct[aria-pressed=true]{background:#076669;color:white}
+#ask #guide-direct[hidden]{display:none}
+@media(max-width:420px){#ask .guide-switch:has(#guide-direct:not([hidden])){font-size:.78rem;align-items:center}}

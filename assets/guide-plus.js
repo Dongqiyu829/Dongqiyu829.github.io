@@ -4,6 +4,8 @@
   "use strict";
   const endpoint = "https://qiyu-study-guide.1520027980.workers.dev/v1/explain";
   const device = window.siteDevice;
+  const chatRoute=new URL("../chat/route.js",document.currentScript.src);
+  chatRoute.search=new URL(document.currentScript.src).search;
   const memory = new Map();
   function needsProof() {
     if (device) return device.active();
@@ -44,6 +46,7 @@
   }
   let enabled = false,
     modeRoot,
+    direct,
     toggle,
     notice,
     bilingual = true,
@@ -70,6 +73,13 @@
       }, next - now + 100);
     }
     const blocked = coursesOut && (!withTools || chatOut);
+    if (direct) {
+      direct.hidden=!enabled || chatOut;
+      if (direct.hidden) direct.setAttribute("aria-pressed","false");
+      const one=direct.getAttribute("aria-pressed")==="true";
+      direct.textContent=(one?"✓ ":"")+say("Ask AI","直问 AI");
+      direct.title=say("One message only. Uses chat quota.","只对下一条生效，使用聊天额度");
+    }
     toggle.textContent = blocked
       ? say("Local mode", "本机问答")
       : coursesOut
@@ -83,12 +93,17 @@
       notice.textContent = say("Daily limit reached. Back at 00:00 UTC.", "今日额度已用完，北京时间 8 点重置。");
       return;
     }
+    if (direct?.getAttribute("aria-pressed")==="true") {
+      notice.textContent=say("Next message only. The question and any check summary go via Cloudflare. Uses chat quota.",
+        "仅下一条。经 Cloudflare 发送本题和可能的网页验算摘要，使用聊天额度。");
+      return;
+    }
     if (coursesOut) {
       notice.textContent = enabled
-        ? say("Lessons stay local. Only tools and assistant profile requests go via Cloudflare, using chat quota.",
-          "课程留在本机。在线试算和助手介绍仍经 Cloudflare 转发，使用聊天额度。")
-        : say("Lesson limit reached. Turn on to send tool and assistant profile requests using chat quota.",
-          "课程额度已用完。开启后仅转发试算和助手介绍，使用聊天额度。");
+        ? say("Lessons stay local. Online tools, profile and Ask AI use chat quota.",
+          "课程留在本机。在线试算、助手介绍和直问 AI 使用聊天额度。")
+        : say("Lesson limit reached. Online tools, profile and Ask AI are still available.",
+          "课程额度已用完。仍可开启在线试算、助手介绍和直问 AI。");
       return;
     }
     if (withTools && chatOut) {
@@ -99,8 +114,8 @@
     }
     notice.textContent = enabled
         ? say(
-            "Cloudflare relays online questions and source IDs. Online calculations use chat quota. No private details.",
-            "在线请求经 Cloudflare 转发给站主电脑或云端。仅在线试算扣聊天次数。请勿填写隐私。"
+            "Cloudflare relays questions. Online calculations and direct AI replies use chat quota. No private details.",
+            "在线请求经 Cloudflare 转发，在线试算和直问 AI 使用聊天额度。请勿填写隐私。"
           )
         : say("Local search. Turn on to send your question.", "本机检索，开启后发送当次提问。");
   }
@@ -127,6 +142,19 @@
         repaint?.();
       });
       modeRoot.append(toggle, notice);
+      if(withTools) {
+        direct=el("button",null,"guide-direct");
+        direct.type="button";
+        direct.id="guide-direct";
+        direct.setAttribute("aria-pressed","false");
+        direct.setAttribute("aria-describedby",notice.id);
+        direct.onclick=()=>{
+          direct.setAttribute("aria-pressed",String(direct.getAttribute("aria-pressed")!=="true"));
+          modeText();
+          host.querySelector("input").focus();
+        };
+        document.querySelector(".guide-switch")?.append(direct);
+      }
       host.after(modeRoot);
     }
     modeText();
@@ -140,8 +168,11 @@
   };
   // Calculators use the existing v3 chat transport. Never send guide history, a
   // selected example from a prior turn, a lecture excerpt, or a tool invocation.
-  function toolReply(target, task, zh, question) {
-    if (!enabled || !window.siteCalculators || task.denied) return;
+  function toolReply(target, task, zh, question, interpretation) {
+    if (!enabled || !window.siteCalculators || (task?.denied && !interpretation) ||
+        window.siteCalculators.localOnly(question)) return;
+    const model=!!interpretation;
+    if (!model && task.kind==="jones" && !task.braid) return;
     const say = (en, cn) => zh ? cn : en;
     const main = el("div", null, "plus-reply calculator-reply");
     const status = el("div", null, "plus-status");
@@ -153,24 +184,33 @@
       status.textContent = say("Long or sensitive input stayed in this tab.", "问题较长或可能含隐私，仅在本页处理。");
       return;
     }
-    if (task.kind === "jones" && !task.braid) return;
     queueMicrotask(async () => {
       if (!enabled || active || !main.isConnected) return;
-      const localOnly = () => { status.textContent = say("Chat limit reached. Using the browser result.", "聊天额度已用完，请看下方本机结果。"); };
+      const localOnly = () => { status.textContent = say("Chat limit reached. No AI reply.","聊天额度已用完，本次没有 AI 回复。"); };
       if (toolsUntil > Date.now()) return localOnly();
       const ac = new AbortController();
       active = ac;
       ac.direct = true;
-      const timer = setTimeout(() => ac.abort(), 24000);
+      const timer = setTimeout(() => ac.abort(), model?45000:24000);
       ac.onStop = () => { clearTimeout(timer); main.remove(); };
       const fallback = () => {
-        status.textContent = say("No confirmed reply from the site computer. Browser result below.",
+        status.textContent = model ? say("No written AI reply this time. Try again later.", "本次没有收到 AI 文字回复，请稍后再试。") : say("No confirmed reply from the site computer. Browser result below.",
           "本次未收到站主电脑的可核对结果，请看下方浏览器答复。");
       };
-      status.textContent = say("Checking with the site computer…", "正在请求站主电脑，下方浏览器结果可先查看。");
+      status.textContent = model ? say("Asking AI…","正在直问 AI…") : say("Checking with the site computer…", "正在请求站主电脑，下方浏览器结果可先查看。");
       try {
-        const payload = {question, lang:zh?"zh":"en", turns:[]};
+        let payload={question,lang:zh?"zh":"en",turns:[]}, route, fact;
+        if(model) {
+          route=await import(chatRoute.href);
+          if (active!==ac || ac.signal.aborted || !enabled || !main.isConnected) return;
+          const plan=route.choose(question,{direct:true,helpers:window.siteCalculators,parse:window.siteGuide?.dimensionQuestion});
+          const request=plan.mode==="model" && route.modelRequest(question,[],payload.lang,plan,window.siteCalculators);
+          if(!request) {status.textContent=say("Check the input. Nothing was sent.","请检查输入，未发送。");return;}
+          payload=request.payload;
+          fact=request.fact;
+        }
         const headers = needsProof() ? await device.headers("/v1/chat", payload) : {"Content-Type":"application/json"};
+        if(active!==ac || ac.signal.aborted || !enabled || !main.isConnected) return;
         const res = await fetch(endpoint.replace(/\/explain$/, "/chat"), {
           method: "POST", mode: "cors", credentials: "omit", referrerPolicy: "no-referrer",
           redirect: "error", cache: "no-store", headers,
@@ -181,7 +221,7 @@
         if (active !== ac || !enabled || !main.isConnected) return;
         if (data?.state === "untrusted") {
           device?.rejected();
-          status.textContent = say("Check device access. Browser result below.", "请检查受信设备授权，下方为本机结果。");
+          status.textContent = say("Check device access.", "请检查受信设备授权。");
           return;
         }
         if (data?.left === 0 && Number.isSafeInteger(data.reset) &&
@@ -191,8 +231,30 @@
           modeText();
           if (data.state === "limit") return localOnly();
         }
+        if(model) {
+          if(data?.state==="answer" && data.via==="station" && route.toolReceipt(data)) {
+            status.textContent=say("The node only returned a tool message.","旧机仅返回了工具提示，本次没有 AI 解读。");
+            return;
+          }
+          if(!route.textReply(data)) return fallback();
+          status.textContent="";
+          const origin=data.via==="station" ? say("Site computer","站主设备") : say("Cloud","云端");
+          answer.append(el("strong",origin+say(" · AI reply"," · AI 解读")),el("p",data.text));
+          if(fact) answer.append(el("small",say("Browser check · ","网页验算 · ")+fact));
+          return;
+        }
         const matched = window.siteCalculators.result(task, data);
-        if (!matched) return fallback();
+        if (!matched) {
+          fallback();
+          if (data?.state!=="answer") return;
+          route=await import(chatRoute.href);
+          if(active!==ac || ac.signal.aborted || !enabled || !main.isConnected || !route.textReply(data)) return;
+          const panel=el("details");
+          const src=data.via==="station"?say("Site computer","站主设备"):say("Cloud","云端");
+          panel.append(el("summary",src+say(" · AI text, not verified by the solver"," · AI 文字回复，未经程序核验")),el("p",data.text));
+          answer.append(panel);
+          return;
+        }
         if (matched === "mismatch") {
           status.textContent = say("The two calculations disagree. Check the input and normalization.",
             "两端结果不一致，请核对辫字和归一化约定。");
@@ -469,8 +531,17 @@
   window.studyCoach = Object.freeze({
     attach,
     toolReply,
+    takeDirect() {
+      if (!enabled || direct?.getAttribute("aria-pressed")!=="true") return false;
+      direct.setAttribute("aria-pressed","false");
+      modeText();
+      return true;
+    },
     cancel,
     mount,
+    get canChat() {
+      return enabled && toolsUntil<=Date.now();
+    },
     get enabled() {
       return enabled;
     },

@@ -92,7 +92,7 @@
         </article>
       </div>
       <div class="sample-bottom">
-        <p data-en="Try either example in chat. Selecting a suggestion fills the input. You choose when to send it.">在聊天页选择这两道示例之一即可填入问题，点击发送才会联网计算。</p>
+        <p data-en="Choose a chat example and send it to try a calculator. The laptop routes supported questions to a fixed program. Select Ask AI for a written reply to just the next message.">在聊天页选择示例，点发送即可试算。旧机的节点程序会识别题型，调用对应的计算器。想听模型解释，点「直问 AI」再发送，只对这条生效。</p>
         <a href="../../chat/index.html" data-en="Try a calculation →">去试算 →</a>
       </div>
     </section>
@@ -100,7 +100,7 @@
       <h2 data-en="Under the hood">实际服务怎么工作</h2>
       <article>
         <h3 data-en="How did I test the calculators?">我怎样核对程序的结果？</h3>
-        <p data-en="I ran 100 packing cases through an independent layout checker and compared the Python and JavaScript polynomials for 32 braid words. All 32 matched. The C++ node handles 24 boxes across four types and the Jones calculator accepts 2–5 strands and up to 16 crossings. Larger packing lists, volume-first layouts and follow-ups stay in your browser, up to 128 boxes across eight types. The site reports a maximum only when a placement reaches a proven bound.">我用独立校验器检查了 100 组装箱结果，又对照 Python 和 JavaScript 计算的 32 组辫字，多项式全部一致。站主的 C++ 程序一次处理 4 类共 24 件箱子。体积优先、装箱追问和更大的清单在浏览器里试排，最多 8 类共 128 件。只有摆法达到已证明的上界，网页才标为最大值。Jones 计算器支持 2–5 股、最多 16 个交叉。</p>
+        <p data-en="I ran 100 packing cases through an independent layout checker and compared the Python and JavaScript polynomials for 32 braid words. All 32 matched. The C++ node handles 24 boxes across four types and the Jones calculator accepts 2–5 strands and up to 16 crossings. By default, larger packing lists, volume-first layouts and follow-ups stay in your browser, up to 128 boxes across eight types. The site reports a maximum only when a placement reaches a proven bound.">我用独立校验器检查了 100 组装箱结果，又对照 Python 和 JavaScript 计算的 32 组辫字，多项式全部一致。站主的 C++ 程序一次处理 4 类共 24 件箱子。体积优先、装箱追问和更大的清单默认在浏览器里试排，最多 8 类共 128 件。只有摆法达到已证明的上界，网页才标为最大值。Jones 计算器支持 2–5 股、最多 16 个交叉。</p>
       </article>
       <article>
         <h3 data-en="Where does a citation come from?">出处是怎么选的？</h3>
@@ -117,7 +117,7 @@
       </article>
       <article>
         <h3 data-en="Which messages are sent?">会发送哪些内容？</h3>
-        <p data-en="Lesson Q&amp;A sends only the current question and public reference metadata when enabled. Guide calculations send only the current question and language. Chat can include up to four prior turns and a reference. The laptop receives at most two prior turns. Local mode keeps the question in your browser. Use the source label to distinguish the GPU, cloud and local results.">课程 AI 问答只发当前问题和公开资料标识等必要信息。站内试算只发当次问题和语言。自由聊天可附最近四轮及一条讲义引用，电脑最多接收两轮对话。本地模式下问题留在浏览器。回复标签可区分站主设备、云端与本机检索。</p>
+        <p data-en="Lesson Q&amp;A sends only the current question and public reference metadata when enabled. The homepage sends no previous chats. For a written explanation the current question and a brief web check can use one context turn. Chat sends up to four such turns plus a matching reference. The laptop receives up to two turns. Local mode keeps the question in your browser. Use the source label to distinguish the GPU, cloud and local results.">课程 AI 问答只发当前问题和公开资料标识等必要信息。首页不发送之前的聊天。自由聊天可附最近四轮及一条讲义引用，旧机最多接收两轮。请模型解释计算题时，本题和简短的网页验算可占其中一轮。本地模式下问题留在浏览器。回复标签可区分站主设备、云端与本机检索。</p>
       </article>
     </div>
     <footer><span data-en="The demo shows a successful route for an uncached lesson question. Real requests can time out.">示例模拟未命中缓存的课程问题。实际请求也可能超时。</span><a href="../../chat/index.html" data-en="Try a real conversation →">试一次真实对话 →</a></footer>

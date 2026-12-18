@@ -8,16 +8,16 @@
   <meta name="description" content="和 AI 多轮聊一个问题，或在本机查找算法、线性代数和结理论的公开讲义。">
   <title>AI 对话 · Dong Qiyu</title>
   <link rel="icon" href="../assets/cube.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=20261218f">
+  <link rel="stylesheet" href="style.css?v=20261218g">
   <script defer src="../learn/ask/examples.js?v=20261215b"></script>
   <script defer src="../learn/ask/retrieve.js?v=20261215b&amp;ui=20261217b"></script>
-  <link rel="stylesheet" href="../assets/packing.css?v=20261218f">
-  <script defer src="../assets/guide-core.js?v=20261218f"></script>
-  <script defer src="../assets/guide-tools.js?v=20261218f"></script>
-  <script defer src="../assets/site-device.js?v=20261218f"></script>
-  <script defer src="device-panel.js?v=20261218f"></script>
-  <script defer src="history.js?v=20261218f"></script>
-  <script type="module" src="app.js?v=20261218f"></script>
+  <link rel="stylesheet" href="../assets/packing.css?v=20261218g">
+  <script defer src="../assets/guide-core.js?v=20261218g"></script>
+  <script defer src="../assets/guide-tools.js?v=20261218g"></script>
+  <script defer src="../assets/site-device.js?v=20261218g"></script>
+  <script defer src="device-panel.js?v=20261218g"></script>
+  <script defer src="history.js?v=20261218g"></script>
+  <script type="module" src="app.js?v=20261218g"></script>
 </head>
 <body>
   <header>
@@ -61,9 +61,11 @@
         <textarea id="question" rows="2" maxlength="800" spellcheck="false" placeholder="写下问题…" disabled></textarea>
         <div class="controls">
           <label id="ref-label"><input id="refs" type="checkbox" checked> <span id="ref-text">参考公开讲义</span></label>
+          <button id="direct" type="button" aria-pressed="false" aria-describedby="route-hint">直问 AI</button>
           <span id="count">0 / 400</span>
           <button id="submit" type="submit" disabled>发送 ↑</button>
         </div>
+        <div id="route-hint" role="status" hidden></div>
       </form>
       <div class="foot">
         <span id="notice">发送会经 Cloudflare 转交站主设备或云端，最多附最近 4 轮。请勿输入隐私。</span>

@@ -158,3 +158,34 @@ dialog h2{margin:0}
  .tools{flex-wrap:wrap}
  #history,#clear,.modes button{padding-inline:6px}
 }
+/* A one-message model override, next to the existing note preference. */
+#direct{font-size:inherit;min-height:38px;padding:5px 11px;border:1px solid #b8d6d2;border-radius:20px;white-space:nowrap}
+#direct[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:white}
+#direct[aria-pressed=true]::before{content:"✓ "}
+#route-hint{font-size:.8rem;color:#145b58;line-height:1.5;padding:6px 4px 0}
+#compose:has(#direct[aria-pressed=true]){border-color:var(--teal)}
+#count,#submit,#ref-label{white-space:nowrap}
+#messages .route-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#messages .ask-model{font-size:.86rem;color:var(--teal);padding:6px 11px;border:1px solid #b8d6d2}
+#messages .ask-model:hover{background:var(--wash)}
+.route-info{display:block;color:var(--muted);font-size:.85rem;line-height:1.6;margin-top:4px;overflow-wrap:anywhere}
+#messages .verified-check{border-left-color:var(--teal);margin-top:8px;color:var(--ink)}
+#messages .verified-check p{white-space:pre-wrap;overflow-wrap:anywhere}
+#messages .model-note{color:var(--muted);font-size:.84rem;margin:3px 0 7px}
+@media(max-width:590px){
+ .controls{gap:5px}
+ #direct{padding-inline:9px}
+ #submit{padding-inline:10px}
+ #route-hint{font-size:.75rem}
+}
+@media(max-width:410px){
+ #count{font-size:.7rem}
+ .controls{flex-wrap:wrap}
+ #direct{padding-inline:7px}
+}
+@media(max-width:360px){
+ #compose{padding-inline:7px}
+ #ref-label{gap:4px}
+ #count{font-size:.67rem}
+ #submit{padding-inline:8px}
+}

@@ -16,6 +16,10 @@
           sensitive(r.body) || !["sent","other","packing","checked","reset"].includes(r.kind)) return false;
       if (r.answer!==undefined && (!text(r.answer,1300) || !r.answer.trim() || sensitive(r.answer))) return false;
       if ((r.kind==="sent" || r.kind==="checked")!==!!r.answer) return false;
+      if (r.fact!==undefined && (!text(r.fact,1300) || sensitive(r.fact))) return false;
+      if (r.comment!==undefined && (!r.comment || !["station","cloud"].includes(r.comment.via) ||
+          !text(r.comment.text,1300) || sensitive(r.comment.text))) return false;
+      if (r.offer!==undefined && !["explain","retry"].includes(r.offer)) return false;
       if (r.summary!==undefined && !text(r.summary,260)) return false;
       if (r.base!==undefined && (!text(r.base,540) || !/^[0-9x ×,个容器固定朝向体积件数优先]+$/.test(r.base))) return false;
       if (!r.note) return true;

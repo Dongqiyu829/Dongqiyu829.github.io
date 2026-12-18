@@ -619,8 +619,8 @@
       ["projects", "learn", "about"],
     ],
     about: [
-      "I’m the guide on Qiyu Dong’s website. Search and calculations run in your browser. The site computer runs Qwen3.5 4B on demand. Opt in to AI answers to send the current question and source ID through Cloudflare to the site GPU, with cloud AI as backup. No chat history. Larger packing jobs, volume optimization and layout follow-ups stay in this browser. Online calculations and assistant-profile requests use the chat quota (30 per network daily) and send only the current question and language. Explain and Quiz send only a public reference, version, language and action. Clear or reload to switch off. Visitors get 5 new lesson requests per network daily. Trusted browsers get 300 chats and 50 lesson requests daily. Dispatched attempts count even on failure. Fallback counts once and cached answers are free. Reset at 00:00 UTC.",
-      "我是董骐与个人网站的助手，默认在浏览器中检索和试算。站主电脑按需运行 Qwen3.5 4B。开启 AI 问答才会把当前问题和资料编号经 Cloudflare 发给站主显卡或云端，不发对话历史。体积优先、装箱追问和超出站主程序范围的清单在本页处理。在线计算和助手身份查询只发当次问题和语言，计入聊天额度（访客同一网络每天 30 次）。讲解和自测只发公开资料编号、版本、语言和操作。清空或刷新后回到本机。访客同一网络每天 5 次新课程生成。受信浏览器每天 300 次聊天、50 次课程问答。派发后失败也计入，自动切换只计一次，命中缓存不扣次数。北京时间 8 点重置。",
+      "I’m the guide on Qiyu Dong’s website. Search and calculations run in your browser. The site computer runs Qwen3.5 4B on demand. Opt in to AI answers to send the current question and source ID through Cloudflare to the site GPU, with cloud AI as backup. No chat history. Larger packing jobs, volume optimization and layout follow-ups stay in this browser by default. Ask AI sends one message. For written explanations, the site may include a short check of the submitted data. Online calculations, profile requests and direct replies use chat quota (30 per network daily). Explain and Quiz send only a public reference, version, language and action. Clear or reload to switch off. Visitors get 5 new lesson requests per network daily. Trusted browsers get 300 chats and 50 lesson requests daily. Dispatched attempts count even on failure. Fallback counts once and cached answers are free. Reset at 00:00 UTC.",
+      "我是董骐与个人网站的助手，默认在浏览器中检索和试算。站主电脑按需运行 Qwen3.5 4B。开启 AI 问答才会把当前问题和资料编号经 Cloudflare 发给站主显卡或云端，不发对话历史。体积优先、装箱追问和超出站主程序范围的清单默认在本页处理。「直问 AI」只对下一条生效。请求文字解释时，可随本题附上网页验算摘要。在线试算、助手身份查询和直问 AI 使用聊天额度（访客同一网络每天 30 次）。讲解和自测只发公开资料编号、版本、语言和操作。清空或刷新后回到本机。访客同一网络每天 5 次新课程生成。受信浏览器每天 300 次聊天、50 次课程问答。派发后失败也计入，自动切换只计一次，命中缓存不扣次数。北京时间 8 点重置。",
       ["projects", "learn"],
     ],
     learn: [
@@ -814,12 +814,14 @@
     if (rect.top < 50 || rect.bottom > height - 5)
       root.scrollIntoView({ block: rect.height + 68 > height ? "start" : "center", behavior: "instant" });
   }
-  function calculator(out, task, info) {
+  function calculator(out, task, info,model=false) {
     const api = window.siteCalculators;
     if (task.kind === "pack" && !task.denied && (info?.multi || info?.fit || info?.limit)) {
-      out.append(make("small", api.fitsStation(info)
+      out.append(make("small", model || api.fitsStation(info)
         ? copy("Browser calculation · independently arranged", "浏览器计算 · 本页独立试排")
         : copy("Browser calculation · no chat charge", "浏览器计算 · 不扣聊天次数"), "plus-info"));
+      const why=api.localReason(info,zh);
+      if (why && !model) out.append(make("small",why,"plus-info"));
       if (info.multi || info.limit) packingPlan(out, info);
       else packingExample(out, info.fit);
       return;
@@ -838,7 +840,7 @@
     } else if (task.kind === "pack") addRefs(out, [projectRef("pack/check")[0]]);
     else if (task.kind === "identity") addRefs(out, [[copy("How the assistant works", "了解本站助手"), "projects/assistant/"]]);
   }
-  function render({ q, selected, info, results, error, tool }, automatic = false) {
+  function render({ q, selected, info, results, error, tool, model }, automatic = false) {
     const out = make("article");
     out.lang = zh ? "zh-Hans" : "en";
     const said = make("p", q, "said");
@@ -859,12 +861,27 @@
         [copy("Lessons", "课程"), "#learning"],
       ]);
       out.append(button(copy("Retry", "重试"), () => submit(q, selected)));
+    } else if (model==="confirm") {
+      out.append(make("p",copy("This list stayed here. To send it for an explanation, review the question first.",
+        "这份清单留在本页。要发给模型解释，可先把原题填回输入框。")));
+      out.append(button(copy("Review for AI","填入原题"),()=>{
+        if (field.value || !window.studyCoach?.canChat) return;
+        field.value=q;
+        const direct=$("guide-direct");
+        if(direct?.getAttribute("aria-pressed")==="false") direct.click();
+        field.focus();
+      }));
+    } else if (model) {
+      if (automatic) window.studyCoach.toolReply(out,tool,zh,q,true);
+      else out.append(make("p",copy("Resubmit to request another AI reply.","如需重新向 AI 提问，请再次发送。")));
+      if (info?.multi || info?.fit) calculator(out,{kind:"pack"},info,true);
     } else if (tool) calculator(out, tool, info);
     else if (info?.multi || info?.limit) packingPlan(out, info);
     else if (info?.fit) packingExample(out, info.fit);
     else if (projects.entries.has(info?.id)) project(out, info);
     else if (info?.id) home(out, info.id);
     else course(out, results);
+    if (model && !error) return out;
     if (!error && (tool || info?.fit || info?.multi || projects.entries.has(info?.id) || results?.some((r) => r.primary)))
       offerCopy(out);
     if (!error && tool) {
@@ -892,7 +909,7 @@
     }
     return out;
   }
-  async function submit(query, selected = null) {
+  async function submit(query, selected = null, fromInput=false) {
     const q = query.trim();
     if (!q || q.length > 300 || form.getAttribute("aria-busy") === "true") return;
     if (!changed) {
@@ -900,7 +917,8 @@
       else if (q.match(/[a-z]{3,}/gi)?.length >= 1) zh = false;
       labels();
     }
-    const automatic = window.studyCoach?.enabled === true;
+    const direct=fromInput && window.studyCoach?.takeDirect?.();
+    const automatic=window.studyCoach?.enabled===true && !window.siteCalculators?.localOnly?.(q);
     const id = ++token,
       prior = previous;
     let out;
@@ -919,7 +937,18 @@
       if (id !== token) return;
       const route = selected ? { answer: { id: selected } } : projects.route(q, prior);
       info = route.answer;
-      if (!turn.tool && (!info || route.checkTitle || ["linear", "algorithms"].includes(info.id))) {
+      const helper=window.siteCalculators;
+      // The homepage has its own explicit AI opt-in. Never forward a selected
+      // demo, its previous history or an implicit inventory to the chat API.
+      if (fromInput && automatic && window.studyCoach.canChat && helper) {
+        const noCheck=helper.textOnly(q), blocked=helper.unsafeTool(q,turn.tool);
+        const geometry=noCheck || info?.id && info.id!=="format" ? null : info;
+        if (!blocked && (direct || helper.discussion(q,turn.tool,geometry))) {
+          turn.model=!direct && helper.reviewFirst(q,turn.tool,info)?"confirm":true;
+          info=turn.model==="confirm" || noCheck ? null : window.siteGuide.dimensionQuestion(q);
+        }
+      }
+      if (!turn.model && !turn.tool && (!info || route.checkTitle || ["linear", "algorithms"].includes(info.id))) {
         try {
           await loadCourses();
           if (id !== token) return;
@@ -930,7 +959,8 @@
         }
       }
       turn.info = info;
-      if (turn.tool && !info?.fit && !info?.multi) next = turn.tool.kind==="jones" ? {id:"knots/jones"} : null;
+      if (turn.model) next=null;
+      else if (turn.tool && !info?.fit && !info?.multi) next = turn.tool.kind==="jones" ? {id:"knots/jones"} : null;
       else if (info?.fit || info?.multi || projects.entries.has(info?.id)) next = info;
       else if (info?.id === "demo") next = { fit: window.siteGuide.fit([4, 2, 3], [3, 4, 2]) };
       else if (!info) {
@@ -1010,7 +1040,7 @@
   });
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    submit(field.value);
+    submit(field.value,null,true);
   });
   for (const card of document.querySelectorAll("#projects [data-guide]")) {
     const key = card.dataset.guide;

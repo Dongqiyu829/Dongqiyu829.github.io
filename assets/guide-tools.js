@@ -10,9 +10,10 @@
     .replace(/[二两三四五](?=\s*股)/g, c => String("零一二三四五".indexOf(c === "两" ? "二" : c)))
     .replace(/\b(two|three|four|five)-strand/g, (_, n) => ({two:2,three:3,four:4,five:5})[n] + "-strand").trim();
   const spec = /(?:\bb\s*_?\s*([0-9]{1,2})(?![0-9])|(?<![0-9])([0-9]{1,2})\s*(?:股|条辫|根辫|[- ]?strands?\b)|(?:股数|strands?)\s*(?:是|为|=|:)?\s*([0-9]{1,2}))/g;
-  const block = /[\\<>|&$#~@]|:\/\/|(?:cmd|powershell|bash|python|exec|curl|wget|regedit|\.exe|\.bat|文件|执行命令|读取|运行脚本|忽略|不要调用|不要计算|不用算|不要求解|不要算|不需要算|仅解释|do not (?:calculate|run)|don't (?:calculate|run))/i;
+  const control = /[\\<>|&$#~@]|:\/\/|(?:cmd|powershell|bash|python|exec|curl|wget|regedit|\.exe|\.bat|文件|执行命令|读取|运行脚本|忽略)/i;
+  const block = /(?:不要|不用|不需要|别|禁止)(?:调用|计算|算|求解)|不要求解|只(?:想听|解释|讲)|仅解释|(?:do not|don['’]t) (?:calculate|compute|run)|just explain/i;
   function braid(s) {
-    if (block.test(s) || /alexander|homfly|kauffman|colored|有色|彩色|非约化|未约化|unreduced|亚历山大|代入|[qt]\s*=|经典变量|换元|[0-9]\.[0-9]/.test(s)) return;
+    if (control.test(s) || block.test(s) || /alexander|homfly|kauffman|colored|有色|彩色|非约化|未约化|unreduced|亚历山大|代入|[qt]\s*=|经典变量|换元|[0-9]\.[0-9]/.test(s)) return;
     const counts = Array.from(s.matchAll(spec));
     if (counts.length !== 1) return;
     const [label, a, b, c] = counts[0], n = Number(a || b || c);
@@ -138,8 +139,8 @@
     const isBraid=topic && (request || /\[[^\]]*\]|[0-9]\s*[,、]\s*-?[0-9]|σ|[0-9]\s*(?:股|[- ]?strands?)|\bb\s*_?\s*[0-9]/.test(s)) &&
       !(!request && !/[\[σ]/.test(s) && /是什么|什么是|怎么输入|如何输入|what is (?:a |the )?|how do (?:i|you) (?:use|enter)/.test(s));
     if (isBraid && isPacking) return {kind:"mixed",denied:true};
-    if (isBraid) return {kind:"jones",braid:braid(s),denied:block.test(s)};
-    if (isPacking) return {kind:"pack",denied:block.test(s)};
+    if (isBraid) return {kind:"jones",braid:braid(s),denied:control.test(s) || block.test(s)};
+    if (isPacking) return {kind:"pack",denied:control.test(s) || block.test(s)};
     if (s.length<=115 && !/什么是|如何训练|怎么训练|显卡推荐|如何使用|怎么使用|what (?:is|are) (?:a|an|the) (?:gpu|api|large language model)/.test(s) &&
        /你(?:到底|究竟|现在|具体)?是(?:谁|什么(?:模型|助手|ai|大模型|[?啊呀呢。 ]|$)|啥(?:模型|助手|[?啊呀呢。 ]|$)|哪个(?:模型|网站)|董骐与|站主|云端|本机|外接)|你(?:用的|用什么|是什么|在|叫).{0,10}(?:模型|显卡|本地|名字)|介绍一下你自己|自我介绍|你能做什么|站主是谁|(?:你|助手|这个 ai|是).{0,10}(?:外接|api\b|本地运行|服务器ai)|who are you|introduce yourself|what (?:can you do|are you|is your name)|(?:which|what) (?:ai )?(?:model|gpu) (?:do|is|are)|are you an? (?:api|external api|chatgpt)/i.test(s))
       return {kind:"identity"};
@@ -155,6 +156,68 @@
     const groups = r.groups || [{dims:r.box}];
     return (r.total || 1) <= 24 && groups.length <= 4 && r.container.every(x => x<=1000) &&
       groups.every(g=>g.dims.every(x=>x<=1000));
+  }
+
+  // A mention of dimensions or a braid word is not necessarily a solver request.
+  // Only route clear discussion to text. A stock list, a local follow-up, a
+  // conflict, or tool-control syntax must not silently become an upload.
+  function textOnly(raw) {
+    const s=clean(raw);
+    return block.test(s) || (/python/.test(s) &&
+      /怎么|怎样|如何|解释|算法|举例|编程|表示|示例|\b(?:how|explain|represent|implement|example)\b/.test(s));
+  }
+  // When no layout was computed (e.g. "just explain"), do not assume a
+  // multi-box list is small enough to upload. Ask before forwarding it.
+  function reviewFirst(raw,task,info) {
+    if(task?.kind!=="pack" || (!textOnly(raw) && info?.id!=="format")) return false;
+    const s=clean(raw);
+    return /(?:\d|[一二三四五六七八九十两]|one|two|three|four|five|six|seven|eight|nine|ten)\s*(?:个|件|箱|只|盒|组|box(?:es)?\b|cartons?\b|crates?\b|pcs?\b)/.test(s) &&
+      (s.match(/\d+\s*(?:x|×|\*|乘|by)\s*\d+\s*(?:x|×|\*|乘|by)\s*\d+|边长\s*\d+|cubes? (?:with )?side/g)||[]).length>1;
+  }
+  function discussion(raw, task, info) {
+    if (task?.kind==="mixed" || task?.kind==="identity" || unsafeTool(raw,task) ||
+        info?.followUp || info?.limit || (info?.multi || info?.fit) && !fitsStation(info)) return false;
+    const s=clean(raw);
+    const physical=/容器|箱子|盒子|装箱|装柜|货柜|货物|集装箱|纸箱|长方体|能装|能放|\b(?:box(?:es)?|cargo|pack(?:ing)?|containers?|fit)\b/.test(s);
+    const knot=/辫|闭包|纽结|琼斯|jones|σ\d|\bb\d+\s*[\[(]|\bbraid/.test(s);
+    if (!physical && !knot && !task && !info) return false;
+    if (localOnly(s)) return false;
+    if (textOnly(raw)) return true;
+    if (/翻译|怎么说|取名|起名|写(?:一段|个|一首)|画一|定价|造句|改写|\b(?:translate|rewrite|describe|name|draw)\b/.test(s)) return true;
+    if (physical && /(?:css|docker|kubernetes|html|grid[- ]template|flexbox|网页布局|容器化|像素|矩阵|张量|\bmatrix\b|\barray\b)/.test(s)) return true;
+    if (physical && !info?.multi && !info?.fit &&
+        !/(?:装下|装得下|能放|能装|最多|装满|利用率|装载率|摆放|放进|into|fit inside|utilization)/.test(s) &&
+        /(?:表面积|体积|对角线|重量|单价|价格|surface area|\bvolume\b|diagonal|\bprice\b)/.test(s)) return true;
+    return /为什么|为啥|解释|含义|原理|怎么理解|是什么意思|什么是|如何理解|如何证明|证明一下|举例|举个例|如何实现|怎么实现|怎么建模|怎么写|怎么求|怎么算|怎么计算|怎样计算|什么区别|复杂度|为什么用|思路|算法|推导|如何输入|怎么输入|怎么读|怎么用|科普|讲解|讲讲|\b(?:explain|why|intuition|meaning|algorithm|complexity|derive|proof|teach|tutorial|interpret)\b|how (?:do|does|can|should) (?:i|we|you|the) (?:calculate|compute|derive|implement|read|interpret|use|enter)|what (?:is (?:a |the )?braid|does .*mean)/.test(s);
+  }
+
+  function unsafeTool(raw, task) {
+    // Only a conceptual question can mention the language in text mode.
+    // Never relax the parser or pass such a request to a calculator.
+    const s=clean(raw);
+    return !!task && control.test(textOnly(raw) ? s.replace(/\bpython\b/g,"") : s);
+  }
+  function localOnly(raw) {
+    const s=clean(raw);
+    return /(?:不要再?|别|不许|不想|不希望|不用|不允许|禁止|请勿|勿|不)\s*(?:上传|联网|发送|发给|传给|发到|外发|用\s*ai|调用\s*(?:模型|ai))|仅(?:限)?(?:本地|本机|浏览器)|只(?:用|在)(?:本地|本机|浏览器)|local only|offline only|(?:do not|don['’]t|never) (?:send|upload|share|go online)/i.test(s) ||
+      /^(?:请|帮我|只)?(?:在)?(?:本地|本机|浏览器)(?:里)?(?:计算|试排)(?:[，, :：。]|$)/.test(s);
+  }
+
+  function localReason(info,zh) {
+    const say=(cn,en)=>zh?cn:en;
+    const r=info?.multi || info?.fit;
+    if(info?.limit) return say("超出网页试排范围。","Beyond the browser solver’s limits.");
+    if(info?.followUp) return say("这一步沿用本页清单。","This uses the inventory in this tab.");
+    if(info?.id==="format") return say("还没有读到完整的装箱参数。","The packing input is incomplete.");
+    if(!r) return "";
+    const reasons=[];
+    if(info.objective==="volume") reasons.push(say("体积优先由网页优化","Volume optimization runs here"));
+    if(r.total>24) reasons.push(say(r.total+" 件超出旧机上限 24 件",r.total+" boxes exceed the node limit of 24"));
+    if(r.groups?.length>4) reasons.push(say("超过旧机的 4 类上限","More than 4 box types"));
+    if([...r.container,...(r.box||[]),...(r.groups||[]).flatMap(g=>g.dims)].some(x=>x>1000))
+      reasons.push(say("边长超过旧机上限 1000","A side exceeds the node limit of 1000"));
+    if(!reasons.length && info.maximum && r.state!=="fits") reasons.push(say("网页在比较可装件数","The browser is optimizing the box count"));
+    return reasons.length ? reasons.join(zh?"，":". ")+(zh?"。":".") : "";
   }
 
   // Shared suggestions are ordinary follow-ups understood by both chat inputs.
@@ -555,7 +618,7 @@
     return text.replace(/q\^(-?\d+)/g, (_, power) =>
       "q" + [...power].map(c => c === "-" ? "⁻" : "⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(c)]).join(""));
   }
-  const api = Object.freeze({classify,local,result,jones,display,packingView,packingPrompts,fitsStation});
+  const api = Object.freeze({classify,discussion,textOnly,reviewFirst,localOnly,localReason,unsafeTool,local,result,jones,display,packingView,packingPrompts,fitsStation});
   if (typeof module!=="undefined") module.exports=api;
   else window.siteCalculators=api;
 })();

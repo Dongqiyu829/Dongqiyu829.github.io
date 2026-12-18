@@ -40,7 +40,9 @@ test("separate guide and course releases, reproducible classifier, pinned refere
   const lessons = fs.readFileSync(path.join(root, "learn/ask/index.html"), "utf8");
   for (const file of ["site-device.js","guide-plus.js"])
     assert.ok(lessons.includes("assets/" + file + "?v=" + courseData.edition + "&amp;ui=" + ui + '"'));
-  assert.ok(fs.readFileSync(path.join(root,"chat/app.js"),"utf8").includes("guard.js?v=" + ui));
+  const app=fs.readFileSync(path.join(root,"chat/app.js"),"utf8");
+  assert.ok(app.includes("guard.js?v=" + ui) && app.includes("route.js?v=" + ui));
+  assert.ok(fs.readFileSync(path.join(root,"chat/route.js"),"utf8").includes("guard.js?v=" + ui));
   assert.ok(html.includes('data-course-version="' + courseData.edition + '"'));
   assert.equal(data.topics.length, model.labels.length);
   const js = fs.readFileSync(path.join(root, "assets/guide.js"), "utf8");
