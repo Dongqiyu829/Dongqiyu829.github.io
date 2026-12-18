@@ -2,7 +2,7 @@
 // then submit the exact payload to both existing Worker chat decoders.
 const test=require("node:test");
 const assert=require("node:assert/strict");
-const {choose,modelRequest,toolReceipt,textReply}=require("../../chat/route.js");
+const {choose,modelRequest,toolReceipt,textReply,packingCaution}=require("../../chat/route.js");
 const {validTurns}=require("../../chat/guard.js");
 const {chatJob,chatTask}=require("./chat.mjs");
 const helpers=require("../../assets/guide-tools.js");
@@ -109,6 +109,17 @@ test("Manual is not a credential, a tool command, a local-mode override or an up
   assert.equal(route("不要上传，"+stock,{direct:true,helpers:null}).mode,"offline");
   assert.equal(route("B3 [1] 和容器3x4x5放在一题里。").mode,"denied");
   assert.equal(modelRequest("abc@example.org",[],"zh",{review:true},helpers),undefined);
+});
+test("A model count is checked against the chosen plan, not the whole inventory",()=>{
+  const info=parse(stock);
+  assert.match(review(stock,{direct:true}).fact,/20 件 1×11×13 → 13×11×1，每层 1 件，共 20 层/);
+  assert.match(packingCaution("10 个 1×11×13 平铺底面",info,true),/10 件.*20 件/);
+  assert.match(packingCaution("10 boxes 13x11x1",info,false),/20 in total/);
+  assert.match(packingCaution("9 个 3×7×6",parse(fill),true),/0 件/);
+  assert.equal(packingCaution("20 件 13x11x1，10 个 3*3*3",info,true),undefined);
+  assert.equal(packingCaution("10 层，每排 1 件",info,true),undefined);
+  assert.equal(packingCaution("40 个 15x20x23",info,true),undefined);
+  assert.equal(packingCaution("20 件 1x11x13",undefined,true),undefined);
 });
 test("Only a usable plain reply can be shown as AI text, no forged tool receipts",()=>{
   for(const via of ["cloud","station"]) {

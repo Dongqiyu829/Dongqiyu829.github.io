@@ -199,7 +199,7 @@
       };
       status.textContent = model ? say("Asking AI…","正在直问 AI…") : say("Checking with the site computer…", "正在请求站主电脑，下方浏览器结果可先查看。");
       try {
-        let payload={question,lang:zh?"zh":"en",turns:[]}, route, fact;
+        let payload={question,lang:zh?"zh":"en",turns:[]}, route, fact, check;
         if(model) {
           route=await import(chatRoute.href);
           if (active!==ac || ac.signal.aborted || !enabled || !main.isConnected) return;
@@ -208,6 +208,7 @@
           if(!request) {status.textContent=say("Check the input. Nothing was sent.","请检查输入，未发送。");return;}
           payload=request.payload;
           fact=request.fact;
+          check=plan.check;
         }
         const headers = needsProof() ? await device.headers("/v1/chat", payload) : {"Content-Type":"application/json"};
         if(active!==ac || ac.signal.aborted || !enabled || !main.isConnected) return;
@@ -239,8 +240,14 @@
           if(!route.textReply(data)) return fallback();
           status.textContent="";
           const origin=data.via==="station" ? say("Site computer","站主设备") : say("Cloud","云端");
-          answer.append(el("strong",origin+say(" · AI reply"," · AI 解读")),el("p",data.text));
           if(fact) answer.append(el("small",say("Browser check · ","网页验算 · ")+fact));
+          const warning=route.packingCaution(data.text,check,zh);
+          const title=origin+say(" · AI reply"," · AI 解读");
+          if(warning) {
+            const panel=el("details");
+            panel.append(el("summary",title),el("p",data.text));
+            answer.append(el("p",warning,"count-warning"),panel);
+          } else answer.append(el("strong",title),el("p",data.text));
           return;
         }
         const matched = window.siteCalculators.result(task, data);

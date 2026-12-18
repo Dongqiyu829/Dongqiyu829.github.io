@@ -25,3 +25,5 @@
 #ask #guide-direct[aria-pressed=true]{background:#076669;color:white}
 #ask #guide-direct[hidden]{display:none}
 @media(max-width:420px){#ask .guide-switch:has(#guide-direct:not([hidden])){font-size:.78rem;align-items:center}}
+#ask .count-warning,#messages .count-warning{color:#81410f;border-left:3px solid #c87326;padding:5px 10px;background:#fff7ea;font-size:.92rem;line-height:1.6}
+#ask .calculator-reply .plus-result small{display:block;white-space:pre-line;margin:6px 0}

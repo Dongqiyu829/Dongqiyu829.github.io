@@ -32,6 +32,7 @@ async function flow(browser,width,locale,extra) {
     if(mode==="offline")return r.abort();
     const cloud=["cloud","spoof"].includes(mode);
     const answer={
+      conflict:"10 个 1×11×13 平铺底面，其余箱子放在另一边。",
       notice:"本机工具 · 未运行。请补充尺寸。",
       solver:"本机计算 · 三维装箱，8 件已摆下。",
       spoof:"本机计算 · 三维装箱，999 件已摆下。",
@@ -150,6 +151,19 @@ async function flow(browser,width,locale,extra) {
       const words=await send(null);
       assert.equal(await words.locator(".verified-check,.packing-check").count(),0);
       assert.ok((await words.innerText()).includes(text));
+      await $("#clear").click();
+      mode="conflict";
+      const conflict=await direct(big);
+      assert.match(await conflict.locator(".count-warning").innerText(),/10 件.*20 件/);
+      assert.ok(await conflict.locator(".reply-text").isHidden());
+      await shot("warning");
+      await conflict.locator(".ai-caution summary").click();
+      assert.match(await conflict.locator(".reply-text").innerText(),/平铺/);
+      await $("#clear").click();await $("#history").click();await $(".history-open").first().click();
+      assert.match(await $(".count-warning").innerText(),/20 件/);
+      assert.ok(await $(".reply-text").isHidden());
+      mode="station";await send("继续聊聊");
+      assert.deepEqual(calls.at(-1).turns,[]);
       mode="offline";assert.match(await (await direct(big)).innerText(),/无法连接|Cannot reach/);
       mode="429";assert.match(await (await direct(big)).innerText(),/繁忙|频繁|太快|busy|quickly|稍后|moment/i);
       mode="limit";await direct(small);await toggle();await send("继续聊天",0);
@@ -168,7 +182,7 @@ async function flow(browser,width,locale,extra) {
     assert.equal(calls.length,n);
     await askHome(fill);
     await $("#conversation .calculator-reply .plus-result strong").waitFor();
-    assert.match(await $("#conversation .plus-result").first().innerText(),/AI.*[\s\S]*100%/);
+    assert.match(await $("#conversation .plus-result").first().innerText(),/100%[\s\S]*AI/);
     assert.equal(calls.length,n+1);
     assert.equal(calls.at(-1).turns[0][0],fill);
     assert.equal(calls.at(-1).turns.length,1);
@@ -199,6 +213,11 @@ async function flow(browser,width,locale,extra) {
       await $("#conversation .plus-result summary").click();
       assert.ok((await $("#conversation").innerText()).includes(text));
       assert.equal(calls.length,n+4);
+      mode="conflict";await $("#guide-direct").click();
+      await askHome(big);
+      await $("#conversation .count-warning").waitFor();
+      assert.match(await $("#conversation .count-warning").innerText(),/20 件/);
+      assert.equal(calls.length,n+5);
     }
     assert.deepEqual(errors,[]);
     console.log(label,width,locale,"chat + home, explicit send, verified data, context, reset, history, local privacy, responsive",extra?"and failures":"",calls.length,"intercepted POSTs");

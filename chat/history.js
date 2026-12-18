@@ -17,6 +17,7 @@
       if (r.answer!==undefined && (!text(r.answer,1300) || !r.answer.trim() || sensitive(r.answer))) return false;
       if ((r.kind==="sent" || r.kind==="checked")!==!!r.answer) return false;
       if (r.fact!==undefined && (!text(r.fact,1300) || sensitive(r.fact))) return false;
+      if (r.warning!==undefined && (r.kind!=="sent" || !text(r.warning,240) || sensitive(r.warning))) return false;
       if (r.comment!==undefined && (!r.comment || !["station","cloud"].includes(r.comment.via) ||
           !text(r.comment.text,1300) || sensitive(r.comment.text))) return false;
       if (r.offer!==undefined && !["explain","retry"].includes(r.offer)) return false;

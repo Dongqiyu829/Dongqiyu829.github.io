@@ -1,5 +1,5 @@
 // No network or storage here. A model request uses the existing v3 chat contract.
-import { recent, validQuestion, validTurns, sensitive } from "./guard.js?v=20261218g";
+import { recent, validQuestion, validTurns, sensitive } from "./guard.js?v=20261218h";
 
 const dims=/\d\s*(?:x|×|\*|乘|by)\s*\d/i;
 const toolText=/^(?:本机计算|Local calculation|本机工具|Local tool) · /;
@@ -55,9 +55,14 @@ function factFor(helpers,task,info,zh) {
       else if(info.maximum && plan.total===stock.upper) fact+=say("达到件数上界。","Meets the count bound.");
       else fact+=say("这是可行方案。","This is a feasible plan.");
       if(plan.strips?.length) {
-        const bands=plan.strips.map(b=>"XY"[b.along]+"="+b.start+"–"+(b.start+b.depth)+
-          ", Z="+(b.lift||0)+", "+b.count+" × ("+b.dims.join("×")+")");
-        fact+=" "+bands.join(" / ");
+        const bands=plan.strips.map(b=>{
+          const orig=plan.groups[b.group].dims.join("×"), placed=b.dims.join("×");
+          const rotation=orig===placed?"":" → "+placed;
+          const grid=b.count===b.columns*b.rows*b.layers
+            ? say("，每层 "+(b.columns*b.rows)+" 件，共 "+b.layers+" 层",", "+(b.columns*b.rows)+" per layer × "+b.layers+" layers") : "";
+          return b.count+say(" 件 "," boxes ")+orig+rotation+grid+" ("+"XY"[b.along]+"="+b.start+"–"+(b.start+b.depth)+", Z="+(b.lift||0)+")";
+        });
+        fact+="\n"+bands.join("\n");
       }
       return fact;
     }
@@ -91,19 +96,37 @@ export function modelRequest(q,turns,lang,route,helpers) {
   let fact;
   try {fact=factFor(helpers,route.task,route.check,zh);} catch { /* Optional check. */ }
   const label=say("网页验算 · ","Browser check · ");
+  if (fact && !validTurns([[q,label+fact]])) fact=fact.split("\n")[0];
   if (fact && !validTurns([[q,label+fact]])) fact=undefined;
   const question=fact
     ? route.task?.braid
       ? say("请直接回答上一条用户问题，结合网页提供的末端顺序与循环解释原因。保留核对值，不要声称运行过程序。",
         "Answer the preceding user question. Use the supplied order and cycles, keep the verified values and do not claim to have run code.")
-      : say("请直接回答上一条用户问题，结合网页验算解释关键理由。以核对值为准，不能仅凭体积推断可行。不要声称你运行过程序。",
-        "Answer the preceding user question. Explain the supplied browser check. Keep its verified values. Volume alone cannot prove a layout. Never claim you ran code.")
+      : say("请用简短的自然语言解释上一条问题的摆放思路。网页会展示全部数字，请勿重复件数和尺寸。按核实的布局解释，不可仅凭体积判定可行，不要声称运行过程序。",
+        "Explain the preceding question using the supplied layout, without repeating counts or dimensions. The page shows the figures. Volume alone cannot prove feasibility. Never claim to have run code.")
     : say("请直接回答紧邻的上一条用户原问题。结合具体例子解释原因。不要声称运行过程序。",
       "Answer the user question immediately above directly, with a concrete explanation. Do not claim to have run code.");
   const pair=[q,fact ? label+fact : say("网页提示 · 问题已收到，等待文字回复。","Website · Question received for a written reply.")];
   const context=recent([...turns,pair]);
   if (context.at(-1)!==pair) return;
   return {payload:{lang,question,turns:context},fact};
+}
+
+// Conservative cross-check of explicit "N boxes L×W×H" claims. Compare
+// against totals by type, including rotations. This cannot validate prose.
+export function packingCaution(text,info,zh) {
+  const stock=info?.multi, plan=stock?.best || stock;
+  if(plan?.state!=="fits" || typeof text!=="string") return;
+  const key=dims=>dims.map(Number).sort((a,b)=>a-b).join("×");
+  const count=new Map(stock.groups.map(g=>[key(g.dims),0]));
+  for(const g of plan.groups) count.set(key(g.dims),count.get(key(g.dims))+g.count);
+  const claims=/(\d+)\s*(?:个|件|只|箱|boxes?(?: of)?|cartons?)\s*(\d+)\s*[x×*]\s*(\d+)\s*[x×*]\s*(\d+)/gi;
+  for(const [_,n,a,b,c] of text.normalize("NFKC").matchAll(claims)) {
+    const k=key([a,b,c]), total=count.get(k);
+    if(total!==undefined && total!==Number(n)) return zh?
+      "请核对件数。AI 提到 "+n+" 件 "+k+"，网页方案中这一规格合计装入 "+total+" 件。":
+      "Check the count. AI mentions "+n+" boxes of "+k+". The verified layout contains "+total+" in total.";
+  }
 }
 
 export function usableText(text) {

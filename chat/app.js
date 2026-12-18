@@ -1,5 +1,5 @@
-import { recent, validQuestion, length, sensitive } from "./guard.js?v=20261218g";
-import { choose, modelRequest, toolReceipt, textReply } from "./route.js?v=20261218g";
+import { recent, validQuestion, length, sensitive } from "./guard.js?v=20261218h";
+import { choose, modelRequest, toolReceipt, textReply, packingCaution } from "./route.js?v=20261218h";
 
 const $ = id => document.getElementById(id);
 const input = $("question"), feed = $("messages"), thread = $("thread");
@@ -45,7 +45,7 @@ function showFact(reply,fact) {
   if(!fact) return;
   const panel=el("details","","verified-check");
   panel.open=true;
-  panel.append(el("summary",tr("网页验算 · 展开核对","Browser check · inspect")),el("p",fact));
+  panel.append(el("summary",tr("网页验算","Browser check")),el("p",fact));
   reply.append(panel);
 }
 // Show any inventory before sending. A changed quantity is already in the new
@@ -62,6 +62,14 @@ function showLayout(reply,info) {
   check.append(el("summary",tr("查看浏览器独立试排","Check the browser’s own layout")));
   window.siteCalculators.packingView(check,info,zh);
   reply.append(check);
+}
+function showResponse(reply,body,warning) {
+  if (!body) return;
+  const p=el("p",body,"reply-text");
+  if (!warning) {reply.append(p);return;}
+  const panel=el("details","","ai-caution");
+  panel.append(el("summary",tr("查看 AI 原回复","Read the original AI reply")),p);
+  reply.append(el("p",warning,"count-warning"),panel);
 }
 function showComment(reply,comment) {
   if(!comment) return;
@@ -251,8 +259,8 @@ function restoreChat(chat) {
     const reply=el("div","","reply");
     feed.append(el("p",q,"ask"),reply);
     reply.append(el("span",label,"source"));
-    if(body) reply.append(el("p",body));
     showFact(reply,entry.fact);
+    showResponse(reply,body,entry.warning);
     if (kind==="packing" || kind==="checked" || (kind==="sent" && entry.fact)) {
       let info;
       try {
@@ -274,7 +282,7 @@ function restoreChat(chat) {
       renderReference(previous,reply,!answer);
     } else previous=undefined;
     if (kind==="packing" || kind==="reset") turns=[];
-    else if(!local && answer) turns=recent([...turns,[q,answer]]);
+    else if(!local && answer && !entry.warning) turns=recent([...turns,[q,answer]]);
     if(entry.truncated) reply.append(el("small",tr("已达单次输出上限。","Output limit reached.")));
     last=reply;
   }
@@ -294,10 +302,11 @@ function remember(question,reply,kind,answer,note,truncated,base,fact,comment) {
   if (!archive || sensitive(question) || !validQuestion(question)) return;
   const label=(reply.querySelector(".source")?.textContent||"").split(" · ")
     .filter(s=>!/(?:本设备余|本网络余|left on this)/.test(s)).join(" · ");
-  const body=kind==="packing" ? "" : [...reply.querySelectorAll(":scope > p")].map(p=>p.textContent).join("\n");
+  const warning=reply.querySelector(".count-warning")?.textContent;
+  const body=kind==="packing" ? "" : warning ? answer : [...reply.querySelectorAll(":scope > p")].map(p=>p.textContent).join("\n");
   const summary=reply.querySelector(".packing-head")?.textContent;
   const offer=reply.querySelector(".ask-model")?.dataset.action;
-  archive.record({q:question,label,body,kind,answer,base,fact,comment,offer,note:noteSnapshot(note),summary,truncated:!!truncated},local,$("refs").checked);
+  archive.record({q:question,label,body,kind,answer,base,fact,comment,warning,offer,note:noteSnapshot(note),summary,truncated:!!truncated},local,$("refs").checked);
 }
 function failText(state) {
   return ({
@@ -519,15 +528,15 @@ $("compose").addEventListener("submit", async event=>{
         const used=data.turnsUsed-(route.review?1:0);
         if (used>0)detail.push(tr("参考 "+used+" 轮","Used "+used+" prior turn"+(used===1?"":"s")));
         if(Number.isInteger(data?.left))detail.push(quotaText());
-        reply.append(el("span",detail.filter(Boolean).join(" · "),"source"),el("p",api && (matched || calculatorFollowUp) ? api.display(data.text) : data.text));
-        if (fact) {
-          reply.append(el("small",tr("AI 解释可能有误，请核对下方数据。","Check the AI explanation against the figures below."),"model-note"));
-          showFact(reply,fact);
-        }
+        reply.append(el("span",detail.filter(Boolean).join(" · "),"source"));
+        showFact(reply,fact);
+        const warning=packingCaution(data.text,route.check,zh);
+        if (fact && !warning) reply.append(el("small",tr("以下为 AI 解释，数字以网页验算为准。","AI explanation follows. Rely on the checked figures above."),"model-note"));
+        showResponse(reply,api && (matched || calculatorFollowUp) ? api.display(data.text) : data.text,warning);
         if (matched || calculatorFollowUp) offer=matched==="notice"?"retry":"explain";
         if (solved && matched==="pack") showLayout(reply,packing);
         if(data.truncated)reply.append(el("small",tr("已达单次输出上限。可以追问「继续」。","Output limit reached. Ask me to continue.")));
-        turns=recent([...turns,[question,data.text]]);
+        if (!warning) turns=recent([...turns,[question,data.text]]);
         previous=note;
       } else {
         reply.append(el("span",note?tr("本机检索","Local notes"):tr("提示","Notice"),"source"));
