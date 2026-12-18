@@ -1,5 +1,5 @@
-import { recent, validQuestion, length, sensitive } from "./guard.js?v=20261218k";
-import { choose, contextFor, newTopic, modelRequest, toolReceipt, textReply, packingCaution, replyCaution } from "./route.js?v=20261218k";
+import { recent, validQuestion, length, sensitive } from "./guard.js?v=20261218m";
+import { choose, contextFor, newTopic, modelRequest, toolReceipt, textReply, packingCaution, replyCaution } from "./route.js?v=20261218m";
 
 const $ = id => document.getElementById(id);
 const input = $("question"), feed = $("messages"), thread = $("thread");
@@ -29,8 +29,13 @@ function updateDirect() {
   btn.title=tr("本条直接请 AI 回答，发送后恢复自动","Ask AI for this message only");
   const hint=$("route-hint");
   hint.hidden=local || !direct;
-  hint.textContent=tr("仅本条。经 Cloudflare 发送本题，可能附网页验算摘要。旧机忙时转云端，使用聊天额度。",
+  hint.textContent=reviewDraft() ? tr("复核仅发送原题和相关上下文，不带上次答案。可能由同一模型回答，发送后使用聊天额度。",
+    "Recheck omits the last answer. The same model may reply. Sending uses chat quota.") :
+    tr("仅本条。经 Cloudflare 发送本题，可能附网页验算摘要。旧机忙时转云端，使用聊天额度。",
     "This message only. Cloudflare relays the question and any check summary to the site computer or cloud. Uses chat quota.");
+}
+function reviewDraft() {
+  return direct && seeded && seeded===input.value.trim() && !!feed.lastElementChild?.querySelector("[data-recheck]");
 }
 $("direct").onclick=()=>{
   if(pending || local) return;
@@ -217,7 +222,7 @@ $("about").onclick=openQuota;
 window.addEventListener("site-device-change",()=>{left=reset=undefined;update();});
 window.addEventListener("site-quota",({detail})=>{left=detail.chat;reset=detail.reset;update();});
 $("close").onclick=()=>$("privacy").close();
-input.oninput=()=>{seeded="";resize();};
+input.oninput=()=>{seeded="";updateDirect();resize();};
 input.addEventListener("keydown",e=>{
   if (e.key!=="Enter" || e.isComposing || e.keyCode===229 || e.shiftKey || matchMedia("(pointer:coarse)").matches) return;
   e.preventDefault();
@@ -279,9 +284,11 @@ function packingSeed(info,english=false) {
 }
 // Repeated questions stay visible in the archive. Keep only the latest
 // answer to a consecutive repeat in the small outbound context window.
+function withoutRepeat(context,q) {
+  return context.at(-1)?.[0]===q ? context.slice(0,-1) : context;
+}
 function addTurn(context,q,answer) {
-  const prior=context.at(-1)?.[0]===q ? context.slice(0,-1) : context;
-  return recent([...prior,[q,answer]]);
+  return recent([...withoutRepeat(context,q),[q,answer]]);
 }
 function restoreChat(chat) {
   fresh(chat.local);
@@ -319,11 +326,15 @@ function restoreChat(chat) {
     } else packingPrevious=undefined;
     showComment(reply,entry.comment);
     if (note) {
-      previous={...note,question:q,primary:note};
-      renderReference(previous,reply,!answer);
+      const source={...note,question:q,primary:note};
+      previous=caution ? undefined : source;
+      renderReference(source,reply,!answer);
     } else if (!oldProfile) previous=undefined;
     if (kind==="packing" || kind==="reset") turns=[];
-    else if(!local && !oldProfile && answer && !caution) turns=addTurn(contextFor(q,turns,api),q,answer);
+    else if (!local && !oldProfile) {
+      if (caution || /AI 复核|AI recheck/.test(label)) turns=withoutRepeat(turns,q);
+      if (answer && !caution) turns=addTurn(contextFor(q,turns,api),q,answer);
+    }
     if(entry.truncated) reply.append(el("small",tr("已达单次输出上限。","Output limit reached.")));
     last=reply;
   }
@@ -425,7 +436,7 @@ $("compose").addEventListener("submit", async event=>{
   const route=choose(question,{local,direct,prior:packingPrevious,profile,helpers,parse});
   // Only the unchanged, manually resubmitted draft can request a second look.
   // The disputed reply remains on screen, never in the next model request.
-  if (direct && seeded===question && route.mode==="model" && feed.lastElementChild?.querySelector("[data-recheck]")) {
+  if (reviewDraft() && route.mode==="model") {
     route.recheck=true;
     route.review=true;
     route.useNotes=!!previous?.primary && !route.task && !route.check;
@@ -440,9 +451,8 @@ $("compose").addEventListener("submit", async event=>{
   const base=packing?.followUp ? packingSeed(packingPrevious) : undefined;
   // Build only from this input and the eligible online turns. A checked plan
   // is local unless this message explicitly requested model interpretation.
-  // Re-evaluate the original evidence, without feeding the suggested answer
-  // back to the model. Only replace that turn after a successful response.
-  const prior=route.recheck && turns.at(-1)?.[0]===question ? turns.slice(0,-1) : turns;
+  // A challenged answer is no longer evidence, even if the retry fails.
+  const prior=route.recheck ? withoutRepeat(turns,question) : turns;
   const context=contextFor(question,prior,helpers);
   if (turns.length && !context.length) previous=undefined;
   const interpretation=textMode ? modelRequest(question,context,lang,route,helpers) : null;
@@ -513,7 +523,7 @@ $("compose").addEventListener("submit", async event=>{
       const matched=unexpected ? "" : special;
       const calculatorFollowUp=routedTool && !tool && !textMode;
       profile=route.subject;
-      if(shouldSend && !route.recheck) turns=context;
+      if(shouldSend) turns=context;
       const solved=packing && (packing.multi || packing.fit || packing.limit);
       if (packing?.multi || packing?.fit) packingPrevious=packing;
       let kind="other", onlineAnswer, offer;
@@ -586,7 +596,7 @@ $("compose").addEventListener("submit", async event=>{
         const detail=matched || calculatorFollowUp
           ? [tr("站主设备","Site computer"),engines[matched] || tr("计算工具","Calculator")]
           : [label, Object.hasOwn(models,data.engine)?models[data.engine]:""];
-        if (textMode) detail.push(tr("AI 解读","AI reply"));
+        if (textMode) detail.push(route.recheck?tr("AI 复核","AI recheck"):tr("AI 解读","AI reply"));
         const used=data.turnsUsed-(route.review?1:0);
         if (used>0)detail.push(tr("参考 "+used+" 轮","Used "+used+" prior turn"+(used===1?"":"s")));
         if(Number.isInteger(data?.left))detail.push(quotaText());
@@ -601,10 +611,11 @@ $("compose").addEventListener("submit", async event=>{
         if (matched || calculatorFollowUp) offer=matched==="notice"?"retry":"explain";
         if (solved && matched==="pack") showLayout(reply,packing);
         if(data.truncated)reply.append(el("small",tr("已达单次输出上限。可以追问「继续」。","Output limit reached. Ask me to continue.")));
-        if (!warning) turns=addTurn(context,question,data.text);
+        turns=warning ? withoutRepeat(context,question) : addTurn(context,question,data.text);
         previous=warning ? undefined : note;
       } else {
-        reply.append(el("span",note?tr("本机检索","Local notes"):tr("提示","Notice"),"source"));
+        const label=note?tr("本机检索","Local notes"):tr("提示","Notice");
+        reply.append(el("span",route.recheck ? label+tr(" · AI 复核未完成"," · AI recheck incomplete") : label,"source"));
         if(!local||!note)reply.append(el("p",failText(reason)));
         if(profile==="model") showProfile(reply,profile,true,true);
         if(reason==="network" || reason==="timeout") {

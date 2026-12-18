@@ -24,7 +24,7 @@ async function flow(browser,width,locale){
   const ctx=await browser.newContext({locale,isMobile:width<600,hasTouch:width<600,
     viewport:{width,height:width<360?672:844},serviceWorkers:"block"});
   const calls=[],errors=[],seen=[];
-  let text=onTopic,cloud=false;
+  let text=onTopic,cloud=false,unavailable=false;
   await ctx.route("**/*",async route=>{
     const request=route.request(),url=new URL(request.url());
     if(request.method()==="GET" && url.origin===base.origin)return route.continue();
@@ -37,6 +37,7 @@ async function flow(browser,width,locale){
     if(!msg)errors.push("unusable v3 payload");
     calls.push(input);
     seen.push(msg?.message);
+    if(unavailable)return route.fulfill({headers,status:503,json:{state:"busy"}});
     return route.fulfill({headers,json:{state:"answer",via:cloud?"cloud":"station",
       engine:cloud?"gemma4":"qwen35-4b",left:10,reset:Date.now()+600000,
       text,turnsUsed:cloud?input.turns.length:msg?.turnsUsed,key:input.key}});
@@ -160,6 +161,26 @@ async function flow(browser,width,locale){
     await $("#clear").click();await reopen();
     await ask("接下来呢？");
     assert.deepEqual(calls.at(-1).turns,[[shift,initial],["再来一段。",text]]);
+    for (const fail of [false,true]) {
+      await $("#clear").click();
+      text="旧回答里的错误假设。";
+      const original=await ask("这是谁的作品？");
+      await original.locator(".ask-model").click();
+      assert.match(await $("#route-hint").innerText(),/同一模型|same model/);
+      unavailable=fail;
+      text=bad;
+      const second=await ask(null);
+      assert.doesNotMatch(JSON.stringify(calls.at(-1)),/错误假设/);
+      assert.match(await second.locator(".source").innerText(),/AI 复核|AI recheck/);
+      if(!fail)assert.equal(await second.locator(".ai-caution").count(),1);
+      text="没有足够的信息。";
+      unavailable=false;
+      await ask("请再看看。");
+      assert.deepEqual(calls.at(-1).turns,[]);
+      await $("#clear").click();await reopen();
+      await ask("还缺什么信息？");
+      assert.deepEqual(calls.at(-1).turns,[["请再看看。",text]]);
+    }
     await $("#clear").click();
     const more=await ask("你是谁？",0);
     const n=calls.length;
