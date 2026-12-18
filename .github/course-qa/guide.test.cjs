@@ -35,7 +35,7 @@ test("separate guide and course releases, reproducible classifier, pinned refere
   for (const resource of ["guide.css", "guide-plus.css"])
     assert.ok(html.includes("assets/" + resource + "?v=" + data.edition + '"'));
   const chat = fs.readFileSync(path.join(root,"chat/index.html"), "utf8");
-  for (const resource of ["app.js","style.css","site-device.js","device-panel.js","guide-tools.js","guide-core.js","packing.css"])
+  for (const resource of ["app.js","history.js","style.css","site-device.js","device-panel.js","guide-tools.js","guide-core.js","packing.css"])
     assert.ok(chat.includes(resource + "?v=" + ui + '"'));
   const lessons = fs.readFileSync(path.join(root, "learn/ask/index.html"), "utf8");
   for (const file of ["site-device.js","guide-plus.js"])

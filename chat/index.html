@@ -8,15 +8,16 @@
   <meta name="description" content="和 AI 多轮聊一个问题，或在本机查找算法、线性代数和结理论的公开讲义。">
   <title>AI 对话 · Dong Qiyu</title>
   <link rel="icon" href="../assets/cube.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="style.css?v=20261218e">
+  <link rel="stylesheet" href="style.css?v=20261218f">
   <script defer src="../learn/ask/examples.js?v=20261215b"></script>
   <script defer src="../learn/ask/retrieve.js?v=20261215b&amp;ui=20261217b"></script>
-  <link rel="stylesheet" href="../assets/packing.css?v=20261218e">
-  <script defer src="../assets/guide-core.js?v=20261218e"></script>
-  <script defer src="../assets/guide-tools.js?v=20261218e"></script>
-  <script defer src="../assets/site-device.js?v=20261218e"></script>
-  <script defer src="device-panel.js?v=20261218e"></script>
-  <script type="module" src="app.js?v=20261218e"></script>
+  <link rel="stylesheet" href="../assets/packing.css?v=20261218f">
+  <script defer src="../assets/guide-core.js?v=20261218f"></script>
+  <script defer src="../assets/guide-tools.js?v=20261218f"></script>
+  <script defer src="../assets/site-device.js?v=20261218f"></script>
+  <script defer src="device-panel.js?v=20261218f"></script>
+  <script defer src="history.js?v=20261218f"></script>
+  <script type="module" src="app.js?v=20261218f"></script>
 </head>
 <body>
   <header>
@@ -33,7 +34,15 @@
         <button id="online" type="button" aria-pressed="true">在线聊天</button>
         <button id="local" type="button" aria-pressed="false">本地查讲义</button>
       </div>
-      <button id="clear" type="button">新对话</button>
+      <div class="chat-actions">
+        <button id="history" type="button" aria-haspopup="dialog" aria-controls="archive">
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 4v5h5M3.6 9A9 9 0 1 1 4 16M12 7v5l3 2"/>
+          </svg>
+          <span id="history-label">历史</span><span id="history-count" hidden></span>
+        </button>
+        <button id="clear" type="button">新对话</button>
+      </div>
     </div>
     <section id="thread" aria-label="对话" tabindex="0">
       <div id="welcome">
@@ -62,6 +71,23 @@
       </div>
     </div>
   </main>
+  <dialog id="archive" aria-labelledby="archive-title">
+    <div class="dialog-top">
+      <h2 id="archive-title">历史对话</h2>
+      <button id="archive-close" type="button" autofocus>关闭</button>
+    </div>
+    <div class="keep-setting">
+      <label><input type="checkbox" id="keep-history" aria-describedby="history-scope"> <span id="keep-label">在此浏览器保留历史</span></label>
+      <p id="history-scope"></p>
+    </div>
+    <p id="history-notice" role="status"></p>
+    <p id="history-empty">还没有历史对话。</p>
+    <ul id="history-list"></ul>
+    <div class="archive-footer">
+      <span id="history-limit"></span>
+      <button id="history-erase" type="button" hidden>清空历史</button>
+    </div>
+  </dialog>
   <dialog id="privacy" aria-labelledby="heading">
     <div class="dialog-top">
       <h2 id="heading">隐私与额度</h2>

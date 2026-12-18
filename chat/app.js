@@ -1,10 +1,10 @@
-import { recent, validQuestion, length, sensitive } from "./guard.js?v=20261218e";
+import { recent, validQuestion, length, sensitive } from "./guard.js?v=20261218f";
 
 const $ = id => document.getElementById(id);
 const input = $("question"), feed = $("messages"), thread = $("thread");
 const api = "https://qiyu-study-guide.1520027980.workers.dev/v1/chat";
 let zh = /^zh/i.test(navigator.language), local = false, pending, library, previous, turns = [];
-let left, reset, packingPrevious;
+let left, reset, packingPrevious, archive;
 const device=window.siteDevice;
 function quotaText() {
   return device?.active() ? tr("本设备余 "+left+" / 300 次",left+" / 300 left on this device")
@@ -37,6 +37,7 @@ function update() {
   $("online").setAttribute("aria-pressed",String(!local));
   $("local").setAttribute("aria-pressed",String(local));
   $("clear").textContent = tr("新对话","New chat");
+  archive?.update();
   thread.setAttribute("aria-label",tr("对话","Conversation"));
   $("title").textContent = local ? tr("想复习哪一节？","Which topic shall we revisit?") :
     tr("今天想聊什么？","What’s on your mind?");
@@ -59,16 +60,16 @@ function update() {
   $("ref-text").textContent=tr("参考公开讲义","Use course notes");
   $("refs").disabled = !!pending;
   $("submit").textContent = pending ? tr("停止","Stop") : local ? tr("查找","Search") : tr("发送 ↑","Send ↑");
-  $("notice").textContent = local ? tr("问题留在本机。切回在线时将另开对话。","Questions stay here. Switching to AI starts a new chat.") :
+  $("notice").textContent = local ? tr("问题留在本机。切换模式会另开对话，可在历史中找回。","Questions stay here. Switch back via History.") :
     tr("在线请求经 Cloudflare 转发，最多附最近 4 轮。本页试排不上传。请勿输入隐私。","Online requests send up to 4 turns via Cloudflare. Browser-only packing stays here. No private data.");
   $("heading").textContent=tr("隐私与额度","Privacy & limits");
   $("about").textContent=device?.active()?tr("受信 · 额度","Device quota"):tr("隐私与额度","Privacy & limits");
   $("close").textContent=tr("知道了","Close");
   $("explain").replaceChildren(...[
-    tr("在线发送时才传出问题、语言和本次对话的最近完整问答。历史最多 4 轮，共 1,800 字节，站主设备最多接收 2 轮。长对话会舍弃早期内容。","Online sends include your question, language and up to four recent pairs (1,800 bytes total). The site GPU receives up to two. Older context is dropped."),
+    tr("在线发送时会传出问题和语言，最多附带当前对话的最近 4 轮完整问答，合计不超过 1,800 字节。站主设备最多接收其中 2 轮。查看本地历史不会发送这些内容。","Online sends include your question, language and up to four recent pairs (1,800 bytes total). The site GPU receives up to two. Older context is dropped."),
     tr("装箱请用相同单位的整数边长。站主 C++ 程序支持 4 类共 24 件，边长 1–1000。体积优先、切换目标、装箱追问及较大的清单由本页试排，最多 8 类共 128 件、边长 1–10000，不发给站主或云端，不扣聊天次数。Jones 计算支持 2–5 股、最多 16 个生成元。普通问题勾选参考讲义时，浏览器会在匹配时附一段公开讲义的编号与版本。模型可能答错，请对照原文。取消勾选只影响新检索，换话题可点新对话。","Packing uses whole units. The site computer handles up to 24 boxes across 4 types, sides 1–1000. Volume-first requests, layout follow-ups and larger lists stay in this browser with no chat charge, up to 128 boxes across 8 types, sides 1–10000. Jones takes 2–5 strands and up to 16 crossings. Other requests can include one matching public note ID and edition. Check AI answers against the source. Turn it off to skip new retrieval, or start a new chat to clear context."),
-    tr("聊天只留在标签页内存中。本站后端不把聊天正文写进数据库。Cloudflare 会处理在线请求，请勿输入身份信息、密码或密钥。停止和清空无法撤回已发送的内容。","The tab keeps the conversation in memory. The app does not save chat text to its database. Cloudflare processes online requests. Avoid sensitive information. Stopping or clearing cannot recall a request."),
-    tr("访客同一网络每天 30 次聊天、5 次课程问答。受信浏览器分别为 300 和 50 次。北京时间 08:00 重置。派发失败仍计次，后端切换只计一次。本站仅保存受信公钥摘要、授权记录和限额信息。","Visitors share 30 chats and 5 lesson requests per network. Trusted browsers get 300 and 50. Limits reset at 00:00 UTC. Dispatch counts once even on failover or failure. Device access uses a public key digest, a grant and quota records.")
+    tr("默认在此标签页暂存对话，刷新或关闭即清除。打开「历史」可选择在本浏览器保留、查看或删除。查看历史不会发出聊天请求。继续在线提问时，只附本对话内符合条件的近期问答。本站后端不保存聊天正文。Cloudflare 会处理在线请求，请勿输入隐私。删除历史无法撤回已发送的内容。","History lasts until you close or reload this tab by default. Open History to keep or delete chats in this browser. Opening a chat sends nothing. Continuing online shares only recent eligible replies from that conversation. Our backend does not store chat text. Cloudflare processes requests. Avoid sensitive data. Deleting history cannot recall a request."),
+    tr("访客同一网络每天 30 次聊天、5 次课程问答。受信浏览器分别为 300 和 50 次。北京时间 08:00 重置。派发失败仍计次，后端切换只计一次。本站后端仅保存受信公钥摘要、授权记录和限额信息。","Visitors share 30 chats and 5 lesson requests per network. Trusted browsers get 300 and 50. Limits reset at 00:00 UTC. Dispatch counts once even on failover or failure. Device access uses a public key digest, a grant and quota records.")
   ].map(t=>el("p",t)));
   resize();
 }
@@ -77,6 +78,7 @@ function cancel() {
   pending = null;
 }
 function fresh(mode) {
+  archive?.start();
   cancel();
   local=mode;
   turns=[];
@@ -130,9 +132,10 @@ async function findNote(q, signal) {
   if (result.length===1 && result[0].primary) return result[0];
 }
 function renderReference(note,reply,open) {
-  const item=note.primary, page=library.reader.pages.get(item.page);
+  const item=note.primary;
+  const path=item.path || library.reader.pages.get(item.page).path;
   const link=el("a",tr("阅读原文 ↗","Read source ↗"));
-  link.href="../learn/"+page.path+"#"+encodeURIComponent(item.id);
+  link.href="../learn/"+path+"#"+encodeURIComponent(item.id);
   link.target="_blank";
   link.rel="noopener noreferrer";
   const details=document.createElement("details");
@@ -140,6 +143,78 @@ function renderReference(note,reply,open) {
   details.ontoggle=()=>{if(details.open && reply===feed.lastElementChild)showLast();};
   details.append(el("summary",tr("讲义 · ","Notes · ")+item.topic),el("p",item.text),link);
   reply.append(details);
+}
+// Keep reviewable history separate from the small online context window.
+// A restored note uses its saved public excerpt, with no request on selection.
+function noteSnapshot(note) {
+  if (!note?.primary) return;
+  const {key,page,id,topic,text}=note.primary;
+  return {key,page,id,topic,text,path:library.reader.pages.get(page).path,
+    next:note.next||"",input:note.input||"",example:!!note.example};
+}
+// A short, local-only seed still identifies the inventory if its original
+// question has rolled off the 40-turn history. Reuse the validated parser.
+function packingSeed(info) {
+  const stock=info?.multi;
+  if (!stock) return;
+  const list=stock.groups.map(g=>g.count+"个"+g.dims.join("x")).join(",");
+  return "容器"+stock.container.join("x")+","+list+(stock.fixed?",固定朝向":"")+
+    (info.objective==="volume"?",体积优先":info.objective==="count"?",件数优先":"");
+}
+function restoreChat(chat) {
+  fresh(chat.local);
+  $("refs").checked=chat.refs;
+  let last;
+  for(const entry of chat.rows) {
+    const {q,label,body,kind,note,answer}=entry;
+    const reply=el("div","","reply");
+    feed.append(el("p",q,"ask"),reply);
+    reply.append(el("span",label,"source"));
+    if(body) reply.append(el("p",body));
+    if (kind==="packing" || kind==="checked") {
+      let info;
+      try {
+        const parse=window.siteGuide?.dimensionQuestion;
+        const prior=packingPrevious || (entry.base ? parse?.(entry.base) : undefined);
+        info=parse?.(q,prior);
+      } catch {}
+      packingPrevious=info?.multi || info?.fit ? info : undefined;
+      if ((packingPrevious || info?.limit) && window.siteCalculators?.packingView) {
+        let parent=reply;
+        if(kind==="checked") {
+          parent=el("details","","packing-check");
+          parent.append(el("summary",tr("查看浏览器独立试排","Check the browser’s own layout")));
+          reply.append(parent);
+        }
+        window.siteCalculators.packingView(parent,info,zh);
+      } else reply.append(el("p",entry.summary || tr("请重新输入完整装箱清单。","Enter the full inventory again.")));
+    } else packingPrevious=undefined;
+    if (note) {
+      previous={...note,question:q,primary:note};
+      renderReference(previous,reply,!answer);
+    } else previous=undefined;
+    if (kind==="packing" || kind==="reset") turns=[];
+    else if(!local && answer) turns=recent([...turns,[q,answer]]);
+    if(entry.truncated) reply.append(el("small",tr("已达单次输出上限。","Output limit reached.")));
+    last=reply;
+  }
+  if(last && packingPrevious?.multi) offerPackingChoices(last,packingPrevious);
+  $("welcome").hidden=true;
+  update();
+  showLast();
+  if(last?.offsetHeight>thread.clientHeight) last.scrollIntoView({block:"start",behavior:"instant"});
+}
+function canLeaveChat() {
+  if (pending) return confirm(tr("要停止等待并切换对话吗？已发送的请求可能仍会计次。","Stop waiting and switch chats? Sent requests may still count."));
+  return !input.value.trim() || confirm(tr("放弃未发送的内容并切换对话？","Discard the unsent draft and switch chats?"));
+}
+function remember(question,reply,kind,answer,note,truncated,base) {
+  if (!archive || sensitive(question) || !validQuestion(question)) return;
+  const label=(reply.querySelector(".source")?.textContent||"").split(" · ")
+    .filter(s=>!/(?:本设备余|本网络余|left on this)/.test(s)).join(" · ");
+  const body=kind==="packing" ? "" : [...reply.querySelectorAll(":scope > p")].map(p=>p.textContent).join("\n");
+  const summary=reply.querySelector(".packing-head")?.textContent;
+  archive.record({q:question,label,body,kind,answer,base,note:noteSnapshot(note),summary,truncated:!!truncated},local,$("refs").checked);
 }
 function failText(state) {
   return ({
@@ -209,6 +284,7 @@ $("compose").addEventListener("submit", async event=>{
   const browserOnly=unavailable || (!tool && !!packing) || (tool?.kind==="pack" && !helpers.fitsStation(packing));
   const requested=!local && !tool && !browserOnly && $("refs").checked;
   const shouldSend=!local && !blocked && !browserOnly && !tool?.denied && !(left===0 && reset>started);
+  const base=packing?.followUp ? packingSeed(packingPrevious) : undefined;
   packingPrevious=undefined;
   feed.querySelector(".packing-actions")?.remove();
   const user=el("p",question,"ask");
@@ -269,10 +345,12 @@ $("compose").addEventListener("submit", async event=>{
         /^(?:本机计算|Local calculation|本机工具|Local tool) · /.test(data.text);
       const solved=packing && (packing.multi || packing.fit || packing.limit);
       if (packing?.multi || packing?.fit) packingPrevious=packing;
+      let kind="other", onlineAnswer;
       if (unavailable) {
         reply.append(el("span",tr("装箱工具未加载","Packing tool unavailable"),"source"),
           el("p",tr("请刷新后重试。本次没有发送问题或扣次数。","Refresh to retry. No question sent or quota used.")));
       } else if (solved && matched!=="pack") {
+        kind="packing";
         reply.append(el("span",!shouldSend
           ? tr("浏览器计算 · 未发送问题 · 不扣次数","Browser calculation · no request or quota used")
           : tr("浏览器计算 · 未收到可核对的站主装箱结果","Browser calculation · no confirmed station layout"),"source"));
@@ -282,6 +360,7 @@ $("compose").addEventListener("submit", async event=>{
         previous=null;
         turns=[];
       } else if (packing?.id==="format" && !tool) {
+        kind="reset";
         reply.append(el("span",tr("输入提示","Input help"),"source"),el("p",api.local({kind:"pack"},zh)));
         previous=null;
         turns=[];
@@ -300,6 +379,8 @@ $("compose").addEventListener("submit", async event=>{
         // Local fallback is never sent as a prior station answer.
         previous=null;
       } else if(success) {
+        kind=solved && matched==="pack" ? "checked" : "sent";
+        onlineAnswer=data.text;
         const models={"gemma4":"Gemma 4","qwen35-4b":"Qwen3.5 4B","qwen35-9b":"Qwen3.5 9B","gemma3-4b":"Gemma 3 4B"};
         const label=data.via==="station"?tr("站主设备","Site GPU"):tr("云端","Cloud");
         const engines={
@@ -343,12 +424,20 @@ $("compose").addEventListener("submit", async event=>{
       if (packingPrevious?.multi && !unavailable) offerPackingChoices(reply,packingPrevious);
       feed.append(reply);
       pending=null;
+      if (!blocked && !tool?.denied && !unavailable) remember(question,reply,kind,onlineAnswer,note,onlineAnswer && data?.truncated,base);
       status("");
       update();showLast();
       if (reply.offsetHeight>thread.clientHeight) reply.scrollIntoView({block:"start",behavior:"instant"});
     }
   }
 });
+function resetHistory(otherTab) {
+  const draft=otherTab ? input.value : "";
+  fresh(local);
+  if (draft) {input.value=draft;resize();}
+}
+archive=window.createChatHistory?.({tr,el,sensitive,validQuestion,restore:restoreChat,reset:resetHistory,canLeave:canLeaveChat});
+$("history").hidden=!archive;
 input.disabled=false;
 update();
 if (location.hash==="#device")openQuota();

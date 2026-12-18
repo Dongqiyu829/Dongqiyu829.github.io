@@ -116,3 +116,45 @@ dialog h2{margin:0}
 #device-forget{color:#813b22}
 #explain{font-size:.89rem}
 @media(max-width:400px){#privacy{padding:0 13px 16px}#device{padding:11px}.secondary{flex-wrap:wrap;gap:1px}#about{max-width:34%}}
+/* The history drawer shares the existing dialog and stays within the viewport. */
+.chat-actions,#history,.archive-footer,.history-row,.keep-setting label{display:flex;align-items:center}
+.chat-actions{gap:6px}
+#history{gap:5px;padding-inline:10px}
+#history.save-error::after{content:"!";color:#913615}
+#history-count{background:var(--wash);border-radius:20px;min-width:1.5em;padding:0 .3em;font-size:.8rem;line-height:1.6}
+#archive{width:min(94%,520px);max-height:86vh;max-height:86dvh;padding:0 20px 12px;overscroll-behavior:contain}
+#archive button{min-height:44px}
+#archive-close{padding-inline:11px}
+.keep-setting{background:#f0f7f4;border:1px solid #d6e7e0;border-radius:14px;padding:10px 14px}
+.keep-setting label{gap:8px;font-size:.94rem;font-weight:650;cursor:pointer;min-height:32px}
+#keep-history{margin:0;width:18px;height:18px;accent-color:var(--teal)}
+#history-scope,#history-notice,.archive-footer,#history-empty{font-size:.83rem;line-height:1.55;color:var(--muted)}
+#history-scope{margin:3px 0 1px}
+#history-notice{color:#913615}
+#history-notice:empty{display:none}
+#history-empty{text-align:center;margin:26px 0}
+#history-list{list-style:none;padding:0;margin:10px 0 0}
+.history-row{gap:6px;border-top:1px solid #e6eeeb;padding:5px 0}
+.history-row:first-child{border:0}
+.history-open{flex:1;min-width:0;text-align:left;color:var(--ink);padding:9px 10px}
+.history-open[aria-current=true]{background:var(--wash)}
+.history-open span,.history-open small{display:block}
+.history-open span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.6}
+.history-open small{font-size:.77rem;font-weight:450;color:var(--muted);margin-top:3px;line-height:1.55}
+.history-open[aria-current=true] small{color:var(--teal)}
+.history-delete,#history-erase{color:#94401f;font-weight:550;font-size:.83rem;padding-inline:9px}
+.history-delete:hover,#history-erase:hover{background:#fff0ea}
+.archive-footer{justify-content:space-between;gap:8px;border-top:1px solid var(--line);padding-top:6px}
+#history-erase{flex:none}
+@media(max-width:590px){
+ #history,#clear{font-size:.8rem;min-height:40px;padding-inline:8px}
+ #history{gap:4px}
+ .chat-actions{gap:2px}
+ .modes button{padding-inline:7px}
+ #archive{padding-inline:12px}
+}
+@media(max-width:375px){
+ #history svg{display:none}
+ .tools{flex-wrap:wrap}
+ #history,#clear,.modes button{padding-inline:6px}
+}
