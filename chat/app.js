@@ -1,9 +1,9 @@
-import { recent, validQuestion, length, sensitive } from "./guard.js?v=20261218n";
-import { choose, contextFor, newTopic, modelRequest, toolReceipt, textReply, packingCaution, replyCaution, publicNoteKey, relevantSuggestion } from "./route.js?v=20261218n";
+import { recent, validQuestion, length, sensitive } from "./guard.js?v=20261219a";
+import { choose, contextFor, newTopic, modelRequest, toolReceipt, textReply, packingCaution, replyCaution, publicNoteKey, relevantSuggestion } from "./route.js?v=20261219a";
 
 const $ = id => document.getElementById(id);
 const input = $("question"), feed = $("messages"), thread = $("thread");
-const api = "https://qiyu-study-guide.1520027980.workers.dev/v1/chat";
+const api = "https://ai.dongqiyu.cn/v1/chat";
 let zh = /^zh/i.test(navigator.language), local = false, pending, library, previous, turns = [];
 let left, reset, packingPrevious, profile, archive, direct=false, seeded="";
 const device=window.siteDevice;

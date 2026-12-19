@@ -2,6 +2,12 @@
 
 [首页助手](https://dongqiyu829.github.io/#ask) 和 [课程问答](https://dongqiyu829.github.io/learn/ask/) 共用 `assets/guide-plus.js`。默认用浏览器检索、计算并显示出处。每个页面需要主动打开「AI 问答」，清空或重载即关闭。建议先问「为什么归并时能一次数出好几个逆序对？」。数学答案请用下方原文复核。
 
+## 手机连接与发布检查
+
+首页、聊天及课程问答统一使用 `https://ai.dongqiyu.cn` 下的 `/v1/device`、`/v1/chat` 和 `/v1/explain`。切换接口时，同步更新三页的 `connect-src`、三个请求脚本、浏览器测试及[界面版本](../course-qa/README.md)。每个问题只发往一个域名。云端备用由同一个 Worker 处理。
+
+在原浏览器打开[测试连接](https://dongqiyu829.github.io/chat/#device)，保留站点数据。连接测试只探测设备接口，不需要邀请码，也不触发推理。上线前后核对三条路径的预检均允许原 Pages 来源、POST、Content-Type 和 X-Site-Device。另用公开短题确认实际回复来源。记录状态和耗时即可，不保存签名、授权码或对话。
+
 ## 站主节点与计算器
 
 [项目总览](../../README.md) · [首页样例与回归测试](../course-qa/README.md) · [架构和计算示例](https://dongqiyu829.github.io/projects/assistant/)

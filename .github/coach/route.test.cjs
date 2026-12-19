@@ -2,6 +2,8 @@
 // then submit the exact payload to both existing Worker chat decoders.
 const test=require("node:test");
 const assert=require("node:assert/strict");
+const {readFileSync}=require("node:fs");
+const {resolve}=require("node:path");
 const {choose,modelRequest,toolReceipt,textReply,packingCaution,contextFor,replyCaution,publicNoteKey,relevantSuggestion}=require("../../chat/route.js");
 const {validTurns}=require("../../chat/guard.js");
 const {chatJob,chatTask}=require("./chat.mjs");
@@ -13,6 +15,22 @@ const stock="15 x 20 x 23的集装箱，然后有10个边长3的正方体，10�
 const braid="求 3 股辫 [1,-2,1,-2] 的 Jones 多项式";
 const theory="为什么 3 股辫 [1,-2,1,-2] 的闭包是一个分支？";
 const route=(q,options)=>choose(q,{helpers,parse,...options});
+test("All three browser entry points allow the same single AI origin as the client scripts",()=>{
+  const read=file=>readFileSync(resolve(__dirname,"../..",file),"utf8");
+  const origin="https://ai.dongqiyu.cn";
+  for(const file of ["index.html","chat/index.html","learn/ask/index.html"]){
+    const html=read(file);
+    const policies=[...html.matchAll(/http-equiv="Content-Security-Policy"\s+content="([^"]+)"/gi)];
+    assert.equal(policies.length,1,file);
+    const connect=policies[0][1].split(";").map(s=>s.trim()).filter(s=>s.startsWith("connect-src "));
+    assert.deepEqual(connect,["connect-src 'self' "+origin],file);
+  }
+  for(const [file,path] of [["assets/site-device.js",""],["chat/app.js","/v1/chat"],["assets/guide-plus.js","/v1/explain"]]){
+    const js=read(file);
+    assert.ok(js.includes('"'+origin+path+'"'),file);
+    assert.doesNotMatch(js,/\.workers\.dev\b/i,file);
+  }
+});
 test("Every local passage maps to its full published ID and both chat backends can read it",()=>{
   const data=require("../../learn/ask/passages.json");
   const reader=require("../../learn/ask/retrieve.js").create(data);

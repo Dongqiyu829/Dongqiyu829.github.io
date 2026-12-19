@@ -7,7 +7,7 @@ const assert=require("node:assert/strict");
 module.exports=async (t,{post,admin,desk},site)=>{
   const base=new URL(site);
   assert.ok(["localhost","127.0.0.1"].includes(base.hostname));
-  const relay="https://qiyu-study-guide.1520027980.workers.dev/v1/";
+  const relay="https://ai.dongqiyu.cn/v1/";
   const origin="https://dongqiyu829.github.io";
   const webkit=process.env.DEVICE_WEBKIT==="1";
   const browser=webkit ? await require("playwright").webkit.launch({headless:true}) : await launch();

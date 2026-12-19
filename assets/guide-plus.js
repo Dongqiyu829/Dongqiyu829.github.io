@@ -2,7 +2,7 @@
    opt-in AI mode. Public explain/quiz buttons never send query text. */
 (() => {
   "use strict";
-  const endpoint = "https://qiyu-study-guide.1520027980.workers.dev/v1/explain";
+  const endpoint = "https://ai.dongqiyu.cn/v1/explain";
   const device = window.siteDevice;
   const chatRoute=new URL("../chat/route.js",document.currentScript.src);
   chatRoute.search=new URL(document.currentScript.src).search;

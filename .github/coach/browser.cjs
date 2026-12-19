@@ -7,7 +7,7 @@ const path = require("node:path");
 const base = new URL(process.argv[2]);
 const live = process.argv.includes("--live"),
   real = "https://dongqiyu829.github.io";
-const api = "https://qiyu-study-guide.1520027980.workers.dev/v1/explain";
+const api = "https://ai.dongqiyu.cn/v1/explain";
 assert.ok(live ? base.origin === real : ["127.0.0.1", "localhost"].includes(base.hostname));
 const example = "3个3*2*5，5个9*3*8，两个2*2*2的箱子能不能放进10*9*15的箱子";
 const expected = "a06/read-12";

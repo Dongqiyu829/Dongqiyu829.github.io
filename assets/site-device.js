@@ -2,7 +2,7 @@
    Web Crypto private keys stay non-exportable in the site's IndexedDB. */
 (() => {
   "use strict";
-  const host="https://qiyu-study-guide.1520027980.workers.dev";
+  const host="https://ai.dongqiyu.cn";
   const marker="qiyu-browser-v1", enc=new TextEncoder();
   const hex=bytes=>Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,"0")).join("");
   const base64=buffer=>btoa(String.fromCharCode(...new Uint8Array(buffer)))
