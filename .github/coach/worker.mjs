@@ -5,6 +5,26 @@ import { chatJob, CHAT_LIMIT, CHAT_CLOUD, CHAT_NODE } from "./chat.mjs";
 const ORIGIN = "https://dongqiyu829.github.io";
 const DAY = 86400000,
   MAX_LESSON_NODE = 30, MAX_RESERVE_CHECKS = 6;
+const STAGES = "station-stages-v1";
+
+// Only the authenticated owner can read these bounded, content-free events.
+// No received fields, IDs, questions, answers or exception strings go to storage.
+function recentStages(kv) {
+  const since = Date.now() - DAY;
+  return (kv.get(STAGES) || []).filter((r) => r.at >= since);
+}
+function recordStage(kv, event) {
+  try {
+    kv.put(STAGES, [...recentStages(kv).slice(-15), event]);
+  } catch { /* A diagnostic failure must not change delivery or retry behavior. */ }
+}
+function heartbeatAge(ctx, socket, now) {
+  try {
+    const stamp = ctx.getWebSocketAutoResponseTimestamp(socket)?.getTime();
+    if (Number.isFinite(stamp) && stamp <= now) return now - stamp;
+  } catch {}
+  return null;
+}
 // Trusted requests count toward their own 300/50 daily limits. They do not
 // displace the ordinary 90/30 allocations. Keep one device, one job at a time.
 const nodeBudget = (d,chat,trusted) => trusted || (chat
@@ -150,6 +170,7 @@ export class StudyDesk extends DurableObject {
     return deviceInfo(this.kv,browser,data,()=>this.day());
   }
   async owner(data) {
+    if (data.action === "diagnostics") return { policy: "probe-c1", recent: recentStages(this.kv) };
     if (data.action==="devices" || String(data.action).startsWith("device-")) return manageDevices(this.kv,data);
     const d = this.day();
     if (data.action === "enroll" && /^[0-9a-f]{64}$/.test(data.digest)) {
@@ -167,6 +188,8 @@ export class StudyDesk extends DurableObject {
       this.kv.delete("paired");
       this.kv.delete("invite");
       this.kv.delete("health");
+      this.kv.delete(STAGES);
+      this.expiredProbe = null;
       return { state: "revoked" };
     }
     if (data.action === "pause" || data.action === "resume") {
@@ -205,21 +228,26 @@ export class StudyDesk extends DurableObject {
       if (!equal(await hash(pin), this.kv.get("paired"))) return { state: "denied" };
       const ws = this.connection(),
         d = this.day();
-      if (!ws || this.pending.size || this.kv.get("paused")) return { state: "unavailable" };
+      const blocked = (outcome) => {
+        recordStage(this.kv, { at: Date.now(), kind: "selfcheck", outcome });
+        return { state: "unavailable" };
+      };
+      if (!ws || this.pending.size || this.kv.get("paused"))
+        return blocked(!ws ? "offline" : this.pending.size ? "busy" : "paused");
       if (ws.deserializeAttachment().checked) return { state: "verified" };
       // A reconnect after the ordinary 30 attempts must still be able to
       // verify the station. The paired station alone can use this reserve.
       if (!nodeReady(d, false, Date.now())) {
         if ((d.reserveChecks || 0) >= MAX_RESERVE_CHECKS || !hasActiveBrowser(this.kv))
-          return { state: "unavailable" };
+          return blocked("budget");
         d.reserveChecks = (d.reserveChecks || 0) + 1;
       }
       const { feature, engine } = ws.deserializeAttachment();
       const job = stationTask(sample(feature), feature);
-      if (!job) return { state: "unavailable" };
+      if (!job) return blocked("unsupported");
       d.node++;
       this.kv.put("counts", d);
-      const answer = await this.sendLesson(ws, job);
+      const answer = await this.sendLesson(ws, job, "selfcheck");
       if (!answer || this.connection() !== ws || this.kv.get("paused")) return { state: "unavailable" };
       ws.serializeAttachment({ ready: true, checked: true, feature, engine });
       this.kv.put("health", { ...this.kv.get("health"), verifiedAt: Date.now() });
@@ -287,63 +315,102 @@ export class StudyDesk extends DurableObject {
       return;
     }
     const pending = this.pending.get(m?.id);
-    if (pending?.socket === ws) pending.receive(m);
+    if (pending?.socket === ws) return pending.receive(m);
+    if (m?.type !== "here") return;
+    const at = Date.now(), expired = this.expiredProbe;
+    if (expired && expired.socket === ws && expired.id === m.id && at - expired.at < 60000) {
+      this.expiredProbe = null;
+      recordStage(this.kv, { at, kind: "here", outcome: "late-here", hereMs: at - expired.at,
+        probeMs: expired.probeMs });
+    } else if (!this.lastMiss || at - this.lastMiss >= 5000) {
+      this.lastMiss = at;
+      const outcome = pending ? "other-socket" : this.pending.size ? "unmatched-id" : "no-pending";
+      recordStage(this.kv, { at, kind: "here", outcome });
+    }
   }
   webSocketClose(ws) {
-    for (const p of this.pending.values()) if (ws === p.socket) p.finish(null);
+    this.endSocket(ws, "socket-close");
   }
   webSocketError(ws) {
-    this.webSocketClose(ws);
+    this.endSocket(ws, "socket-error");
   }
-  sendLesson(socket, job) {
+  endSocket(ws, outcome) {
+    if (this.expiredProbe?.socket === ws) this.expiredProbe = null;
+    for (const p of this.pending.values()) if (ws === p.socket) p.finish(null, false, outcome);
+  }
+  sendLesson(socket, job, kind = "lesson") {
     return new Promise((resolve) => {
       const id = crypto.randomUUID();
-      const modern = ["qa-v2", "chat-v3"].includes(socket.deserializeAttachment()?.feature);
+      const peer = socket.deserializeAttachment();
+      const modern = ["qa-v2", "chat-v3"].includes(peer?.feature);
+      const checkedV3 = peer?.feature === "chat-v3" && peer.checked === true;
+      const at = Date.now();
+      const heartMs = checkedV3 ? heartbeatAge(this.ctx, socket, at) : null;
+      const probeMs = !modern ? 0 : heartMs !== null && heartMs <= 45000 ? 3000 : 1800;
+      const stage = { at, kind, heartMs, probeMs };
+      this.expiredProbe = null;
       let timer,
         started = false;
-      const finish = (value, broken = false) => {
+      const finish = (value, broken = false, outcome) => {
         if (!this.pending.delete(id)) return;
         clearTimeout(timer);
+        // Retain just one volatile comparison key, never the job or its data.
+        // A late here can be classified but cannot dispatch or revive the slot.
+        if (outcome === "probe-timeout") this.expiredProbe = { socket, id, at, probeMs };
         let answer;
         try {
           // Never let stale sockets or late replies win a second response.
           if (broken && socket.readyState === 1)
             socket.serializeAttachment({ ...socket.deserializeAttachment(), retryAt: Date.now() + 60000 });
-          else if (!broken && socket === this.connection()) answer = job.answer(value);
-        } catch {}
+          else if (!broken && !outcome) {
+            if (socket === this.connection()) answer = job.answer(value);
+            else outcome = "socket-changed";
+          }
+        } catch { outcome ||= "invalid-result"; }
+        stage.endMs = Date.now() - at;
+        stage.outcome = outcome || (answer ? "answered" : "invalid-result");
+        recordStage(this.kv, stage);
         resolve(answer);
       };
       const dispatch = () => {
         if (started || !this.pending.has(id)) return;
         started = true;
         clearTimeout(timer);
-        timer = setTimeout(() => finish(null, true), modern ? 21300 : 24500);
+        // The answer keeps its entire budget, independent of the probe.
+        timer = setTimeout(() => finish(null, true, "answer-timeout"), modern ? 21300 : 24500);
         try {
-          if (socket !== this.connection() || this.kv.get("paused")) return finish(null);
+          if (socket !== this.connection()) return finish(null, false, "socket-changed");
+          if (this.kv.get("paused")) return finish(null, false, "paused");
+          stage.dispatchMs = Date.now() - at;
           socket.send(
             JSON.stringify(job.message ? { ...job.message, id } : { type: "lesson", id, prompt: job.prompt })
           );
+          stage.sentMs = Date.now() - at;
         } catch {
-          finish(null, true);
+          finish(null, true, "dispatch-error");
         }
       };
       const receive = (m) => {
         if (!started) {
+          if (m.type === "here") stage.hereMs = Date.now() - at;
+          if (checkedV3 && Date.now() - at >= probeMs) return finish(null, true, "probe-expired");
           if (m.type === "here") dispatch();
           return;
         }
         if (m.type === "here") return;
+        stage.replyMs = Date.now() - at;
         finish(job.message ? m.text : m.choice);
       };
       this.pending.set(id, { socket, finish, receive });
       if (!modern) return dispatch();
       // A sleeping laptop may leave a half-open connection behind. Verify that
       // it can receive a job before sending a question or waiting for inference.
-      timer = setTimeout(() => finish(null, true), 1800);
+      timer = setTimeout(() => finish(null, true, "probe-timeout"), probeMs);
       try {
         socket.send(JSON.stringify({ type: "probe", id }));
+        stage.probeSentMs = Date.now() - at;
       } catch {
-        finish(null, true);
+        finish(null, true, "probe-error");
       }
     });
   }
@@ -406,7 +473,13 @@ export class StudyDesk extends DurableObject {
         d.chatWindow = [...(d.chatWindow || []).filter(t => t > now - 600000), now];
         d.chatNodeAfter = now + 12000;
       }
-    } else reserveCloud(d);
+    } else {
+      reserveCloud(d);
+      const outcome = !ws ? "offline" : !ready?.checked ? "unverified" :
+        !nodeBudget(d, chat, trusted) ? "budget" : cooling ? "pacing" :
+        this.pending.size ? "busy" : ready.retryAt > now ? "cooldown" : "unsupported";
+      recordStage(this.kv, { at: now, kind: chat ? "chat" : "lesson", outcome });
+    }
     this.kv.put("counts", d);
     this.jobs.add(slot);
     let answer,
@@ -414,7 +487,7 @@ export class StudyDesk extends DurableObject {
       exhausted = false;
     try {
       if (task) {
-        answer = await this.sendLesson(ws, task);
+        answer = await this.sendLesson(ws, task, chat ? "chat" : "lesson");
         if (!answer) {
           // Several other requests might have consumed the remaining cloud slots.
           const counts = this.day();

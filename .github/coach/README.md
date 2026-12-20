@@ -53,7 +53,7 @@
 
 1. 检索器在浏览器选择公开资料。明确的单主题问题可用 AI。课程试算、混合问题、需要两段讲义对照的回答和缺少可靠来源的情况优先保留本机结果。点击「讲解」「自测」只发送 `edition`、`key`、`lang`、`mode`。主动开启问答才允许 `mode=ask` 多带当前 `question`，最多 220 个 UTF-16 码元和 640 个 UTF-8 字节。清空无法撤回已发出的请求。
 2. Worker 通过资料编号查找已发布的内容，拒绝额外字段、非本站浏览器来源和不匹配的版本。兼容内容未变的上一版项目问题以及更早的公开讲解和自测。浏览器不连接个人设备。问题经 Cloudflare 传输，即使由站主显卡生成，Cloudflare 也会处理这次网络请求。不会把访客 IP、已输入的其他提问或历史记录交给站主节点。过滤器只拦常见隐私信息和特殊控制标记，不能识别所有秘密，请勿输入个人资料、密码或令牌。
-3. 一台通过在线自检的 `qa-v2` 或 `chat-v3` 设备优先处理问答与公开讲解。先发不含提问的探测，1.8 秒内得到确认才发资料、问题、语言和任务号。原版 qa-v2 节点执行 Gemma 3 4B 单次推理，完成释放模型。新节点可以声明模型类别。自测可用原文填空。旧版 `cloze-v1` 仍可做填空，不会接收提问。设备忙、不可用、回传无效、连接断开或超时会尝试 Cloudflare Workers AI 的 [Gemma 4](https://developers.cloudflare.com/workers-ai/models/gemma-4-26b-a4b-it/)，同一请求最多各试一次。新版推理等待上限 21.3 秒，旧版填空 24.5 秒，云端 15.5 秒，页面 45 秒。网络或模型失败时一直可看本机解答。
+3. 一台通过在线自检的 `qa-v2` 或 `chat-v3` 设备优先处理问答与公开讲解。先发不含提问的探测，在下方规定的时限内确认后才发资料、问题、语言和任务号。原版 qa-v2 节点执行 Gemma 3 4B 单次推理，完成释放模型。新节点可以声明模型类别。自测可用原文填空。旧版 `cloze-v1` 仍可做填空，不会接收提问。设备忙、不可用、回传无效、连接断开或超时会尝试 Cloudflare Workers AI 的 [Gemma 4](https://developers.cloudflare.com/workers-ai/models/gemma-4-26b-a4b-it/)，同一请求最多各试一次。新版推理等待上限 21.3 秒，旧版填空 24.5 秒，云端 15.5 秒，页面 45 秒。网络或模型失败时一直可看本机解答。
 4. 界面标出实际来源和缓存命中。对输出做长度、语言、新数字、网址和部分已知误解检查，无法保证正确性。资料问答只在当前页面暂存，重复同一句且资料、语言一致才复用。最近 12 个结果共用这份页面内存，清空或刷新后移除。资料问答不把对话写进浏览器存储、学习进度、服务器日志或数据库。仅基于公开资料的讲解和自测可以在服务端复用 7 天。模型、浏览器及网络提供方有各自的数据处理规则。
 
 ## 多轮对话与数据边界
@@ -88,6 +88,16 @@
 
 - 使用 Hibernation API 接管入站 WebSocket，以固定文本 `ping` 自动回复 `pong`。没有常驻轮询。只有在途工作有一次性超时。管理员可核对 `lastAutoPongAt`、`nodeBusy`、`nodeRetryAt`、`chat.gpuAnswers` 及 `measured`（仅统计返回了 token 统计的调用）。不公开设备管理信息。账户总用量以 Cloudflare 分析为准。
 - 调整配额时同时核对 `notes.mjs` 的 LIMIT、DAILY，`worker.mjs` 的 MAX_LESSON_NODE、nodeReady、并发保护，`devices.mjs` 的 DEVICE_LIMITS，`chat.mjs` 的 CHAT_LIMIT、CHAT_CLOUD、CHAT_NODE，入口 `wrangler.jsonc` 的 BURST，以及页面剩余次数校验、文案和测试。聊天与课程共用入口限流。
+
+## 探测与分阶段诊断
+
+已通过本次自检的 `chat-v3` 连接，在派题时若最近 45 秒内有同一条连接的自动心跳记录，探测上限为 3000 ms。没有心跳记录、记录过期、首次自检或 `qa-v2` 的探测上限仍为 1800 ms。计时到达上限时，已验证 v3 的回执不再派题。发题后另有 21300 ms 等待回答。失败后的原有 60 秒冷却、聊天节流、单任务限制和云端备用继续生效。
+
+只通过已有站主凭据向 `POST /v1/owner` 提交 `{"action":"diagnostics"}`（JSON 对象）。返回 `policy` 与 `recent`，普通状态接口和访客响应不带诊断。每次只保留最近 16 条，不显示已超过 24 小时的记录，下次写入时清理过期项，撤销配对时清空。只记阶段、时间和固定类别，不写问题、回答、标识符、凭据或地址。不会为诊断新增心跳或定时任务。
+
+- `at` 为 UTC 毫秒时间戳。`heartMs` 为探测开始时上一次自动心跳的年龄，`probeMs` 为探测预算。`probeSentMs`、`hereMs`、`dispatchMs`、`sentMs`、`replyMs`、`endMs` 均相对于本次开始。`sentMs` 只表示发送调用返回。`replyMs - sentMs` 包括网络往返与节点处理时间。
+- `probe-timeout` 表示已清除等待项。当前实例短暂保留最近一次超时的比较信息，若收到同一连接和任务的迟到回执，可另见 `late-here`，不重新派题。休眠、换连接或新任务后可能只看到 `no-pending`。`unmatched-id` 和 `other-socket` 表示没有匹配到当前任务。未匹配事件最多每 5 秒记一条。
+- `dispatch-error`、`socket-close`、`answer-timeout`、`invalid-result` 区分不同失败阶段。`answered` 代表节点回传通过检查。是否完成自检看 `verified`，实际回复来源结合 `via`、`engine`、`cached` 与 `chat.gpuAnswers` 核对。`pacing`、`busy`、`cooldown` 等表示未派题的原因。
 
 ## 发布与验收
 

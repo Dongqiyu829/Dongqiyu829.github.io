@@ -44,7 +44,7 @@ const harness=async (t)=>{
   });
   const send=async(obj=chat)=>await(await post("chat",obj)).json();
   const admin=async(data={action:"status"})=>(await post("owner",data,{Authorization:"Bearer "+owner})).json();
-  const connect=async(feature,hold,expected="verified")=>{
+  const connect=async(feature,hold,expected="verified",onProbe)=>{
     const auth={Authorization:"Bearer "+key};
     await admin({action:"invite",fingerprint:digest(key).slice(0,16)});
     assert.equal((await(await post("pair",{action:"register"},auth)).json()).state,"paired");
@@ -55,17 +55,83 @@ const harness=async (t)=>{
       if(!data.startsWith("{"))return;
       const frame=JSON.parse(data);
       const reply=x=>s.send(JSON.stringify({id:frame.id,...x}));
-      if(frame.type==="probe")return reply({type:"here"});
+      if(frame.type==="probe") {
+        if(onProbe && frames.verified)return onProbe(()=>reply({type:"here"}),s,frame.id);
+        return reply({type:"here"});
+      }
       frames.push(frame);
       if(frame.type==="chat" && hold) return hold(reply);
       reply({text:frame.question==="fail"?"SKIP":frame.type==="chat"?"豆包，晚安。":"生成保证存在，线性无关保证在给定基下的坐标唯一。"});
     }));
     s.send(JSON.stringify({type:"ready",feature,engine:"qwen35-9b",build:3,ac:true}));await ready;
     assert.equal((await(await post("pair",{action:"selfcheck"},auth)).json()).state,expected);
+    Object.defineProperties(frames,{
+      verified:{value:expected==="verified"},
+      ping:{value:()=>new Promise(resolve=>{
+        function pong({data}){if(data==="pong"){s.removeEventListener("message",pong);resolve()}}
+        s.addEventListener("message",pong);s.send("ping");
+      })}
+    });
     return frames;
   };
   return {post,send,admin,connect,desk,mf,endpoint};
 };
+test("Fresh verified v3 extends the probe only. Timings stay on the owner endpoint", {timeout:15000},async t=>{
+  const {admin,send,connect,post,desk}=await harness(t);
+  const diag=()=>admin({action:"diagnostics"});
+  assert.equal((await post("owner",{action:"diagnostics"},{})).status,403);
+  assert.equal((await post("owner",{action:"diagnostics"})).status,404);
+  const ids=[];
+  const frames=await connect("chat-v3",undefined,"verified",(here,s,id)=>{
+    ids.push(id);
+    s.send(JSON.stringify({type:"here",id:"invalid-receipt"}));
+    setTimeout(()=>{here();here()},2100);
+  });
+  await frames.ping();
+  const r=await send();
+  assert.equal(r.via,"station");assert.equal(r.left,29);
+  assert.equal(frames.filter(x=>x.type==="chat").length,1);
+  assert.ok(!("recent" in r) && !("probeMs" in r));
+  const {policy,recent}=await diag();
+  assert.equal(policy,"probe-c1");
+  assert.equal(recent[0].kind,"selfcheck");assert.equal(recent[0].probeMs,1800);
+  assert.equal(recent[1].outcome,"unmatched-id");
+  const last=recent.at(-1);
+  assert.equal(last.kind,"chat");assert.equal(last.probeMs,3000);
+  assert.equal(last.outcome,"answered");
+  assert.ok(last.heartMs>=0 && last.heartMs<=45000);
+  assert.ok(last.hereMs>=1800 && last.hereMs<3000);
+  assert.ok(last.hereMs<=last.dispatchMs && last.dispatchMs<=last.sentMs && last.sentMs<=last.replyMs);
+  assert.equal((await admin()).nodeRetryAt,null);
+  for(const x of [ids[0],"invalid-receipt",chat.question,chat.turns[0][0],r.text]){
+    assert.ok(!(await desk.stored()).includes(x));
+    assert.ok(!JSON.stringify(recent).includes(x));
+  }
+});
+test("Delayed here is observable after timeout and cannot reopen the pending slot", {timeout:14000},async t=>{
+  const {admin,send,connect}=await harness(t);
+  let delayed;
+  const frames=await connect("chat-v3",undefined,"verified",here=>{delayed=here});
+  const r=await send();assert.equal(r.via,"cloud");assert.equal(r.left,29);
+  const before=await admin();
+  assert.ok(before.nodeRetryAt>Date.now());assert.equal(before.fallbacks,1);
+  delayed();
+  let recent;
+  for(let n=0;n<50;n++){
+    recent=(await admin({action:"diagnostics"})).recent;
+    if(recent.at(-1)?.outcome==="late-here")break;
+    await new Promise(r=>setTimeout(r,20));
+  }
+  const [expired,late]=recent.slice(-2);
+  assert.equal(expired.probeMs,1800);assert.equal(expired.heartMs,null);
+  assert.equal(expired.outcome,"probe-timeout");
+  assert.equal(late.outcome,"late-here");assert.ok(late.hereMs>=expired.endMs);
+  assert.equal(frames.filter(x=>x.type==="chat").length,0);
+  assert.deepEqual((await admin()).chat,before.chat);
+  assert.equal((await admin()).nodeRetryAt,before.nodeRetryAt);
+  await admin({action:"revoke"});
+  assert.deepEqual((await admin({action:"diagnostics"})).recent,[]);
+});
 test("four cloud pairs, two on v3, published citations only, shared hard ceiling",async t=>{
   const {post,send,admin,desk,connect}=await harness(t);
   const note={lang:"zh",key:"l06/kernel",edition,question:"这就是整个纵轴吗？",
