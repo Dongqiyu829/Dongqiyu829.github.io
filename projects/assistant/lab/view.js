@@ -18,8 +18,8 @@
     broken=true;
     $("fault").hidden=false;
     text("fault",say("数据未通过复核，暂不展示结果。请重新加载本页。","The data could not be checked. Reload to try again."));
-    for(const id of ["packing","knots"]) $(id).hidden=true;
-    for(const id of ["run","choosePack","chooseKnot"]) $(id).disabled=true;
+    for(const id of ["packing","knots","mixed"]) $(id).hidden=true;
+    for(const id of ["run","choosePack","chooseKnot","chooseMix"]) $(id).disabled=true;
     text("batch","");
   }
   function safe(action) {
@@ -173,11 +173,73 @@
       actual.map(t=>t.map(v=>String(v).padStart(4)).join("      ")).join("\n"));
   }
   function power(n) {return String(n).split("").map(c=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[Number(c)]).join("");}
+  const solver=window.MixedPacking, mixedData=window.MixedRecords;
+  let index=31, algorithm=0, plane=false, mixed=location.hash==="#mixed";
+  const methodKeys=Array.from(document.querySelectorAll("[data-method]"));
+  function caseList(){
+    $("mixCase").replaceChildren(...mixedData.map(([items,x],i)=>{
+      const o=document.createElement("option");
+      o.value=String(i);
+      const n=String(i+1).padStart(2,"0");
+      const rate=(100*solver.check(items,x)/720).toFixed(1).replace(/\.0$/,"");
+      o.textContent=say("样例 "+n+" · 网站贪心 "+rate+"%","Case "+n+" · Site greedy "+rate+"%");
+      return o;
+    }));
+    $("mixCase").value=String(index);
+  }
+  function showMix(){
+    const [items,a,b]=mixedData[index], dp=solver.solve(items);
+    const layout=[a,b,dp.layout][algorithm];
+    const used=solver.check(items,layout),z=Number($("plane").value);
+    if(solver.check(items,dp.layout)!==720)throw new Error("incomplete");
+    for(const btn of methodKeys)press(btn,Number(btn.dataset.method)===algorithm);
+    press($("solid"),!plane);
+    press($("flat"),plane);
+    $("sliceBar").hidden=!plane;
+    text("height",String(z));
+    const title=[
+      say("C++ · 网站默认贪心","C++ · Site greedy"),
+      say("C++ · 几何优先","C++ · Geometry first"),
+      say("JavaScript · 子集动态规划","JavaScript · Subset DP")
+    ][algorithm];
+    text("solverLabel",title);
+    const view=plane ? say("水平切片 "+z+" ≤ z < "+(z+1)+"，每格为 1 × 1。","Slice "+z+" ≤ z < "+(z+1)+". Each square is 1 × 1.") :
+      say("颜色与下表中 A、B、C、D 对应。切换水平切片可以查看遮挡处。",
+          "Colors match boxes A–D in the table. Use the cross-section to see behind them.");
+    text("mixCaption",view);
+    draw("mixFig",title+". "+view,plane?art.floorPlan(layout,z):art.cubes(solver.bin,layout,null,true));
+    text("mixCount",layout.length+" / 4");
+    text("mixFree",String(720-used));
+    text("mixUse",(100*used/720).toFixed(1).replace(/\.0$/,"")+"%");
+    const missing=items.map((_,id)=>id).filter(i=>!layout.some(p=>p[0]===i)).map(i=>"ABCD"[i]).join(", ");
+    const msg=algorithm===2 ?
+      say("保留了 "+dp.states+" 种子集与外包尺寸组合。四件均放入，坐标和旋转全部通过复核。",
+          "The DP kept "+dp.states+" subset and size combinations. All four boxes fit with valid coordinates and orientations.") :
+      missing ? say("剩下 "+missing+" 没有装入。这种摆法使用了 "+used+" / 720 的体积。切换子集 DP 看另一种布局。",
+        "Unplaced boxes "+missing+". This layout uses "+used+" of 720 volume units. Try subset DP for another arrangement.") :
+      say("这个贪心布局已经装满，体积利用率达到了上界。",
+        "The greedy layout fills the container, so it reaches the volume bound.");
+    text("mixReason",msg);
+    $("mixRows").replaceChildren(...items.map((d,i)=>{
+      const p=layout.find(row=>row[0]===i),tr=document.createElement("tr");
+      for(const value of ["ABCD"[i],d.join("×"),p?"("+p.slice(1,4).join(",")+")":say("未装入","Unused"),p?p.slice(4).join("×"):"–"]){
+        const cell=document.createElement("td");
+        cell.textContent=value;
+        tr.append(cell);
+      }
+      return tr;
+    }));
+  }
+  $("mixCase").onchange=safe(()=>{index=Number($("mixCase").value);showMix();});
+  for(const b of methodKeys)b.onclick=safe(()=>{algorithm=Number(b.dataset.method);showMix();});
+  $("solid").onclick=safe(()=>{plane=false;showMix();});
+  $("flat").onclick=safe(()=>{plane=true;showMix();});
+  $("plane").oninput=safe(showMix);
   function summary(){
     if(!batch)return;
     $("batch").classList.add("done");
-    text("batch",say(batch.optima+" 个布局、"+batch.braidCount+" 个多项式、"+batch.relations+" 组关系全部吻合。",
-      batch.optima+" layouts, "+batch.braidCount+" polynomials and "+batch.relations+" relations matched."));
+    text("batch",say(batch.optima+" 组正方体、"+batch.mix.n+" 组混装和 "+batch.braidCount+" 个多项式均已复核。",
+      batch.optima+" cube cases, "+batch.mix.n+" mixed loads and "+batch.braidCount+" polynomials checked."));
   }
   function render(){
     document.documentElement.lang=zh?"zh-CN":"en";
@@ -185,21 +247,27 @@
     for(const [e,cn] of trNodes)e.textContent=zh ? cn : e.dataset.en;
     text("lang",say("EN","中文"));
     $("lang").setAttribute("aria-label",say("English","中文"));
-    $("packing").hidden=knot;
+    $("packing").hidden=knot||mixed;
     $("knots").hidden=!knot;
-    press($("choosePack"),!knot);
+    $("mixed").hidden=!mixed;
+    press($("choosePack"),!knot&&!mixed);
+    press($("chooseMix"),mixed);
     press($("chooseKnot"),knot);
+    caseList();
+    showMix();
     seedOptions();
     showBoxes();
     showKnot();
     summary();
   }
   function choose(next) {
-    knot=next;
+    knot=next===true;
+    mixed=next==="mixed";
     render();
   }
   $("lang").onclick=safe(()=>{zh=!zh;render();});
   $("choosePack").onclick=safe(()=>choose(false));
+  $("chooseMix").onclick=safe(()=>choose("mixed"));
   $("chooseKnot").onclick=safe(()=>choose(true));
   for(const range of ranges)range.oninput=safe(()=>{level=null;showBoxes();});
   for(const b of sizes)b.onclick=safe(()=>{
@@ -215,6 +283,8 @@
     text("batch",say("正在复算…","Checking…"));
     requestAnimationFrame(safe(()=>{
       batch=checks.checkAll(data);
+      batch.mix=solver.measure(mixedData);
+      if(!checks.same(batch.mix.full,[9,9,9,84]))throw new Error("mixed results");
       if(batch.optima!==batch.boxCount)throw new Error("incomplete");
       summary();
       $("run").disabled=false;

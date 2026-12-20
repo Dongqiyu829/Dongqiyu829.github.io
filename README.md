@@ -18,7 +18,7 @@ The station runs Qwen3.5 4B (Q8_0) on demand. Packing and reduced Jones polynomi
 
 The [interactive lab](https://dongqiyu829.github.io/projects/assistant/lab/) independently checks recorded outputs from both calculators. Change the dimensions of a container, isolate a layer, mirror a braid, or test a stabilization. All checks run in the browser without using a chat request.
 
-The December 20 study covers 364 equal-cube layouts and 72 braid words. Its [method and offline tests](projects/assistant/lab/README.md) separate calculator output, mathematical checks and one-off website observations. The client uses explicit rules to select these calculators. The lab does not measure model tool selection.
+The December 20 study covers 364 equal-cube layouts, 72 braid words and [84 four-piece tilings](https://dongqiyu829.github.io/projects/assistant/lab/#mixed). Its [method and offline tests](projects/assistant/lab/README.md) separate calculator output, mathematical checks and one-off website observations. The client uses explicit rules to select these calculators. The lab does not measure model tool selection.
 
 ## Maintainer handoff · 维护交接
 

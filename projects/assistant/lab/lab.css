@@ -172,8 +172,25 @@ footer { justify-content: space-between; padding: 24px 0 52px }
   body { background: white }
   figure { print-color-adjust: exact }
 }
-#packing figure { grid-template-rows: auto 1fr auto auto }
+#packing figure, #mixed figure { grid-template-rows: auto 1fr auto auto }
 .layerRow { display: flex; gap: 5px; flex-wrap: wrap; margin: 4px 0 11px }
 .layerRow button { background: #fff; color: var(--sea); padding: 3px 11px; min-height: 35px; font-size: .82rem }
 .layerRow [aria-pressed=true] { border-color: var(--sea); background: #d6ebe3; color: #0c4745 }
 @media (max-width:540px) { .layerRow button { padding: 5px 9px; min-height: 38px } }
+
+#sliceBar { display:flex; align-items:center; gap:8px; width:min(165px,100%); margin-left:6px; font-weight:600 }
+#sliceBar input { width:100px; min-width:0 }
+#mixRows td:first-child { font-weight:750 }
+#mixRows td:first-child::before { display:inline-block; content:""; width:.8em; height:.8em; margin-right:6px; border-radius:3px }
+#mixRows tr:nth-child(1) td:first-child::before { background:#259387 }
+#mixRows tr:nth-child(2) td:first-child::before { background:#ce8733 }
+#mixRows tr:nth-child(3) td:first-child::before { background:#558aca }
+#mixRows tr:nth-child(4) td:first-child::before { background:#bd7094 }
+#mixed .numbers strong { font-size:clamp(1.15rem,3vw,1.63rem) }
+@media(max-width:540px) {
+  .switch { gap:6px }
+  .switch button { font-size:.84rem }
+  #methods { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  #mixTable { font-size:.85rem }
+  #mixTable th { white-space:normal; line-height:1.25 }
+}

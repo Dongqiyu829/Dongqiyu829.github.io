@@ -6,13 +6,15 @@
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
   <title>怎样验证助手的计算？ · Qiyu Dong</title>
-  <meta name="description" content="Recheck 364 C++ cube packings and 72 Python braid closures with independent browser calculations. Part of Qiyu Dong’s hybrid AI assistant.">
+  <meta name="description" content="Recheck 364 cube packings, 84 mixed-box instances and 72 braid closures with independent browser calculations. Part of Qiyu Dong’s hybrid AI assistant.">
   <link rel="icon" type="image/svg+xml" href="../../../assets/cube.svg">
-  <link rel="stylesheet" href="lab.css?v=20261220a">
-  <script defer src="samples.js?v=20261220a"></script>
-  <script defer src="checks.js?v=20261220a"></script>
-  <script defer src="figures.js?v=20261220a"></script>
-  <script defer src="view.js?v=20261220a"></script>
+  <link rel="stylesheet" href="lab.css?v=20261220b">
+  <script defer src="samples.js?v=20261220b"></script>
+  <script defer src="checks.js?v=20261220b"></script>
+  <script defer src="mixed.js?v=20261220b"></script>
+  <script defer src="tilings.js?v=20261220b"></script>
+  <script defer src="figures.js?v=20261220b"></script>
+  <script defer src="view.js?v=20261220b"></script>
 </head>
 <body>
   <nav>
@@ -29,15 +31,16 @@
         <p class="lead" data-en="My laptop runs Qwen3.5 4B for conversation. For calculations, my C# client checks the inputs and calls a C++ or Python solver. Here you can test the results yourself, even when the laptop is offline.">我的笔记本用 Qwen3.5 4B 对话。遇到计算题，C# 客户端先核对输入，再调用我写的 C++ 或 Python 程序。在这里，即使笔记本离线，你也能亲手验证计算结果。</p>
       </div>
       <aside>
-        <button id="run" type="button" disabled data-en="Recheck all 436 cases">复算全部 436 例</button>
+        <button id="run" type="button" disabled data-en="Recheck all 520 cases">复算全部 520 例</button>
         <span id="batch" role="status" data-en="In your browser · No chat quota">浏览器内运行 · 不耗问答额度</span>
       </aside>
     </header>
     <noscript>交互复算需要 JavaScript。Enable JavaScript for the interactive checks.</noscript>
     <p id="fault" class="fault" role="alert" hidden></p>
     <div class="switch" role="group" aria-label="3D / Jones">
-      <button type="button" id="choosePack" aria-controls="packing" aria-pressed="true" data-en="01   3D packing">01　立体装箱</button>
-      <button type="button" id="chooseKnot" aria-controls="knots" aria-pressed="false" data-en="02   Braid closures">02　辫子闭包</button>
+      <button type="button" id="choosePack" aria-controls="packing" aria-pressed="true" data-en="01   Cubes">01　立方体</button>
+      <button type="button" id="chooseKnot" aria-controls="knots" aria-pressed="false" data-en="02   Braids">02　辫子</button>
+      <button type="button" id="chooseMix" aria-controls="mixed" aria-pressed="false" data-en="03   Mixed boxes">03　混装</button>
     </div>
     <section id="packing" aria-labelledby="boxTitle">
       <div class="experiment">
@@ -124,10 +127,52 @@
         </div>
       </div>
     </section>
+    <section id="mixed" aria-labelledby="mixedTitle" hidden>
+      <div class="experiment">
+        <figure>
+          <div class="fighead"><span id="solverLabel"></span><strong>10 × 9 × 8</strong></div>
+          <svg class="diagram" id="mixFig" viewBox="0 0 540 334" role="img" aria-label="3D"></svg>
+          <div class="layerRow" role="group" aria-label="3D / Z" id="slices">
+            <button id="solid" type="button" aria-pressed="true">3D</button>
+            <button id="flat" type="button" aria-pressed="false" data-en="Cross-section">水平切片</button>
+            <label id="sliceBar" hidden>z <input id="plane" type="range" min="0" max="7" value="0"><output id="height" for="plane">0</output></label>
+          </div>
+          <figcaption id="mixCaption"></figcaption>
+        </figure>
+        <div class="controls">
+          <h2 id="mixedTitle" data-en="Can a different layout fit all four?">换种摆法，四件能全装下吗？</h2>
+          <p class="small" data-en="Every case starts with a box cut into four pieces. The programs get only the dimensions. Compare the site's greedy placement with a layout found by subset dynamic programming.">把容器切成四块，只把尺寸交给程序。切换网站的默认贪心算法和子集动态规划，看看谁能重新拼满。</p>
+          <label class="seeds"><span data-en="Four-box instance">混装样例</span><select id="mixCase"></select></label>
+          <div class="presets moves" id="methods" role="group" aria-label="Solver">
+            <button type="button" data-method="0" aria-pressed="true" data-en="Site greedy">网站贪心</button>
+            <button type="button" data-method="1" aria-pressed="false" data-en="Geometry">几何优先</button>
+            <button type="button" data-method="2" aria-pressed="false" data-en="Subset DP">子集 DP</button>
+          </div>
+          <div class="numbers" aria-live="polite">
+            <div><span data-en="Placed">已装入</span><strong id="mixCount">–</strong></div>
+            <div><span data-en="Unused volume">剩余体积</span><strong id="mixFree">–</strong></div>
+            <div><span data-en="Utilization">利用率</span><strong id="mixUse">–</strong></div>
+          </div>
+          <p class="reason" id="mixReason"></p>
+        </div>
+      </div>
+      <div class="notes">
+        <h3 data-en="Inspect each placement">逐件核对</h3>
+        <div>
+          <table id="mixTable"><thead><tr>
+            <th data-en="Box">箱子</th><th data-en="Input">原尺寸</th><th data-en="Origin">起点</th><th data-en="Oriented size">旋转后尺寸</th>
+          </tr></thead><tbody id="mixRows"></tbody></table>
+          <p class="small" data-en="All six axis permutations are allowed. The solver may rotate a piece. The checker tests identity, dimensions, boundaries, pairwise overlap and total volume.">允许六种轴向排列。复核时逐件核对编号、旋转后的尺寸、容器边界和两两重叠，再把体积相加。</p>
+          <p data-en="For every subset of boxes, I keep a feasible placement for each bounding size. I join two smaller layouts along each axis and discard any result that exceeds the bin. The final coordinates prove feasibility. Filling all 720 volume units also proves optimal volume for that input.">对每个箱子子集，我为每种外包尺寸保留一种可行摆法。将两个小布局沿三个方向尝试拼接，超出容器就舍弃。最终坐标能证明摆得下。若占满全部 720 个体积单位，还能证明这道题的体积利用率已最优。</p>
+          <p data-en="On 84 synthetic cases, each C++ strategy filled 9 bins. The browser's subset DP filled all 84. These cases were deliberately built by straight cuts, which the DP can reverse. These results apply to this restricted family. The desktop CP-SAT optimizer was outside the test.">在 84 组构造样例中，两种 C++ 贪心策略各有 9 组装满。浏览器中的子集 DP 全部装满。样例由平面切割构造，正适合这种拼接方法。这里仅比较限定样例中的两个单独策略，桌面版 CP-SAT 优化器未参测。</p>
+          <a href="https://github.com/Dongqiyu829/Dongqiyu829.github.io/blob/main/projects/assistant/lab/tilings.js" data-en="Inspect the subset DP and checker ↗">查看子集 DP 与几何复核源码 ↗</a>
+        </div>
+      </div>
+    </section>
     <section class="notes measured">
       <h3 data-en="What ran on the laptop?">哪些在旧机上跑过？</h3>
       <div>
-        <p data-en="The 436 records above come from local solver runs. I also sent two public examples through the website’s guest chat endpoint. Both reached the laptop. A rule in the client selected each calculator. The model did not pick these tools.">上面 436 条记录来自本机程序实测。我另通过网站访客聊天接口发送了两道公开例题，两题都到达旧机。此次是客户端规则选中计算器，尚未验证由模型自主选择工具。</p>
+        <p data-en="The 520 test cases above come from local solver runs. I also sent two public examples through the website’s guest chat endpoint. Both reached the laptop. A rule in the client selected each calculator. The model did not pick these tools.">上面 520 组记录来自本机程序实测。我另通过网站访客聊天接口发送了两道公开例题，两题都到达旧机。此次是客户端规则选中计算器，尚未验证由模型自主选择工具。</p>
         <table>
           <thead><tr><th data-en="Guest request">访客样例</th><th data-en="Result">结果</th><th>POST</th></tr></thead>
           <tbody>

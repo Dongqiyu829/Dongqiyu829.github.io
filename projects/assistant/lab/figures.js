@@ -6,7 +6,25 @@
     node("text", { x, y, "font-size":size, "font-family":"Segoe UI, sans-serif", "font-weight":650,
       fill:color, "text-anchor":"middle", "dominant-baseline":"middle" }, text);
   const round = x => Math.round(x * 100) / 100;
-  function cubes(d, records, layer) {
+  function depthOrder(layout) {
+    // Looking from the positive octant. If separation goes both ways, the
+    // projections cannot overlap along any line of sight parallel to (1,1,1).
+    const behind=(a,b)=>[1,2,3].some(i=>a[i]+a[i+3]<=b[i]);
+    const pending=layout.slice(), result=[];
+    while(pending.length) {
+      const i=pending.findIndex(a=>!pending.some(b=>behind(b,a)&&!behind(a,b)));
+      if(i===-1)throw new Error("ambiguous occlusion");
+      result.push(pending.splice(i,1)[0]);
+    }
+    return result;
+  }
+  const colors=[
+    ["#91d8c3","#259387","#11606a"],
+    ["#f4d29a","#d48b39","#a45e1a"],
+    ["#aecce9","#558aca","#30537d"],
+    ["#e5b8cd","#bd7094","#874562"]
+  ];
+  function cubes(d, records, layer, mixed=false) {
     const [a,b,c] = d, output = [];
     const scale = Math.min(427 / ((a + b) * .866), 257 / ((a + b) * .5 + c));
     const at = ([x,y,z]) => [
@@ -31,15 +49,19 @@
     for (let i=0;i<8;i++) for(const step of [1,2,4]) {
       if (!(i&step)) edge(i,i+step,true);
     }
-    const blocks = records.filter(p=>layer===null || p[2]===layer);
-    blocks.sort((u,v)=>u[0]+u[1]+u[2]-v[0]-v[1]-v[2] || u[2]-v[2] || u[0]-v[0]);
-    blocks.forEach(([x,y,z],index)=>{
-      const p=corners(x,y,z,5,5,5);
-      const last=blocks.length>1 && index===blocks.length-1;
-      const line="#f3faf7";
-      skin(p,[2,3,7,6],last?"#ce8733":"#259387",line);
-      skin(p,[1,3,7,5],last?"#995714":"#11606a",line);
-      skin(p,[4,5,7,6],last?"#f6d392":"#8dd7c2",line);
+    let blocks;
+    if(mixed)blocks=depthOrder(records);
+    else {
+      const visible=records.filter(p=>layer===null || p[2]===layer);
+      visible.sort((u,v)=>u[0]+u[1]+u[2]-v[0]-v[1]-v[2] || u[2]-v[2] || u[0]-v[0]);
+      blocks=visible.map((p,i)=>[Number(i>0&&i===visible.length-1),...p,5,5,5]);
+    }
+    blocks.forEach(([id,x,y,z,l,w,h])=>{
+      const p=corners(x,y,z,l,w,h);
+      const line="#f3faf7", [top,left,right]=colors[id];
+      skin(p,[2,3,7,6],left,line);
+      skin(p,[1,3,7,5],right,line);
+      skin(p,[4,5,7,6],top,line);
     });
     for (const [i,j] of [[1,3],[2,3],[1,5],[2,6],[3,7],[4,5],[4,6],[5,7],[6,7]]) edge(i,j,false);
     function dim(i,j,dx,dy,str) {
@@ -86,7 +108,28 @@
     });
     return output;
   }
-  const api=Object.freeze({cubes,strands});
+  function floorPlan(records, z) {
+    const out=[], x=115, y=27, scale=31;
+    const panels=(x,y,w,h,fill,stroke,width) =>
+      out.push(node("rect",{x,y,width:w,height:h,fill,stroke,"stroke-width":width}));
+    panels(x,y,310,279,"#f9fcfa","#274e4c",1.8);
+    for(const [id,u,v,b,l,w,h] of records){
+      if(z<b||z>=b+h)continue;
+      const [top,,side]=colors[id];
+      panels(x+u*scale,y+v*scale,l*scale,w*scale,top,side,1.7);
+    }
+    for(let i=1;i<10;i++)out.push(node("path",{d:"M "+(x+i*scale)+" "+y+" v 279",
+      stroke:"#204e47","stroke-width":.7,"stroke-opacity":.26,fill:"none"}));
+    for(let i=1;i<9;i++)out.push(node("path",{d:"M "+x+" "+(y+i*scale)+" h 310",
+      stroke:"#204e47","stroke-width":.7,"stroke-opacity":.26,fill:"none"}));
+    for(const [id,u,v,b,l,w,h] of records) {
+      if(z<b||z>=b+h)continue;
+      out.push(label(x+(u+l/2)*scale,y+(v+w/2)*scale,"ABCD"[id],"#152e35",19));
+    }
+    out.push(label(77,166,"W 9"),label(270,14,"L 10"),label(476,166,"z = "+z));
+    return out;
+  }
+  const api=Object.freeze({cubes,strands,floorPlan});
   if(typeof module==="object" && module.exports)module.exports=api;
   else root.CheckFigures=api;
 })(globalThis);
