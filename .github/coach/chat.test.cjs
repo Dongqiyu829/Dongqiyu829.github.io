@@ -93,11 +93,12 @@ test("Fresh verified v3 extends the probe only. Timings stay on the owner endpoi
   assert.equal(frames.filter(x=>x.type==="chat").length,1);
   assert.ok(!("recent" in r) && !("probeMs" in r));
   const {policy,recent}=await diag();
-  assert.equal(policy,"probe-c1");
+  assert.equal(policy,"probe-c2");
   assert.equal(recent[0].kind,"selfcheck");assert.equal(recent[0].probeMs,1800);
   assert.equal(recent[1].outcome,"unmatched-id");
   const last=recent.at(-1);
   assert.equal(last.kind,"chat");assert.equal(last.probeMs,3000);
+  assert.equal(last.answerAgeMs,null);
   assert.equal(last.outcome,"answered");
   assert.ok(last.heartMs>=0 && last.heartMs<=45000);
   assert.ok(last.hereMs>=1800 && last.hereMs<3000);
@@ -107,6 +108,47 @@ test("Fresh verified v3 extends the probe only. Timings stay on the owner endpoi
     assert.ok(!(await desk.stored()).includes(x));
     assert.ok(!JSON.stringify(recent).includes(x));
   }
+});
+test("A verified v3 reply extends only the next fresh probes on its own connection", {timeout:18000},async t=>{
+  const {admin,send,connect,desk}=await harness(t);
+  let count=0;
+  const frames=await connect("chat-v3",undefined,"verified",here=>{
+    if(++count===1)here();else setTimeout(here,2403);
+  });
+  const first=await send();
+  assert.equal(first.via,"station");
+  await desk.fixture({chatNodeAfter:0});
+  const next=await send();
+  assert.equal(next.via,"station");assert.equal(next.left,28);
+  assert.equal(frames.filter(x=>x.type==="chat").length,2);
+  const {recent}=await admin({action:"diagnostics"});
+  const [check,initial,extended]=recent;
+  assert.equal(check.kind,"selfcheck");
+  assert.equal(initial.probeMs,1800);assert.equal(initial.answerAgeMs,null);
+  assert.equal(extended.heartMs,null);assert.equal(extended.probeMs,3000);
+  assert.equal(extended.answerAgeMs,extended.at-initial.at-initial.endMs);
+  assert.ok(extended.hereMs>=1800 && extended.hereMs<3000);
+  assert.equal(extended.outcome,"answered");
+  assert.ok(!("answerAgeMs" in next) && !("lastAnswerAt" in next));
+  const state=await admin();
+  assert.equal(state.chat.gpuAnswers,2);assert.equal(state.chat.cloud,0);
+  assert.ok(!("lastAnswerAt" in state) && !("answerAgeMs" in state));
+  assert.ok(!(await desk.stored()).includes("lastAnswerAt"));
+  await connect("chat-v3");
+  await desk.fixture({chatNodeAfter:0});
+  assert.equal((await send()).via,"station");
+  const replaced=(await admin({action:"diagnostics"})).recent.at(-1);
+  assert.equal(replaced.probeMs,1800);assert.equal(replaced.answerAgeMs,null);
+});
+test("Invalid chat output and a cloud answer cannot refresh the v3 window",async t=>{
+  const {admin,send,connect,desk}=await harness(t);
+  await connect("chat-v3");
+  assert.equal((await send({...chat,question:"fail"})).via,"cloud");
+  await desk.fixture({chatNodeAfter:0});
+  assert.equal((await send()).via,"station");
+  const recent=(await admin({action:"diagnostics"})).recent;
+  assert.equal(recent.at(-2).outcome,"invalid-result");
+  assert.equal(recent.at(-1).probeMs,1800);assert.equal(recent.at(-1).answerAgeMs,null);
 });
 test("Delayed here is observable after timeout and cannot reopen the pending slot", {timeout:14000},async t=>{
   const {admin,send,connect}=await harness(t);

@@ -91,11 +91,13 @@
 
 ## 探测与分阶段诊断
 
-已通过本次自检的 `chat-v3` 连接，在派题时若最近 45 秒内有同一条连接的自动心跳记录，探测上限为 3000 ms。没有心跳记录、记录过期、首次自检或 `qa-v2` 的探测上限仍为 1800 ms。计时到达上限时，已验证 v3 的回执不再派题。发题后另有 21300 ms 等待回答。失败后的原有 60 秒冷却、聊天节流、单任务限制和云端备用继续生效。
+在 `probe-c2` 中，已通过本次自检的 `chat-v3` 连接只要在过去 45 秒内有自动心跳，或在同一连接上按时回传了通过校验的正式问答或练习结果，就有 3000 ms 回应探测。两个条件都未满足、首次自检或 `qa-v2` 仍用 1800 ms。计时到达上限时，已验证 v3 的回执不再派题。发题后另有 21300 ms 等待回答。失败后的原有 60 秒冷却、聊天节流、单任务限制和云端备用继续生效。
+
+只在当前连接的 WebSocket 附件保存上次有效回传的服务端时间。自检、单独的 `here`、无效或超时回答、云端及缓存结果不刷新时间，断开后不继承。自检成功表示服务端已校验该连接的回答，无法单凭 `verifiedAt` 确认客户端已收到 HTTP 响应。
 
 只通过已有站主凭据向 `POST /v1/owner` 提交 `{"action":"diagnostics"}`（JSON 对象）。返回 `policy` 与 `recent`，普通状态接口和访客响应不带诊断。每次只保留最近 16 条，不显示已超过 24 小时的记录，下次写入时清理过期项，撤销配对时清空。只记阶段、时间和固定类别，不写问题、回答、标识符、凭据或地址。不会为诊断新增心跳或定时任务。
 
-- `at` 为 UTC 毫秒时间戳。`heartMs` 为探测开始时上一次自动心跳的年龄，`probeMs` 为探测预算。`probeSentMs`、`hereMs`、`dispatchMs`、`sentMs`、`replyMs`、`endMs` 均相对于本次开始。`sentMs` 只表示发送调用返回。`replyMs - sentMs` 包括网络往返与节点处理时间。
+- `at` 为 UTC 毫秒时间戳。探测开始时，`heartMs` 与 `answerAgeMs` 分别表示距上次自动心跳、上次有效业务回传的毫秒数，缺失、无效或将来时间记作 `null`。早于 `probe-c2` 的记录没有 `answerAgeMs`。`probeMs` 为探测预算。`probeSentMs`、`hereMs`、`dispatchMs`、`sentMs`、`replyMs`、`endMs` 均相对于本次开始。`sentMs` 只表示发送调用返回。`replyMs - sentMs` 包括网络往返与节点处理时间。
 - `probe-timeout` 表示已清除等待项。当前实例短暂保留最近一次超时的比较信息，若收到同一连接和任务的迟到回执，可另见 `late-here`，不重新派题。休眠、换连接或新任务后可能只看到 `no-pending`。`unmatched-id` 和 `other-socket` 表示没有匹配到当前任务。未匹配事件最多每 5 秒记一条。
 - `dispatch-error`、`socket-close`、`answer-timeout`、`invalid-result` 区分不同失败阶段。`answered` 代表节点回传通过检查。是否完成自检看 `verified`，实际回复来源结合 `via`、`engine`、`cached` 与 `chat.gpuAnswers` 核对。`pacing`、`busy`、`cooldown` 等表示未派题的原因。
 

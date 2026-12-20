@@ -6,6 +6,7 @@ const ORIGIN = "https://dongqiyu829.github.io";
 const DAY = 86400000,
   MAX_LESSON_NODE = 30, MAX_RESERVE_CHECKS = 6;
 const STAGES = "station-stages-v1";
+const FRESH_MS = 45000, ANSWER_MS = 21300;
 
 // Only the authenticated owner can read these bounded, content-free events.
 // No received fields, IDs, questions, answers or exception strings go to storage.
@@ -18,10 +19,12 @@ function recordStage(kv, event) {
     kv.put(STAGES, [...recentStages(kv).slice(-15), event]);
   } catch { /* A diagnostic failure must not change delivery or retry behavior. */ }
 }
+function ageMs(stamp, now) {
+  return Number.isSafeInteger(stamp) && stamp >= 0 && stamp <= now ? now - stamp : null;
+}
 function heartbeatAge(ctx, socket, now) {
   try {
-    const stamp = ctx.getWebSocketAutoResponseTimestamp(socket)?.getTime();
-    if (Number.isFinite(stamp) && stamp <= now) return now - stamp;
+    return ageMs(ctx.getWebSocketAutoResponseTimestamp(socket)?.getTime(), now);
   } catch {}
   return null;
 }
@@ -170,7 +173,7 @@ export class StudyDesk extends DurableObject {
     return deviceInfo(this.kv,browser,data,()=>this.day());
   }
   async owner(data) {
-    if (data.action === "diagnostics") return { policy: "probe-c1", recent: recentStages(this.kv) };
+    if (data.action === "diagnostics") return { policy: "probe-c2", recent: recentStages(this.kv) };
     if (data.action==="devices" || String(data.action).startsWith("device-")) return manageDevices(this.kv,data);
     const d = this.day();
     if (data.action === "enroll" && /^[0-9a-f]{64}$/.test(data.digest)) {
@@ -346,8 +349,11 @@ export class StudyDesk extends DurableObject {
       const checkedV3 = peer?.feature === "chat-v3" && peer.checked === true;
       const at = Date.now();
       const heartMs = checkedV3 ? heartbeatAge(this.ctx, socket, at) : null;
-      const probeMs = !modern ? 0 : heartMs !== null && heartMs <= 45000 ? 3000 : 1800;
-      const stage = { at, kind, heartMs, probeMs };
+      const answerAgeMs = checkedV3 ? ageMs(peer.lastAnswerAt, at) : null;
+      const active = (heartMs !== null && heartMs <= FRESH_MS) ||
+        (answerAgeMs !== null && answerAgeMs <= FRESH_MS);
+      const probeMs = !modern ? 0 : active ? 3000 : 1800;
+      const stage = { at, kind, heartMs, answerAgeMs, probeMs };
       this.expiredProbe = null;
       let timer,
         started = false;
@@ -367,7 +373,16 @@ export class StudyDesk extends DurableObject {
             else outcome = "socket-changed";
           }
         } catch { outcome ||= "invalid-result"; }
-        stage.endMs = Date.now() - at;
+        // Only a validated on-socket reply counts. A selfcheck may still be
+        // waiting for HTTP confirmation. Never carry activity into a new socket.
+        const ended = Date.now();
+        if (answer && checkedV3 && kind !== "selfcheck" && stage.replyMs - stage.dispatchMs < ANSWER_MS) {
+          try {
+            if (!this.kv.get("paused"))
+              socket.serializeAttachment({ ...socket.deserializeAttachment(), lastAnswerAt: ended });
+          } catch { /* A failed freshness update must not discard an accepted answer. */ }
+        }
+        stage.endMs = ended - at;
         stage.outcome = outcome || (answer ? "answered" : "invalid-result");
         recordStage(this.kv, stage);
         resolve(answer);
@@ -377,7 +392,7 @@ export class StudyDesk extends DurableObject {
         started = true;
         clearTimeout(timer);
         // The answer keeps its entire budget, independent of the probe.
-        timer = setTimeout(() => finish(null, true, "answer-timeout"), modern ? 21300 : 24500);
+        timer = setTimeout(() => finish(null, true, "answer-timeout"), modern ? ANSWER_MS : 24500);
         try {
           if (socket !== this.connection()) return finish(null, false, "socket-changed");
           if (this.kv.get("paused")) return finish(null, false, "paused");
