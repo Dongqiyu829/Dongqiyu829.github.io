@@ -1,0 +1,179 @@
+:root {
+  --ink: #102b30;
+  --muted: #435e62;
+  --line: #d1dfdc;
+  --sea: #08665f;
+  --paper: #f7f8f5;
+  --diagram: #edf5f1;
+  --gold: #945618;
+  color: var(--ink);
+  background: var(--paper);
+  font: 16px/1.65 Inter, system-ui, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-text-size-adjust: 100%;
+}
+* { box-sizing: border-box }
+body, h1, h2, h3, p, figure, table, pre { margin: 0 }
+[hidden] { display: none !important }
+main, nav { width: min(1090px, calc(100% - 56px)); margin: 0 auto }
+a { color: var(--sea); font-weight: 680; text-underline-offset: .22em }
+a:hover { color: #002e35 }
+button, select {
+  appearance: auto; font: inherit; color: var(--ink);
+  background: #fff; border: 1px solid #bdceca; cursor: pointer;
+  min-height: 40px; padding: 7px 15px; border-radius: 10px;
+}
+button { font-weight: 620; transition: background-color .14s, border-color .14s }
+button:disabled { opacity: .6; cursor: wait }
+button:hover:not(:disabled), select:hover { border-color: var(--sea) }
+:focus-visible { outline: 3px solid #0c8075; outline-offset: 4px }
+nav, footer, .switch, .fighead { display: flex; align-items: center; gap: 22px }
+nav, footer { padding: 15px 0; font-size: .9rem }
+nav { border-bottom: 1px solid var(--line) }
+nav a, footer a { text-decoration: none }
+nav a:hover, footer a:hover { text-decoration: underline }
+.brand { font-size: 1.05rem; color: var(--ink); margin-right: auto; font-weight: 800 }
+#lang { padding: 5px 13px; border-radius: 30px; min-width: 54px; min-height: 37px }
+.chat { color: white; background: var(--ink); padding: 8px 16px; border-radius: 50px }
+.chat:hover { color: #fff; background: var(--sea) }
+header {
+  display: grid; grid-template-columns: minmax(0,1fr) minmax(196px,232px);
+  column-gap: 40px; align-items: end; padding: 44px 0 32px;
+}
+.eyebrow, .fighead, .numbers span, .formula > span {
+  font-size: .78rem; line-height: 1.5; color: var(--sea); font-weight: 720;
+}
+.eyebrow { letter-spacing: .125em; font-size: .71rem }
+h1 { font-size: clamp(2rem,4.15vw,3.05rem); line-height: 1.16; margin: 12px 0 16px; text-wrap: balance }
+:lang(en) h1 { letter-spacing: -.043em }
+.lead { color: #314e52; font-size: 1.03rem; max-width: 750px }
+aside { display: grid; gap: 8px; align-items: center; justify-items: end; text-align: right; padding-bottom: 2px }
+#run { color: white; background: var(--sea); border-color: var(--sea); padding: 10px 20px; font-size: .95rem }
+#run:hover:not(:disabled) { background: var(--ink) }
+#batch { font-size: .79rem; line-height: 1.48; color: var(--muted) }
+#batch.done { color: var(--sea); font-weight: 660 }
+.fault { background: #fff0de; padding: 16px; font-weight: 680; color: #7d260c }
+.switch { gap: 30px; border-bottom: 1px solid #bdcfca; margin-bottom: 20px }
+.switch button {
+  background: none; border: 0; padding: 10px 1px 12px;
+  border-radius: 0; border-bottom: 3px solid transparent;
+  color: var(--muted); font-weight: 730; font-size: 1.05rem; white-space: pre-wrap;
+}
+.switch button[aria-pressed=true] { border-bottom-color: var(--sea); color: var(--sea) }
+.experiment {
+  display: grid; grid-template-columns: 1.09fr 1fr;
+  background: white; border: 1px solid var(--line); border-radius: 20px; overflow: hidden;
+}
+.experiment > *, .notes > *, header > * { min-width: 0 }
+figure {
+  display: grid; grid-template-rows: auto 1fr auto; align-items: center; position: relative;
+  padding: 21px 23px; border-right: 1px solid var(--line);
+  background-color: var(--diagram);
+  background-image: radial-gradient(circle, #b5cec480 .8px, transparent 1px);
+  background-size: 17px 17px;
+}
+.fighead { justify-content: space-between; gap: 12px; flex-wrap: wrap }
+.fighead strong { color: var(--ink); font: 650 .95rem/1.5 "Cascadia Mono", Consolas, monospace; overflow-wrap: anywhere }
+.diagram { display: block; width: 100%; height: auto; max-height: 395px; overflow: visible; margin: auto }
+figcaption { color: #244e51; font-size: .9rem; line-height: 1.52; min-height: 2.9em; text-wrap: pretty }
+.controls { padding: clamp(22px, 3vw, 33px) }
+h2 { font-size: clamp(1.28rem,2.25vw,1.62rem); line-height: 1.3; letter-spacing: -.025em; text-wrap: balance }
+.small, .reason { color: var(--muted); font-size: .92rem; line-height: 1.6 }
+h2 + p { margin: 10px 0 16px }
+.presets { display: flex; flex-wrap: wrap; gap: 7px }
+.presets button { font-size: .9rem; min-height: 38px; padding: 6px 14px; border-radius: 10px; line-height: 1.35 }
+.presets [aria-pressed=true] { color: #fff; background: var(--sea); border-color: var(--sea) }
+.moves { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)) }
+.moves button { padding: 8px 3px; font-size: .85rem; overflow-wrap: anywhere }
+.sliders { margin: 16px 0 15px; display: grid; gap: 3px }
+.sliders .axis { font-size: .9rem; display: grid; grid-template-columns: 57px minmax(0,1fr) 26px; gap: 10px; align-items: center }
+.sliders output { font-weight: 750; text-align: right }
+input[type=range] { cursor: pointer; accent-color: var(--sea); width: 100%; height: 30px; margin: 0 }
+.seeds { display: grid; gap: 5px; font-weight: 680; font-size: .86rem; margin: 12px 0 }
+select { display: block; width: 100%; min-width: 0; font-weight: 530; padding: 9px 10px }
+.numbers { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); align-items: end }
+.numbers, .formula { border-top: 1px solid var(--line); padding-top: 14px; margin-top: 16px }
+.numbers span, .formula > span { display: block; color: var(--muted); font-weight: 600 }
+.numbers strong { display: block; font-size: 1.7rem; line-height: 1.28; letter-spacing: -.03em }
+.numbers div:last-child strong, .formula small { color: var(--sea) }
+.formula strong, .equation { font: 550 1.26rem/1.65 "Cambria Math", Georgia, serif; color: #103d44 }
+.formula strong { display: block; margin: 4px 0; overflow-wrap: anywhere }
+.formula small { font-size: .85rem; line-height: 1.45; font-weight: 660; display: block }
+.reason { margin-top: 10px; color: #234b50; text-wrap: pretty }
+.term { white-space: nowrap } sup { font-size: .68em; line-height: 0 }
+.notes { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,2.35fr); gap: 32px; padding: 36px 0 }
+.notes p { color: var(--muted); margin-bottom: 14px; text-wrap: pretty }
+.notes h3 { font-size: 1.24rem; line-height: 1.42; letter-spacing: -.018em }
+.notes a { font-size: .93rem }
+.notes .equation { color: var(--sea); font-size: 1.16rem; overflow-wrap: anywhere }
+details { margin: 12px 0 17px }
+summary { cursor: pointer; font-size: .96rem; color: var(--ink); font-weight: 650 }
+details[open] summary { margin-bottom: 12px }
+pre { padding: 15px 20px; background: var(--diagram); font-size: .88rem; line-height: 1.55; max-height: 14rem; overflow: auto; border-radius: 10px }
+table { width: 100%; font-size: .9rem; border-collapse: collapse; text-align: left; margin-bottom: 16px }
+.measured, footer { border-top: 1px solid var(--line) }
+td, th { padding: 9px 7px; border-bottom: 1px solid var(--line); line-height: 1.45 }
+th { color: var(--muted); font-weight: 620; font-size: .83rem }
+td:first-child, th:first-child { padding-left: 0 }
+td:last-child, th:last-child { text-align: right; padding-right: 0; white-space: nowrap }
+footer { justify-content: space-between; padding: 24px 0 52px }
+@media (max-width:920px) {
+  main, nav { width: calc(100% - 40px) }
+  header { column-gap: 20px }
+  .experiment { grid-template-columns: 1fr 1fr }
+  .controls, figure { padding: 20px }
+  .presets button { padding: 7px 10px }
+  .moves button { padding: 7px 3px; font-size: .8rem }
+}
+@media (max-width:780px) {
+  header, .notes, .experiment { grid-template-columns: minmax(0,1fr) }
+  header { gap: 18px; padding: 30px 0 15px }
+  aside { display: flex; text-align: left; flex-wrap: wrap; gap: 8px 14px; padding: 0 }
+  #run { font-size: .85rem; padding: 8px 12px }
+  #batch { max-width: 100% }
+  .notes { gap: 12px; padding: 25px 0 }
+  figure { border-right: 0; border-bottom: 1px solid var(--line); padding: 16px 19px }
+  .diagram { max-width: 455px; max-height: 270px }
+  figcaption { min-height: 0 }
+  .switch { gap: 24px; margin-bottom: 16px }
+  .switch button { font-size: .97rem }
+  .sliders .axis { min-height: 36px }
+  .presets button { min-height: 42px }
+  nav { gap: 15px }
+}
+@media (max-width:540px) {
+  main, nav { width: calc(100% - 32px) }
+  nav { gap: 10px; padding: 11px 0 }
+  .project { display: none }
+  .brand { font-size: .96rem }
+  .chat, #lang { font-size: .82rem; padding: 8px 11px }
+  .eyebrow { font-size: .63rem; letter-spacing: .075em }
+  h1 { font-size: 1.95rem }
+  .lead { font-size: .94rem }
+  .switch { gap: 14px; justify-content: space-between }
+  .switch button { font-size: .91rem; padding-inline: 0; white-space: normal }
+  .experiment { border-radius: 15px }
+  .controls { padding: 18px 16px }
+  figure { padding: 15px 14px 16px }
+  .fighead { gap: 4px 12px }
+  .fighead strong { font-size: .87rem }
+  .numbers { gap: 8px }
+  .numbers span, .fighead { font-size: .76rem }
+  #sizes button { padding: 6px 10px; font-size: .84rem }
+  .moves { grid-template-columns: repeat(2,minmax(0,1fr)) }
+  td, th { font-size: .8rem; padding-inline: 4px }
+  .notes { font-size: .96rem }
+  footer { gap: 16px; font-size: .82rem; flex-wrap: wrap }
+}
+@media (prefers-reduced-motion: reduce) { button { transition: none } }
+@media print {
+  nav, aside, .switch, footer, .presets, .sliders, .seeds { display: none }
+  .experiment { break-inside: avoid; display: grid; grid-template-columns: 1fr 1fr }
+  body { background: white }
+  figure { print-color-adjust: exact }
+}
+#packing figure { grid-template-rows: auto 1fr auto auto }
+.layerRow { display: flex; gap: 5px; flex-wrap: wrap; margin: 4px 0 11px }
+.layerRow button { background: #fff; color: var(--sea); padding: 3px 11px; min-height: 35px; font-size: .82rem }
+.layerRow [aria-pressed=true] { border-color: var(--sea); background: #d6ebe3; color: #0c4745 }
+@media (max-width:540px) { .layerRow button { padding: 5px 9px; min-height: 38px } }

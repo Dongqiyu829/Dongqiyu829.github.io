@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
+  <title>怎样验证助手的计算？ · Qiyu Dong</title>
+  <meta name="description" content="Recheck 364 C++ cube packings and 72 Python braid closures with independent browser calculations. Part of Qiyu Dong’s hybrid AI assistant.">
+  <link rel="icon" type="image/svg+xml" href="../../../assets/cube.svg">
+  <link rel="stylesheet" href="lab.css?v=20261220a">
+  <script defer src="samples.js?v=20261220a"></script>
+  <script defer src="checks.js?v=20261220a"></script>
+  <script defer src="figures.js?v=20261220a"></script>
+  <script defer src="view.js?v=20261220a"></script>
+</head>
+<body>
+  <nav>
+    <a class="brand" href="../../../index.html#hybrid-ai">← Qiyu Dong</a>
+    <a class="project" href="../index.html" data-en="Assistant project">助手项目</a>
+    <button id="lang" type="button" aria-label="English">EN</button>
+    <a class="chat" href="../../../chat/index.html" data-en="Open chat ↗">去聊天 ↗</a>
+  </nav>
+  <main>
+    <header>
+      <div>
+        <p class="eyebrow">HYBRID AI ASSISTANT &nbsp; / &nbsp; LAB &nbsp; &nbsp; • &nbsp; &nbsp; DEC 2026</p>
+        <h1 data-en="Can you check the answer?">怎样验证助手的计算？</h1>
+        <p class="lead" data-en="My laptop runs Qwen3.5 4B for conversation. For calculations, my C# client checks the inputs and calls a C++ or Python solver. Here you can test the results yourself, even when the laptop is offline.">我的笔记本用 Qwen3.5 4B 对话。遇到计算题，C# 客户端先核对输入，再调用我写的 C++ 或 Python 程序。在这里，即使笔记本离线，你也能亲手验证计算结果。</p>
+      </div>
+      <aside>
+        <button id="run" type="button" disabled data-en="Recheck all 436 cases">复算全部 436 例</button>
+        <span id="batch" role="status" data-en="In your browser · No chat quota">浏览器内运行 · 不耗问答额度</span>
+      </aside>
+    </header>
+    <noscript>交互复算需要 JavaScript。Enable JavaScript for the interactive checks.</noscript>
+    <p id="fault" class="fault" role="alert" hidden></p>
+    <div class="switch" role="group" aria-label="3D / Jones">
+      <button type="button" id="choosePack" aria-controls="packing" aria-pressed="true" data-en="01   3D packing">01　立体装箱</button>
+      <button type="button" id="chooseKnot" aria-controls="knots" aria-pressed="false" data-en="02   Braid closures">02　辫子闭包</button>
+    </div>
+    <section id="packing" aria-labelledby="boxTitle">
+      <div class="experiment">
+        <figure>
+          <div class="fighead"><span data-en="C++ · Recorded layout">C++ · 实际布局</span><strong id="boxSize">9 × 9 × 9</strong></div>
+          <svg class="diagram" id="boxFig" viewBox="0 0 540 334" role="img" aria-label="3D"></svg>
+          <div class="layerRow" role="group" id="layers" aria-label="Z"></div>
+          <figcaption id="boxCaption"></figcaption>
+        </figure>
+        <div class="controls">
+          <h2 id="boxTitle" data-en="Can we fit one more?">还能多放一个吗？</h2>
+          <p class="small" data-en="Each run offers 24 cubes of side 5. All edges must be parallel to the container axes. Try changing 9 to 10.">每次给程序 24 个边长 5 的正方体，箱边须与容器各轴平行。试试把三条边从 9 改成 10。</p>
+          <div class="presets" id="sizes" role="group" aria-label="L × W × H">
+            <button type="button" data-dim="9,9,9" aria-pressed="true">9³</button>
+            <button type="button" data-dim="10,10,10" aria-pressed="false">10³</button>
+            <button type="button" data-dim="10,14,15" aria-pressed="false">10 × 14 × 15</button>
+            <button type="button" data-dim="16,16,16" aria-pressed="false">16³</button>
+          </div>
+          <div class="sliders">
+            <div class="axis"><label for="dim0" data-en="Length">长</label><input id="dim0" type="range" min="5" max="16" value="9"><output for="dim0" id="out0">9</output></div>
+            <div class="axis"><label for="dim1" data-en="Width">宽</label><input id="dim1" type="range" min="5" max="16" value="9"><output for="dim1" id="out1">9</output></div>
+            <div class="axis"><label for="dim2" data-en="Height">高</label><input id="dim2" type="range" min="5" max="16" value="9"><output for="dim2" id="out2">9</output></div>
+          </div>
+          <div class="numbers" aria-live="polite">
+            <div><span data-en="Volume bound">体积上界</span><strong id="volume">–</strong></div>
+            <div><span data-en="Exact maximum">精确上限</span><strong id="max">–</strong></div>
+            <div><span data-en="C++ placed">程序装入</span><strong id="placed">–</strong></div>
+          </div>
+          <p id="boxReason" class="reason"></p>
+        </div>
+      </div>
+      <div class="notes">
+        <h3 data-en="Why this maximum is exact">为什么能证明最优？</h3>
+        <div>
+          <p data-en="Round each lower corner down to a grid cell of side 5. Two corners in the same cell differ by less than 5 on every axis, so their cubes would overlap. Each cell can hold at most one corner. Placing cubes on the grid attains this bound, up to the 24 cubes available.">把每个正方体的最小坐标所在位置按边长 5 划入半开网格。如果两个起点在同一格，它们在三个方向的距离都小于 5，两个正方体就会相交。因此每格最多一个起点。沿网格摆放能达到上界，实际还受 24 件库存限制。</p>
+          <p id="capProof" class="equation"></p>
+          <p data-en="I tested all 364 sorted integer triples from 5 through 16. The C++ solver reached the exact count in every case. Even capped at 24, the volume bound was too high in 321. This argument applies to identical, axis-aligned cubes only.">我测了边长 5 至 16 的全部 364 种整数容器，交换长宽高只算一种。C++ 程序在每一种都达到了精确上限。即使把体积上界限制在 24 件，仍有 321 种会高估。这一证明只适用于同尺寸、轴对齐的正方体。</p>
+          <details><summary data-en="Inspect the recorded coordinates">核对程序返回的坐标</summary>
+            <p data-en="Each triple is a lower corner in the displayed axes. Reordering the dimensions also reorders the coordinates. The checker tests every boundary and every pair of cubes.">每一行给出一个起点的三个坐标。交换容器的长宽高时，坐标轴也会一同交换。浏览器逐个检查边界，再逐对检查重叠。</p>
+            <pre id="coords"></pre>
+          </details>
+          <a href="https://github.com/Dongqiyu829/3d-container-loading-optimization/blob/8fa40ed672990b001bff1a98b1fb020d90272305/Bin_packing_3D.cpp" data-en="C++ solver source ↗">查看 C++ 装箱源码 ↗</a>
+        </div>
+      </div>
+    </section>
+    <section id="knots" aria-labelledby="knotTitle" hidden>
+      <div class="experiment">
+        <figure>
+          <div class="fighead"><span data-en="Braid · Read left to right">辫子 · 自左向右读</span><strong id="wordId"></strong></div>
+          <svg class="diagram" id="knotFig" viewBox="0 0 540 334" role="img" aria-label="Jones"></svg>
+          <figcaption id="knotCaption"></figcaption>
+        </figure>
+        <div class="controls">
+          <h2 id="knotTitle" data-en="What changes under reflection?">镜像会改变多项式吗？</h2>
+          <p class="small" data-en="Try the mirror of the trefoil, then the figure-eight knot. The thin return paths close the braid at matching positions.">先看三叶结的镜像，再换成八字结。细线将左右两端位置相同的点连接起来，形成闭包。</p>
+          <label class="seeds"><span data-en="Starting word">初始辫字</span><select id="seed"></select></label>
+          <div id="moves" class="presets moves" role="group" aria-label="Braid">
+            <button type="button" data-op="0" data-en="Original" aria-pressed="true">原始</button>
+            <button type="button" data-op="1" data-en="Mirror" aria-pressed="false">镜像</button>
+            <button type="button" data-op="2" data-en="Inverse pair" aria-pressed="false">插入逆对</button>
+            <button type="button" data-op="3" data-en="Conjugate" aria-pressed="false">共轭</button>
+            <button type="button" data-op="4" data-en="Stabilize +" aria-pressed="false">正稳定化</button>
+            <button type="button" data-op="5" data-en="Stabilize −" aria-pressed="false">负稳定化</button>
+          </div>
+          <div class="formula" aria-live="polite">
+            <span data-en="Python · Reduced Jones polynomial">Python · 约化 Jones 多项式</span>
+            <strong id="poly"></strong>
+            <small id="comparison"></small>
+          </div>
+          <p class="reason" id="knotReason"></p>
+        </div>
+      </div>
+      <div class="notes">
+        <h3 data-en="Two ways to check a braid">同一个辫字，两种算法</h3>
+        <div>
+          <p data-en="My Python program multiplies Temperley–Lieb diagrams. This page independently smooths each crossing in both possible ways, joins the endpoints and counts closed loops. It then adds the contributions and compares every coefficient with the Python result.">我的 Python 程序在 Temperley–Lieb 代数中做乘法。这个页面独立枚举每个交叉的两种平滑方式，连接端点并计算闭环数量，再把各状态贡献相加，逐项核对 Python 返回的系数。</p>
+          <p class="equation" id="stateProof"></p>
+          <p data-en="All 72 braid words agreed across 6,580 smoothing states. The 12 groups also test 60 relations. Inverse pairs, conjugation and both stabilizations preserve the polynomial. A mirror replaces q by its reciprocal. Matching polynomials alone cannot establish that two knots are equivalent.">12 组共 72 个辫字，枚举 6,580 个平滑状态，结果逐项一致。另核对 60 组关系。插入逆对、共轭和正负稳定化都保持多项式不变。镜像把 q 换成它的倒数。多项式相同不能单独证明两个结等价。</p>
+          <details><summary data-en="Inspect the convention and coefficients">查看变量约定与系数</summary>
+            <p data-en="For sign s = ±1, a crossing contributes qˢ I − E. A closed state with k loops contributes (q + q⁻¹)ᵏ⁻¹ before the writhe factor q⁻²ʷ. Each row below gives an exponent and its coefficient.">交叉符号为 s = ±1 时取 qˢ I − E。有 k 个闭环时乘以 (q + q⁻¹)ᵏ⁻¹，最后乘以扭数因子 q⁻²ʷ。下表每行分别是指数和系数。</p>
+            <pre id="terms"></pre>
+          </details>
+          <a href="https://github.com/Dongqiyu829/Calculator-of-Knots-and-Links/blob/cac0420934a0fa62e4f4d4119b9f2a22426ef1ca/src/invariants/temperley_lieb.py" data-en="Python calculator source ↗">查看 Python 计算源码 ↗</a>
+        </div>
+      </div>
+    </section>
+    <section class="notes measured">
+      <h3 data-en="What ran on the laptop?">哪些在旧机上跑过？</h3>
+      <div>
+        <p data-en="The 436 records above come from local solver runs. I also sent two public examples through the website’s guest chat endpoint. Both reached the laptop. A rule in the client selected each calculator. The model did not pick these tools.">上面 436 条记录来自本机程序实测。我另通过网站访客聊天接口发送了两道公开例题，两题都到达旧机。此次是客户端规则选中计算器，尚未验证由模型自主选择工具。</p>
+        <table>
+          <thead><tr><th data-en="Guest request">访客样例</th><th data-en="Result">结果</th><th>POST</th></tr></thead>
+          <tbody>
+            <tr><td data-en="Eight cubes, side 5 in a 10³ bin">10³ 容器放 8 个边长 5 的箱子</td><td>8 / 8</td><td>3.239 s</td></tr>
+            <tr><td>B₂ [1, 1, 1]</td><td>q⁻² + q⁻⁶ − q⁻⁸</td><td>4.181 s</td></tr>
+          </tbody>
+        </table>
+        <p class="small" data-en="Single observations on 20 Dec 2026. POST times exclude the browser preflight. One earlier preflight timed out before a question was sent. In a separate outage, the client passed the website self-check 30.059 s after detecting a timeout. Recovery can take longer.">2026 年 12 月 20 日的单次观测。POST 耗时不含跨域预检。此前有一次预检超时，尚未发送问题。另一次断线后，客户端从识别超时到重新通过网站自检用了 30.059 秒。实际恢复可能更久。</p>
+        <a href="https://github.com/Dongqiyu829/Dongqiyu829.github.io/tree/main/projects/assistant/lab" data-en="Data, methods and reproducible checks ↗">查看数据、方法与复算代码 ↗</a>
+      </div>
+    </section>
+    <footer><a href="../index.html" data-en="← How the assistant works">← 助手怎样工作</a><a href="../../../chat/index.html" data-en="Ask your own question →">试试自己的问题 →</a></footer>
+  </main>
+</body>
+</html>
