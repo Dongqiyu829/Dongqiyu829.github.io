@@ -5,12 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="从逐对比较出发，先手算工作量，再亲手证明 Θ(n²)。一条主线学会渐进分析。">
   <title>第 2 课：从数清工作量到证明 Θ(n²)</title>
-  <link rel="stylesheet" href="../assets/course.css?v=20261215b">
-  <link rel="stylesheet" href="../assets/short-lesson.css?v=20261215b">
-  <script defer src="../assets/quiz.js?v=20261215b"></script>
-  <script defer src="../assets/reflection.js?v=20261215b"></script>
+  <link rel="stylesheet" href="../assets/course.css?v=20261224a">
+  <link rel="stylesheet" href="../assets/short-lesson.css?v=20261224a">
+  <script defer src="../assets/quiz.js?v=20261224a"></script>
+  <script defer src="../assets/reflection.js?v=20261224a"></script>
+  <script defer src="../assets/quick-check.js?v=20261224a"></script>
+<script defer src="../assets/code-reading.js?v=20261224a"></script>
 <!-- course-data:start -->
-<script type="application/json" data-course-manifest>{"schemaVersion":1,"release":"20261215b","planning":{"topicCount":24,"route":"reference/course-route.html"},"lessons":[{"id":"lesson-0001","topicId":"binary-search-invariant","path":"lessons/0001-binary-search-loop-invariant.html","title":"二分搜索：为什么这半边可以丢？","published":true},{"id":"lesson-0002","topicId":"quadratic-tight-bound","path":"lessons/0002-asymptotic-analysis.html","title":"数清工作量，再写 Θ(n²)","published":true},{"id":"lesson-0003","topicId":"geometric-sum","path":"lessons/0003-doubling-work-sum.html","title":"两层循环，为什么只有 Θ(n)？","published":true},{"id":"lesson-0004","topicId":"merge-sort-recursion-tree","path":"lessons/0004-merge-sort-recursion-tree.html","title":"Merge Sort：递归树怎样算出总工作量？","published":true},{"id":"lesson-0005","topicId":"master-theorem","path":"lessons/0005-master-theorem.html","title":"递归树为什么有时由根决定，有时由叶子决定？","published":true},{"id":"lesson-0006","topicId":"counting-inversions","path":"lessons/0006-counting-inversions.html","title":"Counting Inversions：怎样跳过逐对枚举？","published":true},{"id":"lesson-0007","topicId":"quickselect","path":"lessons/0007-quickselect.html","title":"Quickselect：找第 k 小，为什么只走一边？","published":true},{"id":"lesson-0008","topicId":"heap-priority-queue","path":"lessons/0008-heap-priority-queue.html","title":"Heap：队首走了，谁来补位？","published":true},{"id":"lesson-0009","topicId":"union-find","path":"lessons/0009-union-find.html","title":"Union–Find：接上这条线，会成环吗？","published":true},{"id":"lesson-0010","topicId":"interval-scheduling","path":"lessons/0010-interval-scheduling.html","title":"Interval Scheduling：先结束的为什么能放心选？","published":true},{"id":"lesson-0011","topicId":"greedy-counterexample","path":"lessons/0011-greedy-counterexample.html","title":"Greedy：怎样亲手造出一个反例？","published":true},{"id":"lesson-0012","topicId":"dynamic-programming","path":"lessons/0012-dynamic-programming.html","title":"Dynamic Programming：到同一级台阶，只记一个数够吗？","published":true},{"id":"lesson-0013","topicId":"weighted-intervals","path":"lessons/0013-weighted-intervals.html","title":"Weighted Interval Scheduling：这一场接还是不接？","published":true},{"id":"lesson-0014","topicId":"string-dp","path":"lessons/0014-string-dp.html","title":"字符串动态规划：同一张表，为什么一个取大、一个取小？","published":true},{"id":"lesson-0015","topicId":"dfs-order","path":"lessons/0015-dfs-order.html","title":"DFS 与拓扑排序：为什么要把退出顺序倒过来？","published":true},{"id":"lesson-0016","topicId":"strongly-connected-components","path":"lessons/0016-strongly-connected-components.html","title":"强连通分量（SCC）：为什么第二遍 DFS 必须反着走？","published":true},{"id":"lesson-0017","topicId":"dijkstra-shortest-paths","path":"lessons/0017-dijkstra-shortest-paths.html","title":"Dijkstra 最短路：见过一个点，为什么还不能定案？","published":true},{"id":"lesson-0018","topicId":"mst-cut-property","path":"lessons/0018-mst-cut-property.html","title":"最小生成树（MST）：Prim 和 Kruskal 怎么会都选对？","published":true},{"id":"lesson-0019","topicId":"network-flow","path":"lessons/0019-network-flow.html","title":"网络流（Network Flow）：为什么要允许把流量退回去？","published":true},{"id":"lesson-0020","topicId":"randomized-quicksort","path":"lessons/0020-randomized-quicksort.html","title":"Randomized Quicksort：两个数什么时候会直接比较？","published":true},{"id":"lesson-0021","topicId":"np-completeness","path":"lessons/0021-np-completeness.html","title":"NP-completeness：为什么归约箭头要从已知难题出发？","published":true},{"id":"lesson-0022","topicId":"approximation","path":"lessons/0022-approximation.html","title":"Approximation：不求最优，怎么保证不会差太远？","published":true},{"id":"lesson-0023","topicId":"linear-programming","path":"lessons/0023-linear-programming.html","title":"Linear Programming：怎么把“最多赚多少”变成模型？","published":true},{"id":"lesson-0024","topicId":"capstone","path":"lessons/0024-capstone.html","title":"Capstone：用四件套写完一道匹配算法题","published":true}]}</script>
+<script type="application/json" data-course-manifest>{"schemaVersion":1,"release":"20261224a","planning":{"topicCount":24,"route":"reference/course-route.html"},"lessons":[{"id":"lesson-0001","topicId":"binary-search-invariant","path":"lessons/0001-binary-search-loop-invariant.html","title":"二分搜索：为什么这半边可以丢？","published":true},{"id":"lesson-0002","topicId":"quadratic-tight-bound","path":"lessons/0002-asymptotic-analysis.html","title":"数清工作量，再写 Θ(n²)","published":true},{"id":"lesson-0003","topicId":"geometric-sum","path":"lessons/0003-doubling-work-sum.html","title":"两层循环，为什么只有 Θ(n)？","published":true},{"id":"lesson-0004","topicId":"merge-sort-recursion-tree","path":"lessons/0004-merge-sort-recursion-tree.html","title":"Merge Sort：递归树怎样算出总工作量？","published":true},{"id":"lesson-0005","topicId":"master-theorem","path":"lessons/0005-master-theorem.html","title":"递归树为什么有时由根决定，有时由叶子决定？","published":true},{"id":"lesson-0006","topicId":"counting-inversions","path":"lessons/0006-counting-inversions.html","title":"Counting Inversions：怎样跳过逐对枚举？","published":true},{"id":"lesson-0007","topicId":"quickselect","path":"lessons/0007-quickselect.html","title":"Quickselect：找第 k 小，为什么只走一边？","published":true},{"id":"lesson-0008","topicId":"heap-priority-queue","path":"lessons/0008-heap-priority-queue.html","title":"Heap：队首走了，谁来补位？","published":true},{"id":"lesson-0009","topicId":"union-find","path":"lessons/0009-union-find.html","title":"Union–Find：接上这条线，会成环吗？","published":true},{"id":"lesson-0010","topicId":"interval-scheduling","path":"lessons/0010-interval-scheduling.html","title":"Interval Scheduling：先结束的为什么能放心选？","published":true},{"id":"lesson-0011","topicId":"greedy-counterexample","path":"lessons/0011-greedy-counterexample.html","title":"Greedy：怎样亲手造出一个反例？","published":true},{"id":"lesson-0012","topicId":"dynamic-programming","path":"lessons/0012-dynamic-programming.html","title":"Dynamic Programming：到同一级台阶，只记一个数够吗？","published":true},{"id":"lesson-0013","topicId":"weighted-intervals","path":"lessons/0013-weighted-intervals.html","title":"Weighted Interval Scheduling：这一场接还是不接？","published":true},{"id":"lesson-0014","topicId":"string-dp","path":"lessons/0014-string-dp.html","title":"字符串动态规划：同一张表，为什么一个取大、一个取小？","published":true},{"id":"lesson-0015","topicId":"dfs-order","path":"lessons/0015-dfs-order.html","title":"DFS 与拓扑排序：为什么要把退出顺序倒过来？","published":true},{"id":"lesson-0016","topicId":"strongly-connected-components","path":"lessons/0016-strongly-connected-components.html","title":"强连通分量（SCC）：为什么第二遍 DFS 必须反着走？","published":true},{"id":"lesson-0017","topicId":"dijkstra-shortest-paths","path":"lessons/0017-dijkstra-shortest-paths.html","title":"Dijkstra 最短路：见过一个点，为什么还不能定案？","published":true},{"id":"lesson-0018","topicId":"mst-cut-property","path":"lessons/0018-mst-cut-property.html","title":"最小生成树（MST）：Prim 和 Kruskal 怎么会都选对？","published":true},{"id":"lesson-0019","topicId":"network-flow","path":"lessons/0019-network-flow.html","title":"网络流（Network Flow）：为什么要允许把流量退回去？","published":true},{"id":"lesson-0020","topicId":"randomized-quicksort","path":"lessons/0020-randomized-quicksort.html","title":"Randomized Quicksort：两个数什么时候会直接比较？","published":true},{"id":"lesson-0021","topicId":"np-completeness","path":"lessons/0021-np-completeness.html","title":"NP-completeness：为什么归约箭头要从已知难题出发？","published":true},{"id":"lesson-0022","topicId":"approximation","path":"lessons/0022-approximation.html","title":"Approximation：不求最优，怎么保证不会差太远？","published":true},{"id":"lesson-0023","topicId":"linear-programming","path":"lessons/0023-linear-programming.html","title":"Linear Programming：怎么把“最多赚多少”变成模型？","published":true},{"id":"lesson-0024","topicId":"capstone","path":"lessons/0024-capstone.html","title":"Capstone：用四件套写完一道匹配算法题","published":true}]}</script>
 <!-- course-data:end -->
 </head>
 <body>
@@ -41,14 +43,14 @@
     <p class="eyebrow">01 · 一个具体问题</p>
     <h2 id="problem-title">把数组中每一对位置比较一次</h2>
     <p>数组有 <code>n</code> 个元素。我们想比较每一对不同位置，且 <code>(i,j)</code> 与 <code>(j,i)</code> 只算一对，因此只取 <code>i &lt; j</code>。</p>
-<pre><code>// C++：n 是数组长度
+<pre tabindex="0"><code>// C++：n 是数组长度
 for (int i = 0; i &lt; n; ++i) {
-    for (int j = i + 1; j &lt; n; ++j) {
+    for (int j=i+1; j&lt;n; ++j) {
         work(a[i], a[j]);
     }
 }</code></pre>
     <p>一个实际用途是统计<strong>逆序对</strong>：位置 i&lt;j，但 a[i]&gt;a[j]。朴素办法会检查每一对位置，再判断是否逆序。本课只数“检查一对”被执行多少次；更快的方法留到分治专题。</p>
-    <p>先约定：一次 <code>work</code> 只比较两个机器字范围内的整数，花常数时间。记 <code>W(n)</code> 为它被调用的次数。循环不提前退出，所以数组里的数值不影响这个次数。</p>
+    <p>先约定：一次 <code>work</code> 只比较两个固定长度的整数。无论数组多长，这一次比较的成本都有固定上界，称为常数时间。记 <code>W(n)</code> 为它被调用的次数。循环不提前退出，所以数组里的数值不影响这个次数。</p>
     <div class="exercise" data-activity="prediction" data-quiz>
       <p><strong>先别写复杂度：当 n = 4 时，work 一共执行几次？</strong></p>
       <button type="button" data-answer="correct" data-message="对。四轮依次是 3、2、1、0 次，总和为 6。接下来把这个数法推广到任意 n。" aria-pressed="false">执行 6 次</button>
@@ -76,10 +78,15 @@ for (int i = 0; i &lt; n; ++i) {
     <div class="formula">W(n) = (n−1) + (n−2) + ⋯ + 1 + 0</div>
     <p><strong>停一下：</strong>把这串数倒着写在下面，两行相加，每一列会是多少？</p>
     <details><summary>展开配对推导</summary>
-<pre><code>  W = (n−1) + (n−2) + … + 1     + 0
-  W = 0     + 1     + … + (n−2) + (n−1)
-------------------------------------------------
- 2W = (n−1) + (n−1) + … + (n−1)   ← 共 n 列</code></pre>
+<table class="pair-sum">
+        <caption>先用 n=4 验证，每列都凑成 3</caption>
+        <tbody>
+          <tr><th scope="row">正写</th><td>3</td><td>2</td><td>1</td><td>0</td></tr>
+          <tr><th scope="row">倒写</th><td>0</td><td>1</td><td>2</td><td>3</td></tr>
+          <tr><th scope="row">相加</th><td>3</td><td>3</td><td>3</td><td>3</td></tr>
+        </tbody>
+      </table>
+      <p>从左边第 0 列开始编号。在第 i 列，两行分别是 n−1−i 和 i，和总是 n−1。把这 n 列再相加，算到的是两份 W。</p>
       <p id="read-10" data-ask="两份三角形求和">逐对比较从 i=0 开始，每轮分别检查 n−1、n−2、…、0 对。把这串数正反各写一遍，对齐相加得到 n 个 n−1，等于两份总工作量。所以 <code>W(n)=n(n−1)/2</code>。</p>
     </details>
     <div class="formula">W(n) = n(n−1) / 2</div>
@@ -144,8 +151,9 @@ for (int i = 0; i &lt; n; ++i) {
     </details>
     <details><summary>可选动手：用 C++ / Python 验证手算</summary>
       <p>先预测 n=0、1、4、5 的次数，再运行。把内层起点改成 i，比较前后变化。程序中的 TODO 用来练计数；跑过有限几个样例仍不能代替上面的证明。</p>
+      <p class="code-hint">长代码行可以横滑查看。用键盘时，先按 Tab 选中代码区，再用左右键查看。</p>
       <details><summary>C++ 起始代码</summary>
-<pre><code>#include &lt;iostream&gt;
+<pre tabindex="0"><code>#include &lt;iostream&gt;
 using namespace std;
 
 long long countWork(int n) {
@@ -169,7 +177,7 @@ int main() {
 }</code></pre>
       </details>
       <details><summary>Python 起始代码</summary>
-<pre><code>def count_work(n):
+<pre tabindex="0"><code>def count_work(n):
     count = 0
     for i in range(n):
         for j in range(i + 1, n):
@@ -183,6 +191,22 @@ for n, expected in [(0, 0), (1, 0), (4, 6), (5, 10)]:
       </details>
       <p>修改为 j=i 后，四组期望值应相应改为 0、1、10、15。可在你自己的环境，或 <a href="https://onecompiler.com/cpp" target="_blank" rel="noopener">C++ 在线编辑器</a> / <a href="https://onecompiler.com/python" target="_blank" rel="noopener">Python 在线编辑器</a>运行；在线运行会将代码发送给 OneCompiler。</p>
     </details>
+    <div class="practice-card" id="quick-check" data-quick-check>
+      <h3><span>换题手算</span>只改起点</h3>
+      <p>6 个不同位置。先让 j 从 i+1 开始，再让 j 从 i 开始，二者都在 j=6 前停。</p>
+      <form hidden>
+        <div class="check-fields">
+          <label>不含自身的对数<input type="text" autocomplete="off" spellcheck="false" maxlength="32" data-value="15" data-diagnosis="固定 i 时只看它后面的位置，反过来的一对不能再算。"></label>
+          <label>含自身的对数<input type="text" autocomplete="off" spellcheck="false" maxlength="32" data-value="21" data-diagnosis="每个位置只比刚才多了一次与自身配对的机会。"></label>
+        </div>
+        <button type="submit">核对计算</button>
+        <button type="reset">重做</button>
+        <p role="status" class="feedback" aria-atomic="true"></p>
+      </form>
+      <noscript><p>请写下不含自身的对数、含自身的对数，展开演算自行核对。</p></noscript>
+      <details><summary>想想第一步</summary><p>先列出 i=0 和 i=5 时各能配几个。</p></details>
+      <details><summary>展开演算</summary><p>不含自身时，逐轮为 5、4、3、2、1、0，合计 15。</p><p>含自身时每轮加 1，总共加了 6 次，得到 21。</p></details>
+    </div>
   </section>
 
   <section class="win">

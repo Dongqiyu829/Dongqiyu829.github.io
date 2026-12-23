@@ -5,14 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>第 9 课：Union–Find：接上这条线，会成环吗？ · COMP3711H 预习</title>
   <meta name="description" content="给几座城市依次修路。只问两城有没有连通时，不必每次从头走遍整张地图。">
-  <link rel="stylesheet" href="../assets/course.css?v=20261215b">
-  <link rel="stylesheet" href="../assets/short-lesson.css?v=20261215b">
-  <link rel="stylesheet" href="../assets/study-path.css?v=20261215b">
-  <script defer src="../assets/quiz.js?v=20261215b"></script>
-  <script defer src="../assets/reflection.js?v=20261215b"></script>
-  <script defer src="../assets/study-path.js?v=20261215b"></script>
+  <link rel="stylesheet" href="../assets/course.css?v=20261224a">
+  <link rel="stylesheet" href="../assets/short-lesson.css?v=20261224a">
+  <link rel="stylesheet" href="../assets/study-path.css?v=20261224a">
+  <script defer src="../assets/quiz.js?v=20261224a"></script>
+  <script defer src="../assets/reflection.js?v=20261224a"></script>
+  <script defer src="../assets/walk-figures.js?v=20261224a"></script>
+  <script defer src="../assets/study-path.js?v=20261224a"></script>
+  <script defer src="../assets/quick-check.js?v=20261224a"></script>
 <!-- course-data:start -->
-<script type="application/json" data-course-manifest>{"schemaVersion":1,"release":"20261215b","planning":{"topicCount":24,"route":"reference/course-route.html"},"lessons":[{"id":"lesson-0001","topicId":"binary-search-invariant","path":"lessons/0001-binary-search-loop-invariant.html","title":"二分搜索：为什么这半边可以丢？","published":true},{"id":"lesson-0002","topicId":"quadratic-tight-bound","path":"lessons/0002-asymptotic-analysis.html","title":"数清工作量，再写 Θ(n²)","published":true},{"id":"lesson-0003","topicId":"geometric-sum","path":"lessons/0003-doubling-work-sum.html","title":"两层循环，为什么只有 Θ(n)？","published":true},{"id":"lesson-0004","topicId":"merge-sort-recursion-tree","path":"lessons/0004-merge-sort-recursion-tree.html","title":"Merge Sort：递归树怎样算出总工作量？","published":true},{"id":"lesson-0005","topicId":"master-theorem","path":"lessons/0005-master-theorem.html","title":"递归树为什么有时由根决定，有时由叶子决定？","published":true},{"id":"lesson-0006","topicId":"counting-inversions","path":"lessons/0006-counting-inversions.html","title":"Counting Inversions：怎样跳过逐对枚举？","published":true},{"id":"lesson-0007","topicId":"quickselect","path":"lessons/0007-quickselect.html","title":"Quickselect：找第 k 小，为什么只走一边？","published":true},{"id":"lesson-0008","topicId":"heap-priority-queue","path":"lessons/0008-heap-priority-queue.html","title":"Heap：队首走了，谁来补位？","published":true},{"id":"lesson-0009","topicId":"union-find","path":"lessons/0009-union-find.html","title":"Union–Find：接上这条线，会成环吗？","published":true},{"id":"lesson-0010","topicId":"interval-scheduling","path":"lessons/0010-interval-scheduling.html","title":"Interval Scheduling：先结束的为什么能放心选？","published":true},{"id":"lesson-0011","topicId":"greedy-counterexample","path":"lessons/0011-greedy-counterexample.html","title":"Greedy：怎样亲手造出一个反例？","published":true},{"id":"lesson-0012","topicId":"dynamic-programming","path":"lessons/0012-dynamic-programming.html","title":"Dynamic Programming：到同一级台阶，只记一个数够吗？","published":true},{"id":"lesson-0013","topicId":"weighted-intervals","path":"lessons/0013-weighted-intervals.html","title":"Weighted Interval Scheduling：这一场接还是不接？","published":true},{"id":"lesson-0014","topicId":"string-dp","path":"lessons/0014-string-dp.html","title":"字符串动态规划：同一张表，为什么一个取大、一个取小？","published":true},{"id":"lesson-0015","topicId":"dfs-order","path":"lessons/0015-dfs-order.html","title":"DFS 与拓扑排序：为什么要把退出顺序倒过来？","published":true},{"id":"lesson-0016","topicId":"strongly-connected-components","path":"lessons/0016-strongly-connected-components.html","title":"强连通分量（SCC）：为什么第二遍 DFS 必须反着走？","published":true},{"id":"lesson-0017","topicId":"dijkstra-shortest-paths","path":"lessons/0017-dijkstra-shortest-paths.html","title":"Dijkstra 最短路：见过一个点，为什么还不能定案？","published":true},{"id":"lesson-0018","topicId":"mst-cut-property","path":"lessons/0018-mst-cut-property.html","title":"最小生成树（MST）：Prim 和 Kruskal 怎么会都选对？","published":true},{"id":"lesson-0019","topicId":"network-flow","path":"lessons/0019-network-flow.html","title":"网络流（Network Flow）：为什么要允许把流量退回去？","published":true},{"id":"lesson-0020","topicId":"randomized-quicksort","path":"lessons/0020-randomized-quicksort.html","title":"Randomized Quicksort：两个数什么时候会直接比较？","published":true},{"id":"lesson-0021","topicId":"np-completeness","path":"lessons/0021-np-completeness.html","title":"NP-completeness：为什么归约箭头要从已知难题出发？","published":true},{"id":"lesson-0022","topicId":"approximation","path":"lessons/0022-approximation.html","title":"Approximation：不求最优，怎么保证不会差太远？","published":true},{"id":"lesson-0023","topicId":"linear-programming","path":"lessons/0023-linear-programming.html","title":"Linear Programming：怎么把“最多赚多少”变成模型？","published":true},{"id":"lesson-0024","topicId":"capstone","path":"lessons/0024-capstone.html","title":"Capstone：用四件套写完一道匹配算法题","published":true}]}</script>
+<script type="application/json" data-course-manifest>{"schemaVersion":1,"release":"20261224a","planning":{"topicCount":24,"route":"reference/course-route.html"},"lessons":[{"id":"lesson-0001","topicId":"binary-search-invariant","path":"lessons/0001-binary-search-loop-invariant.html","title":"二分搜索：为什么这半边可以丢？","published":true},{"id":"lesson-0002","topicId":"quadratic-tight-bound","path":"lessons/0002-asymptotic-analysis.html","title":"数清工作量，再写 Θ(n²)","published":true},{"id":"lesson-0003","topicId":"geometric-sum","path":"lessons/0003-doubling-work-sum.html","title":"两层循环，为什么只有 Θ(n)？","published":true},{"id":"lesson-0004","topicId":"merge-sort-recursion-tree","path":"lessons/0004-merge-sort-recursion-tree.html","title":"Merge Sort：递归树怎样算出总工作量？","published":true},{"id":"lesson-0005","topicId":"master-theorem","path":"lessons/0005-master-theorem.html","title":"递归树为什么有时由根决定，有时由叶子决定？","published":true},{"id":"lesson-0006","topicId":"counting-inversions","path":"lessons/0006-counting-inversions.html","title":"Counting Inversions：怎样跳过逐对枚举？","published":true},{"id":"lesson-0007","topicId":"quickselect","path":"lessons/0007-quickselect.html","title":"Quickselect：找第 k 小，为什么只走一边？","published":true},{"id":"lesson-0008","topicId":"heap-priority-queue","path":"lessons/0008-heap-priority-queue.html","title":"Heap：队首走了，谁来补位？","published":true},{"id":"lesson-0009","topicId":"union-find","path":"lessons/0009-union-find.html","title":"Union–Find：接上这条线，会成环吗？","published":true},{"id":"lesson-0010","topicId":"interval-scheduling","path":"lessons/0010-interval-scheduling.html","title":"Interval Scheduling：先结束的为什么能放心选？","published":true},{"id":"lesson-0011","topicId":"greedy-counterexample","path":"lessons/0011-greedy-counterexample.html","title":"Greedy：怎样亲手造出一个反例？","published":true},{"id":"lesson-0012","topicId":"dynamic-programming","path":"lessons/0012-dynamic-programming.html","title":"Dynamic Programming：到同一级台阶，只记一个数够吗？","published":true},{"id":"lesson-0013","topicId":"weighted-intervals","path":"lessons/0013-weighted-intervals.html","title":"Weighted Interval Scheduling：这一场接还是不接？","published":true},{"id":"lesson-0014","topicId":"string-dp","path":"lessons/0014-string-dp.html","title":"字符串动态规划：同一张表，为什么一个取大、一个取小？","published":true},{"id":"lesson-0015","topicId":"dfs-order","path":"lessons/0015-dfs-order.html","title":"DFS 与拓扑排序：为什么要把退出顺序倒过来？","published":true},{"id":"lesson-0016","topicId":"strongly-connected-components","path":"lessons/0016-strongly-connected-components.html","title":"强连通分量（SCC）：为什么第二遍 DFS 必须反着走？","published":true},{"id":"lesson-0017","topicId":"dijkstra-shortest-paths","path":"lessons/0017-dijkstra-shortest-paths.html","title":"Dijkstra 最短路：见过一个点，为什么还不能定案？","published":true},{"id":"lesson-0018","topicId":"mst-cut-property","path":"lessons/0018-mst-cut-property.html","title":"最小生成树（MST）：Prim 和 Kruskal 怎么会都选对？","published":true},{"id":"lesson-0019","topicId":"network-flow","path":"lessons/0019-network-flow.html","title":"网络流（Network Flow）：为什么要允许把流量退回去？","published":true},{"id":"lesson-0020","topicId":"randomized-quicksort","path":"lessons/0020-randomized-quicksort.html","title":"Randomized Quicksort：两个数什么时候会直接比较？","published":true},{"id":"lesson-0021","topicId":"np-completeness","path":"lessons/0021-np-completeness.html","title":"NP-completeness：为什么归约箭头要从已知难题出发？","published":true},{"id":"lesson-0022","topicId":"approximation","path":"lessons/0022-approximation.html","title":"Approximation：不求最优，怎么保证不会差太远？","published":true},{"id":"lesson-0023","topicId":"linear-programming","path":"lessons/0023-linear-programming.html","title":"Linear Programming：怎么把“最多赚多少”变成模型？","published":true},{"id":"lesson-0024","topicId":"capstone","path":"lessons/0024-capstone.html","title":"Capstone：用四件套写完一道匹配算法题","published":true}]}</script>
 <!-- course-data:end -->
 </head>
 <body>
@@ -46,7 +48,7 @@
       <noscript><details><summary>核对预测</summary><p>跳过 AD。对。A→B→C→D 已经连通，补上 AD 会闭合成环。</p></details></noscript>
     </div>
   </section>
-  <section id="trace" data-activity="exploration" data-walk>
+  <section id="trace" data-activity="exploration" data-walk data-figure="9">
     <h2>连通性 · 逐步推演</h2>
     <div data-controls hidden>
       <button type="button" data-prev>上一步</button>
@@ -55,9 +57,9 @@
       <span data-position></span>
     </div>
     <ol aria-live="polite">
-        <li><strong>01 · 各自为组</strong><p data-state>A | B | C | D | E</p><p>每点的上级先指向自己。沿上级一直走到自指的点，叫这组的根。</p></li>
-        <li><strong>02 · 接两条独立的边</strong><p data-state>B → A   ·   D → C   ·   E</p><p>AB 和 CD 各自合并。大小相同按字母选根，箭头是数据结构里的上级。</p></li>
-        <li><strong>03 · 检查 BC</strong><p data-state>B → A   ·   D → C → A</p><p>根 A、C 不同，让 C 的上级改为 A。实际新路是 BC，不是 AC。</p></li>
+        <li><strong>01 · 各自为组</strong><p data-state>A | B | C | D | E</p><p>这里每个点只记一个上级，相当于一张查询表。每点的上级先指向自己。沿上级一直走到自指的点，叫这组的根。</p></li>
+        <li><strong>02 · 接两条独立的边</strong><p data-state>B → A   ·   D → C   ·   E</p><p>AB 和 CD 各自合并。大小相同选字母靠前的根，箭头是数据结构里的上级。</p></li>
+        <li><strong>03 · 检查 BC</strong><p data-state>B → A   ·   D → C → A</p><p>根 A、C 不同，让 C 的上级改为 A。实际新路是 BC。合并后、压缩前，B 的上级是 A，D 的上级是 C，但它们最终都指向 A。</p></li>
         <li><strong>04 · 检查 AD</strong><p data-state>D → C → A   改为   D → A</p><p>D 与 A 同根，跳过 AD。顺手让这条查找路径上的点都直指 A，叫路径压缩。</p></li>
         <li><strong>05 · 检查 DE</strong><p data-state>{A,B,C,D,E}   ·   根 A</p><p>D 属于四点大组，E 是单点。接 DE，让 E 指向 A。</p></li>
     </ol>
@@ -90,6 +92,22 @@
       <p>把 1 挂到 2；把 3 挂到 4，再把 2 挂到 4。此时 1→2→4。</p>
       <p>另把 5、6、7、8 合成根为 8 的四点组，让 4 挂到 8。深度变成 3。深度 4 至少需要 2⁴=16 个点，不够。</p>
     </details>
+    <div class="practice-card" id="quick-check" data-quick-check>
+      <h3><span>换题手算</span>压缩改了哪条边</h3>
+      <p>六个点 A 到 F。按顺序考虑 AB、CD、BC、AD、EF。不同组才接路，按大小合并，同大保留字母靠前的根。检查 AD 时把 D 到根的路径压缩。</p>
+      <form hidden>
+        <div class="check-fields">
+          <label>真正接上的路数<input type="text" autocomplete="off" spellcheck="false" maxlength="32" data-value="4" data-diagnosis="同根时只做查找，不建这条路。压缩指针也不算修路。"></label>
+          <label>最后的组数<input type="text" autocomplete="off" spellcheck="false" maxlength="32" data-value="2" data-diagnosis="每接通两个不同组，组数才减 1。别漏掉 E、F。"></label>
+        </div>
+        <button type="submit">核对计算</button>
+        <button type="reset">重做</button>
+        <p role="status" class="feedback" aria-atomic="true"></p>
+      </form>
+      <noscript><p>请写下真正接上的路数、最后的组数，展开演算自行核对。</p></noscript>
+      <details><summary>想想第一步</summary><p>画两行。第一行只画实际道路，第二行只记各点上级。</p></details>
+      <details><summary>展开演算</summary><p>AB、CD、BC 把前四点连成一组。D 已能经 C 到根 A，跳过 AD。</p><p>再接 EF，实际道路共 4 条。六个单点经历四次合并，留下 {A,B,C,D} 和 {E,F} 两组。</p></details>
+    </div>
   </section>
   <section class="self-check" aria-label="自检" data-learning-outcome>
     <h2>合上答案，能做到吗？</h2>

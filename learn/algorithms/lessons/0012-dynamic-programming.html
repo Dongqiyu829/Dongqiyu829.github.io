@@ -5,14 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>第 12 课：Dynamic Programming：到同一级台阶，只记一个数够吗？ · COMP3711H 预习</title>
   <meta name="description" content="通往同一级台阶的路线有很多。把到这里更贵的路线都扔掉，会错过最后的最优解吗？">
-  <link rel="stylesheet" href="../assets/course.css?v=20261215b">
-  <link rel="stylesheet" href="../assets/short-lesson.css?v=20261215b">
-  <link rel="stylesheet" href="../assets/study-path.css?v=20261215b">
-  <script defer src="../assets/quiz.js?v=20261215b"></script>
-  <script defer src="../assets/reflection.js?v=20261215b"></script>
-  <script defer src="../assets/study-path.js?v=20261215b"></script>
+  <link rel="stylesheet" href="../assets/course.css?v=20261224a">
+  <link rel="stylesheet" href="../assets/short-lesson.css?v=20261224a">
+  <link rel="stylesheet" href="../assets/study-path.css?v=20261224a">
+  <script defer src="../assets/quiz.js?v=20261224a"></script>
+  <script defer src="../assets/reflection.js?v=20261224a"></script>
+  <script defer src="../assets/walk-figures.js?v=20261224a"></script>
+  <script defer src="../assets/study-path.js?v=20261224a"></script>
+  <script defer src="../assets/quick-check.js?v=20261224a"></script>
 <!-- course-data:start -->
-<script type="application/json" data-course-manifest>{"schemaVersion":1,"release":"20261215b","planning":{"topicCount":24,"route":"reference/course-route.html"},"lessons":[{"id":"lesson-0001","topicId":"binary-search-invariant","path":"lessons/0001-binary-search-loop-invariant.html","title":"二分搜索：为什么这半边可以丢？","published":true},{"id":"lesson-0002","topicId":"quadratic-tight-bound","path":"lessons/0002-asymptotic-analysis.html","title":"数清工作量，再写 Θ(n²)","published":true},{"id":"lesson-0003","topicId":"geometric-sum","path":"lessons/0003-doubling-work-sum.html","title":"两层循环，为什么只有 Θ(n)？","published":true},{"id":"lesson-0004","topicId":"merge-sort-recursion-tree","path":"lessons/0004-merge-sort-recursion-tree.html","title":"Merge Sort：递归树怎样算出总工作量？","published":true},{"id":"lesson-0005","topicId":"master-theorem","path":"lessons/0005-master-theorem.html","title":"递归树为什么有时由根决定，有时由叶子决定？","published":true},{"id":"lesson-0006","topicId":"counting-inversions","path":"lessons/0006-counting-inversions.html","title":"Counting Inversions：怎样跳过逐对枚举？","published":true},{"id":"lesson-0007","topicId":"quickselect","path":"lessons/0007-quickselect.html","title":"Quickselect：找第 k 小，为什么只走一边？","published":true},{"id":"lesson-0008","topicId":"heap-priority-queue","path":"lessons/0008-heap-priority-queue.html","title":"Heap：队首走了，谁来补位？","published":true},{"id":"lesson-0009","topicId":"union-find","path":"lessons/0009-union-find.html","title":"Union–Find：接上这条线，会成环吗？","published":true},{"id":"lesson-0010","topicId":"interval-scheduling","path":"lessons/0010-interval-scheduling.html","title":"Interval Scheduling：先结束的为什么能放心选？","published":true},{"id":"lesson-0011","topicId":"greedy-counterexample","path":"lessons/0011-greedy-counterexample.html","title":"Greedy：怎样亲手造出一个反例？","published":true},{"id":"lesson-0012","topicId":"dynamic-programming","path":"lessons/0012-dynamic-programming.html","title":"Dynamic Programming：到同一级台阶，只记一个数够吗？","published":true},{"id":"lesson-0013","topicId":"weighted-intervals","path":"lessons/0013-weighted-intervals.html","title":"Weighted Interval Scheduling：这一场接还是不接？","published":true},{"id":"lesson-0014","topicId":"string-dp","path":"lessons/0014-string-dp.html","title":"字符串动态规划：同一张表，为什么一个取大、一个取小？","published":true},{"id":"lesson-0015","topicId":"dfs-order","path":"lessons/0015-dfs-order.html","title":"DFS 与拓扑排序：为什么要把退出顺序倒过来？","published":true},{"id":"lesson-0016","topicId":"strongly-connected-components","path":"lessons/0016-strongly-connected-components.html","title":"强连通分量（SCC）：为什么第二遍 DFS 必须反着走？","published":true},{"id":"lesson-0017","topicId":"dijkstra-shortest-paths","path":"lessons/0017-dijkstra-shortest-paths.html","title":"Dijkstra 最短路：见过一个点，为什么还不能定案？","published":true},{"id":"lesson-0018","topicId":"mst-cut-property","path":"lessons/0018-mst-cut-property.html","title":"最小生成树（MST）：Prim 和 Kruskal 怎么会都选对？","published":true},{"id":"lesson-0019","topicId":"network-flow","path":"lessons/0019-network-flow.html","title":"网络流（Network Flow）：为什么要允许把流量退回去？","published":true},{"id":"lesson-0020","topicId":"randomized-quicksort","path":"lessons/0020-randomized-quicksort.html","title":"Randomized Quicksort：两个数什么时候会直接比较？","published":true},{"id":"lesson-0021","topicId":"np-completeness","path":"lessons/0021-np-completeness.html","title":"NP-completeness：为什么归约箭头要从已知难题出发？","published":true},{"id":"lesson-0022","topicId":"approximation","path":"lessons/0022-approximation.html","title":"Approximation：不求最优，怎么保证不会差太远？","published":true},{"id":"lesson-0023","topicId":"linear-programming","path":"lessons/0023-linear-programming.html","title":"Linear Programming：怎么把“最多赚多少”变成模型？","published":true},{"id":"lesson-0024","topicId":"capstone","path":"lessons/0024-capstone.html","title":"Capstone：用四件套写完一道匹配算法题","published":true}]}</script>
+<script type="application/json" data-course-manifest>{"schemaVersion":1,"release":"20261224a","planning":{"topicCount":24,"route":"reference/course-route.html"},"lessons":[{"id":"lesson-0001","topicId":"binary-search-invariant","path":"lessons/0001-binary-search-loop-invariant.html","title":"二分搜索：为什么这半边可以丢？","published":true},{"id":"lesson-0002","topicId":"quadratic-tight-bound","path":"lessons/0002-asymptotic-analysis.html","title":"数清工作量，再写 Θ(n²)","published":true},{"id":"lesson-0003","topicId":"geometric-sum","path":"lessons/0003-doubling-work-sum.html","title":"两层循环，为什么只有 Θ(n)？","published":true},{"id":"lesson-0004","topicId":"merge-sort-recursion-tree","path":"lessons/0004-merge-sort-recursion-tree.html","title":"Merge Sort：递归树怎样算出总工作量？","published":true},{"id":"lesson-0005","topicId":"master-theorem","path":"lessons/0005-master-theorem.html","title":"递归树为什么有时由根决定，有时由叶子决定？","published":true},{"id":"lesson-0006","topicId":"counting-inversions","path":"lessons/0006-counting-inversions.html","title":"Counting Inversions：怎样跳过逐对枚举？","published":true},{"id":"lesson-0007","topicId":"quickselect","path":"lessons/0007-quickselect.html","title":"Quickselect：找第 k 小，为什么只走一边？","published":true},{"id":"lesson-0008","topicId":"heap-priority-queue","path":"lessons/0008-heap-priority-queue.html","title":"Heap：队首走了，谁来补位？","published":true},{"id":"lesson-0009","topicId":"union-find","path":"lessons/0009-union-find.html","title":"Union–Find：接上这条线，会成环吗？","published":true},{"id":"lesson-0010","topicId":"interval-scheduling","path":"lessons/0010-interval-scheduling.html","title":"Interval Scheduling：先结束的为什么能放心选？","published":true},{"id":"lesson-0011","topicId":"greedy-counterexample","path":"lessons/0011-greedy-counterexample.html","title":"Greedy：怎样亲手造出一个反例？","published":true},{"id":"lesson-0012","topicId":"dynamic-programming","path":"lessons/0012-dynamic-programming.html","title":"Dynamic Programming：到同一级台阶，只记一个数够吗？","published":true},{"id":"lesson-0013","topicId":"weighted-intervals","path":"lessons/0013-weighted-intervals.html","title":"Weighted Interval Scheduling：这一场接还是不接？","published":true},{"id":"lesson-0014","topicId":"string-dp","path":"lessons/0014-string-dp.html","title":"字符串动态规划：同一张表，为什么一个取大、一个取小？","published":true},{"id":"lesson-0015","topicId":"dfs-order","path":"lessons/0015-dfs-order.html","title":"DFS 与拓扑排序：为什么要把退出顺序倒过来？","published":true},{"id":"lesson-0016","topicId":"strongly-connected-components","path":"lessons/0016-strongly-connected-components.html","title":"强连通分量（SCC）：为什么第二遍 DFS 必须反着走？","published":true},{"id":"lesson-0017","topicId":"dijkstra-shortest-paths","path":"lessons/0017-dijkstra-shortest-paths.html","title":"Dijkstra 最短路：见过一个点，为什么还不能定案？","published":true},{"id":"lesson-0018","topicId":"mst-cut-property","path":"lessons/0018-mst-cut-property.html","title":"最小生成树（MST）：Prim 和 Kruskal 怎么会都选对？","published":true},{"id":"lesson-0019","topicId":"network-flow","path":"lessons/0019-network-flow.html","title":"网络流（Network Flow）：为什么要允许把流量退回去？","published":true},{"id":"lesson-0020","topicId":"randomized-quicksort","path":"lessons/0020-randomized-quicksort.html","title":"Randomized Quicksort：两个数什么时候会直接比较？","published":true},{"id":"lesson-0021","topicId":"np-completeness","path":"lessons/0021-np-completeness.html","title":"NP-completeness：为什么归约箭头要从已知难题出发？","published":true},{"id":"lesson-0022","topicId":"approximation","path":"lessons/0022-approximation.html","title":"Approximation：不求最优，怎么保证不会差太远？","published":true},{"id":"lesson-0023","topicId":"linear-programming","path":"lessons/0023-linear-programming.html","title":"Linear Programming：怎么把“最多赚多少”变成模型？","published":true},{"id":"lesson-0024","topicId":"capstone","path":"lessons/0024-capstone.html","title":"Capstone：用四件套写完一道匹配算法题","published":true}]}</script>
 <!-- course-data:end -->
 </head>
 <body>
@@ -46,7 +48,7 @@
       <noscript><details><summary>核对预测</summary><p>第 3 或第 4 级。对。每条完整走法的最后一步只能来自这两级。</p></details></noscript>
     </div>
   </section>
-  <section id="trace" data-activity="exploration" data-walk>
+  <section id="trace" data-activity="exploration" data-walk data-figure="12">
     <h2>台阶费用 · 逐步推演</h2>
     <div data-controls hidden>
       <button type="button" data-prev>上一步</button>
@@ -56,7 +58,7 @@
     </div>
     <ol aria-live="polite">
         <li><strong>01 · 写下状态的含义</strong><p data-state>D[0]=0   ·   D[1]=4</p><p>D[i] 是到达 i 时已经付过落脚费的最低总费用。第 1 级只能从 0 来。</p></li>
-        <li><strong>02 · 第 2 级</strong><p data-state>D[2] = 1 + min(4,0) = 1</p><p>从 1 走来已经花了 4；从 0 跨来起步费用是 0。选 0，记下前驱 0。</p></li>
+        <li><strong>02 · 第 2 级</strong><p data-state>D[2] = 1 + min(4,0) = 1</p><p>从 1 走来已经花了 4；从 0 跨来起步费用是 0。选从 0 来。把这一步从哪一级走来记下来，这个位置叫前驱，所以第 2 级的前驱是 0。</p></li>
         <li><strong>03 · 第 3 级</strong><p data-state>D[3] = 2 + min(1,4) = 3</p><p>从 2 来更便宜，前驱为 2。</p></li>
         <li><strong>04 · 第 4 级</strong><p data-state>D[4] = 6 + min(3,1) = 7</p><p>从 2 跨来更便宜，前驱为 2。注意 6 是落脚费，不是到达总价。</p></li>
         <li><strong>05 · 第 5 级</strong><p data-state>D[5] = 1 + min(7,3) = 4</p><p>选第 3 级作前驱，最低总价 4 元。</p></li>
@@ -88,10 +90,26 @@
     <details><summary>给我一点提示</summary><p>比较 0→1→3 和 0→2→3，下一步能不能直达 5？</p></details>
     <details><summary>参考解 · 写完再看</summary>
       <p>0→1→3 最后跨两级，不能再跨去 5；0→2→3 最后一步只走一级，可以直达 5。</p>
-      <p id="read-22" data-ask="不能连续跨两级的状态">可用 D[i,b]，b 表示最后一步是否跨两级。走一级可以来自前一级两种状态；跨两级只能从 D[i−2,否] 来。起点 D[0,否]=0，不可能的状态记为正无穷。</p>
+      <p id="read-22" data-ask="不能连续跨两级的状态">可用 D[i,b]，b 表示最后一步是否跨两级。走一级可以来自前一级两种状态；跨两级只能从 D[i−2,否] 来。起点 D[0,否]=0，不可能的状态记成 ∞，表示选最小值时不能靠这条路到达。若 i≥2，D[i,是]=c[i]+D[i−2,否]，D[i,否]=c[i]+min(D[i−1,否], D[i−1,是])。初始 D[0,是] 与 D[1,是] 都为 ∞，D[1,否]=c[1]。终点两格取较小值。</p>
       <p id="read-23" data-ask="最低价丢掉更好路径的反例"><strong>只记最低价，真的会算错吗？</strong> 换成四级台阶，费用依次为 2、1、100、1。到第 2 级，0→2 只花 1 元，却不能再跨两级。0→1→2 花 3 元，能直接跨到第 4 级，合计只需 4 元。</p>
       <p id="read-24" data-ask="连续跨步会算错多少">若只留下那条 1 元路线并遵守跨步限制，就得踩第 3 级付 100 元，最少共 102 元。若干脆忽略限制，会算出非法的 2 元路线。这个差别解释了为什么要把最后一步也记进状态。</p>
     </details>
+    <div class="practice-card" id="quick-check" data-quick-check>
+      <h3><span>换题手算</span>从哪一级过来</h3>
+      <p>从 0 出发，每次上 1 或 2 级。依次收取 5、2、1、7、3 元落脚费，没有连续跨步限制。D[i] 为到 i 的最低总价。</p>
+      <form hidden>
+        <div class="check-fields">
+          <label>D[4]<input type="text" autocomplete="off" spellcheck="false" maxlength="32" data-value="9" data-diagnosis="落到第 4 级必须付 7，再加到第 2 或 3 级的较小费用。"></label>
+          <label>D[5]<input type="text" autocomplete="off" spellcheck="false" maxlength="32" data-value="6" data-diagnosis="第 5 级还可以从第 3 级直接来，别只用刚填过的第 4 格。"></label>
+        </div>
+        <button type="submit">核对计算</button>
+        <button type="reset">重做</button>
+        <p role="status" class="feedback" aria-atomic="true"></p>
+      </form>
+      <noscript><p>请写下D[4]、D[5]，展开演算自行核对。</p></noscript>
+      <details><summary>想想第一步</summary><p>从 D[0]=0 开始。每格只比较两个可能的前驱。</p></details>
+      <details><summary>展开演算</summary><p>D[1]=5，D[2]=2，D[3]=3。D[4]=7+min(3,2)=9。</p><p>D[5]=3+min(9,3)=6。沿 0→2→3→5 走，实际付 2+1+3=6。</p></details>
+    </div>
   </section>
   <section class="self-check" aria-label="自检" data-learning-outcome>
     <h2>合上答案，能做到吗？</h2>

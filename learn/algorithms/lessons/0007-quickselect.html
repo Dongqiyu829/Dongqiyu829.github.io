@@ -5,14 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>第 7 课：Quickselect：找第 k 小，为什么只走一边？ · COMP3711H 预习</title>
   <meta name="description" content="找出七张分数卡中第 6 小的值。一次分堆能排除多少张卡？为什么不需要把每堆都排好序？">
-  <link rel="stylesheet" href="../assets/course.css?v=20261215b">
-  <link rel="stylesheet" href="../assets/short-lesson.css?v=20261215b">
-  <link rel="stylesheet" href="../assets/study-path.css?v=20261215b">
-  <script defer src="../assets/quiz.js?v=20261215b"></script>
-  <script defer src="../assets/reflection.js?v=20261215b"></script>
-  <script defer src="../assets/study-path.js?v=20261215b"></script>
+  <link rel="stylesheet" href="../assets/course.css?v=20261224a">
+  <link rel="stylesheet" href="../assets/short-lesson.css?v=20261224a">
+  <link rel="stylesheet" href="../assets/study-path.css?v=20261224a">
+  <script defer src="../assets/quiz.js?v=20261224a"></script>
+  <script defer src="../assets/reflection.js?v=20261224a"></script>
+  <script defer src="../assets/walk-figures.js?v=20261224a"></script>
+  <script defer src="../assets/study-path.js?v=20261224a"></script>
+  <script defer src="../assets/quick-check.js?v=20261224a"></script>
 <!-- course-data:start -->
-<script type="application/json" data-course-manifest>{"schemaVersion":1,"release":"20261215b","planning":{"topicCount":24,"route":"reference/course-route.html"},"lessons":[{"id":"lesson-0001","topicId":"binary-search-invariant","path":"lessons/0001-binary-search-loop-invariant.html","title":"二分搜索：为什么这半边可以丢？","published":true},{"id":"lesson-0002","topicId":"quadratic-tight-bound","path":"lessons/0002-asymptotic-analysis.html","title":"数清工作量，再写 Θ(n²)","published":true},{"id":"lesson-0003","topicId":"geometric-sum","path":"lessons/0003-doubling-work-sum.html","title":"两层循环，为什么只有 Θ(n)？","published":true},{"id":"lesson-0004","topicId":"merge-sort-recursion-tree","path":"lessons/0004-merge-sort-recursion-tree.html","title":"Merge Sort：递归树怎样算出总工作量？","published":true},{"id":"lesson-0005","topicId":"master-theorem","path":"lessons/0005-master-theorem.html","title":"递归树为什么有时由根决定，有时由叶子决定？","published":true},{"id":"lesson-0006","topicId":"counting-inversions","path":"lessons/0006-counting-inversions.html","title":"Counting Inversions：怎样跳过逐对枚举？","published":true},{"id":"lesson-0007","topicId":"quickselect","path":"lessons/0007-quickselect.html","title":"Quickselect：找第 k 小，为什么只走一边？","published":true},{"id":"lesson-0008","topicId":"heap-priority-queue","path":"lessons/0008-heap-priority-queue.html","title":"Heap：队首走了，谁来补位？","published":true},{"id":"lesson-0009","topicId":"union-find","path":"lessons/0009-union-find.html","title":"Union–Find：接上这条线，会成环吗？","published":true},{"id":"lesson-0010","topicId":"interval-scheduling","path":"lessons/0010-interval-scheduling.html","title":"Interval Scheduling：先结束的为什么能放心选？","published":true},{"id":"lesson-0011","topicId":"greedy-counterexample","path":"lessons/0011-greedy-counterexample.html","title":"Greedy：怎样亲手造出一个反例？","published":true},{"id":"lesson-0012","topicId":"dynamic-programming","path":"lessons/0012-dynamic-programming.html","title":"Dynamic Programming：到同一级台阶，只记一个数够吗？","published":true},{"id":"lesson-0013","topicId":"weighted-intervals","path":"lessons/0013-weighted-intervals.html","title":"Weighted Interval Scheduling：这一场接还是不接？","published":true},{"id":"lesson-0014","topicId":"string-dp","path":"lessons/0014-string-dp.html","title":"字符串动态规划：同一张表，为什么一个取大、一个取小？","published":true},{"id":"lesson-0015","topicId":"dfs-order","path":"lessons/0015-dfs-order.html","title":"DFS 与拓扑排序：为什么要把退出顺序倒过来？","published":true},{"id":"lesson-0016","topicId":"strongly-connected-components","path":"lessons/0016-strongly-connected-components.html","title":"强连通分量（SCC）：为什么第二遍 DFS 必须反着走？","published":true},{"id":"lesson-0017","topicId":"dijkstra-shortest-paths","path":"lessons/0017-dijkstra-shortest-paths.html","title":"Dijkstra 最短路：见过一个点，为什么还不能定案？","published":true},{"id":"lesson-0018","topicId":"mst-cut-property","path":"lessons/0018-mst-cut-property.html","title":"最小生成树（MST）：Prim 和 Kruskal 怎么会都选对？","published":true},{"id":"lesson-0019","topicId":"network-flow","path":"lessons/0019-network-flow.html","title":"网络流（Network Flow）：为什么要允许把流量退回去？","published":true},{"id":"lesson-0020","topicId":"randomized-quicksort","path":"lessons/0020-randomized-quicksort.html","title":"Randomized Quicksort：两个数什么时候会直接比较？","published":true},{"id":"lesson-0021","topicId":"np-completeness","path":"lessons/0021-np-completeness.html","title":"NP-completeness：为什么归约箭头要从已知难题出发？","published":true},{"id":"lesson-0022","topicId":"approximation","path":"lessons/0022-approximation.html","title":"Approximation：不求最优，怎么保证不会差太远？","published":true},{"id":"lesson-0023","topicId":"linear-programming","path":"lessons/0023-linear-programming.html","title":"Linear Programming：怎么把“最多赚多少”变成模型？","published":true},{"id":"lesson-0024","topicId":"capstone","path":"lessons/0024-capstone.html","title":"Capstone：用四件套写完一道匹配算法题","published":true}]}</script>
+<script type="application/json" data-course-manifest>{"schemaVersion":1,"release":"20261224a","planning":{"topicCount":24,"route":"reference/course-route.html"},"lessons":[{"id":"lesson-0001","topicId":"binary-search-invariant","path":"lessons/0001-binary-search-loop-invariant.html","title":"二分搜索：为什么这半边可以丢？","published":true},{"id":"lesson-0002","topicId":"quadratic-tight-bound","path":"lessons/0002-asymptotic-analysis.html","title":"数清工作量，再写 Θ(n²)","published":true},{"id":"lesson-0003","topicId":"geometric-sum","path":"lessons/0003-doubling-work-sum.html","title":"两层循环，为什么只有 Θ(n)？","published":true},{"id":"lesson-0004","topicId":"merge-sort-recursion-tree","path":"lessons/0004-merge-sort-recursion-tree.html","title":"Merge Sort：递归树怎样算出总工作量？","published":true},{"id":"lesson-0005","topicId":"master-theorem","path":"lessons/0005-master-theorem.html","title":"递归树为什么有时由根决定，有时由叶子决定？","published":true},{"id":"lesson-0006","topicId":"counting-inversions","path":"lessons/0006-counting-inversions.html","title":"Counting Inversions：怎样跳过逐对枚举？","published":true},{"id":"lesson-0007","topicId":"quickselect","path":"lessons/0007-quickselect.html","title":"Quickselect：找第 k 小，为什么只走一边？","published":true},{"id":"lesson-0008","topicId":"heap-priority-queue","path":"lessons/0008-heap-priority-queue.html","title":"Heap：队首走了，谁来补位？","published":true},{"id":"lesson-0009","topicId":"union-find","path":"lessons/0009-union-find.html","title":"Union–Find：接上这条线，会成环吗？","published":true},{"id":"lesson-0010","topicId":"interval-scheduling","path":"lessons/0010-interval-scheduling.html","title":"Interval Scheduling：先结束的为什么能放心选？","published":true},{"id":"lesson-0011","topicId":"greedy-counterexample","path":"lessons/0011-greedy-counterexample.html","title":"Greedy：怎样亲手造出一个反例？","published":true},{"id":"lesson-0012","topicId":"dynamic-programming","path":"lessons/0012-dynamic-programming.html","title":"Dynamic Programming：到同一级台阶，只记一个数够吗？","published":true},{"id":"lesson-0013","topicId":"weighted-intervals","path":"lessons/0013-weighted-intervals.html","title":"Weighted Interval Scheduling：这一场接还是不接？","published":true},{"id":"lesson-0014","topicId":"string-dp","path":"lessons/0014-string-dp.html","title":"字符串动态规划：同一张表，为什么一个取大、一个取小？","published":true},{"id":"lesson-0015","topicId":"dfs-order","path":"lessons/0015-dfs-order.html","title":"DFS 与拓扑排序：为什么要把退出顺序倒过来？","published":true},{"id":"lesson-0016","topicId":"strongly-connected-components","path":"lessons/0016-strongly-connected-components.html","title":"强连通分量（SCC）：为什么第二遍 DFS 必须反着走？","published":true},{"id":"lesson-0017","topicId":"dijkstra-shortest-paths","path":"lessons/0017-dijkstra-shortest-paths.html","title":"Dijkstra 最短路：见过一个点，为什么还不能定案？","published":true},{"id":"lesson-0018","topicId":"mst-cut-property","path":"lessons/0018-mst-cut-property.html","title":"最小生成树（MST）：Prim 和 Kruskal 怎么会都选对？","published":true},{"id":"lesson-0019","topicId":"network-flow","path":"lessons/0019-network-flow.html","title":"网络流（Network Flow）：为什么要允许把流量退回去？","published":true},{"id":"lesson-0020","topicId":"randomized-quicksort","path":"lessons/0020-randomized-quicksort.html","title":"Randomized Quicksort：两个数什么时候会直接比较？","published":true},{"id":"lesson-0021","topicId":"np-completeness","path":"lessons/0021-np-completeness.html","title":"NP-completeness：为什么归约箭头要从已知难题出发？","published":true},{"id":"lesson-0022","topicId":"approximation","path":"lessons/0022-approximation.html","title":"Approximation：不求最优，怎么保证不会差太远？","published":true},{"id":"lesson-0023","topicId":"linear-programming","path":"lessons/0023-linear-programming.html","title":"Linear Programming：怎么把“最多赚多少”变成模型？","published":true},{"id":"lesson-0024","topicId":"capstone","path":"lessons/0024-capstone.html","title":"Capstone：用四件套写完一道匹配算法题","published":true}]}</script>
 <!-- course-data:end -->
 </head>
 <body>
@@ -46,7 +48,7 @@
       <noscript><details><summary>核对预测</summary><p>第 1 小。对。前三名比 4 小，第 4、5 名等于 4，所以第 6 名是右堆第一名。</p></details></noscript>
     </div>
   </section>
-  <section id="trace" data-activity="exploration" data-walk>
+  <section id="trace" data-activity="exploration" data-walk data-figure="7">
     <h2>名次与分区 · 逐步推演</h2>
     <div data-controls hidden>
       <button type="button" data-prev>上一步</button>
@@ -56,7 +58,7 @@
     </div>
     <ol aria-live="polite">
         <li><strong>01 · 抽到 4</strong><p data-state>7, 4, 1, 9, 4, 2, 3   ·   k = 6</p><p>这一轮只问每张卡相对于 4 的大小。</p></li>
-        <li><strong>02 · 分堆</strong><p data-state>[1,2,3]  |  [4,4]  |  [7,9]</p><p>三堆若分别排好再拼接，左堆和中堆一共占前 5 名。</p></li>
+        <li><strong>02 · 分堆</strong><p data-state>[1,2,3]  |  [4,4]  |  [7,9]</p><p>这里恰好每组都按大小排列。若把开头的 7 和 9 对调，右组会是 [9,7]，前两组仍然占前 5 名。只看组的大小就能换算名次。</p></li>
         <li><strong>03 · 改写问题</strong><p data-state>[7,9]   ·   k = 6 − 5 = 1</p><p>丢掉前两堆，名次要随之重算。没有给右堆排序。</p></li>
         <li><strong>04 · 再抽一张</strong><p data-state>[7]  |  [9]  |  []</p><p>假设这次抽到 9。新目标第 1 小落在左堆，不扣名次。</p></li>
         <li><strong>05 · 只剩一张</strong><p data-state>[7]   ·   答案 7</p><p>七张卡里正好五张严格小于 7，吻合第 6 小。</p></li>
@@ -77,7 +79,7 @@
       <p>若 ℓ &lt; k ≤ ℓ + e，直接返回基准值。否则留下右堆，把 k 改成 k − ℓ − e。重复，直到返回。</p>
     <details><summary>为什么这样做一定对？</summary>
       <p id="read-14" data-ask="快速选择的分区正确性">不变量：当前问题的第 k 小的值，始终是原问题所求。分类把可能的名次精确地分成三段。向右时前两段全丢，向左时没有更小的段要丢；落在中段时该段的值完全相同。基准本身必在中堆，不返回就至少丢一张，所以必定结束。</p>
-      <p id="read-15" data-ask="为什么至少一半概率缩小">为什么期望快？把 m 张卡想象成按值排好，同值按原编号区分。抽到名次 r 时，剩余至多 max(r−1, m−r) 张。满足 m/4 ≤ r ≤ 3m/4+1 的名次至少有一半，所以每轮至少有一半机会缩到原规模的 3/4 以内。</p>
+      <p id="read-15" data-ask="为什么至少一半概率缩小">期望是按每种随机结果的概率加权的平均值，输入保持不变。为什么期望快？把 m 张卡想象成按值排好，同值按原编号区分。抽到名次 r 时，剩余至多 max(r−1, m−r) 张。要让两侧都不超过 3m/4，只需 r−1≤3m/4 且 m−r≤3m/4，即 m/4 ≤ r ≤ 3m/4+1。两端各排除了不到 m/4 个名次，所以每轮至少有一半机会缩到原规模的 3/4 以内或直接返回。</p>
       <p>把“缩到至多 3/4 或直接返回”算作一次成功。即使知道前面每轮的结果，下一轮仍重新均匀抽取，连续 t 轮都没成功的概率至多 (1/2)ᵗ。</p>
       <p id="read-17" data-ask="期望扫描量的几何和">把两次成功之间的等待叫一个阶段。第 1 轮一定要扫，第 2 轮至多一半机会要扫，第 3 轮至多四分之一。第 r 轮如果存在，就在本阶段轮数里贡献 1，所以期望轮数是各轮存在概率之和，至多 1 + 1/2 + 1/4 + … = 2。每成功一次，下一阶段的规模至多是原来的 3/4。各阶段期望扫描张数之和至多为 2n(1 + 3/4 + (3/4)² + …) = 8n。</p>
     </details>
@@ -99,6 +101,22 @@
       <p>第 3 小留在左堆，仍找第 3 小，答案 3。第 5 小落在中堆，直接返回 4。</p>
       <p>第 7 小留下右堆，改找第 7−5=2 小，即 9。</p>
     </details>
+    <div class="practice-card" id="quick-check" data-quick-check>
+      <h3><span>换题手算</span>分区不等于排序</h3>
+      <p>卡片 [8,3,6,3,9,2,4,1]，以 3 分区，求第 6 小。按输入次序放进三组。</p>
+      <form hidden>
+        <div class="check-fields">
+          <label>右组内的新名次<input type="text" autocomplete="off" spellcheck="false" maxlength="32" data-value="2" data-diagnosis="同时扣除严格更小组和等于组。名次从 1 开始。"></label>
+          <label>第 6 小的值<input type="text" autocomplete="off" spellcheck="false" maxlength="32" data-value="6" data-diagnosis="右组只是分区，原顺序的第 2 张未必是第 2 小。"></label>
+        </div>
+        <button type="submit">核对计算</button>
+        <button type="reset">重做</button>
+        <p role="status" class="feedback" aria-atomic="true"></p>
+      </form>
+      <noscript><p>请写下右组内的新名次、第 6 小的值，展开演算自行核对。</p></noscript>
+      <details><summary>想想第一步</summary><p>先算有几张卡一定不会排在右组之后。</p></details>
+      <details><summary>展开演算</summary><p>小于组 [2,1] 和等于组 [3,3] 占去前 4 名。要找右组 [8,6,9,4] 的第 2 小。</p><p>右组最小是 4，第二小是 6。可以再用 6 作基准，左边只有 4，正好命中。</p></details>
+    </div>
   </section>
   <section class="self-check" aria-label="自检" data-learning-outcome>
     <h2>合上答案，能做到吗？</h2>

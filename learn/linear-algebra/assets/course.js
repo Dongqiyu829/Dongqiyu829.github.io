@@ -66,6 +66,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.querySelectorAll("[data-quiz]").forEach((quiz) => {
     const feedback = quiz.querySelector("[data-feedback-output]");
+    feedback.setAttribute("aria-live", "polite");
     quiz.querySelectorAll("button[data-answer]").forEach((button) => {
       button.addEventListener("click", () => {
         quiz.querySelectorAll("button[data-answer]").forEach((peer) => peer.setAttribute("aria-pressed", "false"));
@@ -78,43 +79,96 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   document.querySelectorAll("button[data-reveal-target]").forEach((button) => {
+    const label = button.textContent;
     button.addEventListener("click", () => {
       const target = document.querySelector(button.dataset.revealTarget);
       if (!target) return;
       const visible = target.classList.toggle("visible");
       button.setAttribute("aria-expanded", String(visible));
-      button.textContent = visible ? "收起解析" : "查看解析";
+      button.textContent = visible ? "收起解析" : label;
     });
   });
 
   document.querySelectorAll("[data-number-check]").forEach((exercise) => {
     const fields = [...exercise.querySelectorAll("input[data-expected]")];
-    // A phone's decimal keypad may have neither “−” nor “/”. Keep the full
-    // keyboard available for typed answers; leave all lab controls alone.
+    const output = exercise.querySelector("[data-check-output]");
+    const check = exercise.querySelector("[data-check-values]");
+    const name = field => field.closest("label")?.textContent.trim() || field.getAttribute("aria-label") || "标出的格子";
+    const matches = window.LAStudy?.matchesAnswer || ((v, expected) => Math.abs(v-expected) <= 1e-8);
+    const solution = exercise.querySelector("[data-reveal-target]");
+    const solutionLabel = solution?.textContent;
+    output.setAttribute("aria-live", "polite");
+    function clear() {
+      fields.forEach(field => field.removeAttribute("aria-invalid"));
+      output.textContent = "";
+      output.className = "feedback";
+    }
     fields.forEach(field => {
+      // A mobile number keypad can lack both the minus sign and fraction slash.
       field.type = "text";
       field.removeAttribute("inputmode");
       field.spellcheck = false;
+      field.autocomplete = "off";
+      field.addEventListener("input", clear);
+      field.addEventListener("keydown", event => {
+        if (event.key === "Enter" && !event.isComposing) {
+          event.preventDefault();
+          check.click();
+        }
+      });
     });
-    const output = exercise.querySelector("[data-check-output]");
-    exercise.querySelector("[data-check-values]").addEventListener("click", () => {
-      const incomplete = fields.filter((field) => !field.value.trim() || !Number.isFinite(number(field.value)));
-      if (incomplete.length) {
-        fields.forEach(field => field.setAttribute("aria-invalid", String(incomplete.includes(field))));
+    check.addEventListener("click", () => {
+      clear();
+      const values = fields.map(field => field.value.trim() ? number(field.value) : null);
+      const invalid = fields.filter((_,i) => values[i] !== null && !Number.isFinite(values[i]));
+      const missing = fields.filter((_,i) => values[i] === null);
+      if (invalid.length || missing.length === fields.length) {
+        invalid.forEach(field => field.setAttribute("aria-invalid", "true"));
         output.className = "feedback incorrect";
-        const name = incomplete[0].closest("label")?.textContent.trim() || incomplete[0].getAttribute("aria-label");
-        output.textContent = "请检查「" + (name || "标出的格子") + "」。空白和 0 不同。可以填负数或分数，如 −1/2，分母不能为 0。";
+        output.textContent = invalid.length ?
+          "请检查「" + name(invalid[0]) + "」。填一个数或分数，如 −1/2，分母不能为 0。过大或过小的数无法读取。" :
+          "先试填「" + name(fields[0]) + "」。可先核对一格，空白不当作 0。分数可以写成 −1/2。";
         return;
       }
-      const wrong = fields.filter((field) => Math.abs(number(field.value)-Number(field.dataset.expected)) > 1e-8);
-      fields.forEach((field) => field.setAttribute("aria-invalid", String(wrong.includes(field))));
-      output.className = `feedback ${wrong.length ? "incorrect" : "correct"}`;
-      output.textContent = wrong.length ? `已有 ${fields.length-wrong.length} / ${fields.length} 格正确。再检查${wrong.map(field => field.closest("label")?.textContent.trim() || field.getAttribute("aria-label")).join("、")}。${exercise.dataset.hint}` : exercise.dataset.success;
+      const wrong = fields.filter((field,i) => values[i] !== null && !matches(values[i], Number(field.dataset.expected)));
+      fields.forEach((field,i) => {
+        if (values[i] !== null) field.setAttribute("aria-invalid", String(wrong.includes(field)));
+      });
+      const completed = fields.length - missing.length;
+      if (wrong.length) {
+        const field = wrong[0], i = fields.indexOf(field), expected = Number(field.dataset.expected);
+        const near = Math.abs(values[i]-expected) < 0.001;
+        const precision = expected === 0 ? "本格需要精确值。一个很小的非零数仍不等于零。" :
+          "数值很接近。先别舍入中间结果，试着把答案写成分数。";
+        const reason = near ? precision : field.dataset.why ||
+          window.LAPractice?.diagnose(exercise.dataset.checkMethod || exercise.dataset.transferId, values, i) || exercise.dataset.hint;
+        output.className = "feedback incorrect";
+        output.textContent = "已填 " + completed + " 格，其中 " + (completed-wrong.length) + " 格正确。先检查「" + name(field) + "」。" + reason;
+      } else if (missing.length) {
+        output.className = "feedback partial";
+        output.textContent = "已填的 " + completed + " 格都算对了。下一步试试「" + name(missing[0]) + "」，还剩 " + missing.length + " 格。";
+      } else {
+        output.className = "feedback correct";
+        output.textContent = exercise.dataset.success;
+      }
     });
-    fields.forEach((field) => field.addEventListener("input", () => {
-      fields.forEach((peer) => peer.removeAttribute("aria-invalid"));
-      output.textContent = ""; output.className = "feedback";
-    }));
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.dataset.checkRetry = "";
+    retry.textContent = "重新计算";
+    retry.addEventListener("click", () => {
+      clear();
+      fields.forEach(field => {field.value = "";});
+      if (solution) {
+        document.querySelector(solution.dataset.revealTarget)?.classList.remove("visible");
+        solution.setAttribute("aria-expanded", "false");
+        solution.textContent = solutionLabel;
+      }
+      exercise.querySelectorAll("details[open]").forEach(d => {d.open = false;});
+      fields[0].focus();
+    });
+    check.after(retry);
+
   });
 
   document.querySelectorAll("button[data-complete-lesson]").forEach((button) => {

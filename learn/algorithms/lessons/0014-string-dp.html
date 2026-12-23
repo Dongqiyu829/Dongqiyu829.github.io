@@ -5,14 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>第 14 课：字符串动态规划：同一张表，为什么一个取大、一个取小？ · COMP3711H 预习</title>
   <meta name="description" content="把 CAT 变成 CUT，只需把 A 改成 U。那保留下来的 C 和 T 不相邻，还算公共部分吗？">
-  <link rel="stylesheet" href="../assets/course.css?v=20261215b">
-  <link rel="stylesheet" href="../assets/short-lesson.css?v=20261215b">
-  <link rel="stylesheet" href="../assets/study-path.css?v=20261215b">
-  <script defer src="../assets/quiz.js?v=20261215b"></script>
-  <script defer src="../assets/reflection.js?v=20261215b"></script>
-  <script defer src="../assets/study-path.js?v=20261215b"></script>
+  <link rel="stylesheet" href="../assets/course.css?v=20261224a">
+  <link rel="stylesheet" href="../assets/short-lesson.css?v=20261224a">
+  <link rel="stylesheet" href="../assets/study-path.css?v=20261224a">
+  <script defer src="../assets/quiz.js?v=20261224a"></script>
+  <script defer src="../assets/reflection.js?v=20261224a"></script>
+  <script defer src="../assets/walk-figures.js?v=20261224a"></script>
+  <script defer src="../assets/study-path.js?v=20261224a"></script>
+  <script defer src="../assets/quick-check.js?v=20261224a"></script>
 <!-- course-data:start -->
-<script type="application/json" data-course-manifest>{"schemaVersion":1,"release":"20261215b","planning":{"topicCount":24,"route":"reference/course-route.html"},"lessons":[{"id":"lesson-0001","topicId":"binary-search-invariant","path":"lessons/0001-binary-search-loop-invariant.html","title":"二分搜索：为什么这半边可以丢？","published":true},{"id":"lesson-0002","topicId":"quadratic-tight-bound","path":"lessons/0002-asymptotic-analysis.html","title":"数清工作量，再写 Θ(n²)","published":true},{"id":"lesson-0003","topicId":"geometric-sum","path":"lessons/0003-doubling-work-sum.html","title":"两层循环，为什么只有 Θ(n)？","published":true},{"id":"lesson-0004","topicId":"merge-sort-recursion-tree","path":"lessons/0004-merge-sort-recursion-tree.html","title":"Merge Sort：递归树怎样算出总工作量？","published":true},{"id":"lesson-0005","topicId":"master-theorem","path":"lessons/0005-master-theorem.html","title":"递归树为什么有时由根决定，有时由叶子决定？","published":true},{"id":"lesson-0006","topicId":"counting-inversions","path":"lessons/0006-counting-inversions.html","title":"Counting Inversions：怎样跳过逐对枚举？","published":true},{"id":"lesson-0007","topicId":"quickselect","path":"lessons/0007-quickselect.html","title":"Quickselect：找第 k 小，为什么只走一边？","published":true},{"id":"lesson-0008","topicId":"heap-priority-queue","path":"lessons/0008-heap-priority-queue.html","title":"Heap：队首走了，谁来补位？","published":true},{"id":"lesson-0009","topicId":"union-find","path":"lessons/0009-union-find.html","title":"Union–Find：接上这条线，会成环吗？","published":true},{"id":"lesson-0010","topicId":"interval-scheduling","path":"lessons/0010-interval-scheduling.html","title":"Interval Scheduling：先结束的为什么能放心选？","published":true},{"id":"lesson-0011","topicId":"greedy-counterexample","path":"lessons/0011-greedy-counterexample.html","title":"Greedy：怎样亲手造出一个反例？","published":true},{"id":"lesson-0012","topicId":"dynamic-programming","path":"lessons/0012-dynamic-programming.html","title":"Dynamic Programming：到同一级台阶，只记一个数够吗？","published":true},{"id":"lesson-0013","topicId":"weighted-intervals","path":"lessons/0013-weighted-intervals.html","title":"Weighted Interval Scheduling：这一场接还是不接？","published":true},{"id":"lesson-0014","topicId":"string-dp","path":"lessons/0014-string-dp.html","title":"字符串动态规划：同一张表，为什么一个取大、一个取小？","published":true},{"id":"lesson-0015","topicId":"dfs-order","path":"lessons/0015-dfs-order.html","title":"DFS 与拓扑排序：为什么要把退出顺序倒过来？","published":true},{"id":"lesson-0016","topicId":"strongly-connected-components","path":"lessons/0016-strongly-connected-components.html","title":"强连通分量（SCC）：为什么第二遍 DFS 必须反着走？","published":true},{"id":"lesson-0017","topicId":"dijkstra-shortest-paths","path":"lessons/0017-dijkstra-shortest-paths.html","title":"Dijkstra 最短路：见过一个点，为什么还不能定案？","published":true},{"id":"lesson-0018","topicId":"mst-cut-property","path":"lessons/0018-mst-cut-property.html","title":"最小生成树（MST）：Prim 和 Kruskal 怎么会都选对？","published":true},{"id":"lesson-0019","topicId":"network-flow","path":"lessons/0019-network-flow.html","title":"网络流（Network Flow）：为什么要允许把流量退回去？","published":true},{"id":"lesson-0020","topicId":"randomized-quicksort","path":"lessons/0020-randomized-quicksort.html","title":"Randomized Quicksort：两个数什么时候会直接比较？","published":true},{"id":"lesson-0021","topicId":"np-completeness","path":"lessons/0021-np-completeness.html","title":"NP-completeness：为什么归约箭头要从已知难题出发？","published":true},{"id":"lesson-0022","topicId":"approximation","path":"lessons/0022-approximation.html","title":"Approximation：不求最优，怎么保证不会差太远？","published":true},{"id":"lesson-0023","topicId":"linear-programming","path":"lessons/0023-linear-programming.html","title":"Linear Programming：怎么把“最多赚多少”变成模型？","published":true},{"id":"lesson-0024","topicId":"capstone","path":"lessons/0024-capstone.html","title":"Capstone：用四件套写完一道匹配算法题","published":true}]}</script>
+<script type="application/json" data-course-manifest>{"schemaVersion":1,"release":"20261224a","planning":{"topicCount":24,"route":"reference/course-route.html"},"lessons":[{"id":"lesson-0001","topicId":"binary-search-invariant","path":"lessons/0001-binary-search-loop-invariant.html","title":"二分搜索：为什么这半边可以丢？","published":true},{"id":"lesson-0002","topicId":"quadratic-tight-bound","path":"lessons/0002-asymptotic-analysis.html","title":"数清工作量，再写 Θ(n²)","published":true},{"id":"lesson-0003","topicId":"geometric-sum","path":"lessons/0003-doubling-work-sum.html","title":"两层循环，为什么只有 Θ(n)？","published":true},{"id":"lesson-0004","topicId":"merge-sort-recursion-tree","path":"lessons/0004-merge-sort-recursion-tree.html","title":"Merge Sort：递归树怎样算出总工作量？","published":true},{"id":"lesson-0005","topicId":"master-theorem","path":"lessons/0005-master-theorem.html","title":"递归树为什么有时由根决定，有时由叶子决定？","published":true},{"id":"lesson-0006","topicId":"counting-inversions","path":"lessons/0006-counting-inversions.html","title":"Counting Inversions：怎样跳过逐对枚举？","published":true},{"id":"lesson-0007","topicId":"quickselect","path":"lessons/0007-quickselect.html","title":"Quickselect：找第 k 小，为什么只走一边？","published":true},{"id":"lesson-0008","topicId":"heap-priority-queue","path":"lessons/0008-heap-priority-queue.html","title":"Heap：队首走了，谁来补位？","published":true},{"id":"lesson-0009","topicId":"union-find","path":"lessons/0009-union-find.html","title":"Union–Find：接上这条线，会成环吗？","published":true},{"id":"lesson-0010","topicId":"interval-scheduling","path":"lessons/0010-interval-scheduling.html","title":"Interval Scheduling：先结束的为什么能放心选？","published":true},{"id":"lesson-0011","topicId":"greedy-counterexample","path":"lessons/0011-greedy-counterexample.html","title":"Greedy：怎样亲手造出一个反例？","published":true},{"id":"lesson-0012","topicId":"dynamic-programming","path":"lessons/0012-dynamic-programming.html","title":"Dynamic Programming：到同一级台阶，只记一个数够吗？","published":true},{"id":"lesson-0013","topicId":"weighted-intervals","path":"lessons/0013-weighted-intervals.html","title":"Weighted Interval Scheduling：这一场接还是不接？","published":true},{"id":"lesson-0014","topicId":"string-dp","path":"lessons/0014-string-dp.html","title":"字符串动态规划：同一张表，为什么一个取大、一个取小？","published":true},{"id":"lesson-0015","topicId":"dfs-order","path":"lessons/0015-dfs-order.html","title":"DFS 与拓扑排序：为什么要把退出顺序倒过来？","published":true},{"id":"lesson-0016","topicId":"strongly-connected-components","path":"lessons/0016-strongly-connected-components.html","title":"强连通分量（SCC）：为什么第二遍 DFS 必须反着走？","published":true},{"id":"lesson-0017","topicId":"dijkstra-shortest-paths","path":"lessons/0017-dijkstra-shortest-paths.html","title":"Dijkstra 最短路：见过一个点，为什么还不能定案？","published":true},{"id":"lesson-0018","topicId":"mst-cut-property","path":"lessons/0018-mst-cut-property.html","title":"最小生成树（MST）：Prim 和 Kruskal 怎么会都选对？","published":true},{"id":"lesson-0019","topicId":"network-flow","path":"lessons/0019-network-flow.html","title":"网络流（Network Flow）：为什么要允许把流量退回去？","published":true},{"id":"lesson-0020","topicId":"randomized-quicksort","path":"lessons/0020-randomized-quicksort.html","title":"Randomized Quicksort：两个数什么时候会直接比较？","published":true},{"id":"lesson-0021","topicId":"np-completeness","path":"lessons/0021-np-completeness.html","title":"NP-completeness：为什么归约箭头要从已知难题出发？","published":true},{"id":"lesson-0022","topicId":"approximation","path":"lessons/0022-approximation.html","title":"Approximation：不求最优，怎么保证不会差太远？","published":true},{"id":"lesson-0023","topicId":"linear-programming","path":"lessons/0023-linear-programming.html","title":"Linear Programming：怎么把“最多赚多少”变成模型？","published":true},{"id":"lesson-0024","topicId":"capstone","path":"lessons/0024-capstone.html","title":"Capstone：用四件套写完一道匹配算法题","published":true}]}</script>
 <!-- course-data:end -->
 </head>
 <body>
@@ -46,7 +48,7 @@
       <noscript><details><summary>核对预测</summary><p>1 和 1。对。共同留下 C 就有长度 1；把 A 换为 U 只花 1。</p></details></noscript>
     </div>
   </section>
-  <section id="trace" data-activity="exploration" data-walk>
+  <section id="trace" data-activity="exploration" data-walk data-figure="14">
     <h2>子序列与编辑距离 · 逐步推演</h2>
     <div data-controls hidden>
       <button type="button" data-prev>上一步</button>
@@ -55,10 +57,10 @@
       <span data-position></span>
     </div>
     <ol aria-live="polite">
-        <li><strong>01 · 建两张前缀表</strong><p data-state>行：空、C、CA、CAT   ·   列：空、C、CU、CUT</p><p>L[i,j] 记两个前缀的最长公共子序列长度，E[i,j] 记它们的编辑距离。</p></li>
+        <li><strong>01 · 建两张前缀表</strong><p data-state>行：空、C、CA、CAT   ·   列：空、C、CU、CUT</p><p>前缀是从开头连续取的一段，长度也可以为 0。行 i 取 X 的前 i 个字符，列 j 取 Y 的前 j 个字符。L[i,j] 记两个前缀的最长公共子序列长度，E[i,j] 记它们的编辑距离。</p></li>
         <li><strong>02 · 填空串边界</strong><p data-state>L 第 0 行全 0   ·   E 第 0 行 0,1,2,3</p><p>空串没有公共字符；变成长度 j 的前缀至少插入 j 次。第 0 列同理。</p></li>
         <li><strong>03 · 第 1 行：C</strong><p data-state>L: 0,1,1,1   ·   E: 1,0,1,2</p><p>C 与 C 相同；再遇到 U、T，公共长度不增长，但要多插入字符。</p></li>
-        <li><strong>04 · 第 2 行：CA</strong><p data-state>L: 0,1,1,1   ·   E: 2,1,1,2</p><p>CA 对 CU：保留 C，跳过不同的末尾得到长度 1；允许替换则代价只要 1。</p></li>
+        <li><strong>04 · 第 2 行：CA</strong><p data-state>L: 0,1,1,1   ·   E: 2,1,1,2</p><p>比较 CA 和 CU。算公共长度时可以跳过 A 或 U，留下 C。算编辑代价时只需把 A 换成 U。</p></li>
         <li><strong>05 · 第 3 行：CAT</strong><p data-state>L: 0,1,1,2   ·   E: 3,2,2,1</p><p>两个末尾都是 T。从 CA、CU 的格子向右下走，公共长度加 1，但编辑不花钱。</p></li>
         <li><strong>06 · 读右下角</strong><p data-state>L[3,3]=2   ·   E[3,3]=1</p><p>共同留下 CT 长度 2；替换中间字符一次就够。</p></li>
     </ol>
@@ -92,6 +94,22 @@
       <p>A 或 B 都可留下，不能同时留下，长度为 1。</p>
       <p>两次替换就够；仅一次插入或删除会改变长度，仅一次替换仍有一个位置错误。因此最小成本为 2。</p>
     </details>
+    <div class="practice-card" id="quick-check" data-quick-check>
+      <h3><span>换题手算</span>相同的字母能用几次</h3>
+      <p>X=ABA，Y=AA。子序列保留次序，插入、删除、替换各花 1。</p>
+      <form hidden>
+        <div class="check-fields">
+          <label>最长公共子序列长度<input type="text" autocomplete="off" spellcheck="false" maxlength="32" data-value="2" data-diagnosis="试着删掉中间一个字符。不同位置的相同字母可以分别匹配。"></label>
+          <label>编辑距离<input type="text" autocomplete="off" spellcheck="false" maxlength="32" data-value="1" data-diagnosis="长度差先给出一个下界。一次删除能达到它吗？"></label>
+        </div>
+        <button type="submit">核对计算</button>
+        <button type="reset">重做</button>
+        <p role="status" class="feedback" aria-atomic="true"></p>
+      </form>
+      <noscript><p>请写下最长公共子序列长度、编辑距离，展开演算自行核对。</p></noscript>
+      <details><summary>想想第一步</summary><p>给两个 A 标上左右次序，再把两行对齐。</p></details>
+      <details><summary>展开演算</summary><p>X 的第 1、3 位可以和 Y 的第 1、2 位配对。Y 只有两个字符，最长就是 2。</p><p>两串长度差 1，至少做一次操作。删除 B 即可，代价为 1。</p></details>
+    </div>
   </section>
   <section class="self-check" aria-label="自检" data-learning-outcome>
     <h2>合上答案，能做到吗？</h2>

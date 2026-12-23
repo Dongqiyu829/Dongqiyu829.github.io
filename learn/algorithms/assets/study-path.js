@@ -7,6 +7,19 @@ document.querySelectorAll('[data-walk]').forEach(walk => {
   const position = walk.querySelector('[data-position]');
   let step = 0;
   let expanded = false;
+  const figures = window.CourseWalk;
+  const key = Number(walk.dataset.figure);
+  const plate = document.createElement("figure");
+  plate.className = "walk-plate";
+  if (figures && key) {
+    walk.querySelector("ol").before(plate);
+    const reset = document.createElement("button");
+    reset.type = "button";
+    reset.textContent = "回到开头";
+    reset.dataset.restartWalk = "";
+    reset.addEventListener("click", () => { step = 0; expanded = false; update(); });
+    position.before(reset);
+  }
   function update() {
     rows.forEach((row, i) => { row.hidden = !expanded && i !== step; });
     position.textContent = expanded ? '共 ' + rows.length + ' 步' : (step + 1) + ' / ' + rows.length;
@@ -14,6 +27,21 @@ document.querySelectorAll('[data-walk]').forEach(walk => {
     next.disabled = expanded || step === rows.length - 1;
     all.textContent = expanded ? '逐步看' : '看全部';
     all.setAttribute('aria-pressed', String(expanded));
+    if (figures && key) {
+      plate.hidden = expanded;
+      if (!expanded) figures.render(plate, figures.picture(key, step));
+      rows.forEach((row, i) => {
+        // Keep every step with its own illustration in the side-by-side reading mode.
+        let pic = row.querySelector(".walk-plate");
+        if (expanded && !pic) {
+          pic = document.createElement("figure");
+          pic.className = "walk-plate";
+          figures.render(pic, figures.picture(key, i));
+          row.append(pic);
+        }
+        if (pic) pic.hidden = !expanded;
+      });
+    }
   }
   prev.addEventListener('click', () => { step--; update(); });
   next.addEventListener('click', () => { step++; update(); });
@@ -59,8 +87,14 @@ document.querySelectorAll('[data-change]').forEach(box => {
   const input = box.querySelector('input');
   const output = box.querySelector('output');
   const result = box.querySelector('[data-result]');
+  const plate = document.createElement("figure");
+  plate.className = "walk-plate";
+  if (window.CourseWalk) result.before(plate);
   function update() {
     output.value = input.value;
+    if (window.CourseWalk) {
+      window.CourseWalk.render(plate, window.CourseWalk.variable(box.dataset.change, input.valueAsNumber));
+    }
     result.textContent = example.run(input.valueAsNumber);
   }
   box.querySelector('label').textContent = example.label;

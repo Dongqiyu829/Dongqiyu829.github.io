@@ -328,6 +328,7 @@
         if (["a","b","c","d"].includes(input.dataset.matrixValue)) lab.querySelectorAll("[data-preset]").forEach((peer) => peer.setAttribute("aria-pressed", "false"));
         draw();
       }));
+      window.LAStudy.allowPlotScroll(canvas,()=>draggedColumn!==null);
       canvas.addEventListener("pointerdown", (event) => {
         const rect = canvas.getBoundingClientRect();
         const { origin, unit } = dragView;

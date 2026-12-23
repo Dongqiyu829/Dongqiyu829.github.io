@@ -56,6 +56,7 @@
     sliders.forEach((s,i)=>s.addEventListener('input',()=>{M[i]=Number(s.value);changedRender();}));
     presets.forEach(b=>b.addEventListener('click',()=>{M=b.dataset.detPreset.split(',').map(Number);changedRender();}));
     lab.querySelector('[data-det-swap]').addEventListener('click',()=>{M=swapColumns(M);changedRender();});
+    window.LAStudy.allowPlotScroll(canvas,()=>dragged!==null);
     canvas.addEventListener('pointerdown',e=>{
       const r=canvas.getBoundingClientRect(),p=[e.clientX-r.left,e.clientY-r.top];
       const distances=[[M[0],M[2]],[M[1],M[3]]].map(v=>{const q=project(v);return Math.hypot(p[0]-q[0],p[1]-q[1]);});

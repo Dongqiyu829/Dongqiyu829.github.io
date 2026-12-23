@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><script defer src="../assets/learning-modes.js?v=20261215b"></script><script defer src="../assets/transfer-practice.js?v=20261215b"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="线性代数第06课：可逆矩阵、秩、零空间与逐步行消元"><title>第 06 课 · 可逆矩阵、秩与零空间</title><link rel="stylesheet" href="../assets/course.css?v=20261215b"><script defer src="../assets/course.js?v=20261215b"></script><script defer src="../assets/matrix-labs.js?v=20261215b"></script></head><body>
+<html lang="zh-CN"><head><script defer src="../assets/learning-modes.js?v=20261224a"></script><script defer src="../assets/transfer-practice.js?v=20261224a"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="线性代数第06课：可逆矩阵、秩、零空间与逐步行消元"><title>第 06 课 · 可逆矩阵、秩与零空间</title><link rel="stylesheet" href="../assets/course.css?v=20261224a"><script defer src="../assets/course.js?v=20261224a"></script><script defer src="../assets/matrix-labs.js?v=20261224a"></script></head><body>
 
 <nav class="course-nav" aria-label="课程导航"><a href="../index.html">← 线性代数</a><span class="crumb">第 06 课 · 可逆矩阵、秩与零空间</span> <a class="jump-link" href="#lesson-map">本课目录</a><a class="course-ask" href="../../ask/index.html?from=l06">课程问答</a></nav><main>
 
@@ -64,14 +64,14 @@
 </p>
 <h2 id="guide-2">输出方向有几个？哪些输入变成零？
 </h2>
-<p id="kernel" data-ask="核空间和零空间是什么意思">把平面上的点竖直投影到横轴，<code>T(x,y)=(x,0)</code>。哪些点会落到原点？只要 <code>x=0</code>，无论 <code>y</code> 多大都可以，所以整条纵轴都会落到原点。这些被送到零的<strong>输入</strong>合起来，就是这个投影的<strong>核空间</strong>（kernel），也叫零空间（null space）。一般地，线性映射 T 的核是 <code>ker(T)={v | T(v)=0}</code>。</p>
+<p id="kernel" data-ask="核空间和零空间是什么意思">把平面上的点竖直投影到横轴，<code>T(x,y)=(x,0)</code>。哪些点会落到原点？只要 <code>x=0</code>，无论 <code>y</code> 多大都可以，所以整条纵轴都会落到原点。这些被送到零的<strong>输入</strong>合起来，就是这个投影的<strong>核空间</strong>（kernel），也叫零空间（null space）。一般地，线性映射 T 的核是 <code>ker(T)={v | T(v)=0}</code>。竖线读作“满足”，右边给出 v 能进入这个集合的条件。这里等号右边的 0 是输出空间的零向量。</p>
 <p id="read-11" data-ask="秩、列空间和零空间的区别">矩阵所有可能输出组成的集合叫<strong>列空间</strong>，因为每个输出都是列向量的线性组合。<strong>秩（rank）</strong>是这些输出中<strong>最多可选出的线性无关向量数</strong>，也就是列空间的维数；在二维例子中，只可能是 0、1、2。<strong>零空间（null space）</strong>是所有满足 Mx=0 的输入集合。注意：列空间位于输出端，零空间位于输入端。两者都是集合，秩才是一个数字。
 </p>
 <div class="example">
 <h3>三个可见的情形
 </h3><ul><li>A 的两列不平行：秩 2，列空间是整个平面；零空间只有零向量。</li><li id="read-13" data-ask="秩为一的零空间计算">B 的两列相同：秩 1，列空间是沿 <code>(1,2)</code> 的直线；要找<strong>全部</strong>零空间向量，把输入写成 (x,y)。因为 B(x,y)=(x+y,2x+2y)，输出为零等价于 x+y=0。取 x=t，就有 y=−t，所以零空间是所有 <code>t(1,−1)</code>。只验证 <code>B(1,−1)=(0,0)</code> 能找到一个例子，还不能说明没有其他方向。</li><li>零矩阵：秩 0，列空间只有零向量；每个输入都在零空间。</li></ul>
 </div>
-<p id="read-15" data-ask="零空间与可逆的唯一性">对于 2×2 矩阵，<strong>秩 2 ⇔ 可逆 ⇔ 零空间只有零向量</strong>。先看唯一性。若 Mx=My，则 M(x−y)=0。零空间若只有零向量，就必须有 x=y。若有非零 z 满足 Mz=0，那么 x 和 x+z 的输出相同，无法唯一倒推。</p>
+<p id="read-15" data-ask="零空间与可逆的唯一性">对于 2×2 矩阵，<strong>秩 2 ⇔ 可逆 ⇔ 零空间只有零向量</strong>。符号 ⇔ 表示任意一边成立都能推出另一边。先看唯一性。若 Mx=My，则 M(x−y)=0。零空间若只有零向量，就必须有 x=y。若有非零 z 满足 Mz=0，那么 x 和 x+z 的输出相同，无法唯一倒推。</p>
 <p id="read-16" data-ask="为什么秩满能覆盖所有输出">再看存在性。零空间只有零向量，表示两列只有用全零系数才能拼出零，所以两列线性无关，秩为 2。它们在 ℝ² 里恰好成基，任何输出都能拼出。每个输出都恰有一个输入，才得到双侧逆。反过来，可逆时给 Mx=0 两侧乘逆矩阵就得到 x=0。</p>
 <p id="read-17" data-ask="非方阵的单射与满射反例">若把一维输入 t 送到二维输出 (t,0)，零空间也只有零向量，可是 (0,1) 永远到不了。非方阵要把“至多一个”和“至少一个”分开检查。列多于行时，列一定线性相关，无法唯一倒推。行多于列时，列无法张成整个输出空间。两种情形都没有双侧逆。
 </p>
@@ -97,8 +97,9 @@
 </h2>
 <p id="read-19" data-ask="三种初等行变换">想倒推 A 的输出 (5,4)，就是解 <code>2x+y=5</code>、<code>x+2y=4</code>。<strong>增广矩阵</strong>把每条方程的系数和等号右边数字排在同一行，竖线只是分隔符。合法的三种<strong>初等行变换</strong>是：交换两行；某行乘非零数；某行加上另一行的倍数。它们保持<strong>方程组的解集</strong>，但通常会改变矩阵作为几何变换的样子，这两个意思不要混淆。
 </p>
+<p>把每行暂时当成一条方程。为了消掉第二式里的 x，可以选第一行的非零 x 系数作<strong>主元</strong>，用它消掉同列的另一个数。例如主元是 2，下面是 1，就要让 1 加上 2 的某个倍数得到 0。能先在纸上找出这个倍数吗？</p>
 <div class="lab" data-row-workbench><div class="lab-head"><h3>轮到你选择行操作：不只有“下一步”</h3><p>输入是当前增广矩阵和你选择的操作，输出是改写后的两条限制。R₁、R₂ 表示第一、第二条方程。先想清楚要消掉哪一格，再选操作；观察哪些系数改变、共同解是否保持。可以从常用操作开始，再展开完整控制。需要时才点提示；参考完整路径单独折叠。挑战模式还会要求你先预测新右端，再执行一步。允许撤销、重置和随时自由探索。</p></div><div class="lab-grid"><canvas role="img" aria-label="主动行消元：每次操作后的两条限制及其共同解"></canvas><div class="lab-controls"><div class="aug-matrix" data-row-matrix aria-live="polite"></div><div class="number-fields"><label>操作<select data-row-operation aria-label="行操作"><option value="swap">交换 R₁ 与 R₂</option><option value="scale">目标整行乘倍数</option><option value="add">目标加来源行的倍数</option></select></label><label>目标行<select data-row-target aria-label="目标行"><option value="0">R₁</option><option value="1">R₂</option></select></label><label>来源行<select data-row-source aria-label="来源行"><option value="0">R₁</option><option value="1" selected>R₂</option></select></label><label>倍数（支持分数）<input type="text" data-row-factor value="1" aria-label="行操作倍数"></label></div><button type="button" data-row-apply>执行我选择的操作</button><button type="button" data-row-undo>撤销</button><button type="button" data-row-invalid>试错：只改左边</button><button type="button" data-row-preset="[[2,1,5],[1,2,4]]">重置 A 方程组</button><button type="button" data-row-preset="[[1,1,3],[2,2,6]]">相关 · 相容</button><button type="button" data-row-preset="[[1,1,3],[2,2,5]]">相关 · 矛盾</button><p class="feedback" data-row-feedback aria-live="polite"></p></div></div><p class="lab-readout" data-row-verdict aria-live="polite"></p></div>
-<p class="term-note">工作台支持小数及 −1/3 这样的分数输入，但不是符号代数系统：内部用浮点数，表格约显示三位小数。它会拒绝超出数值精度范围、或无法可靠保持解集类型的步骤，并保留原状态；这是演示限制，不表示精确数学中的该操作不合法。纸上计算时可保留分数。</p>
+<p class="term-note">工作台支持小数及 −1/3 这样的分数输入，但不是符号代数系统：内部用浮点数。能简写时用分数显示，其余为近似读数。操作倍数可以输入分数，避免过早四舍五入。它会拒绝超出数值精度范围、或无法可靠保持解集类型的步骤，并保留原状态；这是演示限制，不表示精确数学中的该操作不合法。纸上计算时可保留分数。</p>
 <details><summary>需要提示？展开参考消元路径，可逐步核对</summary><div class="stepper" data-row-stepper>
 <p class="eyebrow" data-step-index>
 </p>
@@ -115,7 +116,7 @@
 <div class="exercise" data-quiz>
 <h3>即时自测：行变换
 </h3>
-<p>把第二行 R₂ 改成 R₂−2R₁ 时，竖线右边的数要不要一起变？
+<p>把原方程组的两行先交换，现在 R₁ 是 x+2y=4，R₂ 是 2x+y=5。做 R₂←R₂−2R₁（用右边的计算结果替换第二行）时，竖线右边的数要不要一起变？
 </p><button type="button" data-answer="correct" data-message="对。交换两行后，R₁ 的右端是 4、R₂ 的右端是 5，所以新 R₂ 的右端是 5−2×4=−3；系数同时变成 (0,−3)。">要，整行包括右边一起计算</button><button type="button" data-answer="incorrect" data-message="若右边不变，就换成了另一个方程组。交换两行后必须连右端一起算：5−2×4=−3。">不要，只改系数</button>
 <p class="feedback" data-feedback-output aria-live="polite">
 </p>
@@ -134,7 +135,8 @@
 </p>
 <p>对 B，输出 (3,6) 有无穷多输入；输出 (3,5) 则根本没有输入，因为 B 的输出第二分量必须是第一分量的两倍。于是“不可逆”不只是算不出一个公式，而是输出无法一一对应输入。
 </p>
-<div class="exercise" data-number-check data-hint="将 p=7、q=8 代入 x=(2p−q)/3、y=(−p+2q)/3，再把输入送回 A 核对。" data-success="正确，输入是 (2,3)：2·2+3=7、2+2·3=8。逆矩阵给出输入，代回原矩阵验证输出。"><h3>亲手倒推一次：A 的输出是 (7,8)</h3><div class="number-fields"><label>输入 x<input type="number" data-expected="2" aria-label="输入 x"></label><label>输入 y<input type="number" data-expected="3" aria-label="输入 y"></label></div><button type="button" data-check-values>核对输入</button><p class="feedback" data-check-output aria-live="polite"></p></div>
+<div class="exercise" data-number-check data-check-method="inverse" data-hint="将 p=1、q=8 代入 x=(2p−q)/3、y=(−p+2q)/3，再把输入送回 A 核对。" data-success="两个分量都对。倒推得到的输入再经过 A，就回到 (1,8)。"><h3>亲手倒推一次 · A 的输出是 (1,8)</h3><div class="number-fields"><label>输入 x<input type="number" data-expected="-2" aria-label="输入 x"></label><label>输入 y<input type="number" data-expected="5" aria-label="输入 y"></label></div><button type="button" data-check-values>核对输入</button><p class="feedback" data-check-output aria-live="polite"></p><details><summary>展开两种算法和验算</summary>
+<ol><li>直接用逆矩阵。x=(2×1−8)/3=−2，y=(−1+2×8)/3=5。</li><li>用消元核对。2x+y=1，x+2y=8。把第一式乘 2 再减第二式，得 3x=−6。代回第一式得到 y=1−2×(−2)=5。</li><li>代回两式，−4+5=1，−2+10=8。输出为正时，输入仍可能有负分量。</li></ol></details></div>
 <div class="checkpoint">
 <h3 id="practice">纸笔训练：同一个矩阵，两种结局
 </h3>
@@ -175,4 +177,4 @@
 <nav class="lesson-nav" aria-label="课程顺序"><a href="05-matrices-and-linear-transformations.html">← 第 05 课</a><a href="../index.html">课程目录</a><a href="07-determinants.html">第 07 课 · 行列式 →</a>
 </nav>
 <section class="win"><h2>把这一课放回整条学习路线</h2><p>秩数输出方向，零空间收集消失的输入，可逆要求每个输出唯一倒推。下一课用单位方块的有向面积给二维压扁一个数值信号。</p></section>
-<script defer src="../assets/beginner-labs.js?v=20261215b"></script></main></body></html>
+<script defer src="../assets/beginner-labs.js?v=20261224a"></script></main></body></html>

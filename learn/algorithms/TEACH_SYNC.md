@@ -1,11 +1,19 @@
 # COMP3711H Teaching Sync
 
-Updated: 2026-12-15 (Asia/Shanghai)
-Release: 20261215b
+Updated: 2026-12-24 (Asia/Shanghai)
+Release: 20261224a
 Repository: Dongqiyu829/Dongqiyu829.github.io, main, learn/algorithms/
 
 This file is a repository handoff, not an automatic connection to ChatGPT.
 Student answers, completion marks and mastery are not synchronized with a teacher.
+
+## 2026-12-24 · 从看懂例题到独立作答
+
+- [第 07 课](lessons/0007-quickselect.html#recall)先数两个相同值占几个名次，再按“下一步”看三组，最后用[另一组数据](lessons/0007-quickselect.html#quick-check)重算。第 07–24 课的每步图示与当步文字配对。可调参数只改变相邻的小实验。
+- 24 课均可用两格手算题核对一个中间量和一个结果。只填一格也可检查。分数按精确值比较。开放题仍由学生对照理由，核对不会写入进度。
+- [线代第 09 课](../linear-algebra/lessons/09-general-inner-products.html#guide-2)沿用第 08 课的图。先猜改变权重会把最佳点推向哪边，再用分数核对。第 11 课挑战的数值证据和选择论证使用不同输入。核心进度仍为 13 单元。
+- [结理论读图](../knot-theory/index.html#sign-rule)先找断口与定向，再算两个符号。让学生比较“只换 A 的上下”和“两圈都反向”，解释差别后再推进到二阶判别。
+- 从仓库根目录用 `node --test learn/algorithms/scripts/study-path.test.cjs learn/linear-algebra/tests/reading-practice.test.js learn/knot-theory/tests/reading.test.cjs` 核对新增的算例。安装 Playwright 后可用 `node .github/course-qa/reading-browser.cjs` 跑三门课六个典型交互，默认读本地文件。指定站点根网址时应保留末尾斜线。
 
 ## 2026-12-15 · 课程复核和站内问答
 

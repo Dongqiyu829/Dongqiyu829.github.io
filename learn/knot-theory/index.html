@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="中文互动自学课：从结与链环、Laurent 多项式负幂求导，逐步走到局部系三叶结的二阶排除法。">
   <title>局部系三叶结的二阶排除法 · 互动自学课</title>
-  <link rel="stylesheet" href="assets/course.css?v=20261215b">
-  <script defer src="assets/course.js?v=20261215b"></script>
+  <link rel="stylesheet" href="assets/course.css?v=20261224a">
+  <script defer src="assets/course.js?v=20261224a"></script>
 </head>
 <body>
   <nav class="course-nav" aria-label="课程导航">
@@ -17,10 +17,11 @@
     <header class="hero">
       <p class="eyebrow">Example-first Interactive Knot Theory</p>
       <h1>局部系三叶结的<br>二阶排除法</h1>
-      <p class="lede">我们想排除两类链环候选的多项式相等。方法不是背一串公式，而是反复完成同一个学习循环：先问“为什么需要这一步”，手算一个具体例子，再换一道自己做，最后把结果放回证明。</p>
+      <p class="lede">在两个绳圈中的一个上面系个结，两个圈之间的缠绕数没变。什么量能看出这次改动？我们会先在图上辨认交叉，再用两次求导把比较多项式的问题化成一次算术检查。</p>
       <div class="meta">
-        <span>中文自学版</span><span>约 70–100 分钟</span><span>具体例子驱动</span><span>可分两次学习</span>
+        <span>先修 · 幂与乘积求导</span><span>约 70–100 分钟</span><span>无需学过结理论</span>
       </div>
+      <noscript><p>当前浏览器关闭了脚本。可先在纸上作答，再展开每题的解析。交互图和自动核对需要开启脚本。</p></noscript>
       <nav class="route" id="lesson-map" aria-label="本课目录">
         <a href="#question"><span>01</span>研究问题</a>
         <a href="#foundations"><span>02</span>术语与图</a>
@@ -37,16 +38,17 @@
         <p class="eyebrow">Study Plan</p>
         <h2 id="study-plan-title">建议怎样学</h2>
         <ol>
-          <li><strong>第一次（35–50 分钟）：</strong>完成术语、负幂求导与二阶检测，不急着看完整证明。</li>
-          <li><strong>第二次（35–50 分钟）：</strong>完成换叉、校正量、乘积法则和综合题。</li>
-          <li>每个“轮到你”先写在纸上，再点核对。错一次没有关系，反馈会指出是哪一步出了问题。</li>
+          <li><strong>上半程 · 35–50 分钟</strong>　从<a href="#sign-rule">两个圈的交叉</a>读出缠绕数，再练习<a href="#calculus">负幂的二阶求导</a>。</li>
+          <li><strong>下半程 · 35–50 分钟</strong>　从<a href="#proof">一次换叉</a>推到<a href="#worked">完整例题</a>。最后试试<a href="#transfer">八字结换题</a>，检查你能否解释相同的检测值。</li>
+          <li>六道“轮到你”可反复核对。练习进度只供回顾，全课可随时跳读。</li>
         </ol>
       </div>
-      <div class="progress-card">
-        <span>本设备练习进度</span>
+      <div class="progress-card" hidden>
+        <span>本设备的主线记录</span>
         <strong data-study-progress>0 / 6</strong>
         <div class="progress-track" aria-hidden="true"><i data-progress-bar></i></div>
         <p data-progress-note aria-live="polite">六个检查用来定位哪一步需要重算，也可以直接跳到例题或结论。</p>
+        <div class="progress-links" data-progress-links></div>
         <button type="button" data-reset-progress>清除本课练习记录</button>
       </div>
     </section>
@@ -55,14 +57,19 @@
       <p class="eyebrow">Part 1 · Why This Problem?</p>
       <h2>我们究竟想区分什么？</h2>
       <p><strong>先想象两个分开的绳圈。</strong>在第一个圈的一小段上打一个三叶结，不碰第二个圈。两个圈之间的缠绕没变，但第一个圈本身变了。一个只数两圈之间交叉的指标，能看出这个变化吗？</p>
-      <p>把每个圈叫作一个<strong>分量</strong>。下面用 <span class="math">lk</span> 记录两个分量之间的带符号缠绕，用 <span class="math">S</span> 表示一个还会用到各分量自身信息的多项式。我们要找一个数，检验这两类对象的 S 能否相同。先看它能排除什么，再推导它怎么来。</p>
-      <p>设 <span class="math">H=H₁∪H₂</span> 是一个<strong>两个分量各自均为平凡结、且 <span class="math">lk(H)=0</span></strong> 的二分量链环。我们在一个不碰 <span class="math">H₂</span> 的小球里，给第一分量局部系上一个三叶结，得到 <span class="math">L=H#₁J<sub>±</sub></span>。这里 #₁ 表示只在第一个分量上系结，± 表示三叶结及其镜像二选一。研究中要比较它与另一类候选 <span class="math">L′</span>：后者的两个分量也分别都是平凡结，且 <span class="math">lk(L′)=0</span>。</p>
+      <p id="rope-word" data-ask="平凡结、三叶结、同痕与不变量">每个圈叫一个<strong>分量</strong>。单独拿出一个圈，若能在空间中连续变形成圆，全程不剪断、不让绳段互相穿过，就称它为<strong>平凡结</strong> U。三叶结是另一种结，它有一张带三个交叉的标准投影图，不能这样变成圆。若整组绳圈能这样一起变形，就称它们<strong>同痕</strong>。在这种变形中保持不变的量叫<strong>不变量</strong>。</p>
+      <p>两个圈合在一起叫二分量链环。现在有两份记录。第一份只记录两个圈之间带符号的缠绕，记作 <span class="math">lk</span>。第二份是一个多项式 <span class="math">S</span>，还用到各分量自身的信息。先看清要比较的对象，等推导需要时再写 S 的公式。</p>
+      <ol>
+        <li><strong>起点 H。</strong>设 <span class="math">H=H₁∪H₂</span> 是一个<strong>两个分量各自均为平凡结、且 <span class="math">lk(H)=0</span></strong> 的二分量链环。两个分开的圆是一个例子。</li>
+        <li><strong>改动后 L。</strong>在只含 H₁ 一小段弧的小球里，把这段弧换成打了三叶结的弧。记 <span class="math">L=H#₁J<sub>±</sub></span>。下标 1 指动了第一分量，± 指三叶结及其镜像二选一。球不碰 H₂，两个圈之间的缠绕数仍为 0。</li>
+        <li><strong>对照 L′。</strong>另取任意两个分量各自都是 U 且 <span class="math">lk(L′)=0</span> 的候选。它可以和 H 不同。L′ 读作“L 撇”，这里的撇用来区分候选。</li>
+      </ol>
       <div class="question-flow" role="group" aria-label="研究问题的推理路线">
         <div><span>对象</span><strong>L 与 L′</strong><small>它们可能看起来都很复杂</small></div>
         <div><span>比较</span><strong>S<sub>L</sub> 与 S<sub>L′</sub></strong><small>比较两个多项式是否相等</small></div>
         <div><span>快速检验</span><strong>比较二阶导数 S″(1)</strong><small>不同即可排除多项式相等</small></div>
       </div>
-      <div class="win"><strong>本课的直接目标：</strong>在上述完整假设下证明两类候选的 <span class="math">S</span> 多项式不相等。固定本课的定向与归一化后，<span class="math">S</span> 是链环不变量，因此不同的 <span class="math">S</span> 也能排除相应同痕；但本课不尝试完整分类，更不解决所有 Jones 多项式碰撞。</div>
+      <div class="win"><strong>为何还要算多项式？</strong>只看分量，已经知道 L 有一个三叶结分量，L′ 没有。本课追问的是更具体的代数问题，<strong>记录成 S 以后，这个差别会丢失吗？</strong>若两个多项式相同，它们在 1 处的二阶导数必相同。我们要算出两个不同的数。在本课的定向和归一化下，不同的 <span class="math">S</span> 也能排除相应同痕。</div>
     </section>
 
     <section id="foundations">
@@ -81,27 +88,71 @@
           <figcaption>一个分量：平凡结 U</figcaption>
         </figure>
         <figure class="diagram">
-          <svg viewBox="0 0 200 130" role="img" aria-label="两个闭合分量交替上下穿越的链环投影示意">
-            <ellipse class="rope" cx="75" cy="65" rx="45" ry="35"></ellipse><ellipse class="rope alt" cx="125" cy="65" rx="45" ry="35"></ellipse>
-            <path class="crossing-gap" d="M91 31 L109 41"></path><path class="rope crossing-bridge" d="M91 31 L109 41"></path>
-            <path class="crossing-gap" d="M91 89 L109 99"></path><path class="rope alt crossing-bridge" d="M91 89 L109 99"></path>
+          <svg viewBox="0 0 210 130" role="img" aria-label="两个分量，上面交叉处左圈在上，下面交叉处右圈在上">
+            <circle class="rope" cx="75" cy="65" r="50"></circle>
+            <circle class="rope alt" cx="135" cy="65" r="50"></circle>
+            <path class="crossing-gap" d="M121 113 A50 50 0 0 1 95 95"></path>
+            <path class="rope alt" d="M121 113 A50 50 0 0 1 95 95"></path>
+            <path class="crossing-gap" d="M89 17 A50 50 0 0 1 115 35"></path>
+            <path class="rope" d="M89 17 A50 50 0 0 1 115 35"></path>
           </svg>
-          <figcaption>链环投影示意：白色断口表示上方绳段跨过下方</figcaption>
+          <figcaption>两个分量。上面那处交叉，左圈跨在右圈上方。下面那处正好相反。</figcaption>
         </figure>
-        <figure class="diagram">
-          <svg viewBox="0 0 240 170" role="img" aria-label="同一分量的一段弧在局部球内替换前后示意">
-            <text class="diagram-label" x="8" y="22">替换前</text><circle class="local-ball" cx="132" cy="38" r="30"></circle><path class="rope local-arc" d="M52 38 H212"></path>
-            <text class="diagram-label" x="8" y="100">替换后</text><circle class="local-ball" cx="132" cy="126" r="38"></circle>
-            <path class="rope local-arc" d="M52 126 H94 C100 91,143 92,145 124 C147 155,104 158,103 128 C102 100,151 98,171 126 H212"></path>
-            <path class="crossing-gap" d="M105 117 L119 108"></path><path class="rope crossing-bridge" d="M105 117 L119 108"></path>
+        <figure class="diagram trefoil">
+          <svg viewBox="0 0 246 188" role="img" aria-label="同一根绳子替换前是一段直弧，替换后绕成三个交叉的三叶结弧。沿绳从左到右依次上、下交替。">
+            <text class="diagram-label" x="3" y="24">换前</text>
+            <rect class="local-ball" x="60" y="4" width="150" height="34" rx="16"></rect>
+            <path class="rope local-arc" d="M39 21 H232"></path>
+            <text class="diagram-label" x="3" y="90">换后</text>
+            <circle class="local-ball" cx="135" cy="115" r="68"></circle>
+            <path class="rope local-arc" d="M39 87 H90 L120 115 L150 87 L180 115 C208 165 62 165 90 115 L120 87 L150 115 L180 87 H232"></path>
+            <path class="crossing-gap local-gap" d="M98 94.47 L112 107.53 M128 94.47 L142 107.53 M158 94.47 L172 107.53"></path>
+            <path class="rope local-arc" d="M98 94.47 L112 107.53 M128 94.47 L142 107.53 M158 94.47 L172 107.53"></path>
           </svg>
-          <figcaption>局部系结示意：上下两行是替换前后，不是两个分量；同一条弧只在虚线小球内改变</figcaption>
+          <figcaption>顺着同一根绳子从左走到右。虚线区内有三处自交叉，每一处会经过两次。</figcaption>
         </figure>
       </div>
 
-      <h3>linking number：只记录“带符号的总缠绕”</h3>
-      <p id="read-11" data-ask="怎样计算 linking number">先给两个分量定向。每个<strong>混合交叉</strong>按标准定向约定记作 <span class="math">+1</span> 或 <span class="math">−1</span>，再把符号和除以 2，就得到 linking number（缠绕数）。</p>
+      <h3>怎样从图里读出缠绕数？</h3>
+      <p>给一个圈选定一种绕行方向，这叫<strong>定向</strong>。只要沿着这个圈走，所有箭头必须接得上。断口表示那段绳子在下方，绳子在空间中依然连着。</p>
+      <p id="sign-rule" data-ask="绳圈的定向和断口怎样决定交叉符号">在一处交叉，先看<strong>上方绳段</strong>的箭头，再转向<strong>下方绳段</strong>的箭头。沿小于半圈的方向转，逆时针记 +1，顺时针记 −1。比如从 ↗ 转到 ↖ 是逆时针，记 +1。只看线条斜向哪边还不够，得读箭头和断口。</p>
+      <p id="read-11" data-ask="怎样计算 linking number">先给两个分量定向。只加<strong>混合交叉</strong>的符号，跳过每个分量内部的自交叉。符号和除以 2 就得到 linking number（缠绕数）。</p>
       <div class="formula"><span class="math">lk(M)=½ ×（所有混合交叉的符号和）</span></div>
+      <details><summary>为什么要除以 2？</summary>
+        <p>一个圈穿过另一个圆圈围起的圆盘一次，常见投影里会看到两处同号的混合交叉。我们希望把这种最基本的缠绕计为一整次。更一般地，两个闭合平面投影横截相交的次数是偶数，带符号和也就一定是偶数。</p>
+        <p>可以这样看奇偶性。把第一个投影在自交叉处局部拆开，重接成若干条不自交的闭曲线，拆接时避开第二个投影。第二个圈每穿进一条闭曲线，都要再穿出来，故每条都贡献偶数次。这里假设投影只有普通的两支横穿，没有相切或三线相交。</p>
+        <p><a href="https://pages.uoregon.edu/ddugger/qftbook.pdf#page=162">核对交叉约定 · D. Dugger 的讲义，第七章</a></p>
+      </details>
+
+      <div class="lab" id="crossing-lab" data-crossing-lab hidden>
+        <div class="lab-head">
+          <h3>读图实验 · 这两处会抵消吗？</h3>
+          <p>先看上面的 A，再看下面的 B。分别选出符号，最后填 lk。做完只换 A 的上下，看看哪一项变了。</p>
+        </div>
+        <div class="lab-body">
+          <div class="crossing-view">
+            <div class="crossing-paper" data-crossing-picture></div>
+            <div class="ring-controls">
+              <p class="ring-state" data-crossing-state aria-live="polite"></p>
+              <div class="crossing-actions">
+                <button type="button" data-cross-action="switch">只换 A 的上下</button>
+                <button type="button" data-cross-action="one">左圈反向</button>
+                <button type="button" data-cross-action="both">两圈都反向</button>
+                <button type="button" data-cross-action="reset">回到原图</button>
+              </div>
+            </div>
+          </div>
+          <form class="crossing-test" autocomplete="off">
+            <label>交叉 A<select data-cross-sign="a"><option value="">选符号</option><option value="1">+1</option><option value="-1">−1</option></select></label>
+            <label>交叉 B<select data-cross-sign="b"><option value="">选符号</option><option value="1">+1</option><option value="-1">−1</option></select></label>
+            <label>缠绕数 lk<input type="text" data-cross-lk maxlength="16" spellcheck="false"></label>
+            <button type="submit" class="primary">核对这幅图</button>
+          </form>
+          <p class="feedback" data-cross-feedback role="status"></p>
+          <details><summary>提示 · 只看每一处的两支箭头</summary><p data-cross-help></p></details>
+          <details><summary>对照当前图的逐步解答</summary><p data-cross-answer></p><p>换一个交叉只翻转那一处的符号。给一个分量反向会翻转所有混合交叉的符号。两圈一起反向时，上下两支箭头都反向，转向关系不变。</p></details>
+        </div>
+      </div>
       <div class="example-cycle">
         <h3>小例子 · 符号会抵消</h3>
         <p>某个投影的四个混合交叉符号依次是 <span class="math">+1,+1,−1,−1</span>。于是符号和为 0，<span class="math">lk=0</span>。</p>
@@ -109,11 +160,12 @@
       </div>
       <div class="warning">
         <strong>必须分清：</strong>
-        <ul><li id="read-15" data-ask="split 与 unlink 的区别"><strong>split link（分离链环）</strong>是存在一个球面把两个分量隔在两侧；<strong>unlink</strong> 还要求分离后的每个分量都是平凡结。</li><li><span class="math">lk=0</span> 不等于 split，更不等于 unlink。</li><li>两个分量各自都是平凡结，也不等于整个链环是 unlink。</li><li id="read-18" data-ask="局部系结对缠绕数的影响">局部系结改变某一个分量自身的结型；linking number 描述两个分量之间的代数缠绕，二者不是同一件事。</li></ul>
+        <ul><li id="read-15" data-ask="split 与 unlink 的区别"><strong>split link（分离链环）</strong>是存在一个球面把两个分量隔在两侧；<strong>unlink</strong> 还要求分离后的每个分量都是平凡结。</li><li><span class="math">lk=0</span> 不等于 split，更不等于 unlink。</li><li>两个分量各自都是平凡结，也不等于整个链环是 unlink。</li><li id="read-18" data-ask="局部系结对缠绕数的影响">给平凡分量局部系上三叶结，会改变该分量自身的结型。linking number 描述两个分量之间的代数缠绕，二者不是同一件事。</li></ul>
       </div>
 
-      <div class="checkpoint" data-quiz data-progress-key="terms">
+      <div class="checkpoint" id="terms-check" data-quiz data-progress-key="terms">
         <h3>轮到你 1 · 条件辨析</h3>
+        <noscript><details><summary>纸笔核对</summary><p>不能确定。Whitehead 链环和两个分开的圆都符合给定条件。</p></details></noscript>
         <p>已知二分量链环 <span class="math">M</span> 的两个分量都为平凡结且 <span class="math">lk(M)=0</span>。哪一个结论一定成立？</p>
         <button type="button" data-answer="incorrect" data-message="不成立。Whitehead link 就有两个平凡分量且 linking number 为 0，但它不是二分量 unlink。错误原因是把“一个整数相同”当成了完整分类。">M 一定是二分量 unlink</button>
         <button type="button" data-answer="correct" data-message="正确。题目只给出了分量结型与 linking number；是否为 unlink 还需要更多信息。">无法仅由这些信息判断 M 是否为 unlink</button>
@@ -125,7 +177,8 @@
       <p class="eyebrow">Part 3 · Laurent Calculus</p>
       <h2>先学会负幂求导，再谈 Jones 多项式</h2>
       <h3>变量约定和符号是什么意思？</h3>
-      <p>Jones 多项式通常写成变量 <span class="math">t</span> 的 Laurent 多项式。本课把 <span class="math">t<sup>1/2</sup></span> 改名为 <span class="math">x</span>：</p>
+      <p>给定一个定向的结或链环 M，Jones 多项式给它分配一个代数表达式 <span class="math">V<sub>M</sub></span>。同痕的对象得到相同的式子。这里把它当作已知的不变量，练习从给定的多项式读信息。<strong>归一化</strong>指选定一套统一的数值和变量约定，例如给平凡结 U 的值定为常数 1。</p>
+      <p>一般会出现 <span class="math">t<sup>1/2</sup></span> 的整数次幂。令 <span class="math">x=t<sup>1/2</sup></span>，于是 t 换成 x²。下文所有导数都<strong>对 x 求</strong>。例如 t 这一项改写成 x²，在 x=1 处的一阶导数就是 2。</p>
       <div class="formula"><span class="math">f<sub>M</sub>(x)=V<sub>M</sub>(t)|<sub>t<sup>1/2</sup>=x</sub></span></div>
       <p id="read-22" data-ask="负幂与 Laurent 多项式">这是<strong>变量替换与归一化约定</strong>，不是新的拓扑操作。Laurent 多项式允许负整数幂，例如 <span class="math">x<sup>−2</sup></span>。因为 <span class="math">x=1≠0</span>，这些负幂在 1 附近没有极点，可以正常求导和代入。</p>
 
@@ -148,7 +201,7 @@
       </div>
       <p id="read-31" data-ask="负幂二阶导数">对 Laurent 单项式 cx<sup>n</sup>，在 1 处的一阶导数是 cn，二阶导数是 cn(n−1)。最容易错的是二阶系数：它是 <span class="math">n(n−1)</span>，不是 <span class="math">n²</span>；当 <span class="math">n</span> 为负数时，<span class="math">n−1</span> 会更负。</p>
 
-      <div class="practice-card" data-derivative-practice>
+      <div class="practice-card" id="derivative-practice" data-derivative-practice>
         <p class="mini-label">Try → Diagnose → Retry</p>
         <h3>轮到你 2 · 先算再核对</h3>
         <p>设 <span class="math">g(x)=2x<sup>−3</sup>−x⁴+5</span>。先逐项写出在 1 处的贡献，再填总和。</p>
@@ -163,8 +216,8 @@
       </div>
 
       <h3>三叶结具体算一遍</h3>
-      <p>下面不是只显示结论；表格把每一个单项式对一阶、二阶的贡献列出来。先选 <span class="math">J₋</span>，特别观察刚练过的 <span class="math">x<sup>−2</sup></span> 与 <span class="math">−x<sup>−8</sup></span>。</p>
-      <div class="lab" data-derivative-lab>
+      <p>这里直接给出三叶结和镜像的 Jones 多项式。下标 ± 区分这两个结。先选 <span class="math">J₋</span>，特别观察刚练过的 <span class="math">x<sup>−2</sup></span> 与 <span class="math">−x<sup>−8</sup></span>。</p>
+      <div class="lab" data-derivative-lab hidden>
         <div class="lab-head"><h3>互动 · 逐项核对 U、J₊、J₋</h3></div>
         <div class="lab-body">
           <div class="choice-row" role="group" aria-label="选择结">
@@ -184,8 +237,9 @@
       <p id="read-38" data-ask="二阶检测能否证明多项式相等">若两个 Laurent 多项式相等，则它们在 1 处的二阶导数必相等。因此二阶值不同足以排除相等。反方向不成立。比如给一个多项式加上 (x−1)³，得到不同的多项式，但它们在 x=1 处的值、一阶导数和二阶导数全都相同。</p>
       <div class="comparison-table"><div><strong>P(x)=1</strong><span>P″(1)=0</span></div><div><strong>Q₂(x)=1+(x−1)²</strong><span>Q₂″(1)=2</span><small>不同，所以 P≠Q₂</small></div><div><strong>Q₃(x)=1+(x−1)³</strong><span>Q₃″(1)=0</span><small>相同，但 P≠Q₃</small></div></div>
       <p class="note">这里的 <span class="math">P,Q₂,Q₃</span> 只是一般多项式教学例子，<strong>不声称</strong>它们都是某个结或链环的 Jones 多项式。</p>
-      <div class="checkpoint" data-quiz data-progress-key="detector">
+      <div class="checkpoint" id="detector-check" data-quiz data-progress-key="detector">
         <h3>轮到你 3 · 这个检测器能说什么？</h3>
+        <noscript><details><summary>纸笔核对</summary><p>二阶值不同可以排除相等。P 与 Q₃ 展示了反向推理为什么不成立。</p></details></noscript>
         <button type="button" data-answer="incorrect" data-message="错误在把必要条件当成充分条件。P 与 Q₃ 的二阶值都为 0，但两个多项式显然不同。">二阶值相同，就能证明多项式相同</button>
         <button type="button" data-answer="correct" data-message="正确。不同可以排除相等；相同只能说这次检测没有区分出来。">二阶值不同可排除相等；相同则不能判断</button>
         <p class="feedback" data-feedback aria-live="polite"></p>
@@ -195,6 +249,33 @@
     <section id="proof">
       <p class="eyebrow">Part 4 · From Examples to the Proof</p>
       <h2>每一步需要什么事实，又推出什么？</h2>
+      <p>要把一个链环算到容易的情形，先在图上只改一处。下面三张图的端点和箭头相同，框外的接法也完全一样。前两张只交换上下，第三张顺着箭头改接。<strong>换叉</strong>可能改变结型，<strong>平滑</strong>还会改变分量数。</p>
+      <div class="skein-strip" id="skein-pictures" role="group" aria-label="Jones 关系中同一局部的三种接法">
+        <figure>
+          <svg viewBox="0 0 100 104" role="img" aria-label="正交叉，右上方向在上，左上方向在下">
+            <path d="M86 88 L14 16 M14 88 L86 16" class="rope"></path>
+            <path class="crossing-gap" d="M39 63 L61 41"></path><path class="rope" d="M39 63 L61 41"></path>
+            <path class="tips" d="M9 11 L29 17 L15 31 Z M91 11 L71 17 L85 31 Z"></path>
+          </svg>
+          <figcaption>M₊ · 正交叉</figcaption>
+        </figure>
+        <figure>
+          <svg viewBox="0 0 100 104" role="img" aria-label="负交叉，左上方向在上，右上方向在下">
+            <path d="M86 88 L14 16 M14 88 L86 16" class="rope"></path>
+            <path class="crossing-gap" d="M61 63 L39 41"></path><path class="rope" d="M61 63 L39 41"></path>
+            <path class="tips" d="M9 11 L29 17 L15 31 Z M91 11 L71 17 L85 31 Z"></path>
+          </svg>
+          <figcaption>M₋ · 负交叉</figcaption>
+        </figure>
+        <figure>
+          <svg viewBox="0 0 100 104" role="img" aria-label="定向平滑，两支分别从左下到左上和右下到右上">
+            <path class="rope" d="M14 88 Q49 52 14 16 M86 88 Q51 52 86 16"></path>
+            <path class="tips" d="M9 11 L29 17 L15 31 Z M91 11 L71 17 L85 31 Z"></path>
+          </svg>
+          <figcaption>M₀ · 平滑</figcaption>
+        </figure>
+      </div>
+      <p>试着用手指从左下角出发追踪。在 M₊ 和 M₋ 中都从右上角离开，在 M₀ 中却从左上角离开。若原来两支各属一个圈，平滑后从一圈进入另一圈，绕完才回到起点，两个圈合成一个。若原来是一个结的两支，平滑就把一圈拆成两圈。</p>
       <div class="fact-box">
         <p class="mini-label">本课采用的已知事实与假设</p>
         <ol>
@@ -203,7 +284,7 @@
           <li><strong>分离乘法公式：</strong>若两个分量分离，则 <span class="math">f<sub>split</sub>=δf<sub>K₁</sub>f<sub>K₂</sub></span>。</li>
           <li id="read-43" data-ask="怎样用换叉分离链环"><strong>换叉路径：</strong>任意一个结都能通过有限次自交叉变更化成平凡结。对二分量链环，只改混合交叉可以把两个分量分离，且不改变两个分量各自的结型。例如，让第一个分量在每个混合交叉都从上方通过，就能把它整体抬离第二个分量。</li>
         </ol>
-        <p>若被平滑的是一个结的自交叉，沿方向重接会把一个分量拆成两个；若是二分量链环的混合交叉，重接会把两个分量接成一个结。下文记 <span class="math">F=f₊(1)=f₋(1)</span>；符号 <span class="math">|₁</span> 表示“求完导后代入 <span class="math">x=1</span>”。为缩短公式，未写自变量的 <span class="math">f₀、f′₀</span> 等也都指在 1 处的取值。</p>
+        <p>若被平滑的是一个结的自交叉，沿方向重接会把一个分量拆成两个。若是二分量链环的混合交叉，重接会把两个分量接成一个结。</p><p>下文记 <span class="math">F=f₊(1)=f₋(1)</span>；符号 <span class="math">|₁</span> 表示“求完导后代入 <span class="math">x=1</span>”。为缩短公式，未写自变量的 <span class="math">f₀、f′₀</span> 等也都指在 1 处的取值。</p>
         <p>这些是本证明的输入，不在本页从零证明。本页做的是对它们求导、代数整理并应用到指定候选。</p>
       </div>
 
@@ -230,15 +311,16 @@
       <h3>学习循环 B · 二阶换叉与校正量</h3>
       <p><strong>为什么需要：</strong>原始 <span class="math">f″</span> 在混合换叉下会随中途的 linking number 改变。我们要加一个恰好抵消变化的项，才能安全走到分离端。</p>
       <details class="deep-dive">
-        <summary>展开完整二阶求导（进阶阅读）</summary>
+        <summary>二阶求导里，4 和负号从哪来？</summary>
+        <p>用两次乘积法则。先写 (uv)′=u′v+uv′，再对两项分别求导。两项都出现一次 u′v′，合起来是 <strong>(uv)″=u″v+2u′v′+uv″</strong>。取 u=x<sup>−2</sup> 时，u(1)=1、u′(1)=−2、u″(1)=6，所以中间项是 2·(−2)f′₊。</p>
         <div class="formula">
           <span class="line"><span class="math">(x<sup>−2</sup>f<sub>+</sub>)″|₁=6F−4f′<sub>+</sub>+f″<sub>+</sub></span></span>
           <span class="line"><span class="math">(x²f<sub>−</sub>)″|₁=2F+4f′<sub>−</sub>+f″<sub>−</sub></span></span>
           <span class="line"><span class="math">((x−x<sup>−1</sup>)f₀)″|₁=−2f₀+4f′₀</span></span>
         </div>
-        <p>整理后：<span class="math">f″<sub>+</sub>−f″<sub>−</sub>=4(f′<sub>+</sub>+f′<sub>−</sub>)−4F−2f₀+4f′₀</span>。</p>
+        <p>左边要减去整个第二行，因此两个一阶项同带负号。把它们移到等号右边，得到 <span class="math">f″<sub>+</sub>−f″<sub>−</sub>=4(f′<sub>+</sub>+f′<sub>−</sub>)−4F−2f₀+4f′₀</span>。</p>
       </details>
-      <p>对混合交叉，<span class="math">F=−2</span>，平滑后是结，所以 <span class="math">f₀=1,f′₀=0</span>。若负交叉状态的 <span class="math">lk=k</span>，正交叉状态的 <span class="math">lk=k+1</span>，代入 <span class="math">f′=−6lk</span> 得：</p>
+      <p>对混合交叉，<span class="math">F=−2</span>，平滑后是结，所以 <span class="math">f₀=1,f′₀=0</span>。用 Δ 记正交叉状态减负交叉状态。若负交叉状态的 <span class="math">lk=k</span>，正交叉状态的 <span class="math">lk=k+1</span>，代入 <span class="math">f′=−6lk</span> 得：</p>
       <div class="formula"><span class="line">Δf″=f″<sub>+</sub>−f″<sub>−</sub></span>
         <span class="line">=4[−6(k+1)−6k]−4(−2)−2×1+4×0</span>
         <span class="line">=−48k−24+8−2=−48k−18</span></div>
@@ -256,18 +338,33 @@
         <ul><li><span class="math">k=−1</span>：原二阶项变化 30，平方校正变化 −24，线性校正变化 −6，总变化 0。</li><li><span class="math">k=0</span>：<span class="math">−18+24−6=0</span>。</li><li><span class="math">k=1</span>：<span class="math">−66+72−6=0</span>。</li></ul>
         <p id="read-73" data-ask="校正后变化为零">“总变化为 0”指<strong>校正后的量不随这次换叉改变</strong>，不是说校正量本身等于 0。</p>
       </div>
-      <div class="lab" data-correction-lab>
-        <div class="lab-head"><h3>轮到你 4 · 检查任意中途 k</h3><p>先预测三个变化项，再拖动滑块核对。代数参数用于检验恒等式，不承诺每个参数都对应一个已指定的链环图。</p></div>
+      <div class="lab" data-correction-lab hidden>
+        <div class="lab-head"><h3>先探索 · 把 k 变成正数或负数</h3><p>先预测三个变化项，再拖动滑块核对。代数参数用于检验恒等式，不承诺每个参数都对应一个已指定的链环图。</p></div>
         <div class="lab-body">
           <label for="k-slider"><strong>负交叉状态的 linking number k</strong></label>
           <div class="slider-line"><input id="k-slider" type="range" min="-4" max="4" step="1" value="0" data-k-slider><output class="k-value" for="k-slider" data-k-value>k = 0</output></div>
           <div class="cancel-grid" aria-live="polite"><div><span>Δf″=−48k−18</span><strong data-raw-change>−18</strong></div><div><span>Δ(24lk²)=24(2k+1)</span><strong data-square-change>24</strong></div><div><span>Δ(−6lk)</span><strong data-linear-change>−6</strong></div></div>
           <p class="readout">校正后总变化：<strong data-total-change>0</strong>；因此下面这个量沿换叉路径保持<strong>恒定</strong>。</p>
-          <p class="lab-hint" data-correction-coverage aria-live="polite">关键值 k=−1,0,1 已核对 1 / 3。</p>
+          <p class="lab-hint" data-correction-coverage aria-live="polite">关键值 k=−1,0,1 已查看 1 / 3。</p>
         </div>
+      </div>
+      <div class="practice-card" data-knot-case="correction" id="correction-practice">
+        <h3>轮到你 4 · 滑块之外的一步</h3>
+        <p>负交叉换成正交叉，缠绕数由 5 变为 6。求原二阶导数的<strong>变化量</strong>，再算整个校正项的<strong>变化量</strong>。两次都按新值减旧值计算。</p>
+        <form hidden autocomplete="off">
+          <div class="input-grid">
+            <label>Δf″<input type="text" spellcheck="false" data-change-raw maxlength="16"></label>
+            <label>C(6) − C(5)<input type="text" spellcheck="false" data-change-offset maxlength="16"></label>
+          </div>
+          <button type="submit" class="primary">核对变化量</button><button type="reset">重算</button>
+          <p class="feedback" role="status"></p>
+        </form>
+        <details><summary>提示 · 应该代 5 还是 6？</summary><p>Δf″=−48k−18 里的 k 是负交叉时的缠绕数。算第二格时，先取 6² 和 5² 的差，别漏掉一次项。</p></details>
+        <details><summary>展开两次减法</summary><p>Δf″=−48×5−18=−258。ΔC=24(36−25)−6(6−5)=264−6=258。两项相反，保持不变的是 f″+C。比如 C(5)=570，本身并不等于 0。</p></details>
       </div>
       <div class="formula"><span class="math">Q<sub>corr</sub>(M)=f″<sub>M</sub>(1)+24lk(M)²−6lk(M)</span></div>
 
+      <p id="telescoping" data-ask="为什么两端缠绕数相同还要加校正量">即使起点和分离端的 lk 都为 0，中间也可能经过非零的 k。例如路径上出现 0→1 时，f″ 减少 18，回到 1→0 时必须按反向计算，f″ 增加 18。一般地，每一步的 f″ 变化都是校正项 C 的反向变化，中途的 C 会前后抵消，只留下起点和终点的差。因此只要知道两端的 lk，就不用逐个追踪换叉。</p>
       <h3>学习循环 C · 到分离端后怎样求二阶？</h3>
       <p>设 <span class="math">a=f″<sub>K₁</sub>(1)</span>、<span class="math">b=f″<sub>K₂</sub>(1)</span>，并记 <span class="math">p=f<sub>K₁</sub>f<sub>K₂</sub></span>。两个结都满足 <span class="math">f(1)=1,f′(1)=0</span>，因此：</p>
       <div class="formula"><span class="math">p(1)=1，p′(1)=0，p″(1)=a+b</span></div>
@@ -278,24 +375,26 @@
 
       <h3>本题的 <span class="math">S<sub>M</sub></span> 与二阶乘积法则</h3>
       <div class="warning"><strong>从这里起假设 <span class="math">lk(M)=0</span>。</strong>本课直接定义 <span class="math">S<sub>M</sub>(x)=δ(x)f<sub>M</sub>(x)+δ(x)²p(x)</span>。定义里的 <span class="math">p=f<sub>K₁</sub>f<sub>K₂</sub></span> 只记录两个分量各自的 Jones 多项式乘积。</div>
+      <p>把 S 看作两项之和。第一项用整个链环，第二项用两个分量单独拿出来的数据。它由同痕下不变的多项式相乘、相加得到，因而也在同痕下不变。这里 <strong>lk=0 不保证分离</strong>，只能令 C(0)=0。能代入的是刚证明的二阶值，不能擅自把整个 f<sub>M</sub> 换成 δp。</p>
       <p>先把 <span class="math">δ²</span> 的二阶数据算清楚。由 <span class="math">δ=−x−x<sup>−1</sup></span>，可直接平方：</p>
       <div class="formula"><span class="math">δ²=x²+2+x<sup>−2</sup></span><br><span class="math">(δ²)′(1)=2−2=0</span><br><strong><span class="math">(δ²)″(1)=2+6=8</span></strong></div>
       <p>这里的 6 正是前面算过的 <span class="math">x<sup>−2</sup></span> 的二阶贡献。</p>
-      <div class="lab" data-product-stepper>
+      <div class="lab" data-product-stepper hidden>
         <div class="lab-head"><h3>互动 · 把乘积法则每一项放回去</h3><p>每一步都显示“从哪一项来”；到最后一步才合并。</p></div>
         <div class="lab-body">
           <div class="stepper-stage" tabindex="-1" data-step-stage aria-live="polite"></div>
           <div class="step-controls"><button type="button" data-step-prev>← 上一步</button><button type="button" class="primary" data-step-next>下一步 →</button><button type="button" data-step-reset>复位</button><span class="step-count" data-step-count></span></div>
         </div>
       </div>
-      <div class="checkpoint" data-quiz data-progress-key="product">
+      <div class="checkpoint" id="product-check" data-quiz data-progress-key="product">
         <h3>轮到你 5 · 哪个展开完整？</h3>
+        <noscript><details><summary>纸笔核对</summary><p>要保留中间项 2(δ²)′p′，代入 1 后它才为零。</p></details></noscript>
         <p>对 <span class="math">δ²p</span> 求二阶，正确公式是哪一个？</p>
         <button type="button" data-answer="incorrect" data-message="少了交叉项。即使它代入 x=1 后会因一阶值为 0 而消失，写乘积法则时仍必须先写出 2(δ²)′p′。">(δ²p)″=(δ²)″p+δ²p″</button>
         <button type="button" data-answer="correct" data-message="正确。三项必须先完整写出；随后用 (δ²)′(1)=0 与 p′(1)=0 消掉中间项。">(δ²p)″=(δ²)″p+2(δ²)′p′+δ²p″</button>
         <p class="feedback" data-feedback aria-live="polite"></p>
       </div>
-      <div class="formula"><span class="line"><span class="math">(δf<sub>M</sub>)″=4−2f″<sub>M</sub></span></span><span class="line"><span class="math">(δ²p)″=8+4(a+b)</span></span><span class="line"><strong><span class="math">S″<sub>M</sub>(1)=16+8(a+b)</span></strong></span></div>
+      <div class="formula"><span class="line"><span class="math">(δf<sub>M</sub>)″=4−2[−2−2(a+b)]</span></span><span class="line"><span class="math">=8+4(a+b)</span></span><span class="line"><span class="math">(δ²p)″=8+4(a+b)</span></span><span class="line"><strong><span class="math">S″<sub>M</sub>(1)=16+8(a+b)</span></strong></span></div>
     </section>
 
     <section id="worked">
@@ -315,7 +414,7 @@
       <article class="worked-example emphasis">
         <h3>例题 C · 局部系三叶结后的完整排除</h3>
         <ol>
-          <li><strong>确认假设：</strong>替换球不碰第二分量，所以第一分量变成 <span class="math">J<sub>±</sub></span>，第二分量仍为 <span class="math">U</span>，且 linking number 不变为 0。</li>
+          <li><strong>确认假设：</strong>替换球不碰第二分量，所以第一分量变成 <span class="math">J<sub>±</sub></span>，第二分量仍为 <span class="math">U</span>，且 linking number 仍为 0。</li>
           <li><strong>读分量数据：</strong><span class="math">a=f″<sub>J±</sub>(1)=−24</span>，<span class="math">b=f″<sub>U</sub>(1)=0</span>。</li>
           <li><strong>代入：</strong><span class="math">S″<sub>L</sub>(1)=16+8(−24+0)=−176</span>。</li>
           <li><strong>比较候选：</strong>任意两个平凡分量且 <span class="math">lk=0</span> 的 <span class="math">L′</span> 都给 <span class="math">S″<sub>L′</sub>(1)=16</span>。</li>
@@ -328,7 +427,7 @@
     <section id="practice">
       <p class="eyebrow">Part 6 · Independent Practice</p>
       <h2>先探索，再独立完成研究情境题</h2>
-      <div class="lab" data-final-calculator>
+      <div class="lab" data-final-calculator hidden>
         <div class="lab-head"><h3>探索器 · 改变两个分量的二阶数据</h3><p>按钮只做代数对照，不声称每个组合都已经指定了实际链环。</p></div>
         <div class="lab-body">
           <div class="choice-row"><button type="button" data-components="0,0" aria-pressed="true">U 与 U</button><button type="button" data-components="-24,0" aria-pressed="false">J₊ 与 U</button><button type="button" data-components="0,-24" aria-pressed="false">U 与 J₋</button><button type="button" data-components="-24,-24" aria-pressed="false">J₊ 与 J₋</button></div>
@@ -337,7 +436,7 @@
         </div>
       </div>
 
-      <div class="practice-card" data-comprehensive-exercise>
+      <div class="practice-card" id="comprehensive-practice" data-comprehensive-exercise>
         <p class="mini-label">Final Practice</p>
         <h3>轮到你 6 · 不看例题，完成整条计算</h3>
         <p>从两个分量都是平凡结 U、且 <span class="math">lk=0</span> 的链环出发。在不碰第二个分量的小球内，只给第一分量系上 <span class="math">J₋</span>，得到 L。另一个候选 L′ 的两个分量都是 U，且 <span class="math">lk(L′)=0</span>。</p>
@@ -356,6 +455,38 @@
         <details><summary>提示 1 · 先找 a、b</summary><p>从三叶结表读出 <span class="math">f″<sub>J−</sub>(1)=−24</span>；平凡结二阶值为 0。</p></details>
         <details><summary>提示 2 · 再代公式</summary><p>使用 <span class="math">S″=16+8(a+b)</span>，并把结果与两个平凡分量的 16 相减。</p></details>
         <details><summary>完整解答</summary><p><span class="math">a=−24,b=0</span>；<span class="math">S″<sub>L</sub>=−176</span>；候选 <span class="math">L′</span> 的值为 16，所以差为 −192。二阶值不同足以推出两个 <span class="math">S</span> 多项式不相等；由于 <span class="math">S</span> 是本课约定下的链环不变量，也能排除这两个候选同痕。但这不是完整分类，也没有解决所有不变量碰撞。</p></details>
+      </div>
+      <div class="practice-card" id="transfer" data-knot-case="transfer">
+        <p class="mini-label">选做 · 不计入六项进度</p>
+        <h3>换题 · 两个打了结的圈能得到和平凡双圈相同的二阶值吗？</h3>
+        <p>取一个二分量链环 M，缠绕数为 0。第一分量是三叶结 J₊，有 a=−24。第二分量是另一种结，叫<strong>八字结</strong>，记为 E。这里给出它的多项式，按本课变量写成</p>
+        <div class="formula"><span class="math">f<sub>E</sub>(x)=x⁴−x²+1−x<sup>−2</sup>+x<sup>−4</sup></span></div>
+        <p>先只算 E 的二阶值，再把两个分量合起来。已知两个分开的平凡圈的 S″(1) 为 16。<strong>只凭这次二阶比较</strong>，能断定两个 S 多项式相等或不同吗？</p>
+        <form hidden autocomplete="off">
+          <div class="input-grid">
+            <label>b = f″(1) · 只看八字结<input type="text" spellcheck="false" maxlength="16" data-eight-second></label>
+            <label>S″(1) · 两分量合起来<input type="text" spellcheck="false" maxlength="16" data-eight-result></label>
+          </div>
+          <label class="select-label">只用二阶数值的结论
+            <select data-eight-claim>
+              <option value="">先算再选</option>
+              <option value="equal">两个 S 一定相同</option>
+              <option value="different">两个 S 一定不同</option>
+              <option value="undecided">仍无法判定 S 是否相同</option>
+            </select>
+          </label>
+          <button type="submit" class="primary">核对计算与理由</button><button type="reset">重算</button>
+          <p class="feedback" role="status"></p>
+        </form>
+        <details><summary>提示 · 符号分两次看</summary><p>先写 n(n−1)，再乘该项前面的系数。特别注意倒数第二项的系数是 −1，指数是 −2。常数项贡献为 0。</p></details>
+        <details><summary>逐项演算与结论</summary>
+          <ol>
+            <li>五项在 1 处的二阶贡献依次是 12、−2、0、−6、20，合计 b=24。</li>
+            <li>代入 a+b=−24+24=0，得到 S″(1)=16。两个分量都打了结，但这两份二阶贡献恰好抵消。</li>
+            <li>与两个平凡圈比较，差是 0。两份多项式的二阶值相同，单靠这次比较无法判定整个多项式是否相同。若把 lk 改成 1，连用简式的前提都失去了。</li>
+          </ol>
+          <p>数据可对照 <a href="https://katlas.org/wiki/4_1">Knot Atlas 的 4₁ 条目</a>，把表中 q 换为本课的 x²。</p>
+        </details>
       </div>
     </section>
 

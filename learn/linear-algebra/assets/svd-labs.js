@@ -78,16 +78,35 @@
     function render(){const result=solve(),s=result.info,hidden=gate?.hidden(),nulls=Array.from({length:2-s.rank},(_,i)=>column(s.V,s.rank+i));let x=result.x.slice();nulls.forEach((v,j)=>x=x.map((a,i)=>a+t[j]*v[i]));const y=M.apply(A,x),scale=Math.max(1,10**Math.floor(Math.log10(Math.max(1,...x.map(Math.abs)))));
       inputView=plane(input,4);if(inputView&&!hidden){inputView.arrow(result.x.map(v=>v/scale),colors.basis,'x⁺',{width:5,offset:24});inputView.arrow(x.map(v=>v/scale),colors.input,'x(t)',{width:2,offset:-24});}
       outputView=plane(output,4);if(outputView){if(s.rank===2)outputView.ctx.fillStyle='rgba(8,108,114,.035)',outputView.ctx.fillRect(0,0,output.clientWidth,output.clientHeight);else if(s.rank===1){const u=column(s.U,0);outputView.line(u.map(v=>-5*v),u.map(v=>5*v),'#8d9c92',4);}if(!hidden){outputView.arrow(result.fitted,colors.input,'投影 p',{width:5,offset:24});outputView.line(result.fitted,target,colors.output,3,[4,3]);}outputView.arrow(target,colors.secondary,'目标 b',{width:3});drag.sync();}
-      lab.querySelector('[data-pinv-model]').textContent=s.truncated?'图示为截断模型的近似列空间；原 A 可逆，精确列空间仍是整个平面。下述最优性只针对截断模型。':'图示为当前矩阵的列空间；最佳输出是在这里寻找的。';lab.querySelector('[data-pinv-current]').innerHTML='A='+matrix(A)+'；b='+matrix(target.map(v=>[v]));lab.querySelector('[data-pinv-results]').hidden=!!hidden;
-      lab.querySelector('[data-pinv-results]').innerHTML=row('A⁺='+matrix(result.pseudoinverse))+row('σ='+pair(s.values)+'；数值秩='+s.rank+'，τ='+fmt(s.threshold))+row((s.truncated?'截断模型的最小范数代表 x⁺=':'最小范数代表 x⁺=')+pair(result.x)+'，||x⁺||='+fmt(result.norm))+row('当前 x(t)='+pair(x)+'，||x(t)||='+fmt(M.norm(x))+'；输入图 1 单位代表 '+fmt(scale)+' 个实际单位')+row('p=Ax⁺='+pair(result.fitted)+'；Ax(t)='+pair(y)+'；残差='+pair(result.residual)+(s.truncated?'；截断模型 SSE=':'；最小 SSE=')+fmt(result.sse))+row('Xᵀr（此处 X=A）='+pair(result.normalResidual));
-      lab.querySelector('[data-pinv-meaning]').textContent=hidden?'提交后看投影、解族与范数；自由探索随时可用。':s.truncated?'这里丢弃了仍为正的小奇异值：显示的是截断近似解，不是原矩阵的精确伪逆。数值零方向在原 A 下不严格消失；沿它改变输入，Ax(t) 只近似不变。':s.rank===2?'没有非零零空间方向；当前 A⁺ 等于通常逆矩阵，目标可达，精确解唯一。':s.rank===1?'x⁺ 与零空间垂直。沿单位零方向改变输入，输出保持不变，||x(t)||²=||x⁺||²+t²。最小残差的输出唯一，输入却不唯一。':'A=0：所有输入输出都为零。最小残差平方和是 ||b||²；所有输入都是最小二乘解，只有零输入的范数最小。';
+      lab.querySelector('[data-pinv-model]').textContent=s.truncated?'图示为截断模型的近似列空间；原 A 可逆，精确列空间仍是整个平面。下述最优性只针对截断模型。':'图示为当前矩阵的列空间；最佳输出是在这里寻找的。';const rounded=target.some(v=>Number(fmt(v))!==v);
+      lab.querySelector('[data-pinv-current]').innerHTML='A='+matrix(A)+(rounded?'，b≈':'，b=')+matrix(target.map(v=>[v]))+
+        (rounded?row('判断可达性用未按显示位数取整的输入 b=('+target.join(', ')+')。'):'');
+      lab.querySelector('[data-pinv-results]').hidden=!!hidden;
+      lab.querySelector('[data-pinv-results]').innerHTML=row((s.truncated?'Aτ⁺=':'A⁺=')+matrix(result.pseudoinverse))+row('σ='+pair(s.values)+'；数值秩='+s.rank+'，τ='+fmt(s.threshold))+row((s.truncated?'截断模型的最小范数代表 x⁺=':'最小范数代表 x⁺=')+pair(result.x)+'，||x⁺||='+fmt(result.norm))+row('当前 x(t)='+pair(x)+'，||x(t)||='+fmt(M.norm(x))+'；输入图 1 单位代表 '+fmt(scale)+' 个实际单位')+row((s.truncated?'p=Aτx⁺=':'p=Ax⁺=')+pair(result.fitted)+'；残差='+pair(result.residual))+
+        row((s.truncated?'截断模型 SSE ≈ ':'最小 SSE ≈ ')+fmt(result.sse)+(M.targetInDemoRange(select.value,s.rank,target)?
+          '（理论值为 0）':result.sse===0?'（数值下溢，理论值大于 0）':''))+
+        row(s.truncated?'沿截断模型的零方向移动，Aτx(t)='+pair(result.fitted)+'。代回原矩阵，Ax(t)='+pair(y)+'，Aᵀr='+pair(result.normalResidual)+'，可能有非零尾项。':'Ax(t)='+pair(y)+'，Aᵀr≈'+pair(result.normalResidual));
+      lab.querySelector('[data-pinv-meaning]').textContent=hidden?'提交后看投影、解族与范数；自由探索随时可用。':s.truncated?'这里丢弃了仍为正的小奇异值：显示的是截断近似解，不是原矩阵的精确伪逆。数值零方向在原 A 下不严格消失；沿它改变输入，Ax(t) 只近似不变。':s.rank===2?'零空间只含零向量；当前 A⁺ 等于通常逆矩阵，目标可达，精确解唯一。':s.rank===1?'x⁺ 与零空间垂直。沿单位零方向改变输入，输出保持不变，||x(t)||²=||x⁺||²+t²。最小残差的输出唯一，输入却不唯一。':'A=0：所有输入输出都为零。最小残差平方和是 ||b||²；所有输入都是最小二乘解，只有零输入的范数最小。';
       lab.querySelectorAll('[data-null-t]').forEach((el,i)=>{el.disabled=i>=nulls.length;el.value=t[i];lab.querySelector('[data-null-label="'+i+'"]').hidden=i>=nulls.length;lab.querySelector('[data-null-value="'+i+'"]').textContent=t[i];});
       lab.querySelector('[data-pinv-scale]').textContent='只对输入图缩放；输出图仍使用原单位。缩放因子='+fmt(scale)+'。';
-      for(let i=0;i<2;i++){const field=lab.querySelector('[data-target="'+i+'"]');if(document.activeElement!==field)field.value=fmt(target[i]);}gate?.sync();
+      for(let i=0;i<2;i++){const field=lab.querySelector('[data-target="'+i+'"]');if(document.activeElement!==field&&!error.textContent)field.value=String(target[i]);}gate?.sync();
     }
-    gate=window.LAStudy.challenge(lab,{question:()=> '按当前阈值的数值模型，目标 b 是否可达，即最小残差平方和为零？',choices:[['yes','可达，残差为零'],['no','不可达，仍有残差']],assess:choice=>{const r=solve(),yes=r.sse<1e-16;return {correct:choice===(yes?'yes':'no'),explanation:'最小 SSE='+fmt(r.sse)+'；最小二乘不承诺零误差。若丢弃了正的小奇异值，这是截断模型的判断，不是精确秩断言。'};},render});
+    gate=window.LAStudy.challenge(lab,{
+      question:()=> '按当前阈值的模型，目标 b 在可达输出的集合里吗？请判断它是否严格满足列空间的条件。',
+      choices:[['yes','可达，残差为零'],['no','不可达，仍有残差']],
+      assess:choice=>{
+        if(error.textContent)return {incomplete:true,correct:false,explanation:'请先改正目标输入。两个分量都要在 −3 到 3 之间，可填分数，分母不能为零。'};
+        const r=solve(),yes=M.targetInDemoRange(select.value,r.info.rank,target);
+        const condition=r.info.rank===2?'列空间是整个平面。':select.value==='zero'?'只有原点可达，两个分量都必须为 0。':
+          select.value==='near'?'截断后只剩横轴，需要 b₂=0。若保留这个微小的正奇异值，原矩阵的列空间仍是整个平面。':
+          '两列都是 (1,2)ᵀ，必须有 b₂=2b₁。';
+        return {correct:choice===(yes?'yes':'no'),explanation:condition+'本题 b=('+target.join(', ')+')。'+(yes?
+          '这个目标满足条件，理论最小 SSE=0。计算机显示的微小尾差可能来自舍入。':
+          '这个目标不满足条件，理论最小 SSE 严格大于 0。数值再小也不能直接判成 0。')};
+      },render
+    });
     select.addEventListener('change',()=>{A=clone(select.value==='full'?[[2,0],[0,1]]:select.value==='zero'?[[0,0],[0,0]]:select.value==='near'?[[1,0],[0,1e-11]]:[[1,1],[2,2]]);target=[1,0];t=[0,0];setError(error,'');gate.changed();render();});
-    lab.querySelectorAll('[data-target]').forEach(field=>field.addEventListener('input',()=>{const n=parse(field.value);if(!Number.isFinite(n)||Math.abs(n)>3){setError(error,'目标分量需为 −3 到 3 内有限数，支持分数。');return;}target[Number(field.dataset.target)]=n;setError(error,'');gate.changed();render();}));
+    lab.querySelectorAll('[data-target]').forEach(field=>field.addEventListener('input',()=>{const n=parse(field.value);if(!Number.isFinite(n)||Math.abs(n)>3){setError(error,'目标分量需在 −3 到 3 之间，支持分数。图仍使用上次有效的目标。');gate.changed();render();return;}target[Number(field.dataset.target)]=n;setError(error,'');gate.changed();render();}));
     lab.querySelectorAll('[data-null-t]').forEach(el=>el.addEventListener('input',()=>{t[Number(el.dataset.nullT)]=Number(el.value);render();}));
     lab.querySelector('[data-pinv-tolerance]').addEventListener('change',e=>{rcond=Number(e.target.value);t=[0,0];gate.changed();render();});
     lab.querySelector('[data-pinv-reset]').addEventListener('click',()=>{A=[[1,1],[2,2]];select.value='rank1';target=[1,0];t=[0,0];rcond=1e-10;lab.querySelector('[data-pinv-tolerance]').value='1e-10';lab.querySelectorAll('[data-null-t]').forEach(e=>e.value=0);setError(error,'');gate.changed();render();});observe(lab,render);render();

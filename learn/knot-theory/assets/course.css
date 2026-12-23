@@ -8,6 +8,7 @@
   --teal-dark: #07545a;
   --teal-soft: #dcefee;
   --coral: #c35c3a;
+  --coral-text: #a54627;
   --coral-soft: #fae6dc;
   --gold: #a9740d;
   --gold-soft: #fff1c9;
@@ -91,7 +92,7 @@ main { width: min(980px, calc(100% - 32px)); margin: 0 auto; padding: 42px 0 88p
   font: 800 clamp(10rem, 30vw, 19rem)/1 Georgia, serif;
   pointer-events: none;
 }
-.eyebrow { margin: 0 0 9px; color: var(--coral); font: 800 .76rem/1.3 "Segoe UI", sans-serif; letter-spacing: .15em; text-transform: uppercase; }
+.eyebrow { margin: 0 0 9px; color: var(--coral-text); font: 800 .76rem/1.3 "Segoe UI", sans-serif; letter-spacing: .15em; text-transform: uppercase; }
 h1, h2, h3 { line-height: 1.25; }
 h1 { position: relative; z-index: 1; margin: 0; max-width: 780px; font-size: clamp(2.2rem, 7vw, 4.6rem); letter-spacing: -.045em; }
 h2 { margin: 2.25em 0 .62em; font-size: clamp(1.55rem, 4vw, 2.2rem); }
@@ -108,7 +109,7 @@ p { margin: .65em 0 1em; }
   margin: 24px 0 0;
 }
 .route a { min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; text-decoration: none; font: 800 .82rem/1.45 "Segoe UI", sans-serif; }
-.route span { display: block; color: var(--coral); }
+.route span { display: block; color: var(--coral-text); }
 section { margin: 42px 0; scroll-margin-top: 70px; }
 .win, .note, .warning {
   padding: 18px 21px;
@@ -129,7 +130,7 @@ section { margin: 42px 0; scroll-margin-top: 70px; }
 }
 .concept-card h3, .panel h3, .result-card h3 { margin-top: 0; }
 .concept-card p:last-child, .panel p:last-child { margin-bottom: 0; }
-.mini-label { color: var(--coral); font: 800 .76rem/1.35 "Segoe UI", sans-serif; letter-spacing: .08em; text-transform: uppercase; }
+.mini-label { color: var(--coral-text); font: 800 .76rem/1.35 "Segoe UI", sans-serif; letter-spacing: .08em; text-transform: uppercase; }
 
 .formula {
   max-width: 100%;
@@ -154,7 +155,9 @@ sup, sub { line-height: 0; }
 .diagram figcaption { color: var(--muted); font: 700 .82rem/1.45 "Segoe UI", sans-serif; }
 .rope { fill: none; stroke: var(--teal); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
 .rope.alt { stroke: var(--coral); }
-.crossing-gap { fill: none; stroke: #fff; stroke-width: 14; stroke-linecap: round; }
+/* Keep the white underpass shorter than the round ends of the coloured
+   bridge. A white cap also cuts the over-strand at BOTH ends. */
+.crossing-gap { fill: none; stroke: #fff; stroke-width: 14; stroke-linecap: butt; }
 .crossing-bridge { stroke-width: 7; }
 .local-ball { fill: rgba(183,134,27,.07); stroke: var(--gold); stroke-width: 2; stroke-dasharray: 5 5; }
 .local-arc { stroke-width: 5; }
@@ -184,7 +187,7 @@ sup, sub { line-height: 0; }
 
 .question-flow { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 12px; margin: 20px 0; }
 .question-flow div { position: relative; padding: 18px; border: 1px solid var(--line); border-top: 4px solid var(--coral); border-radius: 12px; background: #fff; }
-.question-flow div:not(:last-child)::after { content: "→"; position: absolute; right: -15px; top: 42%; z-index: 2; color: var(--coral); font-weight: 900; }
+.question-flow div:not(:last-child)::after { content: "→"; position: absolute; right: -15px; top: 42%; z-index: 2; color: var(--coral-text); font-weight: 900; }
 .question-flow span, .question-flow small { display: block; color: var(--muted); font: 700 .78rem/1.4 "Segoe UI", sans-serif; }
 .question-flow strong { display: block; margin: 5px 0; font-size: 1.08rem; }
 
@@ -269,7 +272,7 @@ details { margin: 14px 0; }
 summary { cursor: pointer; color: var(--teal-dark); font-weight: 800; }
 .deep-dive { padding: 17px 19px; border: 1px solid var(--line); border-radius: 12px; background: #f0ede5; }
 .scope-list li + li { margin-top: 7px; }
-.final-number { font-size: clamp(2rem, 8vw, 4rem); line-height: 1; color: var(--coral); font-weight: 900; }
+.final-number { font-size: clamp(2rem, 8vw, 4rem); line-height: 1; color: var(--coral-text); font-weight: 900; }
 .result-card { border-top: 5px solid var(--teal); }
 .result-card.contrast { border-top-color: var(--coral); }
 .lesson-nav { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; margin-top: 50px; padding-top: 22px; border-top: 1px solid var(--line); font-weight: 800; }
@@ -322,3 +325,55 @@ main :is(p, .callout, .term-note, [data-ask])[id]:target { background-color: #ff
   html { scroll-behavior: auto; }
 }
 @media print { .course-nav, .lesson-map { display: none; } }
+
+/* Give the crossing itself priority on narrow screens. The sign can also be
+   read from the description, without identifying a strand by colour alone. */
+.progress-links { display: grid; grid-template-columns: repeat(3,1fr); gap: 5px; margin-bottom: 8px; }
+.progress-links a { display: grid; place-items: center; min-height: 44px; text-decoration: none; text-align: center; border-radius: 7px; background: white; font: 650 .87rem/1.4 "Segoe UI", sans-serif; }
+.progress-links a.recorded { background: var(--teal); color: white; }
+.progress-links a:hover, .progress-links a:focus-visible { text-decoration: underline; }
+.diagram-row { align-items: stretch; }
+.diagram svg { height: 178px; }
+.diagram figcaption { font-size: .92rem; line-height: 1.6; font-weight: 550; }
+.local-gap { stroke-width: 12px; }
+.skein-strip { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+.skein-strip figure { margin: 0; border: 1px solid var(--line); background: white; padding: 14px; border-radius: 12px; }
+.skein-strip svg { display: block; width: min(100%,132px); margin: 0 auto 6px; }
+.skein-strip figcaption { color: var(--teal-dark); text-align: center; font-weight: 700; }
+.skein-strip .tips, .ring-tip { fill: var(--teal); }
+.ring-tip.alt { fill: var(--coral); }
+.crossing-view { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.2fr); gap: 20px; align-items: center; }
+.crossing-paper { border: 1px solid var(--line); background: white; border-radius: 10px; padding: 6px; }
+.crossing-paper svg { width: min(100%,360px); display: block; margin: auto; }
+.crossing-paper text { fill: var(--ink); text-anchor: middle; font: 700 22px/1 Georgia,serif; }
+.crossing-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.crossing-actions button, .crossing-test button { margin: 0; padding-inline: 6px; }
+.ring-state { margin: 0 0 15px; font-size: 1rem; }
+.crossing-test { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); align-items: end; gap: 10px; margin: 16px auto 0; }
+.crossing-test label { font-weight: 700; font-size: .95rem; }
+.crossing-test input, .crossing-test select { width: 100%; min-width: 0; display: block; height: 44px; margin-top: 4px; border: 1px solid #849196; border-radius: 7px; padding: 6px; color: var(--ink); background: #fff; }
+.feedback:empty { display: none; }
+.stepper-stage h3 { margin-top: 0; }
+@media (scripting: none) {
+  .practice-card button, .checkpoint button { display: none; }
+  .study-dashboard { grid-template-columns: 1fr; }
+}
+@media (max-width: 740px) {
+  .crossing-view { grid-template-columns: minmax(0,1fr); gap: 10px; }
+  .crossing-test { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px; }
+  .crossing-test button { grid-column: 1 / -1; margin: 5px 0; }
+  .crossing-test select, .crossing-test input { padding-inline: 2px; }
+  .ring-state { margin-bottom: 10px; }
+  .crossing-paper svg { max-width: 280px; }
+  .skein-strip { gap: 6px; }
+  .skein-strip figure { padding: 6px 0; }
+  .skein-strip figcaption { font-size: .9rem; }
+  .diagram svg { height: 155px; }
+  .trefoil svg { height: 210px; }
+  .trefoil { flex-basis: 285px; }
+}
+@media (max-width: 380px) {
+  .skein-strip figcaption { font-size: .82rem; }
+  .crossing-test label { font-size: .86rem; }
+  .crossing-test select { font-size: 16px; }
+}

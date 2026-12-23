@@ -41,7 +41,7 @@ print('doubling n=0..512 base/strict exact counts and bounds')
 `;
 const pyFile=path.join(out,'algorithm-boundaries.py');fs.writeFileSync(pyFile,pyChecks);result.boundaries.push(run(python,[pyFile]).trim());
 const html=fs.readFileSync(path.join(root,'lessons/0002-asymptotic-analysis.html'),'utf8');
-const pair=html.match(/<pre><code>([\s\S]*?)<\/code><\/pre>/)[1].replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace('work(a[i], a[j]);','++count;');
+const pair=html.match(/<pre\b[^>]*><code>([\s\S]*?)<\/code><\/pre>/)[1].replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&').replace('work(a[i], a[j]);','++count;');
 const cppChecks='#include <algorithm>\n#include <functional>\n'+cppBinary.split('int main()')[0]+'\nlong long pairs(int n){long long count=0;\n'+pair+'\nreturn count;}\n'+String.raw`
 int main(){
   int checked=0; vector<int> a;
