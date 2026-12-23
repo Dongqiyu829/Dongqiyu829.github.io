@@ -1,0 +1,745 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>从结合律的本质进入单子（Monad） · 数学专题</title>
+  <meta name="description" content="约 90 分钟的中文交互数学讲义。从五种括号、有限列表和自然性方块出发，双向证明单子公理与 Kleisli 复合律、单位律的等价性。">
+  <link rel="stylesheet" href="assets/lesson.css?v=20261223a">
+  <script defer src="assets/math.js?v=20261223a"></script>
+  <script defer src="assets/lesson.js?v=20261223a"></script>
+</head>
+<body id="top">
+<a class="skip" href="#act1">直接进入第一幕</a>
+<header class="topbar">
+  <div class="bar">
+    <a class="back" href="../../index.html#learning"><span aria-hidden="true">← </span>课程<span class="wide">目录</span></a>
+    <nav aria-label="本课目录">
+      <a href="#act1" aria-label="第一幕 括号"><i>一</i><span>括号</span></a><a href="#act2" aria-label="第二幕 加边"><i>二</i><span>加边</span></a>
+      <a href="#act3" aria-label="第三幕 单子"><i>三</i><span>单子</span></a><a href="#act4" aria-label="第四幕 复合"><i>四</i><span>复合</span></a>
+      <a href="#act5" aria-label="第五幕 延伸"><i>五</i><span>延伸</span></a><a href="#practice">习题</a>
+    </nav>
+    <button type="button" id="lookup" aria-haspopup="dialog">查符号</button>
+  </div>
+</header>
+<main>
+  <div class="sheet opening">
+    <div class="hero">
+      <div>
+        <p class="kicker">代数与范畴论　 /　本科专题　·　90 分钟</p>
+        <h1>从结合律的本质<br>进入单子 <span>Monad</span></h1>
+        <p class="lead">你已经习惯把 <span class="m">(ab)c</span> 和 <span class="m">a(bc)</span> 写成同一个 <span class="m">abc</span>。现在擦掉所有元素，只留下映射。你还能写出结合律吗？</p>
+      </div>
+      <div class="turn" aria-label="开场小实验">
+        <p class="overline">两棵计算树 · 只移动括号</p>
+        <svg viewBox="0 0 300 142" role="img" aria-label="同一排字母 a、b、c 对应两棵不同的计算树">
+          <g fill="none" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path class="turn-l" d="M22 108 45 66 72 108 M45 66 79 23 122 108"/>
+            <path class="turn-r" d="M178 108 221 23 255 66 M228 108 255 66 278 108"/>
+            <path d="M137 66h26m-6-6 6 6-6 6" stroke="currentColor"/>
+          </g>
+          <g class="dots-left"><circle cx="45" cy="66" r="5"/><circle cx="79" cy="23" r="5"/></g>
+          <g class="dots-right"><circle cx="255" cy="66" r="5"/><circle cx="221" cy="23" r="5"/></g>
+          <g class="letters" text-anchor="middle" fill="currentColor">
+            <text x="22" y="130">a</text><text x="72" y="130">b</text><text x="122" y="130">c</text>
+            <text x="178" y="130">a</text><text x="228" y="130">b</text><text x="278" y="130">c</text>
+          </g>
+        </svg>
+        <div class="pair" aria-live="polite"><span id="open-l">(ab)c</span><span id="open-eq">=</span><span id="open-r">a(bc)</span></div>
+        <p id="open-note">按顺序拼接字母，两边都读作 abc。</p>
+        <button id="swap" type="button">把拼接换成减法</button>
+      </div>
+    </div>
+    <div class="intro">
+      <h2>带着三个问题读</h2>
+      <ol>
+        <li>换括号究竟保留了什么？三项的规则凭什么管得了任意多项？</li>
+        <li>把“集合的乘法”换成“函子的乘法”时，两个乘数放在哪里？</li>
+        <li>如果少了单子的结合律，究竟哪三条映射会无法安心地省掉括号？</li>
+      </ol>
+      <p>只需熟悉集合、映射与二元运算。第二幕先用五分钟回顾范畴和函子。备一张纸，遇到箭头先写起点、终点。随时可跳读、重试或查看证明。</p>
+      <nav class="route" aria-label="课堂时间分配">
+        <a href="#act1"><b>01</b>擦掉元素<small>15 分钟</small></a>
+        <a href="#act2"><b>02</b>读懂加边<small>18 分钟</small></a>
+        <a href="#act3"><b>03</b>写出单子<small>17 分钟</small></a>
+        <a href="#act4"><b>04</b>证明充要性<small>30 分钟</small></a>
+        <a href="#act5"><b>05</b>重建代数<small>10 分钟</small></a>
+      </nav>
+      <p class="aside">也可在第三幕结束后休息。第一遍走主线，带“选读”的内容和<a href="#practice">课后五题</a>留作第二遍。<a class="handout" href="monad-notes.pdf">下载课堂讲义与解析（PDF）</a></p>
+      <div class="print">
+        <h3>学习路线</h3>
+        <p>先读前三幕，花 50 分钟从括号走到单子的三幅图。再用 30 分钟完成第四幕的双向证明，最后用 10 分钟从列表求值重建幺半群。选读和五道分层习题可留到课后。</p>
+        <p>每读一个复合，先在纸上从右往左标出起点和终点。遇到下标不确定的地方，回到末页的符号表。</p>
+      </div>
+    </div>
+    <noscript><p>当前浏览器未启用 JavaScript。正文、证明与可展开的解析仍可阅读，启用后可操作实验与核对练习。</p></noscript>
+  </div>
+
+  <section id="act1" aria-labelledby="h1">
+    <div class="sheet">
+      <p class="kicker">第一幕　 /　15 分钟</p>
+      <h2 id="h1">抹掉括号，会丢掉什么信息？</h2>
+      <p>把三个字母接成一个词，先接 <span class="m">a,b</span> 或先接 <span class="m">b,c</span> 都得到 <span class="m">abc</span>。若改为减法，<span class="m">(8−3)−2 = 3</span>，而 <span class="m">8−(3−2) = 7</span>。两次计算读入的数完全相同，差别只在于先算哪一对。</p>
+      <p>一般地，集合 <span class="m">M</span> 上的二元运算把每对输入送回 <span class="m">M</span>。暂把运算记作并排书写。它满足<strong>结合律</strong>，指对所有 <span class="m">x,y,z ∈ M</span> 都有 <span class="m">(xy)z = x(yz)</span>。这里没有交换字母的许可。拼接满足结合律，却有 <span class="m">ab ≠ ba</span>。</p>
+      <h3>四个字母，恰好五棵树</h3>
+      <p>括号记录一棵计算树。叶子按原顺序放输入，每个分叉把两个子结果合并。看最后一次运算，左边可分到 1、2、3 个字母，对应的括号数分别为 2、1、2。五种全在这里。</p>
+      <div class="lab screen" id="brackets">
+        <div class="lab-title"><span>实验 01</span><h4>沿五边形走一条边</h4></div>
+        <p>先看拼接，再换减法。猜一猜，从第 4 棵走到第 5 棵时，有哪一对一直连在一起？</p>
+        <div class="toolbar">
+          <label>运算 <select id="operation">
+            <option value="word">字母拼接</option><option value="sub">减法</option>
+            <option value="add">整数加法</option><option value="avg">算术平均</option>
+            <option value="mat">矩阵乘法</option><option value="sat">有上限和下限的加法</option>
+          </select></label>
+          <button type="button" id="tree-reset">重置本实验</button>
+        </div>
+        <p class="aside" id="tree-rule"></p>
+        <div class="fields" id="tree-inputs"></div>
+        <p class="feedback" id="tree-error" role="status" hidden></p>
+        <div class="duo" id="tree-board">
+          <div>
+            <div class="pentagon">
+              <svg viewBox="0 0 300 235" aria-hidden="true"><path d="M150 28 252 100 214 205 86 205 48 100Z"/><line id="edge"/></svg>
+              <div id="corners" role="group" aria-label="选择一种括号"></div>
+            </div>
+            <div class="buttons center">
+              <button id="tree-prev" type="button">上一个</button><button id="tree-next" class="primary" type="button">走一条边 →</button>
+            </div>
+          </div>
+          <div class="tree-card">
+            <p class="overline" id="tree-heading"></p>
+            <svg id="tree" viewBox="0 0 300 230" role="img" aria-label="当前括号的计算树"></svg>
+            <p id="tree-eval" class="eq"></p>
+            <p id="tree-detail" class="aside"></p>
+          </div>
+        </div>
+        <div class="note" role="status" id="tree-change"></div>
+        <p class="aside">每条边表示改一次括号。即使某组输入的五个答案碰巧相等，也还没有证明这个运算满足结合律。</p>
+      </div>
+      <div class="mathbox worked">
+        <strong>一条只改两次括号的路线</strong>
+        <p class="eq">a(b(cd))　→　(ab)(cd)　→　((ab)c)d</p>
+        <p>第一步把 <span class="m">cd</span> 当作一个输入，用三元组 <span class="m">(a,b,cd)</span>。第二步把 <span class="m">ab</span> 当作一个输入，用 <span class="m">(ab,c,d)</span>。如果运算结合，两个箭头都能换成等号。</p>
+      </div>
+      <div class="print">
+        <p>试把下表中字母依次换成 10、4、2、1，把并排换成减法。哪些不同的括号恰巧得到相同的值？</p>
+        <table class="five"><thead><tr><th>((ab)c)d</th><th>(a(bc))d</th><th>a((bc)d)</th><th>a(b(cd))</th><th>(ab)(cd)</th></tr></thead>
+          <tbody><tr><td>3</td><td>7</td><td>9</td><td>7</td><td>5</td></tr></tbody>
+        </table>
+      </div>
+      <h3 id="induction">为什么三项就够？</h3>
+      <p><strong>广义结合律。</strong>设 <span class="m">n ≥ 1</span>。只要三元结合律对所有输入成立，把 <span class="m">n</span> 个输入按固定次序完全加括号，值就等于从左到右依次相乘的结果。这里每次只合并两个子式。</p>
+      <div class="proof">
+        <h4>证明 · 把最后一个字母单独留在右边</h4>
+        <p>对项数作强归纳，即证明第 <span class="m">n</span> 项时可用所有更短的情形。长度 1 和 2 只有一种写法。假设所有更短的式子已经满足结论。</p>
+        <p>看最外层乘法 <span class="m">P Q</span>。如果右边 <span class="m">Q</span> 至少有两个输入，就写成 <span class="m">Q = (R S)</span>。因为子式的值也在 <span class="m">M</span> 中，三元结合律给出</p>
+        <div class="eq">P(RS) = (PR)S。</div>
+        <p>右边的子树从 <span class="m">Q</span> 缩成了 <span class="m">S</span>。它至少少一个叶子，叶子的次序没动，所以重复有限次后，右边只剩最后的 <span class="m">x<sub>n</sub></span>。左边恰有 <span class="m">n−1</span> 项，用归纳假设把它写成全左结合。每棵树都归到同一写法，故值相等。<span class="qed">□</span></p>
+      </div>
+    </div>
+    <div class="sheet">
+      <h3 id="arrows">从幺半群中擦掉元素</h3>
+      <p>“压平”在这里有了精确含义。只要保留有序的非空输入串，就能恢复最终值。具体的计算树可以忘掉。若还想让空串在拼接时什么都不改变，就要给它指定一个单位元。</p>
+      <p><strong>幺半群</strong>由集合 <span class="m">M</span>、结合运算 <span class="m">m</span> 和双侧单位元 <span class="m">e</span> 组成。对每个 <span class="m">x∈M</span> 都有 <span class="m">ex=x=xe</span>。怎样把一个元素改写成箭头？从单点集 <span class="m">1={∗}</span> 出发，每个映射都选中一个元素。我们取 <span class="m">u(∗)=e</span>，单位律负责检验选中的元素是否合格。</p>
+      <div class="eq">u : 1 → M　　 m : M × M → M</div>
+      <p>约定 <span class="m">g ∘ f</span> 先做右边的 <span class="m">f</span> 再做 <span class="m">g</span>。<span class="m">id<sub>M</sub></span> 原样返回输入。<span class="m">f × g</span> 在有序对的两个位置分别施加 <span class="m">f,g</span>。</p>
+      <p>要比较两条路线，先让它们从同一集合出发。<span class="m">((x,y),z)</span> 与 <span class="m">(x,(y,z))</span> 的分组不同。记 <span class="m">α</span> 为把前一种改成后一种的典范双射。<span class="m">ℓ</span> 和 <span class="m">r</span> 分别删去左、右的单点坐标。</p>
+      <div class="mathbox">
+        <h4>同起点、同终点，比较整条映射</h4>
+        <div class="route-line"><span>(M × M) × M</span><span class="arrow"><small>m × id<sub>M</sub></small>⟶</span><span>M × M</span><span class="arrow"><small>m</small>⟶</span><span>M</span></div>
+        <div class="route-line"><span>(M × M) × M</span><span class="arrow"><small>α</small>⟶</span><span>M × (M × M)</span><span class="arrow"><small>id<sub>M</sub> × m</small>⟶</span><span>M × M</span><span class="arrow"><small>m</small>⟶</span><span>M</span></div>
+        <div class="formulae">
+          <div><b>结合</b><span>m ∘ (m × id<sub>M</sub>) = m ∘ (id<sub>M</sub> × m) ∘ α</span></div>
+          <div><b>左单位</b><span>m ∘ (u × id<sub>M</sub>) = ℓ　从 1 × M 到 M</span></div>
+          <div><b>右单位</b><span>m ∘ (id<sub>M</sub> × u) = r　从 M × 1 到 M</span></div>
+        </div>
+      </div>
+      <p>最后三行没有出现任何具体元素。把第一行作用在任意三元输入上，可以读回原来的结合律。反过来，若两个映射对每个输入给出的值都相同，且定义域、陪域相同，它们就是同一个映射。这一步等价改写，让我们可以换掉集合和笛卡尔积，保留三条等式。</p>
+      <details class="derive">
+        <summary>逐支核对 · 为什么第二条路线还要经过 α？</summary>
+        <p>第一条路线将 <span class="m">((x,y),z)</span> 先送到 <span class="m">(xy,z)</span>，再送到 <span class="m">(xy)z</span>。第二条若一开始就用 <span class="m">id<sub>M</sub> × m</span>，它要求右坐标是一对输入，可眼前的右坐标只有 <span class="m">z</span>。</p>
+        <p>于是先走 <span class="m">α</span>，把同一个输入改写成 <span class="m">(x,(y,z))</span>。现在可以得到 <span class="m">(x,yz)</span>，再得到 <span class="m">x(yz)</span>。<span class="m">α</span> 只换分组，从未施加乘法。它和最后要证明的两个乘积相等是两件事。</p>
+      </details>
+      <div class="check screen" data-question="arrows"></div>
+    </div>
+  </section>
+  <section id="act2" aria-labelledby="h2">
+    <div class="sheet" id="recap">
+      <p class="kicker">第二幕　 /　18 分钟</p>
+      <h2 id="h2">同一个 T，写在左右有什么不同？</h2>
+      <p>一个列表里的每个字母都换成大写，和把一列短词接成长词，是两种操作。前者要你提供“怎样改字母”，后者连字母是什么都不关心。先用它们区分函子和自然变换。</p>
+      <h3>五分钟回顾 · 三种箭头</h3>
+      <p><strong>范畴 C</strong> 有对象和对象间的箭头，箭头也叫态射。<span class="m">f:X→Y</span> 与 <span class="m">g:Y→Z</span> 能复合为 <span class="m">g ∘ f:X→Z</span>。复合满足结合律，每个对象有双侧恒等箭头 <span class="m">id<sub>X</sub></span>。例如 <span class="m">Set</span> 的对象是集合，箭头是映射。一般范畴里不必谈对象的元素。</p>
+      <p><strong>函子 F:C→D</strong> 把对象送到对象，把 <span class="m">f:X→Y</span> 送到箭头 <span class="m">F(f):F(X)→F(Y)</span>，并保持恒等与复合。</p>
+      <div class="eq">F(id<sub>X</sub>) = id<sub>F(X)</sub>　　 F(g ∘ f) = F(g) ∘ F(f)</div>
+      <p>出发和到达同一范畴的函子叫<strong>自函子</strong>。函子也能复合，对对象和箭头都先做右边的再做左边的。本课记 <span class="m">TX=T(X)</span>，<span class="m">T²=T ∘ T</span>，<span class="m">T³X=T(T(T(X)))</span>。恒等函子 <span class="m">Id</span> 对对象和箭头都不作改动。</p>
+      <div class="worked mathbox">
+        <h4>贯穿例子 · 有限列表</h4>
+        <p>令 <span class="m">T:Set→Set</span>。<span class="m">TX</span> 是由 <span class="m">X</span> 中字母组成的所有有限有序列表的集合，容许重复、容许空列表 <span class="list">[]</span>。<span class="m">T(f)</span> 对每个位置分别做 <span class="m">f</span>。</p>
+        <p>设 <span class="m">f(a)=A, f(b)=B</span>。<span class="list">[a,b,a]</span> 是 <span class="m">TX</span> 的一个元素。它经 <span class="m">T(f)</span> 变为 <span class="list">[A,B,A]</span>。逐位什么也不做，列表就不变。逐位先做 <span class="m">f</span> 再做 <span class="m">g</span>，等于逐位做 <span class="m">g ∘ f</span>。这验证了两条函子规则，空表也一样。</p>
+      </div>
+      <p>给定两个函子 <span class="m">F,G:C→D</span>，<strong>自然变换 τ:F⇒G</strong> 为每个对象 <span class="m">X</span> 给一支叫作<strong>分量</strong>的箭头 <span class="m">τ<sub>X</sub>:FX→GX</span>。这里 <span class="m">FX</span> 简写了 <span class="m">F(X)</span>。对每个 <span class="m">f:X→Y</span>，图中从左上到右下的两条复合箭头必须相等。这就叫图<strong>交换</strong>。</p>
+      <div class="diagram-pair">
+        <div class="square" role="img" aria-label="先走 F(f) 再走 τ 在 Y 处的分量，等于先走 τ 在 X 处的分量再走 G(f)">
+          <span>FX</span><span class="arrow"><small>F(f)</small>⟶</span><span>FY</span>
+          <span class="down">τ<sub>X</sub> ↓</span><span></span><span class="down">↓ τ<sub>Y</sub></span>
+          <span>GX</span><span class="arrow"><small>G(f)</small>⟶</span><span>GY</span>
+        </div>
+        <div>
+          <div class="eq">G(f) ∘ τ<sub>X</sub> = τ<sub>Y</sub> ∘ F(f)</div>
+          <p>同起点、同终点只说明可以比较。在集合 <span class="m">{0,1}</span> 上，恒等映射和常值 0 映射就有相同的起点与终点，却在输入 1 时给出不同的值。</p>
+          <p><span class="m">⇒</span> 连接函子。分量 <span class="m">τ<sub>X</sub></span> 才是 <span class="m">D</span> 中的 <span class="m">→</span>。</p>
+        </div>
+      </div>
+    </div>
+    <div class="sheet" id="whisker">
+      <h3>先造出两族映射，再谈公理</h3>
+      <p>在列表例子中，让 <span class="m">η<sub>X</sub>:X→TX</span> 把一个字母写成单项列表，让 <span class="m">μ<sub>X</sub>:T²X→TX</span> 按顺序拼接一列列表。空的子列表不贡献字母。我们把一张字母列表也称为一个词，空列表称为空词。</p>
+      <div class="eq separate"><span>η<sub>X</sub>(a) = [a]</span><span>μ<sub>X</sub>([[a,b],[],[a]]) = [a,b,a]</span></div>
+      <p>它们分别给出 <span class="m">η:Id⇒T</span> 和 <span class="m">μ:T²⇒T</span>。验证自然性只要看任意换字母的映射 <span class="m">f:X→Y</span>。下面两式将反复用到。</p>
+      <div class="formulae">
+        <div><b>η 的自然性</b><span>T(f) ∘ η<sub>X</sub> = η<sub>Y</sub> ∘ f</span></div>
+        <div><b>μ 的自然性</b><span>T(f) ∘ μ<sub>X</sub> = μ<sub>Y</sub> ∘ T²(f)</span></div>
+      </div>
+      <p>第一式两边都得到 <span class="list">[f(x)]</span>。第二式中 <span class="m">T²(f)=T(T(f))</span>，它逐张子表换字母。先拼再换、先换再拼，都按“先子表编号、再表内位置”的顺序列出每个字母的像。即使两个字母被映到同一个值，位置也不会消失。</p>
+      <h3>左右加边（whiskering）</h3>
+      <p>现在令 <span class="m">F,G,T</span> 都是同一范畴的自函子。给定 <span class="m">τ:F⇒G</span>，在它旁边复合固定的 <span class="m">T</span>，会得到新的自然变换。关键是看 <span class="m">T</span> 作用在箭头上，还是作用在对象上。</p>
+      <div class="duo compare">
+        <article class="inner">
+          <h4>左加边 Tτ</h4>
+          <div class="eq">(Tτ)<sub>X</sub> = T(τ<sub>X</sub>)</div>
+          <p>先取一支箭头 <span class="m">τ<sub>X</sub></span>，再让函子 <span class="m">T</span> 作用在箭头上。所得箭头从 <span class="m">T(FX)</span> 到 <span class="m">T(GX)</span>。</p>
+        </article>
+        <article class="outer">
+          <h4>右加边 τT</h4>
+          <div class="eq">(τT)<sub>X</sub> = τ<sub>TX</sub></div>
+          <p>先取对象 <span class="m">TX</span>，再去整族 <span class="m">τ</span> 中取这个对象处的分量。所得箭头从 <span class="m">F(TX)</span> 到 <span class="m">G(TX)</span>。</p>
+        </article>
+      </div>
+      <p><strong>为什么仍然自然？</strong>左边对原自然性等式整体施加 <span class="m">T</span>，用函子性把它分配到复合中。右边把原自然性中的 <span class="m">f</span> 换成箭头 <span class="m">T(f)</span>。这两步对 <span class="m">η</span> 和 <span class="m">μ</span> 完全一样。</p>
+      <details class="derive">
+        <summary>展开两条自然性等式，再代入 μ 逐个核对</summary>
+        <p>对任意 <span class="m">f:X→Y</span>，左加边给出 <span class="m long">T(G(f)) ∘ T(τ<sub>X</sub>) = T(τ<sub>Y</sub>) ∘ T(F(f))</span>。右加边给出 <span class="m long">G(T(f)) ∘ τ<sub>TX</sub> = τ<sub>TY</sub> ∘ F(T(f))</span>。</p>
+        <p>换成 <span class="m">F=T², G=T, τ=μ</span>，两行的共同起点和终点是 <span class="m">T³X</span> 和 <span class="m">T²Y</span>。</p>
+        <div class="eq">T²(f) ∘ T(μ<sub>X</sub>) = T(μ<sub>Y</sub>) ∘ T³(f)</div>
+        <div class="eq">T²(f) ∘ μ<sub>TX</sub> = μ<sub>TY</sub> ∘ T³(f)</div>
+        <p>各自自然不要求两支箭头彼此相等。下面的中间结果就不相同。</p>
+      </details>
+    </div>
+    <div class="sheet" id="paths">
+      <h3>同样从三层变两层，保留的是哪一层？</h3>
+      <p>把 <span class="m">τ</span> 取成 <span class="m">μ</span>。<span class="m">Tμ</span> 和 <span class="m">μT</span> 都从 <span class="m">T³</span> 到 <span class="m">T²</span>。在对象 <span class="m">X</span> 处，它们都是 <span class="m">T³X → T²X</span> 的箭头。</p>
+      <div class="eq separate"><span>(Tμ)<sub>X</sub> = T(μ<sub>X</sub>)</span><span>(μT)<sub>X</sub> = μ<sub>TX</sub></span></div>
+      <p>取四个字母，写成三个短词，再把短词分成两组。请先猜两条路各自得到的中间列表有几项。</p>
+      <div class="lab screen" id="path-lab">
+        <div class="lab-title"><span>实验 02</span><h4>各走一步，看哪些括号消失</h4></div>
+        <div class="buttons" role="group" aria-label="三层列表样本" id="samples">
+          <button data-sample="0" aria-pressed="true">四个字母</button><button data-sample="1" aria-pressed="false">空表与重复</button><button data-sample="2" aria-pressed="false">没有字母</button>
+        </div>
+        <div class="source-list">
+          <span class="overline">T³X 中的起点</span>
+          <div id="nested" class="list strata"></div>
+          <p class="aside">括号从外向内依次圈出整张表、各组和各个短词。<span class="list">[]</span> 有零项，<span class="list">[[]]</span> 有一项。</p>
+        </div>
+        <div class="duo">
+          <article class="inner">
+            <h4>先保留分组</h4>
+            <div class="eq">T(μ<sub>X</sub>)</div>
+            <p>在每组内部拼词。外面有几组，结果就有几项。</p>
+            <button type="button" id="in-step" aria-controls="in-result">先算内两层</button>
+            <div class="middle" id="in-result" aria-live="polite"></div>
+          </article>
+          <article class="outer">
+            <h4>先保留短词</h4>
+            <div class="eq">μ<sub>TX</sub></div>
+            <p>把每个短词当一个字母来拼组。短词自身保持完整。</p>
+            <button type="button" id="out-step" aria-controls="out-result">先算外两层</button>
+            <div class="middle" id="out-result" aria-live="polite"></div>
+          </article>
+        </div>
+        <div class="buttons">
+          <button type="button" id="join" class="primary">两边再做 μ，比较终点</button>
+          <button type="button" id="paths-reset">重新演算</button>
+        </div>
+        <div id="path-result" role="status"></div>
+      </div>
+      <div class="mathbox worked">
+        <h4>纸笔复算 · 用方括号数层次</h4>
+        <p class="eq">L = [[[a,b],[c]], [[d]]]</p>
+        <div class="formulae">
+          <div><b>保留两组</b><span>T(μ<sub>X</sub>)(L) = [[a,b,c],[d]]</span></div>
+          <div><b>保留三个词</b><span>μ<sub>TX</sub>(L) = [[a,b],[c],[d]]</span></div>
+        </div>
+        <p>两行的长度分别是 2 和 3。现在才把两行各自拼起来，得到同一个 <span class="list">[a,b,c,d]</span>。记住这个差别，下一幕要写的等式只能放在<strong>第二次拼接之后</strong>。</p>
+      </div>
+      <h3>从一层变两层，也有两个选择</h3>
+      <p>换成 <span class="m">η:Id⇒T</span>，两种加边都是 <span class="m">T⇒T²</span>。在对象 <span class="m">X</span> 处，起点是 <span class="m">TX</span>，终点是 <span class="m">T²X</span>。</p>
+      <div class="eq separate"><span>(Tη)<sub>X</sub> = T(η<sub>X</sub>)</span><span>(ηT)<sub>X</sub> = η<sub>TX</sub></span></div>
+      <p>前者把每个字母写成单项列表，后者把整张表作为唯一一项。尤其要比较空列表的两种结果。</p>
+      <div class="lab small-lab" id="units">
+        <div class="buttons screen" role="group" aria-label="单位律样本">
+          <button data-unit="0" aria-pressed="true">用 [a,b]</button><button data-unit="1" aria-pressed="false">用空列表</button>
+        </div>
+        <div class="formulae" aria-live="polite">
+          <div><b>T(η<sub>X</sub>) 后做 μ<sub>X</sub></b><span id="unit-in">[a,b] → [[a],[b]] → [a,b]</span></div>
+          <div><b>η<sub>TX</sub> 后做 μ<sub>X</sub></b><span id="unit-out">[a,b] → [[a,b]] → [a,b]</span></div>
+        </div>
+        <p id="unit-note">逐个处理得到两项，整体处理得到一项。再拼接，都回到原列表。</p>
+      </div>
+      <div class="check screen" data-question="whisker"></div>
+      <div class="print proof">
+        <h4>纸上试一试 · 空表和一个空词有区别吗？</h4>
+        <p>从空词 <span class="list">[]</span> 开始。逐字母放进单项表时没有字母可处理，结果仍为 <span class="list">[]</span>。把整个空词当作一项时，得到 <span class="list">[[]]</span>。两者在 <span class="m">T²X</span> 中分别有零项与一项。再做一次 <span class="m">μ<sub>X</sub></span>，才都回到空词。</p>
+        <p>试算 <span class="list">[[],[[]]]</span> 的两条路径。第一步分别得到 <span class="list">[[],[]]</span> 和 <span class="list">[[]]</span>，第二步都得到 <span class="list">[]</span>。没有字母时也可以有不同的分组。</p>
+      </div>
+    </div>
+  </section>
+  <section id="act3" aria-labelledby="h3">
+    <div class="sheet" id="dictionary">
+      <p class="kicker">第三幕　 /　17 分钟</p>
+      <h2 id="h3">把乘法搬到自函子之间</h2>
+      <p>回看 <span class="m">m ∘ (m × id)</span>。里面的 <span class="m">×</span> 把两支箭头左右并排，外面的 <span class="m">∘</span> 让两步首尾相接。换成自函子后，也要把这两种操作分清。</p>
+      <h3>上下接箭头，左右排函子</h3>
+      <p><strong>自函子范畴 End(C)</strong> 的对象是 <span class="m">C→C</span> 的函子，箭头是它们之间的自然变换。给定 <span class="m">τ:F⇒G</span>、<span class="m">σ:G⇒H</span>，上下接起来得到自然变换 <span class="m">σ ∘ τ</span>，其分量为 <span class="m">σ<sub>X</sub> ∘ τ<sub>X</sub></span>。恒等变换 <span class="m">id<sub>F</sub></span> 在 <span class="m">X</span> 的分量是 <span class="m">id<sub>FX</sub></span>。自然性方块上下相接仍交换，结合律和单位律逐分量继承自 <span class="m">C</span>。</p>
+      <p>另外，可以把两个对象横向合成，记 <span class="m">F ⊗ G = F ∘ G</span>。这里 <span class="m">⊗</span> 只标记这种组合。右边的函子先作用。对任意对象和箭头，<span class="m">(F ∘ G) ∘ H</span> 与 <span class="m">F ∘ (G ∘ H)</span> 执行完全相同的三次作用，所以严格相等。<span class="m">Id ∘ F = F = F ∘ Id</span> 也严格成立。这就是第一幕里换括号与删单点的双射在此处可以省去的原因。</p>
+      <p>箭头也能横向合成。只让其中一边发生变化时，正是上一幕的加边。特别地，<span class="m">id<sub>T</sub> ⊗ μ = Tμ</span>，<span class="m">μ ⊗ id<sub>T</sub> = μT</span>。</p>
+      <details class="derive">
+        <summary>选读 · 两边同时变化时，为什么先做哪边都行？</summary>
+        <p>给定 <span class="m">σ:F⇒F′</span> 与 <span class="m">τ:G⇒G′</span>，定义 <span class="m">σ ⊗ τ:FG⇒F′G′</span>。省略函子间的复合号。在对象 <span class="m">X</span> 处，先改右边或先改左边，分别得到</p>
+        <div class="eq">σ<sub>G′X</sub> ∘ F(τ<sub>X</sub>) = F′(τ<sub>X</sub>) ∘ σ<sub>GX</sub>。</div>
+        <p>等号就是 <span class="m">σ</span> 在箭头 <span class="m">τ<sub>X</sub>:GX→G′X</span> 处的自然性。每条路线是两次加边的纵向复合，所以自然。代入恒等变换得到恒等变换。</p>
+        <p>再给两支 <span class="m">σ′:F′⇒F″</span>、<span class="m">τ′:G′⇒G″</span>。为什么可以先各自纵向复合再横向合成？展开 <span class="m">(σ′ ⊗ τ′) ∘ (σ ⊗ τ)</span> 在 <span class="m">X</span> 处的分量。</p>
+        <div class="eq">σ′<sub>G″X</sub> ∘ F′(τ′<sub>X</sub>) ∘ σ<sub>G′X</sub> ∘ F(τ<sub>X</sub>)</div>
+        <p>由 <span class="m">σ</span> 在 <span class="m">τ′<sub>X</sub></span> 处的自然性，中间两项可换成 <span class="m">σ<sub>G″X</sub> ∘ F(τ′<sub>X</sub>)</span>。再用 <span class="m">F</span> 保持复合，就得到 <span class="m">(σ′ ∘ σ) ⊗ (τ′ ∘ τ)</span> 在同一对象处的分量。</p>
+        <p>再接第三个位置 <span class="m">ρ:H⇒H′</span>。沿右、中、左依次改动，<span class="m">(σ ⊗ τ) ⊗ ρ</span> 和 <span class="m">σ ⊗ (τ ⊗ ρ)</span> 在 <span class="m">X</span> 处都展开为</p>
+        <div class="eq">σ<sub>G′H′X</sub> ∘ F(τ<sub>H′X</sub>) ∘ F(G(ρ<sub>X</sub>))。</div>
+      </details>
+      <p>如果一个范畴有这样的横向运算和单位对象，横向运算保持恒等与成对箭头的纵向复合，且在对象、箭头上都严格满足横向结合律与单位律，就叫<strong>严格幺半范畴</strong>。在 End(C) 中，横向改括号不改变分量，和恒等函子上的恒等变换横向合成也保留原分量。</p>
+      <p>若单位对象叫 <span class="m">I</span>，在其中选一个对象 <span class="m">A</span>，给它单位箭头 <span class="m">I→A</span> 和乘法箭头 <span class="m">A ⊗ A→A</span>，满足第一幕的三条等式（换成横向运算，典范双射换成恒等），就叫一个<strong>幺半群对象</strong>。</p>
+    </div>
+    <div class="sheet" id="translation">
+      <h3>逐项翻译那句名言</h3>
+      <p class="quote">“A monad is just a monoid in the category of endofunctors.”</p>
+      <p>准确地说，<strong>C 上的单子是 End(C) 中以函子复合为横向运算的幺半群对象</strong>。单个自函子只提供了载体，还须指定两支满足公理的自然变换。</p>
+      <div class="dict" role="table" aria-label="幺半群与单子的逐项对应">
+        <div role="row"><b role="columnheader">角色</b><b role="columnheader">集合幺半群</b><b role="columnheader">C 上的单子</b></div>
+        <div role="row"><b role="rowheader">载体</b><span role="cell">M</span><span role="cell">T</span></div>
+        <div role="row"><b role="rowheader">横向运算</b><span role="cell">笛卡尔积 ×</span><span role="cell">函子复合 ∘</span></div>
+        <div role="row"><b role="rowheader">单位对象</b><span role="cell">单点集 1</span><span role="cell">恒等函子 Id</span></div>
+        <div role="row"><b role="rowheader">单位箭头</b><span role="cell">u : 1 → M</span><span role="cell">η : Id ⇒ T</span></div>
+        <div role="row"><b role="rowheader">乘法箭头</b><span role="cell">m : M × M → M</span><span role="cell">μ : T² ⇒ T</span></div>
+        <div role="row"><b role="rowheader">结合律</b><span role="cell">m ∘ (m × id) = m ∘ (id × m) ∘ α</span><span role="cell">μ ∘ μT = μ ∘ Tμ</span></div>
+        <div role="row"><b role="rowheader">左单位律</b><span role="cell">m ∘ (u × id) = ℓ</span><span role="cell">μ ∘ ηT = id<sub>T</sub></span></div>
+        <div role="row"><b role="rowheader">右单位律</b><span role="cell">m ∘ (id × u) = r</span><span role="cell">μ ∘ Tη = id<sub>T</sub></span></div>
+      </div>
+      <div class="proof">
+        <h4>试译一行，再检查顺序</h4>
+        <p>从上表的结合律左边出发，先把 <span class="m">m</span> 换成 <span class="m">μ</span>，把 <span class="m">×</span> 换成横向复合。这给出 <span class="m">μ ∘ (μ ⊗ id<sub>T</sub>)</span>。括号里是右加边，故在 <span class="m">X</span> 处先做 <span class="m">μ<sub>TX</sub></span>，最后做 <span class="m">μ<sub>X</sub></span>。</p>
+        <p>右边同理得到 <span class="m">μ ∘ (id<sub>T</sub> ⊗ μ)</span>。输入先走 <span class="m">T(μ<sub>X</sub>)</span>。这里换括号的 <span class="m">α</span> 对应恒等箭头，无需再写。两路现在同从 <span class="m">T³X</span> 到 <span class="m">TX</span>。</p>
+      </div>
+    </div>
+    <div class="sheet" id="laws">
+      <h3>定义 · 把三幅图读成三个问题</h3>
+      <p>给定自函子 <span class="m">T:C→C</span> 和自然变换 <span class="m">η:Id⇒T</span>、<span class="m">μ:T²⇒T</span>。若对每个对象 <span class="m">X</span> 下列三图都交换，就称 <span class="m">(T,η,μ)</span> 为一个<strong>单子</strong>。第一幅图中沿两条路线先读上边或左边。</p>
+      <div class="law">
+        <h4>一 · 先合并哪两层，影响最终结果吗？</h4>
+        <div class="square" role="img" aria-label="结合律方块。左上角 T 三次 X 分别经过 T 作用于 μ 的 X 分量，或 μ 的 TX 分量，接着都经过 μ 的 X 分量到 TX">
+          <span>T³X</span><span class="arrow aqua"><small>T(μ<sub>X</sub>)</small>⟶</span><span>T²X</span>
+          <span class="down rust">μ<sub>TX</sub> ↓</span><span></span><span class="down">↓ μ<sub>X</sub></span>
+          <span>T²X</span><span class="arrow"><small>μ<sub>X</sub></small>⟶</span><span>TX</span>
+        </div>
+        <div class="eq">μ<sub>X</sub> ∘ T(μ<sub>X</sub>) = μ<sub>X</sub> ∘ μ<sub>TX</sub></div>
+      </div>
+      <div class="duo">
+        <div class="law">
+          <h4>二 · 整体添一层，再合并呢？</h4>
+          <div class="triangle" role="img" aria-label="TX 经 η 在 TX 处的分量到 T²X，接着经过 μ 在 X 处的分量回到 TX，等于恒等">
+            <span>TX</span><span class="arrow rust"><small>η<sub>TX</sub></small>⟶</span><span>T²X</span>
+            <span></span><span class="down">id<sub>TX</sub> ↘</span><span class="down">↓ μ<sub>X</sub></span>
+            <span></span><span></span><span>TX</span>
+          </div>
+          <div class="eq">μ<sub>X</sub> ∘ η<sub>TX</sub> = id<sub>TX</sub></div>
+        </div>
+        <div class="law">
+          <h4>三 · 逐项添一层，再合并呢？</h4>
+          <div class="triangle" role="img" aria-label="TX 经 T 作用于 η 的 X 分量到 T²X，接着经过 μ 在 X 处的分量回到 TX，等于恒等">
+            <span>TX</span><span class="arrow aqua"><small>T(η<sub>X</sub>)</small>⟶</span><span>T²X</span>
+            <span></span><span class="down">id<sub>TX</sub> ↘</span><span class="down">↓ μ<sub>X</sub></span>
+            <span></span><span></span><span>TX</span>
+          </div>
+          <div class="eq">μ<sub>X</sub> ∘ T(η<sub>X</sub>) = id<sub>TX</sub></div>
+        </div>
+      </div>
+      <p>省去下标，就得到 <span class="m">μ ∘ Tμ = μ ∘ μT</span> 和 <span class="m">μ ∘ ηT = id<sub>T</sub> = μ ∘ Tη</span>。其中 <span class="m">id<sub>T</sub></span> 是整族箭头，<span class="m">Id</span> 是一个函子。</p>
+      <div class="proof">
+        <h4>列表通过了所有输入的检验吗？</h4>
+        <p>给三层列表中每个字母的位置编上三个号 <span class="m">(i,j,k)</span>，依次是组、组内短词、词内位置。先拼各组再拼整体，读取次序是先按 <span class="m">i</span>、再按 <span class="m">j</span>、最后按 <span class="m">k</span>。先把短词排成一列时，词已经按 <span class="m">(i,j)</span> 排好，再依次读每个词里的 <span class="m">k</span>。所以两个结果逐位置相等。空组或空词没有任何字母位置，也不会改变结论。</p>
+        <p>把整个列表视作唯一词再拼接，或把每个字母分别写成单项词再拼接，都原样保留位置和次序。配合第二幕的自然性，三条公理全部成立。<span class="qed">□</span></p>
+      </div>
+      <div class="check screen" data-question="equal"></div>
+      <p class="bridge">到此，定义已经有了来历。但还没有回答更尖锐的问题。若两条单位律都保留，单独拿掉第一幅图，我们会失去哪一种数学运算？</p>
+    </div>
+  </section>
+  <section id="act4" aria-labelledby="h4">
+    <div class="sheet" id="compose">
+      <p class="kicker">第四幕　 /　30 分钟</p>
+      <h2 id="h4">我们究竟想保住哪一个结合律？</h2>
+      <p>设字母 <span class="m">x</span> 能展开成一个词 <span class="list">[p,q,p]</span>，而 <span class="m">p</span> 又展开成 <span class="list">[a,b]</span>，<span class="m">q</span> 展开成 <span class="list">[c]</span>。想把这两条替换规则合成一条，得到 <span class="list">[a,b,c,a,b]</span>。哪里需要乘法 <span class="m">μ</span>？</p>
+      <h3>普通复合卡在哪里？</h3>
+      <p>这里三组字母是 <span class="m">X={x}</span>、<span class="m">Y={p,q}</span>、<span class="m">Z={a,b,c}</span>。把两条规则记作 <span class="m">f:X→TY</span> 和 <span class="m">g:Y→TZ</span>。<span class="m">g</span> 只能读一个字母，<span class="m">f</span> 给出的却是一整个词，所以不能直接写 <span class="m">g ∘ f</span>。</p>
+      <p>一般地，称 <span class="m">C</span> 中的普通箭头 <span class="m">f:X→TY</span> 为从 <span class="m">X</span> 到 <span class="m">Y</span> 的<strong>广义箭头</strong>，简记 <span class="m">f:X⇝Y</span>。想和 <span class="m">g:Y⇝Z</span> 复合，先要解决 <span class="m">TY</span> 和 <span class="m">Y</span> 对不上的问题。</p>
+      <div class="mathbox">
+        <div class="route-line"><span>X</span><span class="arrow"><small>f</small>⟶</span><span>TY</span><span class="arrow"><small>T(g)</small>⟶</span><span>T²Z</span><span class="arrow"><small>μ<sub>Z</sub></small>⟶</span><span>TZ</span></div>
+        <p><span class="m">T(g)</span> 能接上 <span class="m">TY</span>，但会多出一层。要得到广义箭头 <span class="m">X⇝Z</span>，就用 <span class="m">μ<sub>Z</sub></span> 把两层合成一层。由此定义<strong>Kleisli 复合</strong>，仍从右向左读。</p>
+        <div class="eq big">g • f ≔ μ<sub>Z</sub> ∘ T(g) ∘ f</div>
+      </div>
+      <div class="lab screen" id="walk">
+        <div class="lab-title"><span>实验 03</span><h4>用替换规则走过三支箭头</h4></div>
+        <div class="buttons" role="group" aria-label="替换规则">
+          <button data-case="0" aria-pressed="true">重复字母</button>
+          <button data-case="1" aria-pressed="false">删掉 q</button>
+          <button data-case="2" aria-pressed="false">空的起始词</button>
+        </div>
+        <p id="rules"></p>
+        <p>在纸上写出 <span class="m">T(g)</span> 之后还有几层，再逐步核对。</p>
+        <ol id="walk-output" class="walk" aria-live="polite"></ol>
+        <div class="buttons">
+          <button type="button" id="walk-back">退一步</button><button type="button" class="primary" id="walk-next">施加 f</button>
+          <button type="button" id="walk-reset">回到 x</button>
+        </div>
+      </div>
+      <div class="print worked"><p>替换过程依次给出 <span class="list">[p,q,p]</span>、<span class="list">[[a,b],[c],[a,b]]</span>、<span class="list">[a,b,c,a,b]</span>。第二步只逐项应用规则，第三步才消去一层。</p></div>
+      <p>再来一条 <span class="m">h:Z→TW</span>，有两种合成三条规则的办法。下一条定理说，要求它们对一切规则给出同一结果，正好会把第三幕的方块逼出来。</p>
+      <div class="theorem" id="theorem">
+        <h3>定理 · 两种要求完全等价</h3>
+        <p>固定范畴 <span class="m">C</span>、自函子 <span class="m">T</span> 和两支<strong>已经自然</strong>的变换 <span class="m">η:Id⇒T, μ:T²⇒T</span>。暂不假设单子公理。</p>
+        <ol>
+          <li><span class="m">(T,η,μ)</span> 满足单子的结合律和两条单位律。</li>
+          <li>保留 <span class="m">C</span> 的对象，把从 <span class="m">X</span> 到 <span class="m">Y</span> 的箭头取为所有 <span class="m">X→TY</span>，以上式的 <span class="m">•</span> 为复合、<span class="m">η<sub>X</sub></span> 为 <span class="m">X</span> 的恒等箭头，得到一个范畴。</li>
+        </ol>
+        <p>成立时，这个范畴记作 <span class="m">C<sub>T</sub></span>，称为 <strong>Kleisli 范畴</strong>。第二条要对所有对象和所有可接的广义箭头成立。</p>
+      </div>
+    </div>
+    <div class="sheet" id="forward">
+      <h3>第一步 · 先比较两种括号，暂不用单子公理</h3>
+      <p>写下三条普通箭头 <span class="m">f:X→TY</span>、<span class="m">g:Y→TZ</span>、<span class="m">h:Z→TW</span>。两种括号都要给出从 <span class="m">X</span> 到 <span class="m">TW</span> 的箭头。先在左边展开两次广义复合。</p>
+      <div class="calc">
+        <div><span>(h • g) • f</span><small>先合 g 与 h</small></div>
+        <div><span>= μ<sub>W</sub> ∘ T(μ<sub>W</sub> ∘ T(h) ∘ g) ∘ f</span><small>两次用定义</small></div>
+        <div><span>= <strong class="aqua">μ<sub>W</sub> ∘ T(μ<sub>W</sub>)</strong> ∘ T²(h) ∘ T(g) ∘ f</span><small>T 保持复合</small></div>
+      </div>
+      <p>右边多了一个困难。展开后出现 <span class="m">T(h) ∘ μ<sub>Z</sub></span>。它从 <span class="m">T²Z</span> 到 <span class="m">T²W</span>。回忆第二幕，<span class="m">μ</span> 的自然性允许我们换一条同起点、同终点的路线。</p>
+      <div id="specialize">
+        <div class="buttons screen" role="group" aria-label="对照自然性方块的三种写法">
+          <button data-nat="0" aria-pressed="false">一般式 f : X → Y</button>
+          <button data-nat="1" aria-pressed="false">代入 h : Z → TW</button>
+          <button data-nat="2" aria-pressed="true">合并 T 的次数</button>
+        </div>
+        <div aria-live="polite">
+          <div class="diagram-pair screen" data-square="0" hidden>
+            <div class="square" role="img" aria-label="μ 在普通箭头 f 处的自然性方块">
+              <span>T²X</span><span class="arrow"><small>T²(f)</small>⟶</span><span>T²Y</span>
+              <span class="down">μ<sub>X</sub> ↓</span><span></span><span class="down rust">↓ μ<sub>Y</sub></span>
+              <span>TX</span><span class="arrow"><small>T(f)</small>⟶</span><span>TY</span>
+            </div>
+            <div>
+              <div class="eq">T(f) ∘ μ<sub>X</sub> = μ<sub>Y</sub> ∘ T²(f)</div>
+              <p>这是第二幕的一般公式，这里的 f 代表任意普通箭头。左右两边的分量下标，分别来自箭头的起点 X 和终点 Y。</p>
+            </div>
+          </div>
+          <div class="diagram-pair screen" data-square="1" hidden>
+            <div class="square" role="img" aria-label="在一般方块里用 Z 替换 X，用 TW 替换 Y，用 h 替换 f">
+              <span>T²Z</span><span class="arrow"><small>T²(h)</small>⟶</span><span>T²(TW)</span>
+              <span class="down">μ<sub>Z</sub> ↓</span><span></span><span class="down rust">↓ μ<sub>TW</sub></span>
+              <span>TZ</span><span class="arrow"><small>T(h)</small>⟶</span><span>T(TW)</span>
+            </div>
+            <div>
+              <div class="eq">T(h) ∘ μ<sub>Z</sub> = μ<sub>TW</sub> ∘ T²(h)</div>
+              <p>同时替换三处。一般式中的 f 换成 h，X 换成 Z，Y 要整体换成 <strong class="rust">TW</strong>。请单独数一遍右上和右下的 T。</p>
+            </div>
+          </div>
+          <div class="diagram-pair" data-square="2">
+            <div class="square" role="img" aria-label="μ 在箭头 h 处的自然性方块">
+              <span>T²Z</span><span class="arrow"><small>T²(h)</small>⟶</span><span>T³W</span>
+              <span class="down">μ<sub>Z</sub> ↓</span><span></span><span class="down rust">↓ μ<sub>TW</sub></span>
+              <span>TZ</span><span class="arrow"><small>T(h)</small>⟶</span><span>T²W</span>
+            </div>
+            <div>
+              <div class="eq">T(h) ∘ μ<sub>Z</sub> = μ<sub>TW</sub> ∘ T²(h)</div>
+              <p>把 <span class="m">h:Z→TW</span> 填进自然性公式。它的终点是 <span class="m">TW</span>，所以右边竖箭头的下标是 <span class="m">TW</span>。右上角 <span class="m">T²(TW)=T³W</span>，右下角 <span class="m">T(TW)=T²W</span>。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="calc">
+        <div><span>h • (g • f)</span><small>先合 f 与 g</small></div>
+        <div><span>= μ<sub>W</sub> ∘ T(h) ∘ μ<sub>Z</sub> ∘ T(g) ∘ f</span><small>两次用定义</small></div>
+        <div><span>= <strong class="rust">μ<sub>W</sub> ∘ μ<sub>TW</sub></strong> ∘ T²(h) ∘ T(g) ∘ f</span><small>μ 在 h 处的自然性</small></div>
+      </div>
+      <p>记两边共同先走的路为 <span class="m">K = T²(h) ∘ T(g) ∘ f</span>。核对每一站，它最终把我们送到单子结合律方块的左上角。</p>
+      <div class="route-line"><span>X</span><span class="arrow"><small>f</small>⟶</span><span>TY</span><span class="arrow"><small>T(g)</small>⟶</span><span>T²Z</span><span class="arrow"><small>T²(h)</small>⟶</span><span>T³W</span></div>
+      <div class="check screen" data-question="natural"></div>
+      <h3>充分性 · 三条公理如何保证复合合法？</h3>
+      <p>假设是单子。<span class="m">μ<sub>W</sub> ∘ T(μ<sub>W</sub>) = μ<sub>W</sub> ∘ μ<sub>TW</sub></span>，两边再在右侧接上相同的 <span class="m">K</span>，就是刚算出的两个复合相等。还须检查 <span class="m">η</span> 的两侧。</p>
+      <div class="calc">
+        <div><span>η<sub>Y</sub> • f = μ<sub>Y</sub> ∘ T(η<sub>Y</sub>) ∘ f = f</span><small>定义和 μ ∘ Tη = id<sub>T</sub></small></div>
+        <div><span>f • η<sub>X</sub> = μ<sub>Y</sub> ∘ T(f) ∘ η<sub>X</sub></span><small>复合的定义</small></div>
+        <div><span>= μ<sub>Y</sub> ∘ η<sub>TY</sub> ∘ f = f</span><small>η 在 f 处自然，再用 μ ∘ ηT = id<sub>T</sub></small></div>
+      </div>
+      <p>注意 <span class="m">f</span> 在原范畴里的终点是 <span class="m">TY</span>，这正是第二个下标里多出一个 <span class="m">T</span> 的原因。至此具备了范畴全部规则。</p>
+    </div>
+    <div class="sheet" id="reverse">
+      <h3>必要性 · 能把相同的 K 约掉吗？</h3>
+      <p>假设 <span class="m">•</span> 结合且 <span class="m">η</span> 是双侧单位。两式的展开只用了定义、函子性和自然性。对所有可接的 <span class="m">f,g,h</span> 都有</p>
+      <div class="eq">μ<sub>W</sub> ∘ T(μ<sub>W</sub>) ∘ K = μ<sub>W</sub> ∘ μ<sub>TW</sub> ∘ K。</div>
+      <p><strong>不能直接约去 K。</strong>还记得第二幕里 <span class="m">{0,1}</span> 上的恒等映射和常值 0 映射吗？若 <span class="m">K:{∗}→{0,1}</span> 只取到 0，把它们分别接在 <span class="m">K</span> 后面，差别就消失了。突破口是题设里的<strong>所有</strong>。我们可以特选三支箭头，让 <span class="m">K</span> 本身就是恒等。</p>
+      <div class="lab screen" id="probe">
+        <div class="lab-title"><span>实验 04</span><h4>倒着选对象，让三支普通箭头都是恒等</h4></div>
+        <p>固定终点 <span class="m">W</span>。从最靠近终点的 <span class="m">h</span> 开始。让每支箭头在原范畴中的起点与终点相同。这里按写出的 T 层数核对，找一个对任意 T 都有效的选择。</p>
+        <div class="probe-row">
+          <label>Z<select id="pick-z" aria-label="选择 Z"></select></label>
+          <label>Y<select id="pick-y" aria-label="选择 Y"></select></label>
+          <label>X<select id="pick-x" aria-label="选择 X"></select></label>
+        </div>
+        <div id="probe-live" class="probe-live" aria-live="polite"></div>
+        <div class="buttons">
+          <button id="probe-check" class="primary">核对起点和终点</button>
+          <button id="probe-hint">给一步提示</button><button id="probe-reset">再试一次</button>
+        </div>
+        <div id="probe-result" class="feedback" role="status" hidden></div>
+      </div>
+      <div class="proof">
+        <h4>完整代入 · 先固定 W，再选 Z、Y、X</h4>
+        <div class="formulae">
+          <div><b>h : Z → TW</b><span>取 Z = TW，h = id<sub>TW</sub></span></div>
+          <div><b>g : Y → TZ</b><span>取 Y = TZ = T²W，g = id<sub>T²W</sub></span></div>
+          <div><b>f : X → TY</b><span>取 X = TY = T³W，f = id<sub>T³W</sub></span></div>
+        </div>
+        <p>例如，<span class="m">h</span> 在原范畴中是 <span class="m">TW→TW</span> 的恒等态射，却在广义箭头的记法下表示 <span class="m">TW⇝W</span>。后一个世界里对象 <span class="m">W</span> 的恒等箭头是 <span class="m">η<sub>W</sub>:W→TW</span>。两者的角色要分清。</p>
+        <p><span class="m">T</span> 保持恒等，故 <span class="m">T²(h) = T(g) = f = id<sub>T³W</sub></span>，三者的复合 <span class="m">K</span> 也是这支恒等箭头。代回上式，利用普通恒等律，直接得到</p>
+        <div class="eq">μ<sub>W</sub> ∘ T(μ<sub>W</sub>) = μ<sub>W</sub> ∘ μ<sub>TW</sub>。</div>
+        <p><span class="m">W</span> 任意，所以这是两族自然变换的相等。</p>
+      </div>
+      <h4>别漏掉反方向的两条单位律</h4>
+      <p>取任意对象 <span class="m">Y</span>，把普通箭头 <span class="m">s = id<sub>TY</sub>:TY→TY</span> 看作广义箭头 <span class="m">TY⇝Y</span>。左边要接目标 <span class="m">Y</span> 的广义恒等，右边要接起点 <span class="m">TY</span> 的广义恒等。</p>
+      <div class="calc">
+        <div><span>id<sub>TY</sub> = η<sub>Y</sub> • s = μ<sub>Y</sub> ∘ T(η<sub>Y</sub>) ∘ s</span><small>用目标 Y 处的单位</small></div>
+        <div><span>= μ<sub>Y</sub> ∘ T(η<sub>Y</sub>)</span><small>s 是普通恒等</small></div>
+        <div><span>id<sub>TY</sub> = s • η<sub>TY</sub> = μ<sub>Y</sub> ∘ T(s) ∘ η<sub>TY</sub></span><small>用起点 TY 处的单位</small></div>
+        <div><span>= μ<sub>Y</sub> ∘ η<sub>TY</sub></span><small>T(s) = id<sub>T²Y</sub></small></div>
+      </div>
+      <p>任取 <span class="m">Y</span> 都成立，故两条单位律也被迫成立。充要性证毕。<span class="qed">□</span></p>
+    </div>
+    <div class="sheet" id="counterexample">
+      <h3>只拿掉结合律，能亲眼看到什么？</h3>
+      <p>在集合上取 <span class="m">M={e,a,b}</span>，用下面的表 A 定义运算 <span class="m">⋆</span>。行是左输入，列是右输入。例如 <span class="m">a ⋆ a=b</span>。首行首列表明 <span class="m">e</span> 是双侧单位。</p>
+      <p>让每个元素多带一个标签。记 <span class="m">TX=X×M</span>，<span class="m">T(f)(x,p)=(f(x),p)</span>。第一坐标按映射改变，标签保留，这就保证了函子性。定义</p>
+      <div class="eq">η<sub>X</sub>(x)=(x,e)　　 μ<sub>X</sub>((x,p),q)=(x,p ⋆ q)。</div>
+      <p>在第一坐标施加任意映射，都不影响标签的插入与合并，故两族映射自然。两条单位律分别化成 <span class="m">p ⋆ e=p</span> 与 <span class="m">e ⋆ p=p</span>。只剩结合律需要检验。</p>
+      <div class="lab" id="labels">
+        <div class="lab-title"><span>实验 05</span><h4>给三支箭头选标签，找出一个反例</h4></div>
+        <p>取单点集上的三个广义箭头 <span class="m">f,g,h</span>，输出标签依次是 <span class="m">p,q,r</span>。按定义，先做 <span class="m">f</span> 再做 <span class="m">g</span> 得到 <span class="m">((∗,q),p)</span>，合并为 <span class="m">(∗,q ⋆ p)</span>。所以读标签时 <span class="m">h</span> 的 <span class="m">r</span> 在最左。</p>
+        <div class="buttons screen" role="group" aria-label="切换乘法表">
+          <button data-table="bad" aria-pressed="true">表 A</button><button data-table="good" aria-pressed="false">表 B · 模 3 加法</button>
+        </div>
+        <div class="label-grid">
+          <table class="cayley">
+            <caption id="table-name">表 A · 行乘列</caption>
+            <thead><tr><th scope="col">⋆</th><th scope="col">e</th><th scope="col">a</th><th scope="col">b</th></tr></thead>
+            <tbody id="table-body">
+              <tr><th scope="row">e</th><td>e</td><td>a</td><td>b</td></tr>
+              <tr><th scope="row">a</th><td>a</td><td>b</td><td>a</td></tr>
+              <tr><th scope="row">b</th><td>b</td><td>b</td><td>a</td></tr>
+            </tbody>
+          </table>
+          <div>
+            <div class="probe-row screen">
+              <label>h 的 r<select id="tag-r"><option>e</option><option selected>a</option><option>b</option></select></label>
+              <label>g 的 q<select id="tag-q"><option>e</option><option selected>a</option><option>b</option></select></label>
+              <label>f 的 p<select id="tag-p"><option>e</option><option>a</option><option>b</option></select></label>
+            </div>
+            <div class="screen">
+              <p class="aside" id="table-help">先算括号内部的两次查表，预测两个最终标签。</p>
+              <div class="buttons" id="tag-vote"><button data-vote="same">会相同</button><button data-vote="diff">会不同</button></div>
+            </div>
+            <div class="eq print">(r ⋆ q) ⋆ p　与　r ⋆ (q ⋆ p)</div>
+          </div>
+        </div>
+        <div class="screen">
+          <div class="feedback" id="tag-result" role="status" hidden></div>
+          <div class="buttons">
+            <button id="tag-retry">重新预测</button><button id="enumerate">核对全部 27 组</button><button id="tag-reset">重置</button>
+          </div>
+          <p class="note" id="all-tags" role="status" hidden></p>
+        </div>
+      </div>
+      <details class="derive" id="witness">
+        <summary>展开一个完整反例 · 三支箭头甚至可以完全相同</summary>
+        <p>表 A 中取 <span class="m">r=q=p=a</span>。<span class="m">(h • g) • f</span> 的标签为 <span class="m">(a ⋆ a) ⋆ a = b ⋆ a = b</span>，而 <span class="m">h • (g • f)</span> 的标签为 <span class="m">a ⋆ (a ⋆ a) = a ⋆ b = a</span>。两个输出不同，不能省掉括号。</p>
+        <p>作为对照，表 B 把 <span class="m">e,a,b</span> 分别识别为 0、1、2，相加后取除以 3 的余数。先对哪一对取余，新总和与原总和都只相差 3 的整数倍，故最终余数相同。两表都保留单位，只有 A 会出错。</p>
+      </details>
+      <p class="bridge">三层标签被合并时出现的歧义，原封不动地变成三支箭头复合时的歧义。这就是单子结合律不可少的具体代价。</p>
+    </div>
+  </section>
+
+  <section id="act5" aria-labelledby="h5">
+    <div class="sheet" id="algebra">
+      <p class="kicker">第五幕　 /　10 分钟</p>
+      <h2 id="h5">把每个词算成一个值，能找回乘法吗？</h2>
+      <p>第一幕从满足结合律的二元乘法出发，证明非空词的值与括号无关。现在反过来，假设同学交给你一张规则表，能把字母全来自集合 <span class="m">A</span> 的每个有限词都算成 <span class="m">A</span> 的一个值。怎样判断这张表来自某个幺半群？</p>
+      <p>对任意单子，给对象 <span class="m">A</span> 配一支箭头 <span class="m">s:TA→A</span>，要求下面两式，就叫一个 <strong>T 代数</strong>，也称 Eilenberg–Moore 代数。此处 <span class="m">s</span> 是一支求值箭头，和把两层合成一层的 <span class="m">μ<sub>A</sub></span> 类型不同。</p>
+      <div class="formulae">
+        <div><b>单项</b><span>s ∘ η<sub>A</sub> = id<sub>A</sub></span></div>
+        <div><b>分组</b><span>s ∘ T(s) = s ∘ μ<sub>A</sub> : T²A → A</span></div>
+      </div>
+      <p>对列表单子，第一式说 <span class="m">s([x])=x</span>。第二式说一列短词可以先各自求值再求总值，也可以先拼成一个长词再求值。比如把求值取为整数求和，输入 <span class="list">[[2,3],[],[7]]</span>，前者得到 <span class="m">s([5,0,7])</span>，后者得到 <span class="m">s([2,3,7])</span>，结果都是 12。</p>
+      <div class="check screen" data-question="algebra"></div>
+      <div class="proof">
+        <h4>从零项与两项恢复整个幺半群</h4>
+        <p>定义 <span class="m">e=s([])</span>、<span class="m">x ⋆ y=s([x,y])</span>。把两个词 <span class="m">u,v</span> 的拼接记为 <span class="m">uv</span>。将分组律用在 <span class="m">[u,v]</span> 上，得到整段证明最有用的一行。</p>
+        <div class="eq">s(u) ⋆ s(v) = s([s(u),s(v)]) = s(uv)。</div>
+        <p>取 <span class="m">u=[]</span>、<span class="m">v=[x]</span>，得到 <span class="m">e ⋆ x=x</span>。交换两个词的位置同理有 <span class="m">x ⋆ e=x</span>。再用同一行把三项写成两组。</p>
+        <div class="eq">(x ⋆ y) ⋆ z = s([x,y,z]) = x ⋆ (y ⋆ z)。</div>
+        <p>所以得到幺半群。按词长归纳，空词已定，非空词每次拆出末字母，用 <span class="m">s(uv)=s(u) ⋆ s(v)</span> 就能唯一恢复原来的求值。</p>
+        <p>反过来，给定幺半群，把空词送到单位元，其他词送到顺序乘积。单字母值就是自身。第一幕的广义结合律让非空分组可以任意合并，空组由单位律处理，整张空表的两条路也都给单位元。因此两条代数公理都成立。这两个构造互相还原。<span class="qed">□</span></p>
+      </div>
+      <p class="bridge">开始时我们问，擦掉括号能否保住值。现在可以倒过来回答，凡是允许先分组求值、又不改变单项的列表求值法，都已经暗含了一个有单位的结合乘法。</p>
+    </div>
+
+    <details class="sheet extension" id="probability">
+      <summary>选读 · 当每个输出是一份有限概率分布</summary>
+      <p>在集合上，<span class="m">DX</span> 由所有有限支撑概率分布组成，即每个 <span class="m">p</span> 给 <span class="m">X</span> 的各点非负权重，仅有限个非零且总和为 1。<span class="m">D(f)</span> 将落到同一像点的权重相加。按原点再按中间像点分组，和直接按最终像点分组结果相同，所以保持复合，恒等映射也保留各点权重。</p>
+      <p><span class="m">η<sub>X</sub>(x)</span> 把全部概率放到 <span class="m">x</span>。<span class="m">μ<sub>X</sub></span> 把分布上的分布 <span class="m">P</span> 变成加权平均，给 <span class="m">x</span> 的概率为 <span class="m">∑<sub>p</sub> P(p)p(x)</span>。单点质量经映射仍落在像点。先按像点求和再加权，或先加权再按像点求和，都是同一有限和，所以两族都自然。</p>
+      <div class="lab screen" id="mixture">
+        <div class="lab-title"><span>选做实验</span><h4>三次随机选择，红色的概率是多少？</h4></div>
+        <p>先选甲或乙，再选组中的第一种或第二种分布，最后取红或蓝。甲的两个红色概率为 90% 和 30%，乙为 60% 和 10%。试试把第一步调到 0%，哪一个滑块会失去影响？</p>
+        <div class="sliders">
+          <label>选甲 <output for="pr-p"></output><input id="pr-p" type="range" min="0" max="10" value="6"></label>
+          <label>甲中选第一种 <output for="pr-u"></output><input id="pr-u" type="range" min="0" max="10" value="7"></label>
+          <label>乙中选第一种 <output for="pr-v"></output><input id="pr-v" type="range" min="0" max="10" value="4"></label>
+        </div>
+        <div class="duo" aria-live="polite">
+          <article class="inner"><h4>先求组内概率</h4><p id="pr-inside"></p><meter id="m-inside" min="0" max="1000" aria-label="先算组内的红色概率"></meter></article>
+          <article class="outer"><h4>先求四条路线的权重</h4><p id="pr-outside"></p><meter id="m-outside" min="0" max="1000" aria-label="先算各条路线的红色概率"></meter></article>
+        </div>
+        <div class="buttons"><button type="button" id="pr-reset">恢复初始概率</button></div>
+      </div>
+      <p>用 <span class="m">p<sub>i</sub></span> 表示组权重，<span class="m">q<sub>ij</sub></span> 表示组内选择的条件概率，<span class="m">r<sub>ij</sub>(x)</span> 表示最终分布在 <span class="m">x</span> 的值。下式由有限和的分配律与乘法结合律给出，正是 <span class="m">Dμ</span> 与 <span class="m">μD</span> 两路再合并的相等。</p>
+      <div class="eq">∑<sub>i</sub> p<sub>i</sub> (∑<sub>j</sub> q<sub>ij</sub> r<sub>ij</sub>(x)) = ∑<sub>i,j</sub> (p<sub>i</sub> q<sub>ij</sub>) r<sub>ij</sub>(x)</div>
+      <p>只混合一份分布时不改变它，把每个点换成该点的单点分布再混合也不改变它，这给出两条单位律。此时 <span class="m">X→DY</span> 为每个输入指定一份输出分布。两次随机转移的复合在终点 <span class="m">z</span> 的概率是 <span class="m">∑<sub>y</sub> f(x)(y)g(y)(z)</span>，即有限情形的全概率公式。</p>
+      <div class="print worked">
+        <h4>纸笔实验 · 两组各含两种分布</h4>
+        <p>选甲、乙的概率分别为 60%、40%。甲内两种分布的选择权重为 70%、30%，它们给红色的概率为 90%、30%。乙内权重为 40%、60%，红色概率为 60%、10%。</p>
+        <p>先算组内红色概率，甲为 72%，乙为 30%。再加权得 <span class="m">0.6 × 0.72 + 0.4 × 0.30 = 0.552</span>。</p>
+        <p>先算各条路线的权重得到 42%、18%、16%、24%。按顺序乘各自的红色概率后求和，<span class="m">0.42 × 0.9 + 0.18 × 0.3 + 0.16 × 0.6 + 0.24 × 0.1 = 0.552</span>。</p>
+      </div>
+    </details>
+  </section>
+  <section id="practice" aria-labelledby="practice-title">
+    <div class="sheet">
+      <p class="kicker">课后练习　 /　可任选</p>
+      <h2 id="practice-title">合上讲义，再换一组输入</h2>
+      <p>前三题检查能否独立算出中间结果，后两题检查能否把证明换个地方用。先写下理由，再看提示或完整解答。哪一道都可以单独做。</p>
+      <article class="exercise" id="ex1">
+        <h3>01　换括号后，谁的权重变了？</h3>
+        <p>在有理数中定义 <span class="m">x ⋆ y = (x+y)/2</span>。取 <span class="m">x=2, y=6, z=14</span>，分别算两种括号的值。再找出两值相等的充要条件。</p>
+        <form class="entry screen" id="average">
+          <div class="fields"><label>(2 ⋆ 6) ⋆ 14<input name="left" inputmode="decimal" autocomplete="off"></label>
+            <label>2 ⋆ (6 ⋆ 14)<input name="right" inputmode="decimal" autocomplete="off"></label></div>
+          <div class="buttons"><button class="primary">核对计算</button><button type="reset">重做</button></div><p class="feedback" hidden role="status"></p>
+        </form>
+        <details><summary>提示 · 谁被除以了两次 2？</summary><p>把两式都写成分母为 4 的分数。先只比较最外层的两个输入。</p></details>
+        <details class="solution"><summary>完整解答</summary><p>左边先得 4，再得 9。右边先得 10，再得 6。一般地，左边是 <span class="m">(x+y+2z)/4</span>，右边是 <span class="m">(2x+y+z)/4</span>。相减为 <span class="m">(z−x)/4</span>，故相等当且仅当 <span class="m">x=z</span>。只测试两端相等的数据会漏掉这个反例。</p></details>
+      </article>
+      <article class="exercise" id="ex2">
+        <h3>02　留下哪几张空表？</h3>
+        <p>对列表单子，令 <span class="list long">L = [[[u],[]], [[v,u],[v]], []]</span>。写下第一步的两张列表，再数它们各有几项。最终的词请只填字母，例如 <span class="list">uv</span>。</p>
+        <form class="entry screen" id="lengths">
+          <div class="fields">
+            <label>T(μ<sub>X</sub>) 后的项数<input name="inner" inputmode="numeric" autocomplete="off"></label>
+            <label>μ<sub>TX</sub> 后的项数<input name="outer" inputmode="numeric" autocomplete="off"></label>
+            <label>最终的词<input name="letters" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+          </div>
+          <div class="buttons"><button class="primary">核对三项</button><button type="reset">重做</button></div><p class="feedback" hidden role="status"></p>
+        </form>
+        <details><summary>提示 · 先圈出最外层的三个组</summary><p>左加边逐组拼接，末尾的空组得到空词。右加边保留每个词，检查第一组里的第二个词。</p></details>
+        <details class="solution"><summary>完整解答</summary><p><span class="m">T(μ<sub>X</sub>)</span> 得到 <span class="list">[[u],[v,u,v],[]]</span>，共 3 项。<span class="m">μ<sub>TX</sub></span> 得到 <span class="list">[[u],[],[v,u],[v]]</span>，共 4 项。两边再拼接得到 <span class="list">[u,v,u,v]</span>。空组和空词在第一步扮演的角色不同。</p></details>
+      </article>
+      <article class="exercise" id="ex3">
+        <h3>03　辨错 · 逆序拼接只破坏结合律吗？</h3>
+        <p>令 <span class="m">ν<sub>X</sub></span> 先把外层的短词倒序，再依次拼接，词内顺序不变。<span class="m">η</span> 仍把字母写成单项列表。有人说两条单位律都保留了。请先用 <span class="list">[a,b]</span> 检验，再计算三层输入 <span class="list">[[[a],[b]],[[c]]]</span>。</p>
+        <div class="check screen" data-question="reverse"></div>
+        <details><summary>提示 · 把两个单位分开算</summary><p>只有一个词的列表，反转最外层会改变什么？若是两个单字母词呢？</p></details>
+        <details class="solution"><summary>完整解答</summary>
+          <p><span class="m">η<sub>TX</sub></span> 给 <span class="list">[[a,b]]</span>，反转唯一的词的位置不起作用，对任意列表都还原。<span class="m">T(η<sub>X</sub>)</span> 给 <span class="list">[[a],[b]]</span>，经 <span class="m">ν<sub>X</sub></span> 得 <span class="list">[b,a]</span>。所以 <span class="m">ν ∘ Tη = id<sub>T</sub></span> 失败。</p>
+          <p>三层输入先做 <span class="m">T(ν<sub>X</sub>)</span> 得 <span class="list">[[b,a],[c]]</span>，再做 <span class="m">ν<sub>X</sub></span> 得 <span class="list">[c,b,a]</span>。先做 <span class="m">ν<sub>TX</sub></span> 得 <span class="list">[[c],[a],[b]]</span>，再做 <span class="m">ν<sub>X</sub></span> 得 <span class="list">[b,a,c]</span>。结合律也失败。逐个改字母与重新排列词的次序相容，所以自然性仍在。若想只破坏结合律，应使用<a href="#counterexample">第四幕的表 A</a>。</p>
+        </details>
+      </article>
+    </div>
+    <div class="sheet">
+      <article class="exercise" id="ex4">
+        <h3>04　证明 · 从一条单位律反推另一层的公式</h3>
+        <p>只假设 <span class="m">T</span> 为自函子、<span class="m">η, μ</span> 具备上面的类型和自然性，复合仍按第四幕定义。若对每支 <span class="m">f:X→TY</span> 都有 <span class="m">f • η<sub>X</sub>=f</span>，这强制的是哪一条单子单位律？反方向也成立吗？</p>
+        <div class="check screen" data-question="unit"></div>
+        <details><summary>提示 · 让目标 Y 任意，倒推起点 X</summary><p>若希望 <span class="m">f</span> 为原范畴的恒等箭头，它的起点应等于 <span class="m">TY</span>。</p></details>
+        <details class="solution"><summary>完整解答</summary>
+          <p>取 <span class="m">X=TY, f=id<sub>TY</sub></span>。则 <span class="m long">id<sub>TY</sub> = μ<sub>Y</sub> ∘ T(id<sub>TY</sub>) ∘ η<sub>TY</sub> = μ<sub>Y</sub> ∘ η<sub>TY</sub></span>，因为函子保持恒等。于是 <span class="m">μ ∘ ηT = id<sub>T</sub></span>。</p>
+          <p>反向对任意 <span class="m">f</span>，用 <span class="m">η</span> 在 <span class="m">f</span> 处的自然性，将 <span class="m">T(f) ∘ η<sub>X</sub></span> 换成 <span class="m">η<sub>TY</sub> ∘ f</span>，再在左边接 <span class="m">μ<sub>Y</sub></span> 就得到 <span class="m">f</span>。这个等价不需要结合律。</p>
+        </details>
+      </article>
+      <article class="exercise" id="ex5">
+        <h3>05　迁移 · 把列表换成子集</h3>
+        <p>记 <span class="m">PX</span> 为 <span class="m">X</span> 的所有子集组成的集合。若 <span class="m">f:X→Y</span>，则 <span class="m">P(f):PX→PY</span> 把子集 <span class="m">S</span> 送到正向像 <span class="m">f[S]={f(x) | x∈S}</span>。令 <span class="m">η<sub>X</sub>(x)={x}</span>，<span class="m">μ<sub>X</sub>:P²X→PX</span> 取并集。证明它们给出单子，并证明广义箭头的复合恰好是关系的复合。</p>
+        <p>这里从 <span class="m">X</span> 到 <span class="m">Y</span> 的关系是子集 <span class="m">R ⊆ X×Y</span>，写 <span class="m">xRy</span> 表示 <span class="m">(x,y)∈R</span>。复合关系 <span class="m">S ∘ R</span> 用存在某个 <span class="m">y</span> 使 <span class="m">xRy</span> 且 <span class="m">ySz</span> 来定义。</p>
+        <div class="check screen" data-question="relation"></div>
+        <details><summary>提示一 · 先把关系按行写开</summary><p>固定 <span class="m">x</span>，把所有相关的 <span class="m">y</span> 收成一个集合 <span class="m">f(x)</span>。想想取并集对应的是“存在”还是“任意”。</p></details>
+        <details><summary>提示二 · 不妨反过来应用第四幕的定理</summary><p>先检查函子性与两条自然性。然后翻译关系的恒等与结合律，借充要定理得到单子公理。</p></details>
+        <details class="solution"><summary>完整解答</summary>
+          <p>正向像满足 <span class="m">id[S]=S</span>、<span class="m">(g ∘ f)[S]=g[f[S]]</span>，故 <span class="m">P</span> 是自函子。单点集的像是像点的单点集。一族集合之并的像等于它们各自像的并，两边的成员资格都要求存在某个集合及其中一个原像。这给出 <span class="m">η</span> 和 <span class="m">μ</span> 的自然性。</p>
+          <p>令 <span class="m">xRy ⇔ y∈f(x)</span>，<span class="m">ySz ⇔ z∈g(y)</span>。从关系收集每一行和从每一行恢复关系互为逆。按定义</p>
+          <div class="eq">z ∈ (g • f)(x) ⇔ z ∈ ⋃<sub>y∈f(x)</sub> g(y) ⇔ 存在 y 使 xRy 且 ySz。</div>
+          <p>单点集映射对应相等关系，复合时中间点只能是原点或终点，所以它是双侧单位。给第三个关系 <span class="m">U</span>，两种括号都要求存在 <span class="m">y,z</span> 同时满足 <span class="m">xRy, ySz, zUw</span>。由第四幕的必要性得到三条单子公理，所得 Kleisli 范畴与以集合为对象、关系为箭头的范畴 <span class="m">Rel</span> 在上述对应下同构，即对象和箭头一一对应且保持复合和恒等。</p>
+        </details>
+      </article>
+    </div>
+    <div class="sheet" id="recall">
+      <div class="closing">
+        <h3>离开前，试着用三句话讲给同学</h3>
+        <ol>
+          <li>抹掉元素后，结合律是哪两条同起点、同终点的路线相等？</li>
+          <li>为什么 <span class="m">Tμ</span> 与 <span class="m">μT</span> 可以不同？还要接上哪支箭头？</li>
+          <li>哪一组普通恒等态射能让 Kleisli 结合律直接变成单子的结合律？</li>
+        </ol>
+        <details class="solution"><summary>对照一种简短回答</summary>
+          <p>结合律比较的是“先合左两项再乘”和“先合右两项再乘”这两条完整的映射，起点的括号由 <span class="m">α</span> 对齐。把横向运算换成自函子复合后，<span class="m">Tμ</span> 保留外层，<span class="m">μT</span> 保留内层，中间值可以不同，最后接上 <span class="m">μ</span> 才要求相等。对任意 <span class="m">W</span> 取 <span class="m">f,g,h</span> 分别为 <span class="m">T³W,T²W,TW</span> 上的普通恒等箭头，广义复合的结合律就只剩这个等式。</p>
+        </details>
+      </div>
+      <div class="print" id="notation-page">
+        <h3>符号速查</h3>
+        <dl>
+          <dt>g ∘ f</dt><dd>先 f 再 g。若 f:X→Y，g:Y→Z，复合从 X 到 Z。</dd>
+          <dt>1，id<sub>X</sub>，Id</dt><dd>单点集，X 上的恒等箭头，恒等函子。id<sub>T</sub> 是 T 上的恒等自然变换。</dd>
+          <dt>TX，T(f)</dt><dd>前者是对象。后者是箭头，若 f:X→Y，则 T(f):TX→TY。</dd>
+          <dt>τ:F⇒G</dt><dd>一个自然变换由一族分量组成。τ<sub>X</sub>:FX→GX 是在 X 处的分量。</dd>
+          <dt>η<sub>X</sub>，μ<sub>X</sub></dt><dd>单位 X→TX 与乘法 T²X→TX。列表中分别是写成单项和按序拼接。</dd>
+          <dt>Tμ，μT</dt><dd>在 X 处分量为 T(μ<sub>X</sub>) 与 μ<sub>TX</sub>，都从 T³X 到 T²X。列表中前者保留组，后者保留词。</dd>
+          <dt>Tη，ηT</dt><dd>分量为 T(η<sub>X</sub>) 与 η<sub>TX</sub>，都从 TX 到 T²X。列表中分别逐项、整体变成单项。</dd>
+          <dt>X⇝Y</dt><dd>表示普通箭头 X→TY。此处的广义恒等是 η<sub>X</sub>:X→TX。</dd>
+          <dt>g • f</dt><dd>f:X⇝Y 与 g:Y⇝Z 按 μ<sub>Z</sub> ∘ T(g) ∘ f 合成。</dd>
+        </dl>
+      </div>
+      <div class="reading">
+        <h3>延伸阅读</h3>
+        <p><a href="https://people.math.rochester.edu/faculty/doug/otherpapers/Riehl-CTC.pdf#page=171" target="_blank" rel="noopener noreferrer" lang="en">Emily Riehl, Category Theory in Context</a> 的 §1.7 讨论自然变换的复合与加边，§5.1–5.2 讨论单子、代数和 Kleisli 范畴。</p>
+        <p><a href="https://elenadilavore.github.io/notes/monads-notes.pdf" target="_blank" rel="noopener noreferrer" lang="en">Elena Di Lavore, Monads</a> 从另一种等价表述出发。阅读时留意该讲义用分号按执行顺序写复合，本课用 <span class="m">∘</span> 从右往左读。</p>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><a href="#top">↑ 回到开头</a><button type="button" id="print">打印讲义与解析</button></footer>
+<dialog id="glossary" aria-labelledby="gloss-title">
+  <div class="dialog-top"><h2 id="gloss-title">把符号读成一句话</h2><form method="dialog"><button autofocus>关闭</button></form></div>
+</dialog>
+</body>
+</html>

@@ -1,0 +1,237 @@
+// Run with node --test learn/monad/tests/math.test.cjs
+const {test} = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs'), path = require('node:path');
+const M = require('../assets/math.js');
+const id = x => x;
+const prod = (xs,ys) => xs.flatMap(x=>ys.map(y=>[x,y]));
+const pairs = xs => prod(xs,xs);
+const acts = values => [[], ...values.map(M.eta), ...pairs(values)];
+
+test('the ordered four-leaf trees form the pentagon by single bracket rotations', () => {
+  const trees = M.trees;
+  const rotations = tree => {
+    if (!Array.isArray(tree)) return [];
+    const [a,b]=tree, moves=[];
+    if (Array.isArray(a)) moves.push([a[0],[a[1],b]]);
+    if (Array.isArray(b)) moves.push([[a,b[0]],b[1]]);
+    return moves.concat(rotations(a).map(t=>[t,b]),rotations(b).map(t=>[a,t]));
+  };
+  assert.equal(trees.length,5);
+  assert.equal(new Set(trees.map(t=>JSON.stringify(t))).size,5);
+  for(const [i,tree] of trees.entries()) {
+    assert.deepEqual(tree.flat(Infinity),[0,1,2,3]);
+    const moves=rotations(tree);
+    assert.equal(moves.length,2);
+    for (const j of [(i+1)%5,(i+4)%5]) assert.ok(moves.some(v=>JSON.stringify(v)===JSON.stringify(trees[j])));
+  }
+  const expected = {word:Array(5).fill('abcd'), add:Array(5).fill(17), sub:[3,7,9,7,5],
+    avg:[5,4.5,2.5,1.5,3],sat:[47,97,120,120,47],mat:Array(5).fill([0,-1,1,0])};
+  for(const [kind,rule] of Object.entries(M.op)) {
+    assert.deepEqual(trees.map(t=>M.evaluate(t,kind,rule.seeds).value),expected[kind]);
+  }
+  // A coincidence does not make subtraction associative.
+  assert.deepEqual(trees.map(t=>M.evaluate(t,'sub',[1,0,0,0]).value),Array(5).fill(1));
+  assert.equal(M.op.sat.calc(127,127),127);
+  assert.equal(M.op.sat.calc(-100,-99),-128);
+});
+
+test('general associativity: all orders of evaluation preserve the leaf string through length 8', () => {
+  function all(xs) {
+    if (xs.length===1) return [xs[0]];
+    return xs.slice(1).flatMap((_,i) => prod(all(xs.slice(0,i+1)),all(xs.slice(i+1))));
+  }
+  const expected=[1,1,2,5,14,42,132,429];
+  for (let n=1;n<=8;n++) {
+    const text='abcdefgh'.slice(0,n);
+    const options=all(Array.from({length:n},(_,i)=>i));
+    assert.equal(options.length,expected[n-1]);
+    for (const tree of options) assert.equal(M.evaluate(tree,'word',text.split('')).value,text);
+  }
+});
+
+test('finite lists: functor, naturality, two different whiskerings, unit laws, empty and repeated letters', () => {
+  const words = acts(['a','b']); // lengths 0..2
+  const groups = acts(words);
+  const f = x => x==='a'?1:2, g=()=>'same';
+  const T=M.mapList;
+  for (const x of ['a','b']) assert.deepEqual(T(f)(M.eta(x)), M.eta(f(x)));
+  for (const word of words) {
+    assert.deepEqual(T(id)(word),word);
+    assert.deepEqual(T(g)(T(f)(word)),T(x=>g(f(x)))(word));
+    assert.deepEqual(M.mu(M.eta(word)),word);
+    assert.deepEqual(M.mu(T(M.eta)(word)),word);
+  }
+  assert.notDeepEqual(M.eta([]),T(M.eta)([]));
+  for(const w of groups) for(const a of [f,g]) {
+    assert.deepEqual(T(a)(M.mu(w)),M.mu(T(T(a))(w)));
+    assert.deepEqual(T(a)(M.reverseMu(w)), M.reverseMu(T(T(a))(w)));
+  }
+  assert.deepEqual(M.paths(M.samples[0]),{
+    inner:[['a','b','c'],['d']],outer:[['a','b'],['c'],['d']],
+    viaInner:['a','b','c','d'],viaOuter:['a','b','c','d']
+  });
+  assert.deepEqual(M.paths(M.samples[2]),{inner:[[],[]],outer:[[]],viaInner:[],viaOuter:[]});
+  for(const stack of [...acts(groups),...M.samples]) {
+    const {inner,outer,viaInner,viaOuter}=M.paths(stack);
+    const expected=[];
+    for(const group of stack) for(const word of group) for(const letter of word) expected.push(letter);
+    assert.deepEqual(viaInner,expected);assert.deepEqual(viaOuter,expected);
+    assert.deepEqual(T(T(g))(inner),T(M.mu)(T(T(T(g)))(stack)));
+    assert.deepEqual(T(T(g))(outer),M.mu(T(T(T(g)))(stack)));
+  }
+});
+
+test('Kleisli expansion: actual list substitutions, identities and unit arrows', () => {
+  assert.deepEqual(M.walk(0),[['p','q','p'],[['a','b'],['c'],['a','b']],['a','b','c','a','b']]);
+  assert.deepEqual(M.walk(1),[['q','p','q'],[[],['b','a'],[]],['b','a']]);
+  assert.deepEqual(M.walk(2),[[],[],[]]);
+  const arrows = pairs(acts([0,1])).map(rows=>x=>rows[x]);
+  const k=M.kleisli, T=M.mapList;
+  for (const f of arrows) for (const x of [0,1]) {
+    assert.deepEqual(k(M.eta,f)(x),f(x));
+    assert.deepEqual(k(f,M.eta)(x),f(x));
+  }
+  for (const f of arrows) for (const g of arrows) for (const h of arrows) for(const x of [0,1]) {
+    const K=T(T(h))(T(g)(f(x)));
+    const left=k(k(h,g),f)(x);
+    const right=k(h,k(g,f))(x);
+    assert.deepEqual(left,right);
+    assert.deepEqual(left,M.mu(T(M.mu)(K)));
+    assert.deepEqual(right,M.mu(M.mu(K)));
+    assert.deepEqual(T(h)(M.mu(T(g)(f(x)))),M.mu(T(T(h))(T(g)(f(x)))));
+  }
+});
+
+test('identity probe detects a wrong multiplication without cancelling an arbitrary arrow', () => {
+  const l=[[['a'],['b']],[['c']]];
+  const k=(g,f)=>M.kleisli(g,f,M.reverseMu);
+  assert.deepEqual(M.mapList(M.mapList(id))(M.mapList(id)(id(l))),l);
+  assert.deepEqual(k(k(id,id),id)(l),['c','b','a']);
+  assert.deepEqual(k(id,k(id,id))(l),['b','a','c']);
+  const input=['a','b'];
+  assert.deepEqual(k(id,M.eta)(input),input);
+  assert.deepEqual(k(M.eta,id)(input),['b','a']);
+  for(const v of [[],['a','b'],['a','a']]) {
+    assert.deepEqual(M.reverseMu([v]),v);
+    assert.deepEqual(M.reverseMu(v.map(M.eta)),[...v].reverse());
+  }
+});
+
+test('two label tables: only A breaks associativity, both satisfy the two units', () => {
+  for(const good of [false,true]) {
+    const all=[];
+    const product=(a,b)=>M.star(a,b,good);
+    const mu=([[x,r],s])=>[x,product(r,s)];
+    const unit=x=>[x,'e'];
+    const T=f=>([x,p])=>[f(x),p];
+    const withTag=p=>x=>[x,p];
+    const compose=(g,f)=>x=>mu(T(g)(f(x)));
+    for(const p of M.labels) {
+      const point=[3,p];
+      assert.deepEqual(mu(unit(point)),point);
+      assert.deepEqual(mu(T(unit)(point)),point);
+      for(const q of M.labels) {
+        const f=x=>2*x+1;
+        assert.deepEqual(T(f)(mu([point,q])),mu(T(T(f))([point,q])));
+        for(const r of M.labels) {
+          const [h,g,t]=[r,q,p].map(withTag);
+          const l=compose(compose(h,g),t)(3);
+          const w=compose(h,compose(g,t))(3);
+          const layered=[[[3,r],q],p];
+          assert.deepEqual(l,mu(T(mu)(layered)));
+          assert.deepEqual(w,mu(mu(layered)));
+          const {left,right}=M.compare(r,q,p,good);
+          assert.deepEqual(l,[3,left]);assert.deepEqual(w,[3,right]);
+          if(left!==right)all.push([r,q,p]);
+          if(good)assert.equal(left,M.labels[(M.labels.indexOf(r)+M.labels.indexOf(q)+M.labels.indexOf(p))%3]);
+        }
+      }
+    }
+    assert.deepEqual(all.sort(),M.witnesses(good).sort());
+    assert.equal(all.length,good?0:8);
+  }
+  assert.deepEqual(M.compare('a','a','a'),{hg:'b',gf:'b',left:'b',right:'a'});
+});
+
+test('the two finite mixture routes agree with the expanded weighted sum at all 1331 slider states',()=>{
+  for(let p=0;p<=10;p++)for(let u=0;u<=10;u++)for(let v=0;v<=10;v++){
+    const r=M.mixture(p,u,v);
+    assert.equal(r.inside,r.outside);
+    assert.equal(r.weights.reduce((a,b)=>a+b),100);
+    assert.equal(r.inside,p*(30+6*u)+(10-p)*(10+5*v));
+    assert.ok(r.inside>=100 && r.inside<=900);
+  }
+  assert.deepEqual(M.mixture(6,7,4),{inside:552,outside:552,weights:[42,18,16,24],group1:72,group2:30});
+});
+
+test('list algebras recover a unit and binary operation, but unweighted averages lose the grouping law',()=>{
+  const sum = xs => xs.reduce((a,b)=>a+b,0);
+  const average = xs => xs.length ? sum(xs)/xs.length : 0;
+  const twoRoutes = (s,groups) => [s(M.mapList(s)(groups)),s(M.mu(groups))];
+  assert.deepEqual(twoRoutes(sum,[[2,3],[],[7]]),[12,12]);
+  assert.deepEqual(twoRoutes(average,[[2],[4]]),[3,3]);
+  assert.deepEqual(twoRoutes(average,[[2,4],[6]]),[4.5,4]);
+  assert.deepEqual(twoRoutes(average,[[],[]]),[0,0]);
+  for(const [s,values] of [[sum,[-2,0,3]], [xs=>xs.join(''),['a','b','ab']]]) {
+    const product=(x,y)=>s([x,y]), unit=s([]);
+    for(const x of values) {
+      assert.equal(s(M.eta(x)),x);
+      assert.equal(product(unit,x),x);assert.equal(product(x,unit),x);
+      for(const y of values)for(const z of values) {
+        assert.equal(product(product(x,y),z),s([x,y,z]));
+        assert.equal(product(x,product(y,z)),s([x,y,z]));
+      }
+    }
+    for(const groups of acts(acts(values))) {
+      const [a,b]=twoRoutes(s,groups);
+      assert.equal(a,b);
+      assert.equal(b,M.mu(groups).reduce(product,unit));
+    }
+  }
+});
+
+test('powerset exercise: union of images is relational composition, with both identities and all 16³ triples',()=>{
+  const X=[0,1];
+  const subsets=[[],[0],[1],X];
+  const arrows=pairs(subsets);
+  const single=X.map(M.eta);
+  const composite=(g,f)=>f.map(row=>[...new Set(row.flatMap(y=>g[y]))].sort());
+  const relation=(g,f)=>X.map(x=>X.filter(z=>X.some(y=>f[x].includes(y) && g[y].includes(z))));
+  assert.deepEqual(composite([[1,2],[2,3]],[[0,1]]),[[1,2,3]]);
+  for(const f of arrows) {
+    assert.deepEqual(composite(f,single),f);
+    assert.deepEqual(composite(single,f),f);
+    for(const g of arrows) {
+      assert.deepEqual(composite(g,f),relation(g,f));
+      for(const h of arrows) assert.deepEqual(composite(composite(h,g),f),composite(h,composite(g,f)));
+    }
+  }
+});
+
+test('new calculations, and Chinese keyboards',()=>{
+  for(const v of ['０９','9.0','+9',' ９ ']) assert.equal(M.numeric(v),9);
+  assert.equal(M.numeric('−２'),-2);
+  for(const v of ['',' ','3.4.5','NaN','Infinity','0x2','1e4']) assert.ok(Number.isNaN(M.numeric(v)));
+  const avg=M.op.avg.calc;
+  assert.equal(avg(avg(2,6),14),9);assert.equal(avg(2,avg(6,14)),6);
+  const l=M.paths([[['u'],[]],[['v','u'],['v']],[]]);
+  assert.deepEqual(l.inner,[['u'],['v','u','v'],[]]);assert.deepEqual(l.outer,[['u'],[],['v','u'],['v']]);
+  assert.deepEqual(l.viaInner,['u','v','u','v']);assert.deepEqual(l.viaInner,l.viaOuter);
+});
+
+test('local assets, all five acts, cross references, five solutions and homepage entry',()=>{
+  const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+  const ids=Array.from(html.matchAll(/\sid="([^"]+)"/g),m=>m[1]);
+  assert.equal(new Set(ids).size,ids.length);
+  for(const [,key] of html.matchAll(/href="#([^"]+)"/g))assert.ok(ids.includes(key),key);
+  for(const n of [1,2,3,4,5]){
+    assert.ok(ids.includes('act'+n));assert.ok(ids.includes('ex'+n));
+  }
+  assert.equal((html.match(/<summary>完整解答<\/summary>/g)||[]).length,5);
+  assert.equal((html.match(/data-question="/g)||[]).length,8);
+  assert.match(html,/href="monad-notes\.pdf"/);
+  assert.equal(fs.readFileSync(path.join(__dirname,'../monad-notes.pdf')).subarray(0,5).toString(),'%PDF-');
+  for(const [,ref] of html.matchAll(/(?:href|src)="(assets\/[^"?]+)/g))assert.ok(fs.existsSync(path.join(__dirname,'..',ref)));
+  assert.match(fs.readFileSync(path.join(__dirname,'../../../index.html'),'utf8'),/href="learn\/monad\/"/);
+});
