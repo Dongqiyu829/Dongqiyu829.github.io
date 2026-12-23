@@ -39,7 +39,7 @@
     savedOpening = $('#open-l').textContent;
     if (subtract) $('#swap').click();
     if (goodTable) {
-      text('#table-name','表 A · 行乘列');
+      text('#table-name','表 A · 左查行，右查列');
       $$('#table-body td').forEach((cell,i) => {
         cell.textContent = M.star(M.labels[Math.floor(i/3)],M.labels[i%3]);
       });
@@ -203,9 +203,20 @@
   let current = 0;
   function layers(data, level = 0) {
     if (!Array.isArray(data)) return document.createTextNode(data);
+    // Keep outer brackets and commas with their groups at narrow widths.
+    if (level === 0 && data.length) {
+      const groups = el('span','','level0');
+      data.forEach((group,i) => {
+        const chunk = el('span',i ? '' : '[','cluster');
+        chunk.append(layers(group,1),i===data.length-1 ? ']' : ',');
+        if (i) groups.append(' ');
+        groups.append(chunk);
+      });
+      return groups;
+    }
     const span = el('span','[','level'+level);
     data.forEach((d,i) => {
-      if (i) span.append(', ');
+      if (i) span.append(level===2 ? ',' : ', ');
       span.append(layers(d,level+1));
     });
     span.append(']');
@@ -240,13 +251,17 @@
     const explanation = [
       '第一步得到了两项与三项。第二步拼成同一个词，四个位置的顺序都保留。',
       '空列表不贡献字母，重复的 p 仍占两个位置。',
-      '第一步得到两个空词与一个空词。两边都没有字母，最后得到同一个空词。'
+      '第一步得到两个空词与一个空词。两边都没有字母，最后得到同一个空词。',
+      '两张中间表都是两项。第一张把 a、b 拼成一个词，空组变成空词。第二张留下两个单字母词，空组没有贡献。项数相同仍可能是不同的列表。'
     ][current];
     const results = el('strong');
     results.append(el('span','先内后外 ' + list(viaInner)),el('span','先外后内 ' + list(viaOuter)));
     $('#path-result').replaceChildren(results,el('p',explanation));
   });
   resetPaths();
+  $('#middle-start').replaceChildren(layers(M.practice));
+  exercise('#middle-words',raw => M.checkMiddle(raw.grouped, raw.ungrouped));
+  exercise('#apply-rules',raw => M.checkSubstitution(raw.words,raw.word));
   $$('[data-unit]').forEach(b => b.addEventListener('click', () => {
     choose('[data-unit]',b);
     const source = b.dataset.unit === '0' ? ['a','b'] : [];
@@ -261,10 +276,12 @@
     const data = M.cases[example];
     text('#rules', 'f(x) = ' + list(data.f) + '，g(p) = ' + list(data.p) + '，g(q) = ' + list(data.q) + '。');
     const rows = [el('li','起点 X 中的 x')];
-    const labels = ['f　到 TY','T(g)　到 T²Z','μ　到 TZ'];
+    const labels = ['f　到 TY','T(g)　到 T²Z','μ_Z　到 TZ'];
     M.walk(example).slice(0,position).forEach((v,i) => {
       const row = el('li');
-      row.append(el('b',labels[i]),el('span',list(v),'list'));
+      const caption = el('b');
+      caption.append(...typeset(labels[i]));
+      row.append(caption,el('span',list(v),'list'));
       rows.push(row);
     });
     $('#walk-output').replaceChildren(...rows);
@@ -280,10 +297,101 @@
   on('#walk-back', () => { position = Math.max(0,position-1); renderWalk(); });
   on('#walk-reset', () => { position=0; renderWalk(); });
   renderWalk();
-  $$('[data-nat]').forEach(button => button.addEventListener('click', () => {
+  // Only fixed formulas defined in the lesson use this short subscript syntax.
+  function typeset(formula) {
+    return formula.split(/_([A-Z]+)/).map((s,i) => i%2 ? el('sub',s) : s);
+  }
+  const substitutions = M.substitutionPaths();
+  const branches = {
+    inner: ['甲。把 h • g 中的拼接留到 h 已经逐项作用之后。', ['T²(h)','逐词换字母'], ['T(μ_W)','每组拼一次']],
+    direct: ['乙。按定义先算 g • f，再逐项做 h。先看第一次拼接合并的是哪一层。', ['μ_Z','先拼为一个词'], ['T(h)','逐字母替换']],
+    outer: ['改写乙。对同一张两层表先换字母再拼组。比较它和乙的第三行。', ['T²(h)','逐词换字母'], ['μ_TW','拼组，保留词']]
+  };
+  const branchDepth = {inner:[2,3,2,1], direct:[2,1,2,1], outer:[2,3,2,1]};
+  let branch = 'inner', step = 0;
+  function renderBranch() {
+    const [why, first, second] = branches[branch];
+    text('#branch-why',why);
+    const captions = [['T(g) ∘ f','起点'], first, second, ['μ_W','最后一次拼接']];
+    const depths = branchDepth[branch];
+    const output = $('#branch-steps');
+    output.replaceChildren();
+    substitutions[branch].slice(0,step+1).forEach((data,i) => {
+      const row = el('div');
+      const [formula, action] = captions[i];
+      const label = el('b');
+      label.append(...typeset(formula), ' · ' + action);
+      const value = el('div','','list strata');
+      value.append(layers(data,3 - depths[i]));
+      row.append(label, value);
+      output.append(row);
+    });
+    $('#branch-back').disabled = step===0;
+    $('#branch-next').disabled = step===3;
+    text('#branch-next',step===3 ? '已算到终点' : '算下一步');
+  }
+  $$('[data-branch]').forEach(button => button.addEventListener('click', () => {
+    choose('[data-branch]',button);
+    branch = button.dataset.branch;
+    step = 0;
+    renderBranch();
+  }));
+  on('#branch-next',()=>{step=Math.min(3,step+1);renderBranch();});
+  on('#branch-back',()=>{step=Math.max(0,step-1);renderBranch();});
+  on('#branch-reset',()=>{step=0;renderBranch();});
+  renderBranch();
+
+  function trace(id, describe) {
+    const box = $(id), note = box.querySelector('.trace-note');
+    const both = note.cloneNode(true);
+    $$(id+' [data-path]').forEach(button => button.addEventListener('click', () => {
+      const path = button.dataset.path;
+      choose(id+' [data-path]',button);
+      box.dataset.trace = path;
+      const output = path === 'both' ? Array.from(both.cloneNode(true).childNodes) : describe(path);
+      note.replaceChildren(...output);
+    }));
+  }
+  trace('#naturality', path => [path === 'below' ?
+    '等号左边。① τ 在 X 处的分量从 FX 到 GX。② G(f) 从 GX 到 GY。' :
+    '等号右边。① F(f) 从 FX 到 FY。② τ 在 Y 处的分量把 FY 送到 GY。']);
+  trace('#associativity', path => {
+    const a = M.paths(M.samples[0]), first = path === 'across';
+    return [
+      el('b', first ? '① 先右，逐组拼词' : '① 先下，保留每个词'),
+      el('span',list(first ? a.inner : a.outer),'list'),
+      el('b', first ? '② 再下，拼成一个词' : '② 再右，拼成一个词'),
+      el('span',list(first ? a.viaInner : a.viaOuter),'list')
+    ];
+  });
+  function showNaturality(button) {
     choose('[data-nat]',button);
     $$('[data-square]').forEach(square => { square.hidden = square.dataset.square !== button.dataset.nat; });
-  }));
+  }
+  $$('[data-nat]').forEach(button => button.addEventListener('click', () => showNaturality(button)));
+  showNaturality($('[data-nat="0"]'));
+
+  const natural = $('#natural-form');
+  function readNatural(reset = false) {
+    const choice = name => {
+      const select = natural.elements.namedItem(name);
+      if (reset || !select.value) return '□';
+      return name==='first' ? select.selectedOptions[0].textContent :
+        {left:'T(μ_Q)', single:'μ_Q', right:'μ_TQ'}[select.value];
+    };
+    $('#natural-read').replaceChildren(...typeset('T(k) ∘ μ_P '),el('span','≟','query-sign'),...typeset(' ' + choice('last') + ' ∘ ' + choice('first')));
+  }
+  natural.addEventListener('change',() => readNatural());
+  natural.addEventListener('reset',() => readNatural(true));
+  readNatural();
+  exercise('#natural-form',({first,last})=>{
+    if (!first || !last) return [false,'要选两步。先走的箭头写在右边，看起点、终点能否接起来。'];
+    if (first==='k') return [false,'k 的起点只有 P。现在手里有 T²P，还需让函子作用在 k 上。'];
+    if (first==='T') return [false,'T(k) 从 TP 出发，比 T²P 少一层。这个箭头适合放在方块下边。'];
+    if (last==='single') return [false,'第一步对了。T²(k) 到达 T³Q，而 μ 在 Q 处的分量只从 T²Q 出发。'];
+    if (last==='left') return [false,'类型确实接得上。可是 T 作用于 μ 的 Q 分量会拼内层。自然性要求取 k 的完整终点处的分量，回看 k 的箭头。'];
+    return [true,'正确。把整支 k:P→TQ 代入自然性方块，先走上边 T²(k)，再取 μ 在 TQ 处的分量。这里还用不到单子结合律。'];
+  });
 
   const powers = ['W','TW','T²W','T³W','T⁴W'];
   const picks = $$('#probe select');
@@ -291,6 +399,7 @@
   let hint = 0;
   function readPicks() { return picks.map(s => s.value === '' ? null : Number(s.value)); }
   function renderProbe() {
+    hint = 0;
     const selected = readPicks();
     const lines = ['h','g','f'].map((name,i) => {
       const start = powers[selected[i]] || ['Z','Y','X'][i];
@@ -342,8 +451,8 @@
   }
   function renderTable() {
     hideComparison();
-    text('#table-name', goodTable ? '表 B · 模 3 加法' : '表 A · 行乘列');
-    text('#table-help', goodTable ? '以 e、a、b 代表 0、1、2。相加后除以 3 取余数。' : '先算括号内部的两次查表，预测两个最终标签。');
+    text('#table-name', goodTable ? '表 B · 模 3 加法' : '表 A · 左查行，右查列');
+    text('#table-help', goodTable ? '以 e、a、b 代表 0、1、2。相加后除以 3 取余数。' : '先查括号里的两次运算，再猜两个最终标签是否相同。');
     $$('#table-body td').forEach((cell,i) => {
       const row = M.labels[Math.floor(i/3)], col = M.labels[i%3];
       cell.dataset.xy = row+col;
@@ -530,7 +639,9 @@
   });
   exercise('#lengths',raw => {
     const a=M.numeric(raw.inner),b=M.numeric(raw.outer);
-    const word=M.clean(raw.letters).replace(/[\s,\[\]]/g,'').toLowerCase();
+    const letters = M.clean(raw.letters).toLowerCase().replace(/\s/g,'');
+    if (letters.includes('[[')) return [false,'这还是一列词。最后再拼一次，写成一个词，不能保留中间的分组。'];
+    const word = /^(?:\[[uv](?:,[uv])*\]|[uv](?:,?[uv])*)$/.test(letters) ? letters.replace(/[\[\],]/g,'') : '';
     const {inner,outer,viaInner} = M.paths([[['u'],[]],[['v','u'],['v']],[]]);
     if (![a,b].every(Number.isInteger) || !/^[uv]+$/.test(word)) return [false,'前两格填整数，第三格只需按顺序写 u、v 组成的词。'];
     if (a===outer.length && b===inner.length) return [false,'你把两个方向对调了。T 左加边时，组数保持不变。'];

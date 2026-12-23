@@ -16,6 +16,7 @@ p {margin:.95em 0}
 strong {font-weight:700}
 h1,h2,h3,h4,p:first-child {margin-top:0}
 p:last-child {margin-bottom:0}
+.no-break {white-space:nowrap}
 h1,h2,h3 {font-family:var(--serif);font-weight:800;line-height:1.42;text-wrap:pretty}
 h1 {font-size:clamp(2.4rem,4.2vw,3.75rem);margin:16px 0 22px;line-height:1.32;letter-spacing:.012em}
 h1 span {font:italic 500 .73em/1.3 Georgia,serif;color:var(--teal)}
@@ -55,6 +56,10 @@ button:disabled {opacity:.58;cursor:default}
 .back {white-space:pre}
 main {margin:auto;width:min(1120px,calc(100% - 80px))}
 .sheet {max-width:804px;margin:auto}
+.section-links {display:flex;flex-wrap:wrap;column-gap:18px;border-block:1px solid var(--line);margin:-5px 0 20px}
+.section-links a {display:inline-flex;align-items:center;min-height:44px;font-size:.96rem;font-weight:600;text-decoration:none}
+.section-links a:hover,.section-links a:focus-visible {text-decoration:underline}
+body:not(.interactive) .section-links a:is([href="#path-lab"],[href="#middle-practice"]) {display:none}
 section {padding:72px 0;border-top:1px solid #c8d3cd}
 .opening {max-width:none;padding:65px 0 52px}
 .hero {display:grid;grid-template-columns:1.45fr 1fr;align-items:center;gap:7%;margin-bottom:42px}
@@ -118,8 +123,13 @@ section {padding:72px 0;border-top:1px solid #c8d3cd}
 .route-line,.buttons,.toolbar,.fields,.lab-title,.probe-row {display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .route-line {gap:14px;justify-content:center;font-size:1.21rem;line-height:1.55;padding:10px 0;margin:12px 0}
 .route-line span {white-space:nowrap}
-.arrow {display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.08;font-size:1.9rem}
-.arrow small,.down {font:500 1.06rem/1.45 var(--math)}
+.route-tip {position:absolute;clip-path:inset(50%);pointer-events:none}
+.arrow {position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:3em;font-size:1rem;line-height:1em;border-bottom:1.5px solid currentColor}
+.arrow:after {content:"";position:absolute;right:0;bottom:-4px;width:7px;height:7px;transform:rotate(-45deg);border-right:1.5px solid;border-bottom:1.5px solid}
+.route-line .arrow small {position:relative;bottom:4px;padding-inline:2px}
+.route-line {align-items:center;padding-top:21px}
+.route-line .arrow {height:0}
+.arrow small {font:500 1.06rem/1.3 var(--math);transform:translateY(-50%)}
 .diagram-pair,.duo,.label-grid {display:grid;grid-template-columns:1fr 1fr;align-items:stretch;gap:16px;margin:1.35em 0}
 .diagram-pair {align-items:center;grid-template-columns:minmax(255px,40%) 1fr;gap:24px}
 .diagram-pair>div,.duo>*,.label-grid>* {min-width:0}
@@ -128,9 +138,36 @@ section {padding:72px 0;border-top:1px solid #c8d3cd}
 .outer {background:var(--sand);border-color:#ecd2b9}
 .outer h4,.outer .eq {color:var(--rust)}
 .inner .eq,.outer .eq {margin:.3em 0}
-.square,.triangle {display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;justify-items:center;gap:8px 0;max-width:340px;margin:auto;padding:10px 0;font-size:1.35rem;line-height:1.4}
-.diagram-pair .square {width:100%;border:1px solid var(--line);border-radius:12px;background:var(--white);padding:22px 6px}
-.down {font-size:1.18rem;white-space:nowrap}
+.square,.triangle {max-width:345px;width:100%;margin:auto;padding:8px 0}
+.diagram-pair .square {border:1px solid var(--line);border-radius:12px;background:var(--white);padding:14px 4px}
+.square svg,.triangle svg {display:block;width:100%;height:auto}
+.vertices {fill:var(--ink);font:600 21px var(--math)}
+.edge {font:18px var(--math)}
+.edge text {fill:currentColor}
+.edge path {fill:none;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round}
+.route-name {font-weight:600;color:var(--teal);font-size:.96rem;margin-bottom:0}
+.route-name+.route-line {margin-top:0}
+.trace-controls {justify-content:center;gap:8px}
+.trace-controls button {padding-inline:12px}
+.trace-note {border-radius:9px;background:#e7efea;color:#244949;line-height:1.73;font-size:1rem;padding:13px 16px;margin:14px 0 0}
+#associativity .trace-note {text-align:center}
+#associativity .trace-note b {display:inline-block;font-size:.94em;margin-right:6px}
+#associativity .trace-note b:nth-child(3) {margin-left:22px}
+.layer-key {display:grid;gap:12px;grid-template-columns:1fr 1fr}
+.layer-key>div {display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px;padding:15px;line-height:1.55}
+.layer-key strong {font-size:.96rem}
+.type-line {font:1.13rem/1.65 var(--math)}
+.nest {display:inline-flex;gap:5px;align-items:center;font:1.32rem/1.55 var(--math);white-space:nowrap}
+.nest b {background:var(--teal);padding:0 7px;border-radius:5px;color:white}
+.outer .nest b {background:var(--rust)}
+#middle-start {text-align:center}
+#middle-words label {flex-basis:215px}
+#middle-words input,#apply-rules input {font:1.08rem/1.5 Consolas,monospace}
+.drill {background:var(--white);border:1px solid var(--line);border-radius:12px;padding:4px 20px}
+.drill>summary {font-size:1.06rem}
+.drill .separate {text-wrap:balance;column-gap:1em}
+.drill .separate span {white-space:nowrap}
+.drill .fields label {flex-basis:238px}
 .law h4 {text-align:center}
 .law .eq {margin-bottom:0}
 .duo .law {margin:0}
@@ -192,6 +229,7 @@ details[open] {padding-bottom:16px}
 .source-list {margin:20px 0 12px;text-align:center;padding:15px;background:#f4f6f1;border-radius:12px}
 .strata {font-size:1.32rem;line-height:2.1;font-weight:700;margin:8px 0}
 .strata .level0 {color:var(--ink)}
+.strata .cluster {display:inline-block;white-space:nowrap}
 .strata .level1 {display:inline-block;white-space:nowrap;color:var(--teal);background:#d4eee2;line-height:1.55;padding:2px;border-radius:4px}
 .strata .level2 {display:inline-block;color:var(--rust);background:#fce9d1;line-height:1.35;border-radius:3px;white-space:nowrap}
 .stage>strong,#path-result strong>span {display:inline-block;margin-right:.85em}
@@ -205,6 +243,19 @@ details[open] {padding-bottom:16px}
 .walk li,.probe-live p {padding:8px 4px;border-bottom:1px solid var(--line);margin:0}
 .walk b {display:inline-block;min-width:8em}
 .probe-row {gap:16px}
+#natural-form select {width:100%;min-width:0;font-size:1rem;padding-inline:8px}
+#natural-form .probe-row {display:grid;grid-template-columns:1fr 1.45fr}
+#natural-read {padding:.45em .2em;background:var(--ice);border-radius:8px}
+.query-sign {color:var(--rust)}
+#natural-form label {flex-basis:180px}
+.substitution-proof {border-bottom:1px solid var(--line)}
+.substitution-proof[open] {padding-left:16px;border-left:3px solid #96bbaf}
+#branch-steps>div {display:grid;grid-template-columns:minmax(205px,37%) 1fr;align-items:center;gap:4px;padding:8px;border-top:1px solid var(--line);line-height:1.6}
+#branch-steps>div:last-child {background:#eef5ef}
+#branch-steps b {font-size:1rem}
+#branch-steps .strata {margin:0;font-size:1.15rem}
+#branch-steps .level1,#branch-steps .level2 {max-width:100%}
+.substitutions span {text-wrap:pretty}
 .probe-row label {flex-basis:64px}
 .probe-live {font-size:1.12rem;line-height:1.7}
 .label-grid {grid-template-columns:210px 1fr;align-items:center;gap:28px}
@@ -228,9 +279,15 @@ body:has(dialog[open]) {overflow:hidden}
 dt {font:bold 1.17rem/1.75 var(--math);color:var(--teal)}
 dd {margin:0 0 14px;font-size:1rem}
 @media screen {
+  [data-trace=across] .below,[data-trace=below] .across {opacity:.26}
+  [data-trace=across] .across path,[data-trace=below] .below path {stroke-width:2.65}
+  [data-trace=across] [data-part=across],[data-trace=below] [data-part=below] {color:var(--teal);border-bottom:2px solid currentColor;font-weight:700}
+  #associativity[data-trace=below] [data-part=below],#associativity[data-trace=below] .trace-note {color:var(--rust)}
+  #associativity[data-trace=below] .trace-note {background:var(--sand)}
+  #associativity [data-path=below][aria-pressed=true] {background:var(--rust);border-color:var(--rust)}
   /* A readable paper exercise also works when scripts are blocked or fail to load. */
   body:not(.interactive) :is(.screen, #swap, #lookup, #print) {display:none!important}
-  body:not(.interactive) :is(.print.worked,.print.proof,.print.eq,#notation-page) {display:block!important}
+  body:not(.interactive) :is(.print.worked,.print.proof,.print.eq,.ink-task,#notation-page) {display:block!important}
   body:not(.interactive) .print.worked {padding:15px}
   /* Keep each short formula intact without forcing the following comma to a new line. */
   .m,.list:not(.strata) {white-space:nowrap}
@@ -256,6 +313,11 @@ dd {margin:0 0 14px;font-size:1rem}
   .turn .pair {font-size:1.3rem}
   .opening {padding:36px 0 26px}
   section {padding:48px 0}
+  .section-links {display:grid;grid-template-columns:repeat(3,1fr);column-gap:4px}
+  .section-links a {justify-content:center;font-size:.93rem}
+  #specialize .buttons {display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  #specialize button {padding-inline:4px;font-size:.94rem}
+  #specialize button:last-child {grid-column:1/-1}
   .route {grid-template-columns:1fr 1fr;gap:6px 12px}
   .route a {font-size:1rem;padding:8px}
   .route b {display:inline-block;margin-right:8px}
@@ -266,7 +328,9 @@ dd {margin:0 0 14px;font-size:1rem}
   .bar nav {flex:1;justify-content:space-evenly;margin-inline:6px}
   .bar nav a {min-width:32px;justify-content:center}
   .bar nav a:last-child {min-width:42px}
-  .duo,.diagram-pair,.label-grid {grid-template-columns:1fr;gap:14px}
+  .duo,.diagram-pair,.label-grid,.layer-key {grid-template-columns:1fr;gap:14px}
+  #associativity .trace-note b {display:block;margin:0}
+  #associativity .trace-note b:nth-child(3) {margin:8px 0 0}
   .diagram-pair .square,.cayley {max-width:300px;margin:auto}
   .duo .tree-card {padding:12px}
   .formulae>div,.calc>div {grid-template-columns:1fr;gap:2px}
@@ -276,13 +340,19 @@ dd {margin:0 0 14px;font-size:1rem}
   .dict span {font-size:1.05rem}
   .route-line {gap:10px;font-size:1.14rem}
   .lab .buttons>button {flex-grow:1}
+  #natural-form .probe-row {grid-template-columns:1fr}
+  #branch-steps>div {grid-template-columns:1fr;padding:9px 4px}
+  #branch-steps .strata {font-size:1.02rem}
+  .substitution-proof[open] {padding-left:9px}
   #tree-inputs label {flex-basis:35%}
 }
 @media screen and (max-width:660px){
   .route-line {flex-direction:column;gap:5px}
-  .route-line .arrow {font-size:0;display:grid;grid-template-columns:1fr 22px 1fr;width:100%;align-items:center}
-  .route-line .arrow:after {content:"↓";grid-row:1;grid-column:2;font-size:1.6rem}
-  .route-line .arrow small {grid-row:1;grid-column:3;justify-self:start;margin-left:7px}
+  .route-line .arrow {border:0;display:grid;grid-template-columns:1fr 22px 1fr;width:100%;height:33px;align-items:center}
+  .route-line {padding-top:5px}
+  .route-line .arrow:before {content:"";height:30px;grid-column:2;grid-row:1;margin:auto;border-left:1.5px solid}
+  .route-line .arrow:after {position:static;grid-row:1;grid-column:2;transform:rotate(45deg);margin:auto auto 2px}
+  .route-line .arrow small {grid-row:1;grid-column:3;justify-self:start;margin-left:1px;transform:none;bottom:auto}
 }
 @media(max-width:510px){
   html {scroll-padding-top:70px}
@@ -301,6 +371,9 @@ dd {margin:0 0 14px;font-size:1rem}
   #lookup {font-size:14px;padding:7px 8px}
   .mathbox,.proof,.lab,.theorem,.law,.check,.closing {padding:17px 15px;margin:22px 0}
   .lab {margin-inline:0}
+  .drill {padding-inline:12px}
+  .drill .separate {display:flex;flex-wrap:wrap;line-height:1.6;gap:3px 12px}
+  .drill .separate span:first-child {width:100%}
   .note,.feedback,.inner,.outer {padding:12px}
   .eq {font-size:1.14rem;margin:12px auto;line-height:1.72}
   .eq.big {font-size:1.28rem}
@@ -325,13 +398,19 @@ dd {margin:0 0 14px;font-size:1rem}
   .toolbar label {flex-basis:100%}
   .toolbar select {display:block;width:100%;margin:6px 0 0}
   .tree-card svg {max-height:220px}
+  .layer-key>div {padding:12px;gap:11px}
+  .trace-controls button {flex:1 1 72px;font-size:.91rem;padding-inline:4px}
+  .trace-controls {gap:6px}
+  #substitute .buttons {gap:6px}
+  #substitute .buttons button {font-size:.92rem;padding-inline:8px}
+  .trace-note {padding:10px 12px}
   .lab-title {display:block}
   .lab-title h4 {margin-top:4px}
   dialog {padding-inline:14px}
   .dialog-top h2 {font-size:1.07rem}
   .dict>div {padding-inline:9px}
   .route a {padding-inline:3px}
-  .arrow small,.down {font-size:1rem}
+  .arrow small {font-size:1rem}
   .lab .buttons.center>button {flex-grow:0}
   .lab #corners button {padding-inline:0}
   .stage>strong,#path-result strong>span {display:block;margin-right:0}
@@ -342,6 +421,8 @@ dd {margin:0 0 14px;font-size:1rem}
   .bar nav a {min-width:27px}
   .bar nav {margin:0}
   #lookup {padding-inline:6px}
+  #specialize .buttons {grid-template-columns:1fr}
+  #specialize button {font-size:1rem}
   .turn .pair {font-size:1.12rem}
   .mathbox,.proof,.lab,.theorem,.law,.check,.closing {padding-inline:12px}
   #corners button {font-size:.92rem}
@@ -352,7 +433,7 @@ dd {margin:0 0 14px;font-size:1rem}
 @page {size:A4;margin:17mm 17mm 18mm}
 @media print {
   html,body {margin:0;background:white;color:#112c33;font:11pt/1.75 var(--sans);-webkit-print-color-adjust:exact;print-color-adjust:exact}
-  .screen,.topbar,.skip,dialog,footer,.turn button,.route,.intro .aside,button {display:none!important}
+  .screen,.topbar,.skip,dialog,footer,.turn button,.route,.section-links,.intro .aside,button {display:none!important}
   .print {display:block!important}
   main {width:100%;max-width:none}
   .sheet,.opening,section,.extension {padding:0;margin:0;max-width:none;border:0}
@@ -383,10 +464,13 @@ dd {margin:0 0 14px;font-size:1rem}
   .diagram-pair,.label-grid {grid-template-columns:39% 1fr}
   .label-grid {display:block}
   .label-grid table {max-width:210px;margin:auto}
-  .diagram-pair .square,.square,.triangle {font-size:13pt;gap:3pt 0;padding:6px 0}
-  .arrow {font-size:18pt}
-  .arrow small,.down {font-size:11pt}
-  .route-line {font-size:12pt;margin:3pt 0;gap:12px;padding:3pt 0;flex-direction:row}
+  .diagram-pair .square,.square,.triangle {max-width:260px;padding:2px 0}
+  .layer-key>div {margin:0;padding:7pt;gap:7pt}
+  .type-line {font-size:11pt}
+  .layer-key strong,.route-name {font-size:10pt}
+  .arrow {font-size:11pt}
+  .arrow small {font-size:11pt}
+  .route-line {font-size:12pt;margin:3pt 0;gap:10px;padding:10pt 0 3pt;flex-direction:row}
   .dict>div,.formulae>div,.calc>div {padding:4pt 6pt;line-height:1.5;gap:8px}
   .dict>div {grid-template-columns:1fr 2.6fr 1.9fr}
   .formulae>div {grid-template-columns:112pt 1fr}
@@ -411,6 +495,25 @@ dd {margin:0 0 14px;font-size:1rem}
   .cayley td,.cayley th {font-size:11pt}
   .extension[open] {margin:0}
   #dictionary {font-size:10.4pt}
+  #paths,#laws,#forward,#reverse,#algebra {font-size:10.5pt;line-height:1.61}
+  #paths p,#laws p,#forward p,#reverse p,#algebra p {margin:5pt 0}
+  #laws .law {margin-block:6pt;padding:7pt 8pt}
+  #laws .square,#laws .triangle {max-width:230px}
+  #laws h4 {margin:4pt 0}
+  #paths .proof,#paths .lab,#paths .mathbox {margin:7pt 0;padding:7pt 10pt}
+  #paths h3 {margin:9pt 0 4pt}
+  #paths h3:first-child {margin-top:0}
+  .ink-task {border-left:2pt solid #b47742;padding-left:10pt}
+  #paths .formulae>div {padding-block:4pt}
+  #paths .eq {margin:4pt 0}
+  #paths .layer-key>div {margin:0}
+  #paths .print.proof {font-size:10pt}
+  #paths .lab {padding-block:3pt}
+  #probe-proof[open] {padding:0;border:0}
+  #forward .calc>div {padding-block:4pt}
+  #forward .diagram-pair {margin:6pt 0}
+  #two-routes p {margin:5pt 0}
+  #two-routes .ink-task p {font-size:10.3pt;line-height:1.58}
   #act1 .sheet:first-child {line-height:1.64}
   #act1 .sheet:first-child p {margin:5pt 0}
   #act1 .sheet:first-child h3 {margin:9pt 0 5pt}

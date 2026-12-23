@@ -30,8 +30,10 @@
   const samples = [
     [[['a','b'],['c']], [['d']]],
     [[[],['p']], [], [['q','p'],[]]],
-    [[],[[]]]
+    [[],[[]]],
+    [[['a'],['b']],[]]
   ];
+  const practice = [[['a'],['b']],[],[['c','a']]];
   const eta = x => [x];
   const mu = words => words.flat(1);
   const reverseMu = words => [...words].reverse().flat(1);
@@ -50,6 +52,24 @@
     const data = cases[i];
     const f = () => data.f, g = x => data[x];
     return [f(), mapList(g)(f()), kleisli(g, f)()];
+  }
+
+  // Three substitutions. The direct right bracketing flattens before applying h.
+  // Naturality moves that flattening past h. Only then is the common prefix K visible.
+  function substitutionPaths() {
+    const f = () => ['p','q'];
+    const g = p => p === 'p' ? ['r','s'] : ['t'];
+    const h = r => ({r:['a','b'], s:['c'], t:['d']})[r];
+    const pairs = mapList(g)(f());
+    const triple = mapList(mapList(h))(pairs);
+    const joined = mu(pairs);
+    const {inner,outer,viaInner,viaOuter} = paths(triple);
+    const direct = mapList(h)(joined);
+    return {
+      inner: [pairs,triple,inner,viaInner],
+      direct: [pairs,joined,direct,mu(direct)],
+      outer: [pairs,triple,outer,viaOuter]
+    };
   }
 
   // Labels in T(X) = X × M. An inner label is multiplied by the outer one.
@@ -79,12 +99,62 @@
       outside: weights.reduce((sum, w, i) => sum + w*red[i], 0) };
   }
   const clean = s => s.normalize('NFKC').trim().replace(/−/g, '-');
+  // Each entry is one word. In particular [] and [[]] must stay distinct.
+  function readWords(raw) {
+    const s = clean(raw).toLowerCase().replace(/【/g,'[').replace(/】/g,']').replace(/、/g,',');
+    const list = s.replace(/\s/g,'');
+    if (list === '[]') return [];
+    if (list.startsWith('[[')) {
+      if (!list.endsWith(']]')) return null;
+      const parts = list.slice(2,-2).split('],[');
+      if (!parts.every(p => !p || /^[a-c](?:,[a-c])*$/.test(p))) return null;
+      return parts.map(p => p ? p.split(',') : []);
+    }
+    const words = s.split(/\s*\|\s*|\s+/);
+    if (!words.every(p => /^(?:[a-c]+|0|\[\])$/.test(p))) return null;
+    return words.map(p => p === '0' || p === '[]' ? [] : p.split(''));
+  }
+  function checkMiddle(rawInner, rawOuter) {
+    const a = readWords(rawInner), b = readWords(rawOuter);
+    const {inner, outer, viaInner} = paths(practice);
+    const same = (x,y) => JSON.stringify(x) === JSON.stringify(y);
+    if (!a || !b) return [false, (!a ? '第一' : '第二')+'格的格式还读不出来。每个词内部连写，词与词用空格分开，空词写 0。也可以写完整的两层方括号。'];
+    if (same(a,outer) && same(b,inner)) return [false,'两张表写对了，顺序颠倒了。T 在左时，最外层的组仍在，每组各拼出一个词。'];
+    for (const [actual, expected, isInner] of [[a,inner,true],[b,outer,false]]) {
+      if (same(actual,expected)) continue;
+      const clue = isInner ? '第一格' : '第一格正确。第二格';
+      if (same(actual,[viaInner])) return [false,clue+'已经拼到底了。退回一步，保留中间的分词。'];
+      if (!same(mu(actual),viaInner)) return [false,clue+'的字母或次序变了。遮住所有括号比较输入和答案，别漏掉末尾重复的 a。'];
+      if (isInner && !actual.some(w=>!w.length)) return [false,clue+'漏了空词。中间那一组没有词，拼完仍要为这一组写一个空词。'];
+      if (!isInner && actual.some(w=>!w.length)) return [false,clue+'多出了空词。空组里没有可抄的词，只有含一个空词的组才会贡献一个空词。'];
+      return [false,clue+(isInner ? '要让每一组对应一个词。第一组里的 a 和 b 需要放在一起。' : '要保留每个短词原来的边界。第一组有两个单字母词，末组只有一个双字母词。')];
+    }
+    return [true,'两张中间表都对。第一张的三项来自三个组，第二张的三项来自三个词。再拼一次，两边都得到 [a,b,c,a]。'];
+  }
+  function checkSubstitution(raw, final) {
+    const f=()=>['q','p','q','r'], g=y=>({p:[],q:['a','c'],r:['b']})[y];
+    const expected = mapList(g)(f()), result = kleisli(g,f)();
+    const words = readWords(raw);
+    if (!words) return [false,'第一格写两层列表，或用空格分词、0 代写空词。这里只会出现 a、b、c。'];
+    if (words.length===1 && words[0].join('')===result.join('')) return [false,'第一格提前做了拼接。T(g) 只逐项替换，先把各个词分开。'];
+    if (words.length!==expected.length) {
+      if (!words.some(w=>!w.length)) return [false,'第一格还要保留 p 的位置。g(p) 虽然是空词，仍然占一项。'];
+      return [false,'第一格应当有四项。q 出现两次，每次都要替换。'];
+    }
+    const mismatch = words.findIndex((w,i)=>w.join('')!==expected[i].join(''));
+    if (mismatch>=0) return [false,'检查第一格第 '+(mismatch+1)+' 项。这个位置的原字母是 '+f()[mismatch]+'，把它换成 g 给出的整个词。'];
+    const s = clean(final).toLowerCase().replace(/\s/g,'');
+    if (s.includes('0') || s.includes('[]') || s.includes('[[')) return [false,'第一格正确。最后只读字母，空词不再占位置，也不保留分组。'];
+    const word = /^\[[a-c](?:,[a-c])*\]$/.test(s) ? s.slice(1,-1).replaceAll(',','') : s;
+    if (word!==result.join('')) return [false,'第一格正确。再从左到右读出所有字母，两次 q 的像都不能丢。'];
+    return [true,'两步都对。T(g) 保留四个位置，拼接后第二个词贡献零个字母，最终得到五个字母 acacb。'];
+  }
   function numeric(s) {
     const n = clean(s);
     return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(n) ? Number(n) : NaN;
   }
-  const math = { trees, rotations, op, show, evaluate, samples, paths, mu, eta, reverseMu, mapList, kleisli,
-    cases, walk, labels, star, compare, witnesses, mixture, clean, numeric };
+  const math = { trees, rotations, op, show, evaluate, samples, practice, readWords, checkMiddle, checkSubstitution, paths, mu, eta, reverseMu, mapList, kleisli,
+    cases, walk, substitutionPaths, labels, star, compare, witnesses, mixture, clean, numeric };
   if (typeof module !== 'undefined' && module.exports) module.exports = math;
   else scope.MonadMath = math;
 })(globalThis);

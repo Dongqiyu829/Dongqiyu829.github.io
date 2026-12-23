@@ -36,6 +36,113 @@ test('the ordered four-leaf trees form the pentagon by single bracket rotations'
   assert.equal(M.op.sat.calc(-100,-99),-128);
 });
 
+test('all commutative diagrams agree with the types in their own proof, including subscripts', () => {
+  const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+  const diagrams=Array.from(html.matchAll(/<div class="(?:square|triangle)"[^>]*>([\s\S]*?)<\/svg>/g), m=>m[1]);
+  const labels = part => [...part.matchAll(/<text [^>]+>(.*?)<\/text>/g)].map(([,s])=>s
+    .replace(/<tspan dy="4"[^>]*>/g,'_').replace(/<\/?tspan[^>]*>/g,''));
+  // Rows of nodes, followed by top / left (or diagonal) / right / bottom arrows.
+  const law = x => ['T³'+x, 'T²'+x, 'T²'+x, 'T'+x, 'T(μ_'+x+')', 'μ_T'+x, 'μ_'+x, 'μ_'+x];
+  assert.deepEqual(diagrams.map(labels),[
+    ['FX','FY','GX','GY','F(f)','τ_X','τ_Y','G(f)'],
+    law('X'),
+    ['TX','T²X','TX','η_TX','id_TX','μ_X'],
+    ['TX','T²X','TX','T(η_X)','id_TX','μ_X'],
+    ['T²A','T²B','TA','TB','T²(u)','μ_A','μ_B','T(u)'],
+    ['T²Z','T²(TW)','TZ','T(TW)','T²(h)','μ_Z','μ_TW','T(h)'],
+    ['T²Z','T³W','TZ','T²W','T²(h)','μ_Z','μ_TW','T(h)'],
+    law('W')
+  ]);
+  for(const [i,diagram] of diagrams.entries()) {
+    const legs=[...diagram.matchAll(/<g class="edge (across|below)[^"]*"><path d="([^"]+)"\/>/g)];
+    assert.deepEqual(legs.map(l=>l[1]),i===2||i===3?['across','below','across']:['across','below','across','below']);
+    assert.match(legs[0][2],/ H\d+/); // across the top
+    assert.match(legs[1][2],i===2||i===3?/ L\d+ /:/ V\d+/);
+    assert.match(legs[2][2],/ V\d+/);
+    if(legs[3])assert.match(legs[3][2],/ H\d+/);
+  }
+});
+
+test('an independently composed arrow keeps empty images until the final multiplication', () => {
+  const f=()=>['q','p','q','r'], g=y=>({p:[],q:['a','c'],r:['b']})[y];
+  const first=M.mapList(g)(f()), final=M.kleisli(g,f)();
+  assert.deepEqual(first,[['a','c'],[],['a','c'],['b']]);
+  assert.equal(final.join(''),'acacb');
+  assert.ok(M.checkSubstitution('ac 0 ac b',final.join(''))[0]);
+  assert.ok(M.checkSubstitution('[[a,c],[],[a,c],[b]]','[a,c,a,c,b]')[0]);
+  assert.match(M.checkSubstitution('acacb','acacb')[1],/提前/);
+  assert.match(M.checkSubstitution('ac ac b','acacb')[1],/空词/);
+  assert.match(M.checkSubstitution('ac 0 b','acb')[1],/两次/);
+  assert.match(M.checkSubstitution('ac b ac 0','acbac')[1],/第 2 项/);
+  assert.equal(M.checkSubstitution('ac 0 ac b','ac0acb')[0],false);
+});
+
+test('equal lengths do not determine the two whiskered components', () => {
+  const a=M.paths(M.samples[3]);
+  assert.deepEqual(a.inner,[['a','b'],[]]);
+  assert.deepEqual(a.outer,[['a'],['b']]);
+  assert.deepEqual(a.viaInner, a.viaOuter);
+  const b=M.paths(M.practice);
+  assert.deepEqual(b.inner,[['a','b'],[],['c','a']]);
+  assert.deepEqual(b.outer,[['a'],['b'],['c','a']]);
+  assert.deepEqual(b.viaOuter,['a','b','c','a']);
+  assert.deepEqual(b.viaInner,b.viaOuter);
+  assert.equal(b.inner.length, b.outer.length);
+});
+
+test('two-level word entry keeps empty groups, word boundaries and letter order', () => {
+  assert.deepEqual(M.readWords('[]'),[]);
+  assert.deepEqual(M.readWords('[[]]'),[[]]);
+  for (const [first,second] of [
+    ['ab 0 ca','a b ca'],['ab | [] | ca','a|b|ca'],
+    ['[[a,b], [], [c,a]]','[[a], [b],[c,a]]'],
+    ['［［Ａ，Ｂ］，［］，［Ｃ，Ａ］］','【【a】、【b】、【c，a】】']
+  ]) {
+    assert.equal(M.checkMiddle(first,second)[0],true);
+    assert.match(M.checkMiddle(second,first)[1],/颠倒/);
+  }
+  for (const wrong of ['','[a,b,c,a]','[[[a,b]],[],[c,a]]','[a b]', '[[],', '[[a,bc],[]]', 'ab||ca','4']) {
+    assert.equal(M.readWords(wrong),null);
+    assert.equal(M.checkMiddle(wrong,'a b ca')[0],false);
+  }
+  assert.match(M.checkMiddle('ab ca','a b ca')[1],/空词/);
+  assert.match(M.checkMiddle('ab 0 ca','a b 0 ca')[1],/多出了空词/);
+  assert.match(M.checkMiddle('abca','a b ca')[1],/到底/);
+  assert.match(M.checkMiddle('ab 0 ac','a b ca')[1],/次序/);
+  assert.match(M.checkMiddle('ab 0 ca','ab c a')[1],/边界/);
+});
+
+test('three substitutions: only rewriting the direct route introduces the common triple list', () => {
+  const {inner,direct,outer}=M.substitutionPaths();
+  const f=()=>['p','q'],g=y=>y==='p'?['r','s']:['t'],h=z=>({r:['a','b'],s:['c'],t:['d']})[z];
+  assert.deepEqual(inner[0],[['r','s'],['t']]);
+  assert.deepEqual(inner[1],M.samples[0]);
+  assert.deepEqual(inner[1],outer[1]);
+  assert.deepEqual(direct[1],['r','s','t']);
+  assert.deepEqual(inner[2],M.mapList(M.kleisli(h,g))(f()));
+  assert.deepEqual(inner[2],[['a','b','c'],['d']]);
+  assert.deepEqual(outer[2],[['a','b'],['c'],['d']]);
+  assert.deepEqual(outer[2],direct[2]);
+  assert.notDeepEqual(inner[2],direct[2]);
+  assert.deepEqual(inner[3],M.kleisli(M.kleisli(h,g),f)());
+  assert.deepEqual(direct[3],M.kleisli(h,M.kleisli(g,f))());
+  for (const route of [inner,outer,direct]) assert.deepEqual(route[3],['a','b','c','d']);
+});
+
+test('naturality at k:P→TQ needs the component at TQ even when T(μ_Q) has matching types', () => {
+  const k=u=>u==='u'?['a']:['b'];
+  const input=[['u','v'],[]];
+  const first=M.mapList(M.mapList(k))(input);
+  assert.deepEqual(first,M.samples[3]);
+  const target=M.mapList(k)(M.mu(input));
+  assert.deepEqual(M.mu(first),target);
+  assert.notDeepEqual(M.mapList(M.mu)(first),target);
+  assert.deepEqual(M.mapList(M.mu)(first),[['a','b'],[]]);
+  for (const x of acts(acts(['u','v']))) {
+    assert.deepEqual(M.mapList(k)(M.mu(x)),M.mu(M.mapList(M.mapList(k))(x)));
+  }
+});
+
 test('general associativity: all orders of evaluation preserve the leaf string through length 8', () => {
   function all(xs) {
     if (xs.length===1) return [xs[0]];

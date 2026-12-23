@@ -108,6 +108,7 @@ async function check(browser, width) {
   await click('#lengths .primary');
   await ok('#lengths .feedback',true);
 
+  await reviewSteps(page,mobile);
   const layout = await page.evaluate(()=>{
     document.querySelectorAll('details').forEach(d=>d.open=true);
     const elements = Array.from(document.querySelectorAll('body *'));
@@ -129,7 +130,159 @@ async function check(browser, width) {
   console.log('Monad interactions and layout passed at',width);
 }
 
-(async()=>{
+// Also used on the published page and on the standalone HTML.
+async function reviewSteps(page, mobile, capture = async()=>{}) {
+  const at=s=>page.locator(s);
+  const click=s=>mobile ? at(s).tap() : at(s).click();
+  const value=async s=>(await at(s).textContent()).replace(/\s/g,'');
+  const seen=async (s,ok)=>assert.equal(await at(s).getAttribute('data-ok'),String(ok),s);
+  const clear=async s=>assert.ok(await at(s).isHidden(),s);
+
+  for(const link of await at('.section-links a').all()) {
+    const href=await link.getAttribute('href');
+    if(mobile) await link.tap(); else await link.click();
+    assert.ok(page.url().endsWith(href));
+    const y=await at(href).evaluate(node=>node.getBoundingClientRect().top);
+    const bar=await at('.topbar').evaluate(n=>n.offsetHeight);
+    assert.ok(y>=bar-1 && y<150,href+' should open below the navigation');
+  }
+  assert.deepEqual(await at('#proof-square svg .edge text').allTextContents(),['T(μW)','μTW','μW','μW']);
+  for(const id of ['#naturality','#associativity']) {
+    for(const route of ['across','below','both']) {
+      const selector=id+' [data-path="'+route+'"]';
+      await click(selector);
+      assert.equal(await at(selector).getAttribute('aria-pressed'),'true');
+      assert.equal(await at(id+' [aria-pressed="true"]').count(),1);
+      assert.equal(await at(id).getAttribute('data-trace'),route);
+      const lit=await at(id+' svg .edge').evaluateAll(legs=>legs.map(leg=>Number(getComputedStyle(leg).opacity)===1));
+      assert.deepEqual(lit,[route!=='below',route!=='across',route!=='below',route!=='across']);
+      if(id==='#associativity' && route!=='both') {
+        const words=await at(id+' .trace-note .list').allTextContents();
+        assert.deepEqual(words,[route==='across'?'[[a,b,c],[d]]':'[[a,b],[c],[d]]','[a,b,c,d]']);
+      }
+      if(route==='below') await capture('trace'+id.slice(1),id);
+    }
+  }
+  await click('[data-sample="3"]');
+  assert.equal(await value('#in-result'),'');
+  await click('#join');
+  assert.equal(await value('#in-result strong'),'[[a,b],[]]');
+  assert.equal(await value('#out-result strong'),'[[a],[b]]');
+  assert.match(await value('#path-result'),/两项/);
+  await click('#paths-reset');
+  assert.equal(await value('#out-result'),'');
+  const chunks = at('#middle-start .cluster');
+  assert.equal(await chunks.count(),3);
+  assert.deepEqual(await chunks.allTextContents(),['[[[a], [b]],','[],','[[c,a]]]']);
+  assert.ok(await chunks.evaluateAll(nodes=>nodes.every(n=>n.getClientRects().length===1)));
+  const middle='#middle-words', answer=middle+' .feedback';
+  for(const [inner,outer,msg] of [
+    ['a b ca','ab 0 ca',/颠倒/],['ab ca','a b ca',/漏了空词/],['ab 0 ca','a b 0 ca',/多出了空词/],
+    ['abca','a b ca',/到底/],['a','b',/次序/],['［［ａ，ｂ］，［］，［ｃ，ａ］］','a b ca',/都对/]
+  ]) {
+    await at(middle+' [name=grouped]').fill(inner);
+    await at(middle+' [name=ungrouped]').fill(outer);
+    await clear(answer);
+    await at(middle+' [name=ungrouped]').press('Enter');
+    assert.match(await value(answer),msg);
+  }
+  await seen(answer,true);
+  await capture('two-lists','#middle-practice');
+  await click(middle+' [type=reset]');
+  await clear(answer);
+  assert.equal(await at(middle+' [name=grouped]').inputValue(),'');
+  await at(middle+' [name=grouped]').fill('ab 0 ca');
+  await at(middle+' [name=ungrouped]').fill('[[a],[b],[c,a]]');
+  await click(middle+' .primary');
+  await seen(answer,true);
+  await click('#computation>summary');
+  await at('#apply-rules [name=words]').fill('ac 0 ac b');
+  await at('#apply-rules [name=word]').fill('ac0acb');
+  await click('#apply-rules .primary');
+  await seen('#apply-rules .feedback',false);
+  assert.match(await value('#apply-rules .feedback'),/空词/);
+  await at('#apply-rules [name=word]').fill('acacb');
+  await clear('#apply-rules .feedback');
+  await click('#apply-rules .primary');
+  await seen('#apply-rules .feedback',true);
+  await capture('kleisli-hand','#computation');
+  await click('#apply-rules [type=reset]');
+  await clear('#apply-rules .feedback');
+  await click('#computation>summary');
+  for(const [branch,second,third] of [
+    ['inner','[[[a,b],[c]],[[d]]]','[[a,b,c],[d]]'],
+    ['direct','[r,s,t]','[[a,b],[c],[d]]'],
+    ['outer','[[[a,b],[c]],[[d]]]','[[a,b],[c],[d]]']
+  ]) {
+    await click('[data-branch="'+branch+'"]');
+    const rows='#branch-steps .list';
+    assert.equal(await at(rows).count(),1);
+    assert.equal(await value(rows),'[[r,s],[t]]');
+    for(const expected of [second,third,'[a,b,c,d]']) {
+      await click('#branch-next');
+      assert.equal(await value('#branch-steps>div:last-child .list'),expected);
+    }
+    assert.ok(await at('#branch-next').isDisabled());
+    if(branch==='outer') await capture('three-arrows','#substitute');
+    await click('#branch-back');
+    assert.equal(await at(rows).count(),3);
+  }
+  await click('#branch-reset');
+  assert.ok(await at('#branch-back').isDisabled());
+  assert.equal(await at('#branch-steps .list').count(),1);
+  const first='#natural-form [name=first]', last='#natural-form [name=last]', result='#natural-form .feedback';
+  for(const a of ['k','T','T2']) for(const b of ['single','left','right']) {
+    await at(first).selectOption(a);
+    await at(last).selectOption(b);
+    await clear(result);
+    await click('#natural-form .primary');
+    await seen(result,a==='T2' && b==='right');
+    if(a==='T2' && b==='left') {
+      assert.match(await value(result),/类型确实接得上/);
+      await capture('wrong-edge','#natural-practice');
+    }
+  }
+  assert.match(await value('#natural-read'),/μTQ∘T²\(k\)$/);
+  await click('#natural-form [type=reset]');
+  assert.equal(await at(first).inputValue(),'');
+  assert.match(await value('#natural-read'),/□∘□$/);
+  await clear(result);
+
+  await click('#probe-reset');
+  await click('#probe-hint');await click('#probe-hint');
+  await at('#pick-z').selectOption('0');await click('#probe-hint');
+  assert.match(await value('#probe-result'),/先看h/);
+  await click('#probe-reset');
+  await at('#probe-proof summary').press('Enter');
+  assert.ok(await at('#probe-proof .formulae').isVisible());
+  await at('#probe-proof summary').press('Enter');
+  await clear('#probe-proof .formulae');
+  await at('#lengths [name=inner]').fill('3');
+  await at('#lengths [name=outer]').fill('4');
+  await at('#lengths [name=letters]').fill('[[u],[v,u,v]]');
+  await click('#lengths .primary');
+  await seen('#lengths .feedback',false);
+  assert.match(await value('#lengths .feedback'),/分组/);
+
+  // Inspect the actual scaled SVG text bounds, including nested subscripts.
+  const clipped=await page.evaluate(()=>{
+    const bad=[];
+    for(const group of document.querySelectorAll('.square svg,.triangle svg')) {
+      if(!group.getClientRects().length) continue;
+      const {width,height}=group.viewBox.baseVal;
+      for(const label of group.querySelectorAll('text')) {
+        const r=label.getBBox();
+        if(r.x<-.2 || r.y<-.2 || r.x+r.width>width+.2 || r.y+r.height>height+.2) bad.push(label.textContent);
+      }
+    }
+    return bad;
+  });
+  assert.deepEqual(clipped,[]);
+}
+
+module.exports = {reviewSteps};
+
+if(require.main===module) (async()=>{
   const browser=await chromium.launch(process.env.COURSE_BROWSER_PATH
     ? {executablePath:process.env.COURSE_BROWSER_PATH}
     : {channel:process.env.COURSE_BROWSER_CHANNEL || 'msedge'});
