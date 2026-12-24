@@ -200,6 +200,166 @@
   on('#tree-reset', () => { $('#operation').value = 'word'; resetTree(); });
   resetTree();
 
+  // First build an ordered forest, then normalize that very tree. A step
+  // stores the whole expression, even if the change is deep in its left side.
+  function setupMerges() {
+    const leaves = [0,1,2,3,4];
+    const letters = 'abcde';
+    const shape = t => M.evaluate(t,'word',letters).text;
+    const mergeOrder = [1,2,1,0]; // bc, de, (bc)(de), a((bc)(de))
+    let guided = true, states, moves, frame;
+    const forest = () => states.at(-1);
+    function joinTrees(i) {
+      states.push(M.mergeNeighbors(forest(),i));
+      if (forest().length === 1) moves = M.leftSteps(forest()[0]);
+    }
+    function restartMerge(withExample, start=0) {
+      guided=withExample;
+      states=[leaves];
+      frame=0;
+      moves=[];
+      if (guided) mergeOrder.slice(0,start).forEach(joinTrees);
+      choose('.merge-picks button',$(guided?'#merge-example':'#merge-free'));
+      paintMerge();
+    }
+    function previewForest(trees, blocks, fresh, pair) {
+      const board=$('#merge-tree'), lines=[], nodes=[];
+      function draw(t, color='') {
+        const role=blocks.indexOf(t);
+        if (role>=0) color='chunk-'+role;
+        const leaf=!Array.isArray(t);
+        const left=leaf ? null : draw(t[0],color);
+        const right=leaf ? null : draw(t[1],color);
+        const min=leaf?t:left.min, max=leaf?t:right.max;
+        const x=32+32*(min+max), y=leaf?198:Math.min(left.y,right.y)-44;
+        if (!leaf) for (const end of [left,right]) {
+          lines.push(svg('line',{x1:x,y1:y,x2:end.x,y2:end.y,class:color}));
+        }
+        const g=svg('g',{class:(leaf?'seed ':'joint ')+(color || (fresh===t?'fresh':''))});
+        g.append(svg('circle',{cx:x,cy:y,r:leaf?16:13}),svg('text',{x,y:y+(leaf?6:5),'text-anchor':'middle'},leaf?letters[t]:'⋆'));
+        nodes.push(g);
+        return {x,y,min,max};
+      }
+      const roots=trees.map(t=>draw(t));
+      const preview=svg('g',{class:'preview','aria-hidden':'true'});
+      board.replaceChildren(preview,...lines,...nodes);
+      const expression=$('#merge-expression');
+      expression.replaceChildren();
+      function write(t) {
+        const i=blocks.indexOf(t);
+        if (i>=0) expression.append(el('span',shape(t),'chunk-'+i));
+        else if (Array.isArray(t)) {
+          expression.append('(');write(t[0]);write(t[1]);expression.append(')');
+        } else expression.append(letters[t]);
+      }
+      trees.forEach((t,i)=>{ if (i) expression.append('　'); write(t); });
+      board.setAttribute('aria-label','从下往上合并。当前'+trees.length+'棵树，'+expression.textContent);
+      function mark(i) {
+        preview.replaceChildren();
+        if (i==null) return;
+        const l=roots[i], r=roots[i+1];
+        const x=32+32*(l.min+r.max), y=Math.min(l.y,r.y)-44;
+        for (const end of [l,r]) preview.append(svg('line',{x1:x,y1:y,x2:end.x,y2:end.y}));
+        preview.append(svg('circle',{cx:x,cy:y,r:13}),svg('text',{x,y:y+6,'text-anchor':'middle'},'?'));
+      }
+      mark(pair);
+      return mark;
+    }
+    function paintMerge() {
+      const parts=forest(), n=states.length-1;
+      const building=parts.length>1, changed=frame%2===1, index=Math.floor(frame/2);
+      const step=moves[index];
+      const complete=!building && (!step || (changed && index===moves.length-1));
+      const free=building && !guided;
+      const display=step ? [changed ? step.after : step.before] : parts;
+      const fresh=states.length>1 ? parts.find(t=>!states.at(-2).includes(t)) : null;
+      const mark=previewForest(display,step?.blocks || [],building ? fresh : null,
+        building && guided ? mergeOrder[n] : null);
+      text('#merge-count',building?'已合并 '+n+' / 4':complete?'全左结合':'换括号 '+(index+1)+' / '+moves.length);
+      const options=$('#merge-options');
+      options.hidden=!free;
+      options.replaceChildren();
+      const back=$('#merge-back'), next=$('#merge-next');
+      back.disabled=!n;
+      next.hidden=free;
+      next.disabled=complete;
+      next.textContent=complete?'已全左结合':building?'合并下一对':changed?'看下一处':'换一次括号';
+      let hint, note;
+      const caption=$('#merge-caption');
+      caption.replaceChildren();
+      if (building) {
+        const choices=parts.slice(1).map((right,i)=>shape(parts[i])+' 与 '+shape(right));
+        hint=guided ? '虚线连接 '+choices[mergeOrder[n]]+'。合并后还剩几棵树？' :
+          '从下方选两个相邻块，加一个新分叉。字母的顺序始终不变。';
+        if (free) choices.forEach((label,i)=>{
+          const button=el('button',label);
+          button.type='button';
+          button.addEventListener('focus',()=>mark(i));
+          button.addEventListener('blur',()=>mark(null));
+          button.addEventListener('mouseenter',()=>mark(i));
+          button.addEventListener('mouseleave',()=>mark(null));
+          button.addEventListener('click',()=>{
+            joinTrees(i);
+            paintMerge();
+            const after=options.children[Math.min(i,options.children.length-1)];
+            (after || (next.disabled?back:next)).focus({preventScroll:true});
+          });
+          options.append(button);
+        });
+        note='还剩 '+parts.length+' 棵树。'+
+          (fresh?'新合成的 '+shape(fresh)+' 算作一项。':'每片叶子本身就是一棵树。');
+      } else if (step) {
+        const part=step.active===5?'整棵树':'左边 '+step.active+' 片叶子的子树';
+        hint=changed?'看'+part+'。原来的 P(RS) 变成了 (PR)S。':
+          '看'+part+'。先合 P 和 R，右边会少几片叶子？';
+        const key=el('div','','block-key');
+        step.blocks.forEach((t,i)=>key.append(el('span','PRS'[i]+' = '+shape(t),'chunk-'+i)));
+        caption.append(key);
+        if (changed) {
+          note='右边从 '+step.right[0]+' 片减到 '+step.right[1]+' 片。'+
+            (complete?'每个分叉的右边都只剩一片叶子。读出的词仍是 abcde。':
+              step.right[1]===1?'末项固定了。接下来只看左边。':'右边还可以再拆。');
+        } else {
+          note=(step.active===5?'':'只数彩色部分。')+'右边的 R 和 S 共 '+step.right[0]+' 片。把 R 接到 P 的右边，S 单独留在右侧。';
+        }
+      } else {
+        hint='从下往上读。每次合并都只在右边接一个新字母。';
+        note='一开始就得到了全左结合的树，无需换括号。试试先合并 d 和 e，看怎样回到这里。';
+      }
+      text('#merge-instruction',hint);
+      caption.append(el('p',note));
+    }
+    on('#merge-example',()=>restartMerge(true,2));
+    on('#merge-free',()=>restartMerge(false));
+    on('#merge-reset',()=>restartMerge(guided));
+    on('#merge-back',()=>{
+      if (frame) frame--;
+      else if (states.length>1) { states.pop(); moves=[]; }
+      paintMerge();
+    });
+    on('#merge-next',()=>{
+      if (forest().length>1) joinTrees(mergeOrder[states.length-1]);
+      else if (frame<2*moves.length-1) frame++;
+      paintMerge();
+      if ($('#merge-next').disabled) $('#merge-back').focus({preventScroll:true});
+    });
+    restartMerge(true,2);
+  }
+  setupMerges();
+
+  function probeStar() {
+    const k=Number($('#star-k').value), c=Number($('#star-c').value);
+    const [right,left]=M.regroup(k,c);
+    const cText=c<0?'('+M.show(c)+')':String(c);
+    const status=$('#star-output');
+    status.replaceChildren(el('div','2 ⋆ (3 ⋆ '+cText+') = '+M.show(right),'m'),
+      el('div','(2 ⋆ 3) ⋆ '+cText+' = '+M.show(left),'m'),
+      el('p',right!==left?'这一组就是反例。k = '+M.show(k)+' 时，⋆ 不满足结合律。':
+        c===0?'末项是 0。试把它换成 1，检查结论是否还成立。':'这组相等。要对所有输入下结论，还得推导一般式。','aside'));
+  }
+  for (const id of ['#star-k','#star-c']) $(id).addEventListener('change',probeStar);
+  probeStar();
+
   let current = 0;
   function layers(data, level = 0) {
     if (!Array.isArray(data)) return document.createTextNode(data);
@@ -627,6 +787,8 @@
       answer(message,correct,reason);
     });
   }
+  exercise('#star-test',raw=>M.checkParameter(raw.roots));
+  exercise('#function-test',raw=>M.checkComposition(raw.gf,raw.hg,raw.hgf));
   exercise('#average',raw => {
     const l=M.numeric(raw.left),r=M.numeric(raw.right);
     if (![l,r].every(Number.isFinite)) return [false,'两格都要填数。请用整数或小数，可输入全角数字。'];
