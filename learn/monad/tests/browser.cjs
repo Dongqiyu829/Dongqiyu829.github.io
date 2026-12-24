@@ -130,6 +130,121 @@ async function check(browser, width) {
   console.log('Monad interactions and layout passed at',width);
 }
 
+async function checkMerges(page,mobile,capture) {
+  const at=s=>page.locator(s);
+  const click=s=>mobile ? at(s).tap() : at(s).click();
+  const expression=async()=>(await at('#merge-expression').textContent()).replace(/\s/g,'');
+  const mark=async(s,v)=>assert.equal(await at(s+' .feedback').getAttribute('data-ok'),String(v));
+  await click('#star-example > summary');
+  for(const k of [-1,0,1,2]) {
+    await at('#star-k').selectOption(String(k));
+    for(const c of [0,1,-2]){
+      await at('#star-c').selectOption(String(c));
+      const out=await at('#star-output .m').allTextContents();
+      assert.deepEqual(out.map(t=>Number(t.split(' = ')[1].replace('−','-'))),[2+3*k+k*k*c,2+3*k+k*c]);
+      assert.equal((await at('#star-output .aside').innerText()).includes('反例'), k!==1 && k!==0 && c!==0);
+    }
+  }
+  await at('#star-c').selectOption('1');
+  for(const [value,expected] of [['',false],['2',false],['1',false],['０，１',true]]) {
+    await at('#star-test input').fill(value);
+    assert.ok(await at('#star-test .feedback').isHidden());
+    await at('#star-test input').press('Enter');
+    await mark('#star-test',expected);
+  }
+  await capture('parameter','#star-example');
+  await click('#star-test [type=reset]');
+  assert.ok(await at('#star-test .feedback').isHidden());
+  await click('#star-example > summary');
+
+  await click('#merge-example');
+  assert.equal(await expression(),'a(bc)(de)');
+  await click('#merge-reset');
+  assert.ok(await at('#merge-back').isDisabled());
+  const stages=['abcde','a(bc)de','a(bc)(de)','a((bc)(de))','(a((bc)(de)))',
+    '((a(bc))(de))','((a(bc))(de))','(((a(bc))d)e)','(((a(bc))d)e)','((((ab)c)d)e)'];
+  for(const [i,expr] of stages.entries()) {
+    if(i)await click('#merge-next');
+    assert.equal(await expression(),expr);
+    assert.equal(await at('#merge-tree .joint').count(),Math.min(4,i));
+    assert.equal(await at('#merge-tree .preview circle').count(),i<4?1:0);
+    const card=await at('#merge-next').boundingBox();
+    assert.ok(card.height<49 && card.height>=44,'step button should fit one row');
+    if(i===4 || i===5) {
+      assert.deepEqual(await at('#merge-caption .block-key span').allTextContents(),['P = a','R = (bc)','S = (de)']);
+      assert.deepEqual(await at('#merge-expression span').allTextContents(),['a','(bc)','(de)']);
+      await capture(i===4?'tree-before':'tree-after','#merge-lab');
+    }
+    if (i===7) assert.match(await at('#merge-caption').innerText(),/只看左边/);
+  }
+  assert.ok(await at('#merge-next').isDisabled());
+  await at('#merge-back').press('Enter');
+  assert.equal(await expression(),stages[8]);
+  await click('#merge-free');
+  assert.equal(await at('#merge-options button').count(),4);
+  await at('#merge-options button').last().press('Enter');
+  assert.equal(await expression(),'abc(de)');
+  await click('#merge-back');
+  assert.equal(await expression(),'abcde');
+  for(let n=0;n<4;n++) await click('#merge-options button:first-child');
+  assert.ok(await at('#merge-next').isDisabled());
+  assert.match(await at('#merge-caption').innerText(),/无需换括号/);
+  await click('#merge-reset');
+  for(let n=0;n<4;n++) await click('#merge-options button:last-child');
+  assert.equal(await expression(),'(a(b(c(de))))');
+  for(let n=0;n<5;n++) await click('#merge-next');
+  assert.equal(await expression(),stages.at(-1));
+  // Traverse each of the 4 × 3 × 2 × 1 histories, including independent
+  // merges that produce the same tree. Inspect the whole SVG after each click.
+  const audit=await page.evaluate(()=>{
+    const trees=new Set(), problems=[];
+    const q=s=>document.querySelector('#merge-lab '+s);
+    const expression=()=>q('#merge-expression').textContent.replace(/\s/g,'');
+    let count=0;
+    function inspect() {
+      const svg=q('#merge-tree');
+      const leaves=Array.from(svg.querySelectorAll('.seed text'),t=>t.textContent).join('');
+      if (leaves!=='abcde') problems.push(leaves);
+      for(const node of svg.querySelectorAll('text,circle')) {
+        const box=node.getBBox();
+        if(box.x<0 || box.y<0 || box.x+box.width>320 || box.y+box.height>222) problems.push(node.outerHTML);
+      }
+      for(const node of q('#merge-controls').querySelectorAll('button')) {
+        if(node.offsetWidth && (node.scrollWidth>node.clientWidth+1 || node.offsetHeight<44 || node.offsetHeight>49)) problems.push(node.textContent);
+      }
+      for(const node of [q('#merge-expression'),q('#merge-controls'),q('#merge-caption')]) {
+        if(node.scrollWidth>node.clientWidth+1)problems.push(node.id);
+      }
+    }
+    for(let i=0;i<4;i++)for(let j=0;j<3;j++)for(let k=0;k<2;k++){
+      q('#merge-reset').click();
+      for(const index of [i,j,k,0]) {
+        const b=q('#merge-options').children[index];
+        b.focus({preventScroll:true});inspect();b.click();
+      }
+      trees.add(expression());count++;inspect();
+      let clicks=0;
+      while(!q('#merge-next').disabled && clicks<24) {q('#merge-next').click();clicks++;inspect();}
+      if(expression()!=='((((ab)c)d)e)' || clicks>=24) problems.push(expression());
+    }
+    return {trees:trees.size,count,problems:[...new Set(problems)]};
+  });
+  assert.deepEqual(audit,{trees:14,count:24,problems:[]});
+  await click('#merge-example');
+  assert.equal(await expression(),'a(bc)(de)');
+  await click('#composition-practice > summary');
+  for (const [gf,hg,hgf,ok] of [['5','16','36',false],['6','36','36',false],['6','16','16',false],['６','１６','３６',true]]) {
+    for (const [k,v] of Object.entries({gf,hg,hgf}))await at('#function-test [name='+k+']').fill(v);
+    assert.ok(await at('#function-test .feedback').isHidden());
+    await click('#function-test .primary');
+    await mark('#function-test',ok);
+  }
+  await capture('composition-check','#composition-practice');
+  await click('#function-test [type=reset]');
+  assert.ok(await at('#function-test .feedback').isHidden());
+  await click('#composition-practice > summary');
+}
+
 // Also used on the published page and on the standalone HTML.
 async function reviewSteps(page, mobile, capture = async()=>{}) {
   const at=s=>page.locator(s);
@@ -138,6 +253,7 @@ async function reviewSteps(page, mobile, capture = async()=>{}) {
   const seen=async (s,ok)=>assert.equal(await at(s).getAttribute('data-ok'),String(ok),s);
   const clear=async s=>assert.ok(await at(s).isHidden(),s);
 
+  await checkMerges(page,mobile,capture);
   for(const link of await at('.section-links a').all()) {
     const href=await link.getAttribute('href');
     if(mobile) await link.tap(); else await link.click();
@@ -291,6 +407,8 @@ if(require.main===module) (async()=>{
     const plain=await browser.newPage({javaScriptEnabled:false,viewport:{width:320,height:720}});
     await plain.goto(lesson);
     assert.equal(await plain.locator('button:visible,input:visible,select:visible').count(),0);
+    assert.equal(await plain.locator('#merging .paper-trees svg:visible,#merging .tree-proof-key svg:visible').count(),2);
+    assert.equal(await plain.locator('#functions .composition-steps>div:visible').count(),2);
     assert.equal(await plain.locator('#notation-page dt:visible').count(),9);
     assert.equal(await plain.locator('.exercise .solution summary:visible').count(),5);
     await plain.locator('#probability summary').click();

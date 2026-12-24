@@ -21,12 +21,69 @@
   };
   function evaluate(tree, kind, values) {
     const rule = op[kind];
-    if (!Array.isArray(tree)) return { text: 'abcd'[tree], value: values[tree], leaf: tree };
+    if (!Array.isArray(tree)) return { text: 'abcdefghijklmnopqrstuvwxyz'[tree], value: values[tree], leaf: tree };
     const [left, right] = tree.map(t => evaluate(t, kind, values));
     return { text: '(' + left.text + rule.sign + right.text + ')',
       value: rule.calc(left.value, right.value), left, right };
   }
   const show = x => Array.isArray(x) ? '[' + x[0] + ' ' + x[1] + ' / ' + x[2] + ' ' + x[3] + ']' : String(x).replace('-', '−');
+  // A forest is a partition into consecutive blocks. Preserve subtrees for undo
+  // and for matching P, R, S before and after a single local reassociation.
+  function mergeNeighbors(forest, i) {
+    if (!Number.isInteger(i) || i < 0 || i + 1 >= forest.length) throw new RangeError('Choose two adjacent trees');
+    return [...forest.slice(0,i), [forest[i],forest[i+1]], ...forest.slice(i+2)];
+  }
+  const leafCount = tree => Array.isArray(tree) ? leafCount(tree[0]) + leafCount(tree[1]) : 1;
+  function leftSteps(tree) {
+    const steps = [];
+    // Exactly the induction in the text. Never rotate a finished suffix.
+    function visit(active, suffix) {
+      const whole = t => suffix.reduceRight((l,r) => [l,r], t);
+      while (Array.isArray(active) && Array.isArray(active[1])) {
+        const [p, [r,s]] = active;
+        const next = [[p,r],s];
+        steps.push({ before:whole(active), after:whole(next), blocks:[p,r,s],
+          active:leafCount(active), right:[leafCount(r)+leafCount(s),leafCount(s)] });
+        active = next;
+      }
+      if (Array.isArray(active)) visit(active[0], [...suffix,active[1]]);
+    }
+    visit(tree, []);
+    return steps;
+  }
+  // a ⋆ b = a + k b on R. The interactive probes use only small integers.
+  function regroup(k,c) {
+    const mul = (x,y) => x + k*y;
+    return [mul(2,mul(3,c)),mul(mul(2,3),c)];
+  }
+  function checkParameter(raw) {
+    const entries = clean(raw).replace(/[、,]/g,' ').split(/\s+/).filter(Boolean);
+    if (!entries.length || !entries.every(s=>/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(s)))
+      return [false, '填入所有可行的 k 值，用空格或逗号隔开。'];
+    const roots = new Set();
+    for (const s of entries) {
+      if (/^[+-]?(?:0+(?:\.0*)?|\.0+)$/.test(s)) roots.add(0);
+      else if (/^\+?0*1(?:\.0*)?$/.test(s)) roots.add(1);
+      else return [false, '再检查 k = '+s+'。取 c = 1，两边的差为 k² − k。这个 k 能让差为零吗？'];
+    }
+    if (roots.size === 1)
+      return [false, roots.has(1) ? '加法确实成立。别急着约去 k，试试运算只返回左输入。' :
+        '只返回左输入确实成立。还有一个值会让它变成普通加法。'];
+    return [true, '找全了。取 c = 1 必须有 k(k−1) = 0。再代回，k = 0 时两边都是 a，k = 1 时都是 a+b+c，对所有输入成立。'];
+  }
+  function checkComposition(first, second, end) {
+    const [gf,hg,total] = [first,second,end].map(numeric);
+    if (![gf,hg,total].every(Number.isFinite)) return [false,'三格都填函数值。先把 2 送入括号里最右边的函数。'];
+    const f=x=>x+1, g=x=>2*x, h=x=>x*x;
+    if (gf !== g(f(2))) return [false,gf===f(g(2)) ?
+      '第一格算成了 f ∘ g。g ∘ f 先做右边的 f，给 2 加 1，然后才翻倍。' :
+      '第一格只用 f 和 g。先算 f(2)，再把这个值交给 g。'];
+    if (hg !== h(g(2))) return [false, hg===h(g(f(2))) ?
+      '第一格对了。第二格多做了一次 f。这里单独试 h ∘ g，输入还是 2。' :
+      '第一格对了。第二格从 2 重新出发。先翻倍，再把整个结果平方。'];
+    if (total !== h(g(f(2)))) return [false,'前两格都对。整条路线先做 f，故 h ∘ g 收到的是 f(2)，不是 2。也可直接把第一格的值平方。'];
+    return [true,'对。第一格的 6 再平方得到 36。另一种括号把 f(2) = 3 交给 h ∘ g，也得到 36。单独算出的 16 用的是输入 2。'];
+  }
   const samples = [
     [[['a','b'],['c']], [['d']]],
     [[[],['p']], [], [['q','p'],[]]],
@@ -153,7 +210,8 @@
     const n = clean(s);
     return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(n) ? Number(n) : NaN;
   }
-  const math = { trees, rotations, op, show, evaluate, samples, practice, readWords, checkMiddle, checkSubstitution, paths, mu, eta, reverseMu, mapList, kleisli,
+  const math = { trees, rotations, op, show, evaluate, mergeNeighbors, leftSteps, regroup, checkParameter, checkComposition,
+    samples, practice, readWords, checkMiddle, checkSubstitution, paths, mu, eta, reverseMu, mapList, kleisli,
     cases, walk, substitutionPaths, labels, star, compare, witnesses, mixture, clean, numeric };
   if (typeof module !== 'undefined' && module.exports) module.exports = math;
   else scope.MonadMath = math;

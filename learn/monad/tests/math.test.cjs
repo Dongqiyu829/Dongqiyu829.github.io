@@ -143,7 +143,32 @@ test('naturality at k:P→TQ needs the component at TQ even when T(μ_Q) has mat
   }
 });
 
-test('general associativity: all orders of evaluation preserve the leaf string through length 8', () => {
+test('merging neighbours gives 24 histories but 14 bracketings on five inputs',()=>{
+  const starts=[0,1,2,3,4], results=[];
+  function visit(forest) {
+    if (forest.length===1) {results.push(forest[0]);return;}
+    for (let i=0;i<forest.length-1;i++) {
+      const next=M.mergeNeighbors(forest,i);
+      assert.deepEqual(next.flat(Infinity),starts);
+      assert.equal(next.length,forest.length-1);
+      visit(next);
+    }
+  }
+  visit(starts);
+  assert.equal(results.length,24);
+  assert.equal(new Set(results.map(t=>JSON.stringify(t))).size,14);
+  assert.deepEqual(starts,[0,1,2,3,4]);
+  for(const i of [-1,1.5,4,5])assert.throws(()=>M.mergeNeighbors(starts,i),RangeError);
+  const tree=[1,2,1,0].reduce(M.mergeNeighbors,starts)[0];
+  const steps=M.leftSteps(tree);
+  assert.deepEqual(steps.map(({active,right})=>[active,right]),[[5,[4,2]],[5,[2,1]],[3,[2,1]]]);
+  assert.deepEqual(steps.map(x=>x.blocks),[[0,[1,2],[3,4]],[[0,[1,2]],3,4],[0,1,2]]);
+  const written=t=>M.evaluate(t,'word','abcde').text.slice(1,-1);
+  assert.deepEqual([tree,...steps.map(s=>s.after)].map(written),['a((bc)(de))','(a(bc))(de)','((a(bc))d)e','(((ab)c)d)e']);
+  assert.deepEqual(M.leftSteps([[[[0,1],2],3],4]),[]);
+});
+
+test('all binary trees through eight leaves normalize by the exact local rule P(RS) → (PR)S', () => {
   function all(xs) {
     if (xs.length===1) return [xs[0]];
     return xs.slice(1).flatMap((_,i) => prod(all(xs.slice(0,i+1)),all(xs.slice(i+1))));
@@ -153,8 +178,67 @@ test('general associativity: all orders of evaluation preserve the leaf string t
     const text='abcdefgh'.slice(0,n);
     const options=all(Array.from({length:n},(_,i)=>i));
     assert.equal(options.length,expected[n-1]);
-    for (const tree of options) assert.equal(M.evaluate(tree,'word',text.split('')).value,text);
+    for (const tree of options) {
+      assert.equal(M.evaluate(tree,'word',text.split('')).value,text);
+      const count=t=>[t].flat(Infinity).length;
+      assert.equal(count(tree),n);
+      const steps=M.leftSteps(tree);
+      let current=tree;
+      for (const {before,after,blocks,active,right} of steps) {
+        assert.deepEqual(before,current);
+        const [p,r,s]=blocks;
+        const suffix=Array.from({length:n-active},(_,i)=>active+i);
+        const restore=t=>suffix.reduce((x,last)=>[x,last],t);
+        assert.deepEqual(before,restore([p,[r,s]]));
+        assert.deepEqual(after,restore([[p,r],s]));
+        assert.equal(right[0]-right[1],count(r));
+        assert.equal(right[1],count(s));
+        assert.ok(right[0]>right[1] && right[1]>0);
+        assert.equal(M.evaluate(after,'word',text).value,text);
+        current=after;
+      }
+      assert.deepEqual(current,Array.from({length:n},(_,i)=>i).reduce((l,r)=>[l,r]));
+    }
   }
+});
+
+test('a ⋆ b = a + kb: a coincidental equality on c = 0 does not certify associativity',()=>{
+  for (const k of [-2,-1,0,0.5,1,2,3]) for (const c of [-2,0,1,2]) {
+    const pair = M.regroup(k,c);
+    assert.deepEqual(pair,[2+3*k+k*k*c,2+3*k+k*c]);
+    assert.equal(pair[0]===pair[1],c===0 || k===0 || k===1);
+  }
+  for (const s of ['０，１','1 0','0、1','+1.0 −0',' 1, 0 ']) assert.ok(M.checkParameter(s)[0]);
+  for (const s of ['','1','0','0,0','∞','1,0,2','2 1','1.0000000000000001 0']) assert.ok(!M.checkParameter(s)[0]);
+});
+
+test('composable functions agree pointwise under regrouping, even for distinct domains',()=>{
+  const then=(outer,inner)=>x=>outer(inner(x));
+  const f=x=>'v'.repeat(x), g=word=>[word.length,word.length+1], h=([x,y])=>y*x;
+  for(const x of [0,1,2,3]){
+    assert.equal(then(h,then(g,f))(x),x*(x+1));
+    assert.equal(then(then(h,g),f)(x),x*(x+1));
+  }
+  assert.ok(M.checkComposition('６','16','36')[0]);
+  for(const values of [['','',''],['5','16','36'],['6','36','36'],['6','16','16'],['6','16','25']])
+    assert.equal(M.checkComposition(...values)[0],false);
+  assert.match(M.checkComposition('5','16','36')[1],/f ∘ g/);
+  assert.match(M.checkComposition('6','36','36')[1],/多做/);
+});
+
+test('left and right translations test both ordinary and mixed associativity',()=>{
+  const set=[0,1], tables=Array.from({length:16},(_,mask)=>(x,y)=>(mask>>(2*x+y))&1);
+  for(const star of tables) for(const diamond of tables) {
+    let associates=true,commutes=true;
+    for(const a of set) for(const c of set) {
+      const left=x=>star(a,x),right=x=>diamond(x,c);
+      const lr=set.map(right).map(left),rl=set.map(left).map(right);
+      if (lr.some((v,i)=>v!==rl[i])) commutes=false;
+      for (const b of set) if (star(a,diamond(b,c))!==diamond(star(a,b),c)) associates=false;
+    }
+    assert.equal(commutes,associates);
+  }
+  assert.equal(1+(2*3),7);assert.equal((1+2)*3,9);
 });
 
 test('finite lists: functor, naturality, two different whiskerings, unit laws, empty and repeated letters', () => {

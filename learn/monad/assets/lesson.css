@@ -226,6 +226,75 @@ details[open] {padding-bottom:16px}
 #tree .root text {fill:white}
 #tree-eval {margin:0}
 #tree-detail {font-size:.9rem;margin-top:8px}
+.parameter-lab {padding:2px 16px 4px;border-radius:12px;background:var(--white)}
+.parameter-lab .fields label {flex:1 1 80px}
+.parameter-lab select {display:block;width:100%;margin-top:4px}
+#star-output {border-left:3px solid var(--teal);padding-left:14px}
+#star-output .aside {margin:4px 0}
+#star-test label {display:block;font-size:.96rem;font-weight:600}
+#star-test input {display:block;width:min(100%,20em);margin-top:6px;font-weight:400}
+.merge-picks,.merge-nav,#merge-options {display:flex;flex-wrap:wrap;gap:8px}
+.merge-picks button {flex:auto;padding-inline:8px}
+#merge-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#merge-options button {min-width:0;padding-inline:4px}
+#merge-options button:only-child,#merge-options button:last-child:nth-child(3) {grid-column:1/-1}
+#merge-lab .merge-nav button {padding-inline:8px;flex:0 1 auto}
+#merge-lab .merge-nav #merge-next {flex:1 1 auto}
+#merge-lab .merge-nav:has(#merge-next[hidden]) button {flex:auto}
+#merge-instruction {margin:14px 0 12px;min-height:3.6em;text-wrap:pretty}
+.merge-board {background:#f3f6f1;border-radius:10px;padding:4px 0 10px;position:relative}
+.merge-board .count {position:absolute;left:12px;top:10px;line-height:1.5;font-size:.86rem;color:#3e625b;font-weight:600}
+#merge-tree {display:block;width:100%;max-width:345px;margin:auto}
+#merge-tree line {stroke:var(--tint,#789991);stroke-width:2.1}
+#merge-tree circle {stroke:var(--tint,#799a92);stroke-width:1.55;fill:var(--wash,var(--white))}
+#merge-tree .preview {--tint:var(--rust)}
+#merge-tree .preview :is(circle,line) {stroke-dasharray:4 4}
+#merge-tree text {font:italic 21px var(--math);fill:var(--tint,var(--ink))}
+#merge-tree .joint text {font-style:normal;font-size:18px}
+#merge-tree .fresh circle {fill:var(--teal);stroke:var(--teal)}
+#merge-tree .fresh text {fill:white}
+#merge-expression {margin:0;font-size:1.3rem;letter-spacing:.02em}
+#merge-expression span {color:var(--tint);font-weight:600;background:var(--wash);border-radius:4px}
+#merge-caption {font-size:.98rem;line-height:1.75;margin-top:14px}
+#merge-caption p {margin:8px 0 0}
+.chunk-0 {--tint:var(--teal);--wash:#ddf1e8}
+.chunk-1 {--tint:var(--rust);--wash:#ffead2}
+.chunk-2 {--tint:#494489;--wash:#ebeafb}
+.block-key {display:flex;flex-wrap:wrap;gap:6px}
+.block-key span {font:1.12rem/1.7 var(--math);background:var(--wash);color:var(--tint);border-radius:6px;padding:4px 8px;white-space:nowrap}
+.paper-trees svg {width:100%;display:block;font:italic 20px var(--math)}
+@media screen and (min-width:741px){
+  #merge-lab {display:grid;grid-template-columns:minmax(0,1.04fr) minmax(0,1fr);grid-template-rows:auto auto 1fr auto;gap:12px 23px;align-items:start}
+  #merge-lab .lab-title {grid-column:1/3;margin-bottom:2px}
+  #merge-lab .merge-board {grid-column:1;grid-row:2/6;align-self:stretch;display:flex;justify-content:center;flex-direction:column}
+  #merge-lab :is(.merge-picks,#merge-instruction,#merge-controls,#merge-caption) {grid-column:2;margin:0}
+  #merge-lab .buttons:first-child,#merge-lab #merge-options[hidden]+.merge-nav {margin-top:0}
+  #merge-lab .buttons {margin-top:10px}
+}
+.tree-proof-key {text-align:center;margin:24px 0 18px}
+.tree-proof-key svg {display:block;max-width:410px;width:100%;margin:16px auto 0;font:italic 21px var(--math)}
+.tree-proof-key .eq {margin-top:0;font-size:1.35rem}
+.tree-chain span {display:inline-block;white-space:nowrap}
+.compose-strip {display:flex;align-items:center;justify-content:center;gap:10px;font:1.3rem var(--math);margin:1.6em auto 1.15em}
+.compose-strip .arrow {width:min(3.6em,14%);min-width:0;height:0;color:var(--teal)}
+.compose-strip small {transform:translateY(-75%);font:italic 1.16rem/1.2 var(--math)}
+.composition-steps {display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.composition-steps>div {padding:14px 10px;text-align:center;background:var(--white);border:1px solid var(--line);border-radius:10px;--tone:var(--teal);--wash:var(--ice)}
+.composition-steps>div+div {--tone:var(--rust);--wash:var(--sand)}
+.composition-steps b {color:var(--tone);font-size:1rem}
+.composition-steps span {display:block;font:1.23rem/1.94 var(--math)}
+.composition-steps em {font-style:normal;color:var(--tone);background:var(--wash);padding:2px 4px;border-radius:4px}
+.composition-steps span:last-child {font-weight:600}
+@media screen and (max-width:555px){
+  .composition-steps {grid-template-columns:1fr;gap:8px}
+  .composition-steps>div {padding-block:9px}
+  .composition-steps span {font-size:1.16rem;line-height:1.75}
+  .tree-proof-key .eq {font-size:1.13rem}
+  #merge-lab .merge-nav button {font-size:.94rem;padding-inline:7px}
+  #merge-lab #merge-options button {font-size:1rem}
+  #merge-lab .block-key span {font-size:1.02rem;padding:3px 6px}
+  #merge-lab .block-key {gap:4px}
+}
 .source-list {margin:20px 0 12px;text-align:center;padding:15px;background:#f4f6f1;border-radius:12px}
 .strata {font-size:1.32rem;line-height:2.1;font-weight:700;margin:8px 0}
 .strata .level0 {color:var(--ink)}
@@ -288,6 +357,7 @@ dd {margin:0 0 14px;font-size:1rem}
   /* A readable paper exercise also works when scripts are blocked or fail to load. */
   body:not(.interactive) :is(.screen, #swap, #lookup, #print) {display:none!important}
   body:not(.interactive) :is(.print.worked,.print.proof,.print.eq,.ink-task,#notation-page) {display:block!important}
+  body:not(.interactive) .paper-trees {display:block!important}
   body:not(.interactive) .print.worked {padding:15px}
   /* Keep each short formula intact without forcing the following comma to a new line. */
   .m,.list:not(.strata) {white-space:nowrap}
@@ -517,6 +587,31 @@ dd {margin:0 0 14px;font-size:1rem}
   #act1 .sheet:first-child {line-height:1.64}
   #act1 .sheet:first-child p {margin:5pt 0}
   #act1 .sheet:first-child h3 {margin:9pt 0 5pt}
+  #act1 .sheet {font-size:10.5pt;line-height:1.62}
+  #act1 .sheet p {margin:5pt 0}
+  #act1 .sheet h3:first-child {margin-top:0}
+  #act1 .sheet>.derive {border-left:2pt solid #be946d;padding-left:9pt}
+  #act1 details .eq {margin:2pt 0}
+  #act1 .m {white-space:nowrap}
+  #act1 .sheet:first-child .mathbox {margin:6pt 0;padding:5pt 10pt}
+  #act1 .sheet:first-child .eq {margin:2pt 0}
+  #act1 .sheet:first-child h3 {margin:7pt 0 3pt}
+  #act1 .sheet:first-child p {margin:4pt 0}
+  .paper-trees svg {width:94%;margin:0 auto}
+  #act1 #merging p {margin-block:4pt}
+  #merging .proof {margin:7pt 0 0;padding:7pt 10pt}
+  #merging .proof h4 {margin:0 0 4pt}
+  #merging .tree-chain {margin:4pt auto}
+  .tree-proof-key {margin:6pt 0}
+  .tree-proof-key svg {max-width:76mm;margin-top:2pt}
+  .tree-proof-key .eq {font-size:13pt}
+  .composition-steps>div {padding:4pt}
+  .composition-steps b {font-size:10pt}
+  .composition-steps span {font-size:12pt;line-height:1.7}
+  .compose-strip {margin:15pt auto 6pt}
+  #functions h3:not(:first-child) {margin-top:8pt}
+  #functions .eq {margin:4pt 0}
+  #functions .derive,#functions details,#functions details p {margin-block:4pt}
   .five {width:100%;font:11.5pt var(--math);border-collapse:collapse;text-align:center}
   .five td,.five th {border:1px solid #a9b8b3;padding:4pt}
   #unit-note {display:none}
