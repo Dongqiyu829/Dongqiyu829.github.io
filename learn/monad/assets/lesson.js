@@ -207,42 +207,58 @@
     const letters = 'abcde';
     const shape = t => M.evaluate(t,'word',letters).text;
     const mergeOrder = [1,2,1,0]; // bc, de, (bc)(de), a((bc)(de))
-    let guided = true, states, moves, frame;
-    const forest = () => states.at(-1);
-    function joinTrees(i) {
-      states.push(M.mergeNeighbors(forest(),i));
-      if (forest().length === 1) moves = M.leftSteps(forest()[0]);
-    }
-    function restartMerge(withExample, start=0) {
+    const board=$('#merge-tree'), play=$('#merge-play'), seek=$('#merge-seek'), speed=$('#merge-speed');
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+    // Keep the student's forest history. Seeking never discards choices.
+    // Only choosing a different pair after going back starts a new history.
+    let guided, states, moves, position, drawFrame, end, ticket, lastTime, single;
+    let replayChoice=false;
+    let action, motion, previousT;
+    const actionLabel=$('#merge-action'), back=$('#merge-back'), next=$('#merge-next');
+    const limit=()=>states.length-1+Math.max(0,2*moves.length-1);
+    const phase=()=>Math.floor(position);
+    const glide=x=>x*x*(3-2*x);
+    function restartMerge(withExample) {
+      stop();
       guided=withExample;
+      replayChoice=false;
       states=[leaves];
-      frame=0;
       moves=[];
-      if (guided) mergeOrder.slice(0,start).forEach(joinTrees);
-      choose('.merge-picks button',$(guided?'#merge-example':'#merge-free'));
-      paintMerge();
-    }
-    function previewForest(trees, blocks, fresh, pair) {
-      const board=$('#merge-tree'), lines=[], nodes=[];
-      function draw(t, color='') {
-        const role=blocks.indexOf(t);
-        if (role>=0) color='chunk-'+role;
-        const leaf=!Array.isArray(t);
-        const left=leaf ? null : draw(t[0],color);
-        const right=leaf ? null : draw(t[1],color);
-        const min=leaf?t:left.min, max=leaf?t:right.max;
-        const x=32+32*(min+max), y=leaf?198:Math.min(left.y,right.y)-44;
-        if (!leaf) for (const end of [left,right]) {
-          lines.push(svg('line',{x1:x,y1:y,x2:end.x,y2:end.y,class:color}));
-        }
-        const g=svg('g',{class:(leaf?'seed ':'joint ')+(color || (fresh===t?'fresh':''))});
-        g.append(svg('circle',{cx:x,cy:y,r:leaf?16:13}),svg('text',{x,y:y+(leaf?6:5),'text-anchor':'middle'},leaf?letters[t]:'⋆'));
-        nodes.push(g);
-        return {x,y,min,max};
+      if (guided) {
+        for (const i of mergeOrder) states.push(M.mergeNeighbors(states.at(-1),i));
+        moves=M.leftSteps(states.at(-1)[0]);
       }
-      const roots=trees.map(t=>draw(t));
+      choose('.merge-picks button',$(guided?'#merge-example':'#merge-free'));
+      show(0,true);
+    }
+    function previewForest(trees, blocks, fresh, pair, rotation) {
+      const {nodes,roots}=M.forestLayout(trees,blocks);
+      const lines=new Map(), joints=new Map();
       const preview=svg('g',{class:'preview','aria-hidden':'true'});
-      board.replaceChildren(preview,...lines,...nodes);
+      const glow=svg('circle',{class:'glow',r:20,opacity:0});
+      const pin=svg('circle',{class:'pin',r:4.5,opacity:0});
+      for (const node of nodes.values()) {
+        const {id,tree,x,y,role,parent}=node, leaf=!Array.isArray(tree);
+        const color=role<0?'':'chunk-'+role;
+        if (parent!=null) {
+          const start=nodes.get(parent);
+          const stroke=start.role<0?'':'chunk-'+start.role;
+          lines.set(id,svg('line',{x1:start.x,y1:start.y,x2:x,y2:y,
+            class:tree===blocks[1]?'attach':stroke}));
+        }
+        const g=svg('g',{class:(leaf?'seed ':'joint ')+(color || (fresh===tree?'fresh':''))});
+        g.append(svg('circle',{cx:x,cy:y,r:leaf?16:13}),svg('text',{x,y:y+(leaf?6:5),'text-anchor':'middle'},leaf?letters[tree]:'⋆'));
+        joints.set(id,g);
+        if (tree===blocks[1]) {
+          glow.setAttribute('cx',x);
+          glow.setAttribute('cy',y);
+        }
+      }
+      board.replaceChildren(preview);
+      if (rotation) board.append(glow);
+      board.append(...lines.values());
+      if (rotation) board.append(pin);
+      board.append(...joints.values());
       const expression=$('#merge-expression');
       expression.replaceChildren();
       function write(t) {
@@ -263,87 +279,224 @@
         preview.append(svg('circle',{cx:x,cy:y,r:13}),svg('text',{x,y:y+6,'text-anchor':'middle'},'?'));
       }
       mark(pair);
+      // Update just the moving geometry, never rebuild the SVG, live text
+      // or keyboard controls on a requestAnimationFrame tick.
+      if (rotation) {
+        const at=M.rotationFrames(nodes,rotation);
+        drawFrame=t=>{
+          const {points,edges,pin:p}=at(t);
+          for (const [id,{x,y}] of points) {
+            const old=nodes.get(id);
+            if (x!==old.x || y!==old.y) joints.get(id).setAttribute('transform','translate('+(x-old.x)+' '+(y-old.y)+')');
+            else joints.get(id).removeAttribute('transform');
+          }
+          for (const [id,{start,end}] of edges) {
+            const edge=lines.get(id);
+            edge.setAttribute('x1',start.x);
+            edge.setAttribute('y1',start.y);
+            edge.setAttribute('x2',end.x);
+            edge.setAttribute('y2',end.y);
+          }
+          pin.setAttribute('cx',p.x);
+          pin.setAttribute('cy',p.y);
+          pin.setAttribute('opacity',t>0 && t<1?1:0);
+          glow.setAttribute('opacity',.26*Math.sin(Math.PI*t));
+        };
+      } else if (pair!=null) {
+        const fork=preview.querySelector('circle'), label=preview.querySelector('text');
+        const legs=Array.from(preview.querySelectorAll('line'),line=>{
+          const overlay=line.cloneNode();
+          overlay.classList.add('growing');
+          line.after(overlay);
+          const length=line.getTotalLength();
+          overlay.style.strokeDasharray=length+' '+length;
+          return [overlay,length];
+        });
+        drawFrame=t=>{
+          for (const [line,length] of legs) {
+            line.style.strokeDashoffset=String(-length*(1-t));
+            line.style.opacity=t?1:0;
+          }
+          const symbol=t>.88?'⋆':'?';
+          if (label.textContent!==symbol) label.textContent=symbol;
+          fork.style.fill=t>.88?'var(--ice)':'';
+          preview.style.setProperty('--tint',t>.88?'var(--teal)':'var(--rust)');
+        };
+      } else drawFrame=null;
       return mark;
     }
     function paintMerge() {
-      const parts=forest(), n=states.length-1;
+      const n=Math.min(phase(),4), frame=phase()-n, parts=states[n];
       const building=parts.length>1, changed=frame%2===1, index=Math.floor(frame/2);
-      const step=moves[index];
+      const step=building?null:moves[index];
       const complete=!building && (!step || (changed && index===moves.length-1));
       const free=building && !guided;
       const display=step ? [changed ? step.after : step.before] : parts;
-      const fresh=states.length>1 ? parts.find(t=>!states.at(-2).includes(t)) : null;
-      const mark=previewForest(display,step?.blocks || [],building ? fresh : null,
-        building && guided ? mergeOrder[n] : null);
+      const fresh=n ? parts.find(t=>!states[n-1].includes(t)) : null;
+      const pair=building && states[n+1]?parts.findIndex((t,i)=>states[n+1][i]!==t):null;
+      const mark=previewForest(display,step?.blocks || [],building ? fresh : null,pair,changed?null:step);
       text('#merge-count',building?'已合并 '+n+' / 4':complete?'全左结合':'换括号 '+(index+1)+' / '+moves.length);
       const options=$('#merge-options');
       options.hidden=!free;
       options.replaceChildren();
-      const back=$('#merge-back'), next=$('#merge-next');
-      back.disabled=!n;
-      next.hidden=free;
+      next.hidden=free && pair==null;
       next.disabled=complete;
       next.textContent=complete?'已全左结合':building?'合并下一对':changed?'看下一处':'换一次括号';
       let hint, note;
+      motion='';
       const caption=$('#merge-caption');
       caption.replaceChildren();
       if (building) {
         const choices=parts.slice(1).map((right,i)=>shape(parts[i])+' 与 '+shape(right));
-        hint=guided ? '虚线连接 '+choices[mergeOrder[n]]+'。合并后还剩几棵树？' :
-          '从下方选两个相邻块，加一个新分叉。字母的顺序始终不变。';
+        hint=pair!=null?'从下往上看。'+choices[pair]+' 合成一项后，还剩几项？':
+          '选两个相邻块，在上方加一个分叉。随时可以回放你的合并顺序。';
+        action=pair==null?'选一对邻居':'下一对 · '+choices[pair];
+        motion='两枝合为一项';
         if (free) choices.forEach((label,i)=>{
           const button=el('button',label);
           button.type='button';
-          button.addEventListener('focus',()=>mark(i));
-          button.addEventListener('blur',()=>mark(null));
-          button.addEventListener('mouseenter',()=>mark(i));
-          button.addEventListener('mouseleave',()=>mark(null));
+          button.addEventListener('focus',()=>{if (pair==null) mark(i);});
+          button.addEventListener('blur',()=>{if (pair==null) mark(null);});
+          button.addEventListener('mouseenter',()=>{if (pair==null) mark(i);});
+          button.addEventListener('mouseleave',()=>{if (pair==null) mark(null);});
           button.addEventListener('click',()=>{
-            joinTrees(i);
-            paintMerge();
+            stop();
+            states.length=n+1;
+            states.push(M.mergeNeighbors(parts,i));
+            moves=n===3?M.leftSteps(states.at(-1)[0]):[];
+            show(n+1,true);
+            replayChoice=true;
+            updatePlayer();
             const after=options.children[Math.min(i,options.children.length-1)];
             (after || (next.disabled?back:next)).focus({preventScroll:true});
           });
           options.append(button);
         });
-        note='还剩 '+parts.length+' 棵树。'+
-          (fresh?'新合成的 '+shape(fresh)+' 算作一项。':'每片叶子本身就是一棵树。');
+        note=fresh?'刚合成的 '+shape(fresh)+' 算一项。现在有 '+parts.length+' 项。':
+          '从五片叶子开始。每个 ⋆ 表示一次运算，把相邻的两项合成一项。';
+        if (pair!=null) {
+          const join=el('div','','merge-calc');
+          join.append(el('span',shape(parts[pair])),' ⋆ ',el('span',shape(parts[pair+1])));
+          caption.append(join);
+        }
       } else if (step) {
         const part=step.active===5?'整棵树':'左边 '+step.active+' 片叶子的子树';
-        hint=changed?'看'+part+'。原来的 P(RS) 变成了 (PR)S。':
-          '看'+part+'。先合 P 和 R，右边会少几片叶子？';
+        hint=changed?'看'+part+'。现在先合 P 和 R，S 单独留在右边。':
+          '看'+part+'。跟着橙色的 R，想想右边会少几片叶子。';
+        action=changed?'先合 P 和 R':'先合 R 和 S';
+        motion='把 R = '+shape(step.blocks[1])+' 接到 P 旁';
         const key=el('div','','block-key');
         step.blocks.forEach((t,i)=>key.append(el('span','PRS'[i]+' = '+shape(t),'chunk-'+i)));
-        caption.append(key);
+        const law=el('div','','merge-law');
+        law.append(el('span','P(RS)',changed?'':'current'),el('b','→'),el('span','(PR)S',changed?'current':''));
+        caption.append(key,law);
         if (changed) {
           note='右边从 '+step.right[0]+' 片减到 '+step.right[1]+' 片。'+
-            (complete?'每个分叉的右边都只剩一片叶子。读出的词仍是 abcde。':
+            (complete?'每个分叉右边都只剩一片。读出的词仍是 abcde。':
               step.right[1]===1?'末项固定了。接下来只看左边。':'右边还可以再拆。');
         } else {
-          note=(step.active===5?'':'只数彩色部分。')+'右边的 R 和 S 共 '+step.right[0]+' 片。把 R 接到 P 的右边，S 单独留在右侧。';
+          note=(step.active===5?'':'只数彩色部分。')+'原来右边有 '+step.right[0]+' 片。'+
+            (Array.isArray(step.blocks[1])?'R 内部的分叉不动，只改上方的连接。':'只改连接，字母顺序不变。');
         }
       } else {
         hint='从下往上读。每次合并都只在右边接一个新字母。';
         note='一开始就得到了全左结合的树，无需换括号。试试先合并 d 和 e，看怎样回到这里。';
+        action='读作 abcde';
       }
       text('#merge-instruction',hint);
+      actionLabel.textContent=action;
       caption.append(el('p',note));
     }
-    on('#merge-example',()=>restartMerge(true,2));
+    function updatePlayer() {
+      const playing=ticket!=null;
+      play.disabled=seek.disabled=!end;
+      play.dataset.playing=String(playing);
+      play.textContent=playing?'暂停':replayChoice?'回放全程':position===end && end?'重新播放':
+        position%1?'继续播放':'播放动画';
+    }
+    function show(value,refresh=false) {
+      replayChoice=false;
+      const old=phase();
+      end=limit();
+      position=Math.min(end,Math.max(0,value));
+      if (refresh || phase()!==old) {
+        paintMerge();
+        previousT=undefined;
+        seek.max=String(Math.max(1,end*100));
+      }
+      const fraction=position-phase();
+      const t=drawFrame && !reduced.matches ? glide(Math.max(0,(fraction-.24)/.76)) : 0;
+      if (t!==previousT) {
+        if (drawFrame) drawFrame(t);
+        if (previousT==null || Boolean(t)!==Boolean(previousT)) {
+          actionLabel.textContent=t?motion:action;
+          board.parentElement.classList.toggle('in-motion',t>0);
+          $('#merge-caption').classList.toggle('in-motion',t>0);
+          seek.setAttribute('aria-valuetext',$('#merge-count').textContent+'，'+actionLabel.textContent);
+        }
+        previousT=t;
+      }
+      if (back.disabled!==(position===0)) back.disabled=position===0;
+      seek.value=String(Math.floor(position*100+1e-7));
+      if (refresh || phase()!==old) updatePlayer();
+    }
+    function stop() {
+      if (ticket==null) return;
+      cancelAnimationFrame(ticket);
+      ticket=null;
+      updatePlayer();
+    }
+    function tick(now) {
+      const elapsed=Math.max(0,Math.min(100,now-lastTime));
+      lastTime=now;
+      // Let the reader see each completed tree before choosing new P,R,S.
+      const duration=single!=null?(phase()<4?800:1650):phase()<4?1750:phase()%2?2200:3700;
+      const focusedNext=document.activeElement===next;
+      show(Math.min(single??end,position+elapsed*Number(speed.value)/duration));
+      if (position>=(single??end)) {
+        stop();
+        if (next.disabled && focusedNext) back.focus({preventScroll:true});
+      }
+      else ticket=requestAnimationFrame(tick);
+    }
+    function start(until) {
+      single=until;
+      lastTime=performance.now();
+      ticket=requestAnimationFrame(tick);
+      updatePlayer();
+    }
+    on('#merge-play',()=>{
+      if (ticket!=null) return stop();
+      if (replayChoice || position===end) show(0);
+      start();
+    });
+    seek.addEventListener('pointerdown',stop);
+    seek.addEventListener('input',()=>{
+      stop();
+      show(Number(seek.value)/100);
+      updatePlayer();
+    });
+    on('#merge-example',()=>restartMerge(true));
     on('#merge-free',()=>restartMerge(false));
     on('#merge-reset',()=>restartMerge(guided));
     on('#merge-back',()=>{
-      if (frame) frame--;
-      else if (states.length>1) { states.pop(); moves=[]; }
-      paintMerge();
+      stop();
+      show(Math.ceil(position)-1);
+      updatePlayer();
     });
     on('#merge-next',()=>{
-      if (forest().length>1) joinTrees(mergeOrder[states.length-1]);
-      else if (frame<2*moves.length-1) frame++;
-      paintMerge();
-      if ($('#merge-next').disabled) $('#merge-back').focus({preventScroll:true});
+      if (ticket==null && drawFrame && !reduced.matches && position===phase()) {
+        start(phase()+1);
+        return;
+      }
+      stop();
+      show(phase()+1);
+      if (next.disabled) back.focus({preventScroll:true});
     });
-    restartMerge(true,2);
+    document.addEventListener('visibilitychange',()=>{ if (document.hidden) stop(); });
+    window.addEventListener('pagehide',stop);
+    reduced.addEventListener?.('change',()=>{ stop(); show(position,true); });
+    restartMerge(true);
   }
   setupMerges();
 
