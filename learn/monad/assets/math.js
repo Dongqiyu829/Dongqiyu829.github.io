@@ -51,6 +51,45 @@
     visit(tree, []);
     return steps;
   }
+  // In an ordered binary tree each fork separates a unique pair of
+  // consecutive leaves. Name it by that gap, even when it changes height.
+  function forestLayout(forest, blocks=[]) {
+    const nodes=new Map();
+    function visit(tree, role=-1) {
+      const own=blocks.indexOf(tree);
+      if (own>=0) role=own;
+      const leaf=!Array.isArray(tree);
+      const left=leaf?null:visit(tree[0],role), right=leaf?null:visit(tree[1],role);
+      const min=leaf?tree:left.min, max=leaf?tree:right.max;
+      const id=leaf?tree:'gap'+left.max;
+      const node={id,tree,role,min,max,x:32+32*(min+max),y:leaf?198:Math.min(left.y,right.y)-44};
+      if (!leaf) left.parent=right.parent=id;
+      nodes.set(id,node);
+      return node;
+    }
+    const roots=forest.map(t=>visit(t));
+    return {nodes,roots};
+  }
+  // P * (R * S) → (P * R) * S. The edge above R slides from the
+  // second fork to the first. A surrounding context, if any, attaches
+  // to the other end of the same rotating edge. Never permute leaves.
+  function rotationFrames(before, step) {
+    const after=forestLayout([step.after]).nodes;
+    const r=[...before.values()].find(n=>n.tree===step.blocks[1]);
+    const y=before.get(r.parent), x=before.get(y.parent);
+    const mix=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
+    return t=>{
+      const points=new Map();
+      for (const [id,node] of before) points.set(id,mix(node,after.get(id),t));
+      const a=points.get(x.id), b=points.get(y.id);
+      const pin=mix(b,a,t), stem=mix(a,b,t);
+      const edges=new Map();
+      for (const [id,node] of before) if (node.parent!=null) {
+        edges.set(id,{start:node===r?pin:points.get(node.parent),end:node===x?stem:points.get(id)});
+      }
+      return {points,edges,pin};
+    };
+  }
   // a ⋆ b = a + k b on R. The interactive probes use only small integers.
   function regroup(k,c) {
     const mul = (x,y) => x + k*y;
@@ -210,7 +249,7 @@
     const n = clean(s);
     return /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(n) ? Number(n) : NaN;
   }
-  const math = { trees, rotations, op, show, evaluate, mergeNeighbors, leftSteps, regroup, checkParameter, checkComposition,
+  const math = { trees, rotations, op, show, evaluate, mergeNeighbors, leftSteps, forestLayout, rotationFrames, regroup, checkParameter, checkComposition,
     samples, practice, readWords, checkMiddle, checkSubstitution, paths, mu, eta, reverseMu, mapList, kleisli,
     cases, walk, substitutionPaths, labels, star, compare, witnesses, mixture, clean, numeric };
   if (typeof module !== 'undefined' && module.exports) module.exports = math;

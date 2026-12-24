@@ -168,6 +168,45 @@ test('merging neighbours gives 24 histories but 14 bracketings on five inputs',(
   assert.deepEqual(M.leftSteps([[[[0,1],2],3],4]),[]);
 });
 
+test('animated rotations keep leaves fixed, move the R edge and end at the exact next tree',()=>{
+  const all=xs=>xs.length===1?xs:xs.slice(1).flatMap((_,i)=>prod(all(xs.slice(0,i+1)),all(xs.slice(i+1))));
+  const leaves=[0,1,2,3,4];
+  const xy=({x,y})=>({x,y});
+  // An undirected edge can reverse orientation when a child becomes the root.
+  const segment=(a,b)=>[a.x+','+a.y,b.x+','+b.y].sort().join('|');
+  const expected=nodes=>Array.from(nodes.values()).filter(n=>n.parent!=null)
+    .map(n=>segment(n,nodes.get(n.parent))).sort();
+  let count=0;
+  for (const tree of all(leaves)) for (const step of M.leftSteps(tree)) {
+    const {nodes}=M.forestLayout([step.before],step.blocks);
+    const after=M.forestLayout([step.after],step.blocks).nodes;
+    const frame=M.rotationFrames(nodes,step);
+    const r=[...nodes.values()].find(n=>n.tree===step.blocks[1]);
+    const oldParent=nodes.get(r.parent), newParent=nodes.get(oldParent.parent);
+    assert.equal(after.get(r.id).parent,newParent.id);
+    assert.deepEqual(frame(0).pin,xy(oldParent));
+    assert.deepEqual(frame(1).pin,xy(after.get(newParent.id)));
+    for (const [t,layout] of [[0,nodes],[1,after]]) {
+      const edges=[...frame(t).edges.values()].map(e=>segment(e.start,e.end)).sort();
+      assert.deepEqual(edges,expected(layout));
+    }
+    for(let i=0;i<=100;i++) {
+      const {points,edges,pin}=frame(i/100);
+      assert.equal(points.size,9);
+      assert.equal(edges.size,8);
+      assert.deepEqual(edges.get(r.id).start,pin);
+      for (const leaf of leaves) assert.deepEqual(points.get(leaf),{x:32+64*leaf,y:198});
+      for (const [id,p] of points) {
+        if (nodes.get(id).role>=0) assert.deepEqual(p,xy(nodes.get(id)));
+        assert.ok(p.x>=16 && p.x<=304 && p.y>=16 && p.y<=206);
+        for (const q of points.values()) if (q!==p) assert.ok(Math.hypot(p.x-q.x,p.y-q.y)>=32);
+      }
+      count++;
+    }
+  }
+  assert.equal(count,28*101);
+});
+
 test('all binary trees through eight leaves normalize by the exact local rule P(RS) → (PR)S', () => {
   function all(xs) {
     if (xs.length===1) return [xs[0]];
@@ -422,6 +461,10 @@ test('local assets, all five acts, cross references, five solutions and homepage
   assert.equal((html.match(/<summary>完整解答<\/summary>/g)||[]).length,5);
   assert.equal((html.match(/data-question="/g)||[]).length,8);
   assert.match(html,/href="monad-notes\.pdf"/);
+  assert.match(html,/href="assets\/tree-rotation\.mp4\?v=/);
+  const film=fs.readFileSync(path.join(__dirname,'../assets/tree-rotation.mp4'));
+  assert.equal(film.subarray(4,8).toString(),'ftyp');
+  assert.ok(film.indexOf('moov')>0 && film.indexOf('moov')<film.indexOf('mdat'));
   assert.equal(fs.readFileSync(path.join(__dirname,'../monad-notes.pdf')).subarray(0,5).toString(),'%PDF-');
   for(const [,ref] of html.matchAll(/(?:href|src)="(assets\/[^"?]+)/g))assert.ok(fs.existsSync(path.join(__dirname,'..',ref)));
   assert.match(fs.readFileSync(path.join(__dirname,'../../../index.html'),'utf8'),/href="learn\/monad\/"/);

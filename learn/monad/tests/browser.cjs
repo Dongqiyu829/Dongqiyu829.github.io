@@ -130,6 +130,97 @@ async function check(browser, width) {
   console.log('Monad interactions and layout passed at',width);
 }
 
+async function checkMotion(page,mobile,capture) {
+  const at=s=>page.locator('#merge-'+s);
+  const click=s=>mobile?at(s).tap():at(s).click();
+  const seek=at('seek'), play=at('play');
+  const pos=async()=>Number(await seek.inputValue());
+  const expr=async()=>(await at('expression').textContent()).replace(/\s/g,'');
+  const playing=async()=>await play.getAttribute('data-playing')==='true';
+  const stopped=()=>page.waitForFunction(()=>document.querySelector('#merge-play').dataset.playing==='false');
+  const frozen=async()=>{
+    const state=async()=>[await pos(),await at('tree').innerHTML(),await expr()];
+    const held=await state();
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+    assert.deepEqual(await state(),held);
+  };
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await click('example');
+  assert.equal(await pos(),0);
+  assert.equal(await seek.getAttribute('max'),'900');
+  await at('speed').selectOption('2');
+  await click('play');
+  await page.waitForFunction(()=>document.querySelector('#merge-seek').valueAsNumber>=35);
+  await click('play');
+  assert.ok(!await playing() && await pos()>0 && await pos()<900);
+  await frozen();
+  await play.press('Enter');
+  assert.ok(await playing());
+  await click('reset');
+  assert.equal(await pos(),0);
+  assert.ok(!await playing());
+  await seek.fill('58');
+  const growth=await at('tree .growing').first().evaluate(n=>[Number(n.style.strokeDashoffset),n.getTotalLength()]);
+  assert.ok(growth[0]<0 && growth[0]>-growth[1]);
+  await seek.fill('400');
+  const original=await at('tree .attach').getAttribute('x1');
+  const leaves=()=>at('tree .seed circle').evaluateAll(ns=>ns.map(n=>[n.cx.baseVal.value,n.cy.baseVal.value]));
+  const starts=await leaves();
+  await seek.fill('462');
+  const middle=Number(await at('tree .attach').getAttribute('x1'));
+  assert.ok(middle<Number(original));
+  assert.deepEqual(await leaves(),starts);
+  assert.match(await at('action').textContent(),/\(bc\).*P/);
+  assert.equal(await at('tree .pin').getAttribute('opacity'),'1');
+  assert.equal(await expr(),'(a((bc)(de)))');
+  await capture('tree-motion','#merge-lab');
+  await seek.press('ArrowLeft');
+  assert.equal(await pos(),461);
+  await click('back');
+  assert.equal(await pos(),400);
+  await click('next');
+  await stopped();
+  assert.equal(await pos(),500);
+  assert.equal(await expr(),'((a(bc))(de))');
+  assert.ok(middle>Number(await at('tree .attach').getAttribute('x1')));
+  await seek.fill('865');
+  await click('play');
+  await stopped();
+  assert.equal(await pos(),900);
+  assert.equal(await expr(),'((((ab)c)d)e)');
+  assert.deepEqual(await leaves(),starts);
+  await click('play');
+  assert.ok(await playing() && await pos()<200);
+  await click('free');
+  assert.ok(!await playing() && await play.isDisabled());
+  for(let i=0;i<4;i++)await click('options button:last-child');
+  assert.equal(await expr(),'(a(b(c(de))))');
+  assert.equal(await play.textContent(),'回放全程');
+  await click('play');
+  assert.ok(await pos()<100);
+  await page.waitForFunction(()=>document.querySelector('#merge-seek').valueAsNumber>=100);
+  await click('play');
+  assert.equal(await expr(),'abc(de)');
+  await seek.fill('400');
+  assert.equal(await expr(),'(a(b(c(de))))','seeking must preserve the student’s choices');
+  await seek.fill('100');
+  await click('options button:first-child');
+  assert.equal(await expr(),'(ab)c(de)');
+  assert.equal(await seek.getAttribute('max'),'200');
+  await seek.press('Home');
+  assert.equal(await expr(),'abcde');
+  await seek.press('End');
+  assert.equal(await expr(),'(ab)c(de)');
+  await click('example');
+  await at('speed').selectOption('1');
+  // Reduced motion should also allow all manual steps without waiting.
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await seek.fill('462');
+  assert.equal(await at('tree .pin').getAttribute('opacity'),'0');
+  assert.equal(await at('tree .attach').getAttribute('x1'),original);
+  await click('reset');
+}
+
 async function checkMerges(page,mobile,capture) {
   const at=s=>page.locator(s);
   const click=s=>mobile ? at(s).tap() : at(s).click();
@@ -157,8 +248,7 @@ async function checkMerges(page,mobile,capture) {
   assert.ok(await at('#star-test .feedback').isHidden());
   await click('#star-example > summary');
 
-  await click('#merge-example');
-  assert.equal(await expression(),'a(bc)(de)');
+  await checkMotion(page,mobile,capture);
   await click('#merge-reset');
   assert.ok(await at('#merge-back').isDisabled());
   const stages=['abcde','a(bc)de','a(bc)(de)','a((bc)(de))','(a((bc)(de)))',
@@ -231,7 +321,8 @@ async function checkMerges(page,mobile,capture) {
   });
   assert.deepEqual(audit,{trees:14,count:24,problems:[]});
   await click('#merge-example');
-  assert.equal(await expression(),'a(bc)(de)');
+  assert.equal(await expression(),'abcde');
+  await page.emulateMedia({reducedMotion:'no-preference'});
   await click('#composition-practice > summary');
   for (const [gf,hg,hgf,ok] of [['5','16','36',false],['6','36','36',false],['6','16','16',false],['６','１６','３６',true]]) {
     for (const [k,v] of Object.entries({gf,hg,hgf}))await at('#function-test [name='+k+']').fill(v);
@@ -408,6 +499,7 @@ if(require.main===module) (async()=>{
     await plain.goto(lesson);
     assert.equal(await plain.locator('button:visible,input:visible,select:visible').count(),0);
     assert.equal(await plain.locator('#merging .paper-trees svg:visible,#merging .tree-proof-key svg:visible').count(),2);
+    assert.ok(await plain.locator('.tree-film').isVisible());
     assert.equal(await plain.locator('#functions .composition-steps>div:visible').count(),2);
     assert.equal(await plain.locator('#notation-page dt:visible').count(),9);
     assert.equal(await plain.locator('.exercise .solution summary:visible').count(),5);

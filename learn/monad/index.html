@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>从结合律的本质进入单子（Monad） · 数学专题</title>
   <meta name="description" content="约 90 分钟的中文交互数学讲义。从五种括号、有限列表和自然性方块出发，双向证明单子公理与 Kleisli 复合律、单位律的等价性。">
-  <link rel="stylesheet" href="assets/lesson.css?v=20261224a">
-  <script defer src="assets/math.js?v=20261224a"></script>
-  <script defer src="assets/lesson.js?v=20261224a"></script>
+  <link rel="stylesheet" href="assets/lesson.css?v=20261224b">
+  <script defer src="assets/math.js?v=20261224b"></script>
+  <script defer src="assets/lesson.js?v=20261224b"></script>
 </head>
 <body id="top">
 <a class="skip" href="#act1">直接进入第一幕</a>
@@ -80,7 +80,7 @@
       <p class="kicker">第一幕　 /　15 分钟</p>
       <h2 id="h1">抹掉括号，会丢掉什么信息？</h2>
       <nav class="section-links" aria-label="第一幕分段">
-        <a href="#star-rule">运算条件</a><a href="#five-trees">五种括号</a><a href="#induction">合并子树</a><a href="#composition">函数复合</a><a href="#commuting">左右乘</a><a href="#arrows">擦掉元素</a>
+        <a href="#star-rule">运算条件</a><a href="#five-trees">五种括号</a><a href="#induction">合并树动画</a><a href="#composition">函数复合</a><a href="#commuting">左右乘</a><a href="#arrows">擦掉元素</a>
       </nav>
       <p>把三个字母接成一个词，先接 <span class="m">a,b</span> 或先接 <span class="m">b,c</span> 都得到 <span class="m">abc</span>。若改为减法，<span class="m">(8−3)−2 = 3</span>，而 <span class="m">8−(3−2) = 7</span>。两次计算读入的数完全相同，差别只在于先算哪一对。</p>
       <h3 id="star-rule">什么条件下可以换括号？</h3>
@@ -163,27 +163,41 @@
       <h3 id="induction">为什么三项就够？把一整棵子树当成一项</h3>
       <p>排好 <span class="m">a,b,c,d,e</span>。把 <span class="m">b,c</span> 合成一棵树，把 <span class="m">d,e</span> 合成另一棵。还剩几项？只剩 <span class="m">a</span>、<span class="m">(bc)</span>、<span class="m">(de)</span> 三块。<strong>每一块的值都在 M 中</strong>，正好能代进三元结合律。以下用拼接试一遍，把三块依次记为 <span class="m">P、R、S</span>。</p>
       <div class="lab screen" id="merge-lab">
-        <div class="lab-title"><span>树的合并</span><h4>五片叶子，四次合并</h4></div>
+        <div class="lab-title"><span>动画实验</span><h4>五片叶子，四次合并</h4></div>
         <div class="merge-picks" role="group" aria-label="选择如何合并">
-          <button type="button" id="merge-example" aria-pressed="true">看示范</button>
+          <button type="button" id="merge-example" aria-pressed="true">示范合并</button>
           <button type="button" id="merge-free" aria-pressed="false">自己合并</button>
         </div>
         <p id="merge-instruction" class="aside"></p>
         <div class="merge-board">
-          <span class="count" id="merge-count"></span>
+          <div class="merge-labels">
+            <span id="merge-count"></span>
+            <span id="merge-action"></span>
+          </div>
           <svg id="merge-tree" role="img" viewBox="0 0 320 222" aria-label="从左到右的五片叶子"></svg>
           <div id="merge-expression" class="eq"></div>
+          <div class="merge-player" role="group" aria-label="合并树动画">
+            <button type="button" class="primary" id="merge-play">播放动画</button>
+            <input type="range" id="merge-seek" min="0" max="900" step="1" value="0" aria-label="动画进度，拖动可慢看">
+            <select id="merge-speed" aria-label="动画速度">
+              <option value="0.5">0.5×</option>
+              <option value="1" selected>1×</option>
+              <option value="1.5">1.5×</option>
+              <option value="2">2×</option>
+            </select>
+          </div>
         </div>
         <div id="merge-controls" class="merge-controls">
           <div class="buttons" id="merge-options" role="group" aria-label="选择两棵相邻的树" hidden></div>
           <div class="buttons merge-nav">
             <button type="button" id="merge-back">上一步</button>
-            <button type="button" class="primary" id="merge-next">下一步</button>
+            <button type="button" id="merge-next">下一步</button>
             <button type="button" id="merge-reset">重来</button>
           </div>
         </div>
         <div id="merge-caption" role="status" aria-atomic="true"></div>
       </div>
+      <div class="film-link"><a class="tree-film" href="assets/tree-rotation.mp4?v=20261224b">看 35 秒讲解动画</a><span>从五片叶子到全左结合 · MP4</span></div>
       <div class="paper-trees print">
         <svg viewBox="0 0 650 154" role="img" aria-label="五片叶子由下向上合并。先合 b 和 c、d 和 e，再合并这两块，最后接上左边的 a。">
           <g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.4">
