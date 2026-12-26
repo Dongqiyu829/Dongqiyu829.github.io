@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta name="description" content="下载信道 LianChat Windows 桌面版。和朋友私聊、群聊、发送文件。可使用邀请口令加入主服务器，也可自己开服。">
+<title>信道 LianChat 电脑版下载 · Windows | 董骐与 Dong Qiyu</title>
+<link rel="canonical" href="https://dongqiyu829.github.io/projects/lianchat/">
+<link rel="stylesheet" href="lian.css">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+</head>
+<body>
+<header><nav aria-label="网站导航">
+ <a href="../../" class="site">Dong Qiyu</a>
+ <div><a href="../../#projects">所有项目</a><a href="#start">使用说明</a><a href="#en" lang="en">English</a></div>
+</nav></header>
+<main>
+<section class="hero" aria-labelledby="hero">
+  <div class="intro">
+    <div class="brand"><img src="logo.svg" width="46" height="46" alt=""><span>LianChat</span></div>
+    <h1 id="hero">信道</h1>
+    <p class="lead">和熟悉的人聊天、传文件。</p>
+    <p class="desc">一款面向亲友小组的 Windows 聊天工具。支持端到端加密的私聊与群聊，也可以在自己的电脑上开服。</p>
+    <a class="download" download="信道.exe" href="LianChat-0.1.0-beta.7-x64.exe"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M2 4.5 11 3.2V11H2zm10.5-1.6L22 1.5V11h-9.5zM2 12.5h9v8.2l-9-1.3zm10.5 0H22v10l-9.5-1.4z"/></svg>下载 Windows 版 <span aria-hidden="true">↓</span></a>
+    <p class="version">0.1.0-beta.7　·　64 位　·　709 KiB</p>
+    <p class="note">免费下载，主服务器注册需要邀请口令。</p>
+    <div class="aux"><a href="https://45.77.47.91/download/LianChat-0.1.0-beta.7-x64.exe" rel="noreferrer">备用下载</a><a href="#verify">校验文件</a></div>
+  </div>
+  <figure>
+    <div class="window">
+      <div class="bar"><img src="logo.svg" width="17" height="17" alt="">信道<span aria-hidden="true">—　 □　 ×</span></div>
+      <a href="desktop.png" aria-label="放大查看信道群聊示例"><img class="shot" src="desktop.png" width="1340" height="850" alt="信道群聊示例，四位成员讨论周末行程并分享路线文件"></a>
+    </div>
+    <figcaption>群聊界面 · 模拟对话 <span>点击图片放大 ↗</span></figcaption>
+  </figure>
+</section>
+<section class="guide" id="start">
+ <p class="eyebrow">快速开始</p>
+ <h2>第一次和朋友连接</h2>
+ <ol>
+  <li><h3>打开信道</h3><p>在 Windows 10 或 11 的 64 位电脑上双击下载的文件，无需安装。如果提示缺少 WebView2，请从<a href="https://developer.microsoft.com/microsoft-edge/webview2/">微软官网</a>获取运行时。</p></li>
+  <li><h3>选择服务器</h3><p>收到主站邀请就点「连接主服务器」。朋友自己开了服，请点「加入其他服务器」，输入朋友发来的地址。</p></li>
+  <li><h3>注册并备份</h3><p>点「注册」，填写邀请口令，输入两遍相同的密码。创建账号后，请把加密备份文件妥善保存在自己手里。</p></li>
+ </ol>
+</section>
+<section class="faq">
+ <h2>使用前须知</h2>
+ <div>
+  <details open><summary>可以下次自动登录吗？</summary><p>可以。先在选服界面勾选「下次自动连接」，再勾选「下次自动登录」。自动登录默认关闭，有效期 30 天。请只在自己的 Windows 账户下启用，在信道内手动锁定会取消自动登录。</p></details>
+  <details><summary>没有主站邀请口令怎么办？</summary><p>请向邀请你的朋友或站主管理员索取以 X- 开头的信道口令。也可以选「创建私人服务器」，按向导配置。自建服务器的账号和主站各自独立。</p></details>
+  <details><summary>换电脑或添加第二台设备</summary><p>请保留加密备份和原密码。在主设备的「设备管理」中添加独立设备，在新电脑选择同一服务器，导入设备文件。独立设备只接收添加后的新消息，可由主设备单独撤销。</p></details>
+  <details id="verify" open><summary>如何确认下载的文件？</summary><p>本次 Windows 测试版尚未签名。用 PowerShell 运行 <code>Get-FileHash .\信道.exe</code>，请按实际文件名调整命令。核对下面的 SHA-256，不一致时请勿运行。</p><code class="hash">8A43D833D05737044EAFB4BBCD20697E75D45EA5F3BDB1142D0D6E26F2BBD97E</code></details>
+  <aside><strong>测试版提醒</strong>　信道还没有经过独立安全审计，消息不具备前向保密性。请只使用可信服务器，先用非敏感内容试用，暂时不要传输证件、密码或家庭隐私文件。</aside>
+ </div>
+</section>
+<section class="english" id="en" lang="en">
+ <h2>LianChat for Windows</h2>
+ <p>A lightweight messenger for small, private groups. The Windows app includes the chat interface and supports self-hosting. You need an invitation to register on the main server. Keep your encrypted backup and password safe. This unsigned beta has not been independently audited. Use non-sensitive test data.</p>
+ <a href="LianChat-0.1.0-beta.7-x64.exe" download="LianChat-0.1.0-beta.7-x64.exe">Download the Windows x64 beta ↓</a>
+</section>
+</main>
+<footer><span>Dong Qiyu · 信道</span><a href="https://github.com/Dongqiyu829/LianChat">GitHub ↗</a><a href="notices.txt">第三方许可</a><a href="https://45.77.47.91/download/" rel="noreferrer">新加坡下载中心</a><a href="../../">个人主页 ↑</a></footer>
+</body></html>
