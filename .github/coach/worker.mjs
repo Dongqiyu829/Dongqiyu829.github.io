@@ -1,4 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
+import { relayPeer, useStationProof } from "./relay.mjs";
 import { DEVICE_LIMITS, acceptDevice, deviceInfo, hasActiveBrowser, manageDevices, proof } from "./devices.mjs";
 import { LIMIT, DAILY, catalog, select, sample, stationTask, callGemma, block } from "./notes.mjs";
 import { chatJob, CHAT_LIMIT, CHAT_CLOUD, CHAT_NODE } from "./chat.mjs";
@@ -63,7 +64,7 @@ function equal(a, b) {
   for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return diff === 0;
 }
-async function body(req, max = 1024) {
+async function body(req, max = 1024, captured) {
   if (!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(req.headers.get("Content-Type") || "")) return;
   // HTTP/2 and streamed subrequests can omit the length. Enforce the same
   // byte limit while reading instead of buffering an unbounded request.
@@ -84,6 +85,7 @@ async function body(req, max = 1024) {
       used += value.byteLength;
     }
     if (length !== null && +length !== used) return;
+    if (captured) captured.bytes = bytes.subarray(0, used);
     return JSON.parse(new TextDecoder("utf-8", {fatal:true}).decode(bytes.subarray(0, used)));
   } catch {
     return;
@@ -97,7 +99,12 @@ export default {
       const u = new URL(req.url),
         path = u.pathname,
         origin = req.headers.get("Origin");
-      if (u.search || !env.SERVER_KEY || env.SERVER_KEY.length < 40) return reject(404);
+      const relay = req.headers.has("X-QA-Relay");
+      // The previous deployment rejects queries. A rolled-back Worker cannot
+      // mistake a relayed request for a direct visitor at the relay's address.
+      if (!env.SERVER_KEY || env.SERVER_KEY.length < 40) return reject(404);
+      if (relay ? u.search !== "?sg=1" || req.method === "OPTIONS" : !!u.search)
+        return reject(relay ? 403 : 404);
       const chat = path === "/v1/chat";
       const device = path === "/v1/device";
       const publicRequest = chat || device || path === "/v1/explain";
@@ -123,17 +130,31 @@ export default {
           : req.method !== "POST")
       )
         return reject(404);
-      const net = block(req.headers.get("CF-Connecting-IP"));
+      const assertion = req.headers.get("Authorization");
+      if (!relay && assertion?.startsWith("Station1 ")) return reject();
+      let net = block(req.headers.get("CF-Connecting-IP"));
+      let relayedData;
+      if (relay) {
+        if (!net || path === "/v1/owner") return reject();
+        const captured = { bytes: new Uint8Array(0) };
+        if (path !== "/v1/node") {
+          relayedData = await body(req, chat ? 4096 : 1024, captured);
+          if (!relayedData) return reject(400);
+        }
+        const original = await relayPeer(req, env.QA_RELAY_P256, path, captured.bytes);
+        net = original && block(original);
+        if (!net) return reject();
+      }
       if (!net || !(await env.BURST.limit({ key: (publicRequest ? "q:" : "a:") + net })).success)
         return reject(429);
       // Credentials for the private operations are never sent to the model.
       if (path === "/v1/owner" && !equal(credential(req), env.SERVER_KEY)) return reject();
       const service = env.GUIDE.get(env.GUIDE.idFromName("public-study-v1"));
       if (path === "/v1/node") return service.fetch(req);
-      const data = await body(req, chat ? 4096 : 1024);
+      const data = relay ? relayedData : await body(req, chat ? 4096 : 1024);
       if (!data) return reject(400);
       if (path === "/v1/owner") return response(await service.owner(data));
-      if (path === "/v1/pair") return response(await service.pair(credential(req), data));
+      if (path === "/v1/pair") return response(await service.pair(relay ? assertion : credential(req), data));
       const signed=req.headers.get("X-Site-Device");
       // Same CORS preflight as activation. No browser identity, DO call or AI.
       if (device && signed==="probe" && data.action==="probe" && Object.keys(data).length===1)
@@ -142,7 +163,7 @@ export default {
       if ((device || signed!==null) && !browser) return response({state:"invalid-proof"},403);
       if (device) return response(await service.device(browser,data));
       if (!(chat ? chatJob(data, catalog) : select(data))) return reject(400);
-      // The canonical address is supplied by Cloudflare, never by request JSON.
+      // Source network comes from Cloudflare or the verified relay envelope only.
       const visitor = await hash(env.SERVER_KEY + "|daily|" + Math.floor(Date.now() / DAY) + "|" + net);
       return response(await service.explain(visitor, data, chat, browser));
     } catch {
@@ -228,7 +249,9 @@ export class StudyDesk extends DurableObject {
     if (!pin || !data || typeof data !== "object") return { state: "denied" };
     const fields = Object.keys(data).sort().join(",");
     if (fields === "action" && data.action === "selfcheck") {
-      if (!equal(await hash(pin), this.kv.get("paired"))) return { state: "denied" };
+      const relayed = pin.startsWith("Station1 ");
+      if (!(relayed ? await useStationProof(this.kv, pin, "/v1/pair") :
+        equal(await hash(pin), this.kv.get("paired")))) return { state: "denied" };
       const ws = this.connection(),
         d = this.day();
       const blocked = (outcome) => {
@@ -250,7 +273,11 @@ export class StudyDesk extends DurableObject {
       if (!job) return blocked("unsupported");
       d.node++;
       this.kv.put("counts", d);
-      const answer = await this.sendLesson(ws, job, "selfcheck");
+      let deliveryTimeout = false;
+      const answer = await this.sendLesson(ws, job, "selfcheck",
+        outcome => { deliveryTimeout = outcome === "answer-timeout"; });
+      if (!answer && relayed && deliveryTimeout && this.connection() === ws && !this.kv.get("paused"))
+        return { state: "unavailable", retry: "answer-timeout" };
       if (!answer || this.connection() !== ws || this.kv.get("paused")) return { state: "unavailable" };
       ws.serializeAttachment({ ready: true, checked: true, feature, engine });
       this.kv.put("health", { ...this.kv.get("health"), verifiedAt: Date.now() });
@@ -278,7 +305,9 @@ export class StudyDesk extends DurableObject {
   }
   async fetch(req) {
     const token = credential(req);
-    if (!token || !equal(await hash(token), this.kv.get("paired"))) return reject();
+    if (req.headers.has("X-QA-Relay")) {
+      if (!await useStationProof(this.kv, req.headers.get("Authorization"), "/v1/node")) return reject();
+    } else if (!token || !equal(await hash(token), this.kv.get("paired"))) return reject();
     for (const ws of this.ctx.getWebSockets()) ws.close(1000, "New connection");
     const [client, server] = Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(server);
@@ -341,7 +370,7 @@ export class StudyDesk extends DurableObject {
     if (this.expiredProbe?.socket === ws) this.expiredProbe = null;
     for (const p of this.pending.values()) if (ws === p.socket) p.finish(null, false, outcome);
   }
-  sendLesson(socket, job, kind = "lesson") {
+  sendLesson(socket, job, kind = "lesson", onStage) {
     return new Promise((resolve) => {
       const id = crypto.randomUUID();
       const peer = socket.deserializeAttachment();
@@ -385,6 +414,7 @@ export class StudyDesk extends DurableObject {
         stage.endMs = ended - at;
         stage.outcome = outcome || (answer ? "answered" : "invalid-result");
         recordStage(this.kv, stage);
+        onStage?.(stage.outcome);
         resolve(answer);
       };
       const dispatch = () => {
