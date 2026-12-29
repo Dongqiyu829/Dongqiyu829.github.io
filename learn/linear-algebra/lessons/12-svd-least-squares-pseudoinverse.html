@@ -1,8 +1,11 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="可选工程进阶：用圆到椭圆、直线拟合、丢失信息与灰度图重建，理解 SVD、最小二乘和伪逆。"><title>第 12 课 · SVD、最小二乘与伪逆</title><link rel="stylesheet" href="../assets/course.css?v=20261224a"><link rel="stylesheet" href="../assets/svd-labs.css?v=20261224a"><script defer src="../assets/learning-modes.js?v=20261224a"></script><script defer src="../assets/course.js?v=20261224a"></script><script defer src="../assets/plane-tools.js?v=20261224a"></script><script defer src="../assets/svd-math.js?v=20261224a"></script><script defer src="../assets/svd-labs.js?v=20261224a"></script></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="可选工程进阶：用圆到椭圆、直线拟合、丢失信息与灰度图重建，理解 SVD、最小二乘和伪逆。"><title>第 12 课 · SVD、最小二乘与伪逆</title><link rel="stylesheet" href="../assets/course.css?v=20261229a"><link rel="stylesheet" href="../assets/svd-labs.css?v=20261229a"><script defer src="../assets/learning-modes.js?v=20261229a"></script><script defer src="../assets/course.js?v=20261229a"></script><script defer src="../assets/plane-tools.js?v=20261229a"></script><script defer src="../assets/svd-math.js?v=20261229a"></script><script defer src="../assets/svd-labs.js?v=20261229a"></script>  <link rel="stylesheet" href="../../algorithms/assets/visual.css?v=20261229a">
+  <script defer src="../../algorithms/assets/visual.js?v=20261229a"></script>
+  <script defer src="../assets/transfer-visuals.js?v=20261229a"></script>
+</head>
 <body class="eigen-lesson svd-lesson"><nav class="course-nav" aria-label="课程导航"><a href="../index.html">← 线性代数</a><span class="crumb">可选工程进阶 · Lesson 12</span> <a class="jump-link" href="#lesson-map">本课目录</a><a class="course-ask" href="../../ask/index.html?from=l12">课程问答</a></nav><main>
 <header class="hero"><p class="eyebrow">Lesson 12 · SVD, Least Squares and Pseudoinverse</p><h1>变换不能倒回来时，仍能找到最好的答案</h1><p class="lede">特征方向不够，怎样拆解一台机器？目标到不了，怎样找到最近的输出？输入有很多种，怎样选最省力的那一个？这三个问题用同一组主方向连接起来。</p><div class="meta"><span>可分三次，每次约 30–45 分钟</span><span>3 个主线实验 + 1 个可选图像应用</span><span>不计入 13 单元核心进度</span></div></header>
-<nav id="lesson-map" class="study-stages" aria-label="本课三阶段"><a href="#svd">12A · 找输入与输出主方向</a><a href="#least-squares">12B · 找最近可达输出</a><a href="#pseudoinverse">12C · 选最小范数解</a><a href="#compression">应用 · rank-k 图像重建</a><p>每阶段：先预测 → 操作 → 用计算解释 → 独立迁移。卡住时可看提示，随时换阶段。</p></nav>
+<nav id="lesson-map" class="study-stages" aria-label="本课三阶段"><a href="#svd">12A · 找输入与输出主方向</a><a href="#least-squares">12B · 找最近可达输出</a><a href="#pseudoinverse">12C · 选最小范数解</a><a href="#compression">应用 · rank-k 图像重建</a><p>每阶段：先预测 → 操作 → 用计算解释 → 独立迁移。卡住时可看提示，随时换阶段。</p><a href="#experiment">动手迁移</a></nav>
 <section class="win"><h2>这一课从哪里接上？</h2><p>需要会矩阵乘法、转置与输入输出维数（04–05），秩与零空间（06），投影与内积（08–09），特征分解（10）及实对称半正定矩阵（11）。不会微积分也能完成主线。</p><p>本课是核心课之后的可选工程进阶，不反过来成为 00–11 的先修条件；没有完成标记或解锁要求。下面三个阶段可自由进入，图像应用也可单独展开。数对是坐标速记，矩阵乘法里的向量仍按列使用。动态读数会舍入显示（通常约五位小数），科学记数保留微小非零值，计算使用内部浮点精度。</p></section>
 
 
@@ -64,6 +67,22 @@
 <details class="beyond"><summary>Beyond the Course · 为什么截断是最优的？以及工程边界</summary><p id="read-72" data-ask="截断 SVD 的低秩误差">Eckart–Young–Mirsky 定理：在所有秩至多 k 的矩阵中，保留前 k 个最大奇异值的 Aₖ 使 Frobenius 误差最小，误差为 √(σₖ₊₁²+σₖ₊₂²+⋯)。这是对截断 SVD 的结论，不是对任意截断方式的保证。若截断位置有重奇异值，最优近似可能不唯一。</p><p>数值求解时不建议先组成 AᵀA 再求很小特征值；这会平方条件数、损失小方向精度。本站数学推导借 AᵀA 解释来源，程序则使用小规模单边 Jacobi SVD，仍有机器精度限制，不能当大型工程求解器。实际库可提供更成熟的稳定算法。</p><p id="read-74" data-ask="小奇异值与噪声">微小奇异值的倒数会放大噪声。截断 SVD 是一种正则化思路：主动放弃难以可靠恢复的方向。如何选择阈值需结合观测噪声，而不是从有限像素断言某个正数严格等于零。图像文件压缩还需考虑量化、编码与感知误差，并非单靠矩阵秩。</p></details>
 <div class="exercise" data-number-check data-hint="按奇异值从大到小保留；Frobenius 误差平方是丢弃值的平方和。" data-success="正确。误差是平方和开根；不是直接把丢弃奇异值相加。"><h3>应用迁移 · 不只看图片</h3><p>新矩阵的奇异值为 5、3、1。求保留前1个、前2个方向时的 Frobenius 误差平方。</p><div class="number-fields"><label>k=1 误差平方<input type="text" data-expected="10" data-why="保留了最大的奇异值。把其余两个分别平方后相加，先不取平方根。" aria-label="压缩迁移 k1"></label><label>k=2 误差平方<input type="text" data-expected="1" data-why="已保留前两项，误差来自最后一项。" aria-label="压缩迁移 k2"></label></div><button type="button" data-check-values>核对低秩误差</button><p class="feedback" data-check-output aria-live="polite"></p><details><summary>提示 1 · 选择方法</summary><p>k 是保留最大的几个奇异值，不是保留像素个数。</p><details><summary>提示 2 · 列出关系</summary><p>k=1 时丢弃 3、1，k=2 时只丢弃 1；现在分别求平方和。</p></details></details><details><summary>可单独展开的完整解析</summary><p>保留第一方向后丢弃 3、1，误差平方为 9+1=10；保留前两方向后只丢弃 1，误差平方为 1。完整误差分别是 √10、1；若图像使用裁剪显示，也不改变原矩阵近似的这个计算定义。</p></details></div></section>
 
+
+<div id="experiment" data-studio="l12">
+  <div class="vs-over">换一个问题 · 12</div>
+  <h2 class="vs-heading">小奇异值把测量误差放大多少？</h2>
+  <p class="vs-intro">用对角矩阵 diag(1, σ)，真实输入 (1,1)。第二个输出本来是 σ，测量却得到 σ + δ。试着调小 σ，再提高截断线 τ。这里约定只保留严格大于 τ 的奇异值。横条只画被估计的第二个输入分量。</p>
+  <div data-stage></div>
+  <p class="vs-why"><strong>为什么</strong>当 σ &gt; 0，直接反求得到 1 + δ/σ。若 σ 很小，即使 δ 很小也能把结果推得很远。若 σ = 0，第二个输出永远为零，伪逆解把无法确定的第二个输入分量置零。</p>
+  <p class="vs-cost"><strong>再想一步</strong>将 σ ≤ τ 的方向舍弃会抑制误差，也会一并舍弃该方向的真实信号。对比 δ = 0 和 δ = 0.02。正的 σ 再小，原矩阵仍是精确满秩，截断只改变近似模型。</p>
+  <div class="vs-try" data-verify="3/4" data-hint="先算实际测得的输出，再除以保留的奇异值。" data-success="阈值规则影响近似解，不会改变原始数据的精确秩。">
+    <p class="vs-question"><strong>换题算一遍</strong>改成 σ = 0.04，真实第二项仍为 1，测量误差 δ = −0.01，τ = 0。反求得到的第二项是多少？</p>
+    <div class="vs-help">
+      <details><summary>给我第一步</summary><p>先算实际测得的输出，再除以保留的奇异值。</p></details>
+      <details><summary>逐步核对</summary><p>测得 0.04 − 0.01 = 0.03。除以 0.04 得 3/4。若改设 τ = 0.04，按本实验的严格约定会舍弃这个方向。</p></details>
+    </div>
+  </div>
+</div>
 <section class="win"><h2>把三个问题连起来，再停下来独立算一题</h2><p id="read-79" data-ask="最小二乘和伪逆分别解决什么"><strong>SVD：</strong>两套正交方向之间的伸缩，适用于所有有限实矩阵。<strong>最小二乘：</strong>先在列空间找最近输出。<strong>伪逆：</strong>再把不可见的输入零方向设为零，选择最小范数代表。</p><p>离开演示后应能说清：奇异值为什么非负？正规方程什么时候不能求逆？零矩阵为什么仍有唯一的最小范数代表？k 增大为什么不保证更省存储？不会时回到对应阶段，不必一次学完。</p><p>本课不改变核心进度分母。Lesson 13 已开放，可继续探索 Jordan 链、矩阵指数与动力系统；也可以在这里停下重做迁移题。</p></section>
 <section class="sources"><h2>概念核对与继续阅读</h2><p>正文、例题和互动独立编写；概念参考 <a href="https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/pages/positive-definite-matrices-and-applications/singular-value-decomposition/">MIT OCW · Singular Value Decomposition</a> 、<a href="https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/pages/positive-definite-matrices-and-applications/left-and-right-inverses-pseudoinverse/">伪逆章节</a>，以及 <a href="https://www.cs.cornell.edu/courses/cs6210/2025fa/lec/2025-10-15.html">Cornell · 低秩近似</a>。本站小矩阵实验用于理解与核对，不替代专业数值库。</p></section>
 <nav class="lesson-nav" aria-label="课程顺序"><a href="11-definiteness.html">← 第 11 课 · 正定性</a><a href="../index.html">课程目录</a><a href="../reference/core-review.html">核心综合复习</a><a href="13-jordan-matrix-exponential-dynamics.html">第 13 课 · Jordan 与动力系统（可选）→</a><a href="../reference/course-route.html">详细路线</a></nav></main></body></html>

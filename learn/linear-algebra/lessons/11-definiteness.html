@@ -1,8 +1,11 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="编辑实对称矩阵，联动观察二次型、等高线与曲面，理解正定、半正定、负定、半负定与不定。"><title>第 11 课 · 正定性与二次型</title><link rel="stylesheet" href="../assets/course.css?v=20261224a"><script defer src="../assets/learning-modes.js?v=20261224a"></script><script defer src="../assets/course.js?v=20261224a"></script><script defer src="../assets/plane-tools.js?v=20261224a"></script><script defer src="../assets/quadratic-math.js?v=20261224a"></script><script defer src="../assets/definiteness-challenges.js?v=20261224a"></script><script defer src="../assets/quadratic-labs.js?v=20261224a"></script></head><body class="eigen-lesson">
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="编辑实对称矩阵，联动观察二次型、等高线与曲面，理解正定、半正定、负定、半负定与不定。"><title>第 11 课 · 正定性与二次型</title><link rel="stylesheet" href="../assets/course.css?v=20261229a"><script defer src="../assets/learning-modes.js?v=20261229a"></script><script defer src="../assets/course.js?v=20261229a"></script><script defer src="../assets/plane-tools.js?v=20261229a"></script><script defer src="../assets/quadratic-math.js?v=20261229a"></script><script defer src="../assets/definiteness-challenges.js?v=20261229a"></script><script defer src="../assets/quadratic-labs.js?v=20261229a"></script>  <link rel="stylesheet" href="../../algorithms/assets/visual.css?v=20261229a">
+  <script defer src="../../algorithms/assets/visual.js?v=20261229a"></script>
+  <script defer src="../assets/transfer-visuals.js?v=20261229a"></script>
+</head><body class="eigen-lesson">
 <nav class="course-nav" aria-label="课程导航"><a href="../index.html">← 线性代数</a><span class="crumb">第 11 课 · 正定性与二次型</span> <a class="jump-link" href="#lesson-map">本课目录</a><a class="course-ask" href="../../ask/index.html?from=l11">课程问答</a></nav><main>
 <header class="hero"><p class="eyebrow">Lesson 11 · Definiteness</p><h1>一张矩阵，怎样决定碗、平谷与鞍面？</h1><p class="lede">如果一个位置偏离目标后，代价总会增加，地形就像向上的碗。但某些方向可能完全不计代价，另一些地形甚至一边向上、一边向下。我们怎样从矩阵中看出这些区别？</p><div class="meta"><span>约 50–65 分钟，可分两次</span><span>同一公式，平面与曲面联动</span><span>不需要微积分</span></div></header>
-<nav id="lesson-map" class="study-stages" aria-label="本课学习导航"><a href="#quadratic">① 从代价到地形</a><a href="#spectrum">② 用主轴解释符号</a><a href="#criteria">③ 判据与迁移挑战</a><a href="#transfer">独立练习</a></nav>
+<nav id="lesson-map" class="study-stages" aria-label="本课学习导航"><a href="#quadratic">① 从代价到地形</a><a href="#spectrum">② 用主轴解释符号</a><a href="#criteria">③ 判据与迁移挑战</a><a href="#transfer">独立练习</a><a href="#experiment">动手迁移</a></nav>
 <section class="win"><h2>从上一课接着走</h2><p><strong>需要：</strong>矩阵乘法与转置（04）、内积（08–09）、实对称矩阵的正交特征基（10）。本课主线只研究<strong>实对称矩阵</strong>。先看几个具体位置，再理解“对所有非零输入”的定义；最后用特征值或二维判据核对，不凭一个视角作结论。</p><p><strong>学完应能：</strong>把 xᵀAx 算成一个数，解释交叉项为什么有 2b；区分严格正/负、允许零和正负兼有；对新矩阵作判断，并用计算或反例说清理由。可直接跳课，自测与完成标记都不限制访问。</p></section>
 
 
@@ -44,6 +47,22 @@
 <div class="checkpoint" data-quiz><h3>迁移解释：一个非零输入 q=0，能否断言半正定？</h3><button type="button" data-answer="incorrect" data-message="鞍面也可能有非零零值，如 x²−y² 在 (1,1) 为零，但它还能取负值。">能，出现零就是半正定</button><button type="button" data-answer="correct" data-message="对。还必须证明所有值非负，例如写成平方和或检查所有特征值非负。">不能，还要排除负值</button><p class="feedback" data-feedback-output aria-live="polite"></p><details><summary>反例解析</summary><p id="read-45" data-ask="二次型在一个非零方向取零就能推出半正定吗">x²−y² 在 (1,1) 为零，在 (1,0) 为正，在 (0,1) 为负，因此不定。找到一个非零输入使二次型为零，只能排除严格正定和严格负定。要断言半正定，还得排除所有负值。</p></details></div></section>
 
 <section class="win"><h2>离开本课前记住三件事</h2><p><strong>直觉：</strong>正交主轴上的平方项不会变负，权重的正、负、零决定碗、鞍面与平坦方向；视角不会改变分类。</p><p><strong>必须会算：</strong>展开 ax²+2bxy+dy²；求测试值、特征值符号；对 2×2 实对称矩阵使用 a&gt;0 且 det&gt;0 的 PD 判据，并能给出反例。</p><p><strong>容易错：</strong>把“几个正值”当成“所有非零输入都正”；漏掉交叉项的 2；把半正定误作严格正；对不对称矩阵直接套特征值判据。</p><p>本课完成核心主线。12、13 已作为可选工程进阶开放，可先返回前面重做新问题，无需追求全部完成标记。</p></section>
+
+<div id="experiment" data-studio="l11">
+  <div class="vs-over">换一个问题 · 11</div>
+  <h2 class="vs-heading">只看一条截线，怎样找到反例？</h2>
+  <p class="vs-intro">把对称矩阵的第一对角元固定为 1，交叉位置都是 b，第二对角元为 d。代入得到 q(x,y) = x² + 2bxy + dy²。先沿 y = 1 找最低点，再看它怎样提示所有输入的结论。橙点为最低处，灰色横线是高度 0。</p>
+  <div data-stage></div>
+  <p class="vs-why"><strong>为什么</strong>配方得 q = (x + by)² + (d − b²)y²。固定 y = 1 时，最低点横坐标恰好是 −b。若 d − b² &lt; 0，(−b,1) 就是负值证据，同时 (1,0) 给正值。</p>
+  <p class="vs-cost"><strong>再想一步</strong>当 d − b² = 0，存在整条零值方向。当它大于零，所有非零输入都给正值。本例第一对角元固定为正，才可只看这一差值。任意对称矩阵不能只靠行列式的正负判断正定。</p>
+  <div class="vs-try" data-verify="-2" data-hint="把 x² − 6x 补成 (x − 3)²。" data-success="一个负值否定半正定，正负两个证据合在一起说明不定。">
+    <p class="vs-question"><strong>换题算一遍</strong>对 q = x² − 6xy + 7y²，沿 y = 1 的最小值是多少？</p>
+    <div class="vs-help">
+      <details><summary>给我第一步</summary><p>把 x² − 6x 补成 (x − 3)²。</p></details>
+      <details><summary>逐步核对</summary><p>q(x,1) = (x − 3)² − 2，在 x = 3 取得最小值 −2。再用 q(1,0) = 1 可断定不定。</p></details>
+    </div>
+  </div>
+</div>
 <details class="beyond"><summary>Beyond the Course · 优化、Hessian 与二次近似（微积分选学）</summary><h3>先看纯二次型，不用求导</h3><p>PD 二次型在原点有唯一全局最小值 0；ND 有唯一全局最大值。非严格半定有整条或更多平坦的最优集合；不定在任意小的原点邻域内既能向上也能向下，因为 q(tu)=t²q(u)。</p><h3>曲线不一定本来就是二次型</h3><p id="hessian" data-ask="Hessian 矩阵和驻点的判断">对二阶连续可微函数，在驻点附近可用二次项近似。二阶偏导排成的实对称矩阵叫 Hessian；驻点处 Hessian 正定可保证严格局部最小，负定保证严格局部最大，不定给鞍点。这里讲局部，不保证全局。</p><p id="read-52" data-ask="Hessian 半正定的反例"><strong>Hessian 半正定本身不够判最小。</strong>例如 x⁴+y⁴ 与 x⁴−y⁴ 在原点的 Hessian 都是零矩阵，前者是最小值，后者是鞍点；需看更高阶项。这不会否定纯二次型已经得到的结论。</p><h3>内积以外的半正定用途</h3><p id="read-53" data-ask="为什么 AᵀA 半正定">协方差矩阵（方差存在时）和实矩阵 M 的 MᵀM 都是半正定的。后者可以直接验证：对任意 x，xᵀMᵀMx=(Mx)ᵀ(Mx)=‖Mx‖²≥0。什么时候严格正定？恰好当 M 的列线性无关。此时每个非零 x 都有 Mx≠0。反过来，列相关就能找到非零 x 使 Mx=0，严格正定便不成立。可选工程课将把它与 SVD 和伪逆联系起来。</p></details>
 <section class="sources"><h2>概念核对与继续阅读</h2><p>本课解释、例题与互动独立编写，概念核对参考 <a href="https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/pages/positive-definite-matrices-and-applications/symmetric-matrices-and-positive-definiteness/">MIT OCW · Symmetric Matrices and Positive Definiteness</a> 与 <a href="https://interactivetextbooks.tudelft.nl/linear-algebra/Chapter8/QuadraticForms.html">TU Delft · Quadratic Forms</a>。</p></section>
 <section class="win"><h3>把本课放进完整主线</h3><p><a href="../reference/core-review.html#review-11">到 Core Linear Algebra Review 做本课迁移题 →</a>。可反复作答，不要求先完成本课，也不改变进度数量。</p></section>

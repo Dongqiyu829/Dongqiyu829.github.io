@@ -1,0 +1,57 @@
+/* The directory shares the paper and typography of the algorithms course. */
+html { scroll-padding-top:0; }
+[hidden] { display:none!important; }
+body { --sans:system-ui,"Microsoft YaHei",sans-serif; }
+main { width:min(960px,calc(100% - 36px)); padding-top:32px; }
+.course-nav { padding-inline:max(14px,calc((100vw - 960px)/2)); }
+.course-nav a+a { margin-left:.52rem; }
+.course-nav a:first-child { margin-right:auto; }
+main header.hero { display:grid; grid-template-columns:1fr minmax(220px,32%); align-items:center; gap:14px 2rem; padding:30px clamp(18px,4vw,40px) 24px; }
+main .hero h1 { font-size:clamp(2rem,5.6vw,3rem); letter-spacing:-.025em; }
+.hero .lede { max-width:27em; margin-top:12px; font-size:1.05rem; line-height:1.8; }
+.opening { display:grid; gap:5px; justify-items:center; font:650 .91rem/1.6 var(--sans); text-align:center; text-decoration:none; }
+.opening svg { width:min(90%,230px); display:block; }
+.opening:hover { text-decoration:underline; }
+.subjects { grid-column:1/-1; display:grid; grid-template-columns:repeat(4,1fr); gap:.55rem; padding-top:1rem; border-top:1px solid var(--line); }
+.subjects a,.find button { display:flex; align-items:center; justify-content:center; gap:.65em; min-height:44px; padding:7px 10px; border:1px solid var(--line); border-radius:8px; background:white; color:var(--accent); text-decoration:none; cursor:pointer; font:700 1rem/1.45 var(--sans); }
+.subjects a span { font-size:.87rem; font-variant-numeric:tabular-nums; color:var(--muted); }
+.find { display:grid; margin-top:26px; gap:8px 12px; align-items:center; grid-template-columns:auto minmax(0,1fr) auto; font:600 1rem/1.65 var(--sans); }
+.find input { min-width:0; border:1px solid #a7b7b9; border-radius:8px; min-height:46px; padding:7px 14px; background:#fffefa; color:var(--ink); font:400 1rem/1.6 var(--sans); }
+.find p { grid-column:1/-1; font-size:.95rem; color:var(--muted); margin:0; }
+.find p:empty { display:none; }
+.head { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; border-bottom:1px solid var(--line); padding-bottom:8px; gap:0 16px; }
+.head h2 { margin:0; font-size:clamp(1.46rem,3.2vw,1.9rem); }
+.head a,.back { display:inline-flex; min-height:44px; align-items:center; font:650 .95rem/1.45 var(--sans); }
+section p { margin:12px 0 18px; color:#475c62; }
+section ul { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+section li { margin:0; padding:0; }
+section li>a { height:100%; display:flex; align-items:baseline; gap:10px; padding:14px 15px; border:1px solid var(--line); border-radius:11px; background:var(--paper-strong); text-decoration:none; color:inherit; }
+section li span { flex:0 0 2.25rem; font:750 .91rem/1.5 var(--sans); font-variant-numeric:tabular-nums; color:var(--warm); }
+section li strong { line-height:1.55; display:block; font-size:1.06rem; }
+section li small { display:block; margin-top:3px; color:#43575e; font:450 .92rem/1.65 var(--sans); }
+section li>a:hover,.subjects a:hover,.find button:hover { background:#e9f4f1; border-color:var(--accent); }
+section li>a:hover strong { color:var(--accent); }
+:is(button,a,input):focus-visible { outline:3px solid #a54e25; outline-offset:3px; }
+.back { margin-top:7px; }
+footer { border-top:1px solid var(--line); padding-top:1.25rem; color:var(--muted); }
+@media (max-width:680px) {
+  .course-nav { padding-inline:12px; gap:.65rem; }
+  .course-nav a+a { margin-left:0; }
+  main { padding-top:18px; width:calc(100% - 26px); }
+  main header.hero { grid-template-columns:minmax(0,1fr); gap:12px; padding:19px 15px 16px; }
+  .opening { grid-template-columns:minmax(90px,36%) 1fr; gap:12px; text-align:left; align-items:center; font-size:.87rem; }
+  .opening svg { width:100%; }
+  section ul { grid-template-columns:1fr; gap:8px; }
+  section li>a { gap:5px; padding:11px 12px; }
+  .subjects { grid-template-columns:repeat(2,1fr); padding-top:12px; }
+  .subjects a,.find button { padding:6px; font-size:.94rem; }
+  .find { gap:6px; margin-top:18px; }
+  .find input { padding-inline:8px; }
+  .find label { grid-column:1/-1; }
+  .find input { grid-column:1/3; }
+  section { margin:22px 0; }
+  .head { padding-bottom:4px; }
+  .head h2 { font-size:1.38rem; }
+}
+@media (prefers-reduced-motion:reduce){ html { scroll-behavior:auto; } }
+@media print { .find,.subjects,.back,.opening { display:none!important; } section li { break-inside:avoid; } }

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>动手实验索引 · Learning Studio</title>
+  <meta name="description" content="按学科或问题直达算法、线性代数、纽结理论与单子专题中的交互实验、手算练习与解析。">
+  <link rel="icon" href="../assets/cube.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="algorithms/assets/course.css?v=20261229a">
+  <link rel="stylesheet" href="experiments.css?v=20261229a">
+  <script defer src="experiments.js?v=20261229a"></script>
+</head>
+<body id="top">
+<nav class="course-nav" aria-label="学习导航">
+  <a href="../index.html#learning">← 课程目录</a>
+  <a href="algorithms/reference/course-route.html#coverage">大纲对照</a>
+  <a href="ask/index.html">课程问答</a>
+</nav>
+<main>
+  <header class="hero">
+    <div>
+      <p class="eyebrow" lang="en">Learning Studio</p>
+      <h1>动手实验索引</h1>
+      <p class="lede">选一个问题，直接动手，或点“先预测”把图暂时藏起来。每个实验后都有一道换了条件的手算题，提示和解析可以分开看。</p>
+    </div>
+    <a class="opening" href="algorithms/reference/balanced-search-trees.html#rotations">
+      <svg viewBox="0 0 240 118" aria-hidden="true" focusable="false">
+        <g fill="none" stroke="#578485" stroke-width="2">
+          <path d="M84 19 21 57 53 96 M144 75 181 33 218 75"/>
+          <path d="M94 57h26l-7-7m7 7-7 7" stroke="#a24b17"/>
+        </g>
+        <g stroke-width="1.7" fill="#fffefa" stroke="#14716e">
+          <circle cx="84" cy="19" r="15"/><circle cx="21" cy="57" r="15"/>
+          <circle cx="53" cy="96" r="16" fill="#daefec"/>
+          <circle cx="144" cy="75" r="15"/><circle cx="218" cy="75" r="15"/>
+          <circle cx="181" cy="33" r="16" fill="#006c6a"/>
+        </g>
+        <g fill="#173844" font-size="14" font-weight="700" text-anchor="middle">
+          <text x="84" y="24">30</text><text x="21" y="62">10</text><text x="53" y="101">20</text>
+          <text x="144" y="80">10</text><text x="218" y="80">30</text><text x="181" y="38" fill="#fff">20</text>
+        </g>
+      </svg>
+      试试 08B　怎样把 20 转到树根？ →
+    </a>
+    <nav class="subjects" aria-label="按课程跳转">
+      <a href="#algorithms">算法 <span>33</span></a>
+      <a href="#linear">线性代数 <span>16</span></a>
+      <a href="#knots">纽结理论 <span>4</span></a>
+      <a href="#monad">单子 <span>4</span></a>
+    </nav>
+  </header>
+  <div class="find" hidden>
+    <label for="query">找实验</label>
+    <input type="search" id="query" autocomplete="off" placeholder="课号、概念或问题，如 AVL">
+    <button type="button" id="clear">清空</button>
+    <p role="status" aria-live="polite"></p>
+  </div>
+  <section id="algorithms" aria-labelledby="algorithms-title">
+    <div class="head">
+      <h2 id="algorithms-title">算法</h2>
+      <a href="algorithms/index.html">课程首页 →</a>
+    </div>
+    <p>01–24 包括补充 08B，不另计进度。先写下每步保持的条件，再估算工作量。</p>
+    <ul>
+      <li data-terms="binary search lower upper bound"><a href="algorithms/lessons/0001-binary-search-loop-invariant.html#experiment"><span>01</span><div><strong>二分的左右界</strong><small>重复值占了哪一段？</small></div></a></li>
+      <li data-terms="sorting 排序 下界 n!"><a href="algorithms/lessons/0002-asymptotic-analysis.html#experiment"><span>02</span><div><strong>比较决策树</strong><small>比较排序的下界从哪来？</small></div></a></li>
+      <li data-terms="counting sort"><a href="algorithms/lessons/0002-asymptotic-analysis.html#countsort"><span>02</span><div><strong>计数排序与稳定性</strong><small>有了计数，能越过比较排序的下界吗？</small></div></a></li>
+      <li data-terms="doubling 几何求和"><a href="algorithms/lessons/0003-doubling-work-sum.html#experiment"><span>03</span><div><strong>倍增循环</strong><small>一处等号，能差多少工作？</small></div></a></li>
+      <li data-terms="merge sort 递归树"><a href="algorithms/lessons/0004-merge-sort-recursion-tree.html#experiment"><span>04</span><div><strong>归并的峰值空间</strong><small>临时数组用完会归还</small></div></a></li>
+      <li data-terms="substitution 递推式"><a href="algorithms/lessons/0005-master-theorem.html#experiment"><span>05</span><div><strong>代入与归纳</strong><small>主定理用不上，怎样验证猜想？</small></div></a></li>
+      <li data-terms="insertion sort inversions"><a href="algorithms/lessons/0006-counting-inversions.html#experiment"><span>06</span><div><strong>插入排序与逆序对</strong><small>每交换一次，逆序一定少一对吗？</small></div></a></li>
+      <li data-terms="median of medians BFPRT 中位数"><a href="algorithms/lessons/0007-quickselect.html#experiment"><span>07</span><div><strong>五个一组的确定性选择</strong><small>主元选得好，最坏也能线性吗？</small></div></a></li>
+      <li data-terms="二叉查找树 BST AVL"><a href="algorithms/lessons/0008-heap-priority-queue.html#experiment"><span>08</span><div><strong>普通搜索树与平衡树</strong><small>同样七个键，查找为什么差四步？</small></div></a></li>
+      <li data-terms="heap build heapify"><a href="algorithms/lessons/0008-heap-priority-queue.html#heapify"><span>08</span><div><strong>自底向上建堆</strong><small>建堆为什么只要线性时间？</small></div></a></li>
+      <li data-terms="平衡搜索树 LL LR RL RR"><a href="algorithms/reference/balanced-search-trees.html#rotations"><span>08B</span><div><strong>AVL 单旋与双旋</strong><small>亲手追一遍旋转</small></div></a></li>
+      <li data-terms="平衡搜索树 递推式"><a href="algorithms/reference/balanced-search-trees.html#heights"><span>08B</span><div><strong>AVL 高度的对数界</strong><small>给定节点预算，树最高能长到哪一层？</small></div></a></li>
+      <li data-terms="平衡搜索树 平衡因子 后继 delete"><a href="algorithms/reference/balanced-search-trees.html#erase"><span>08B</span><div><strong>AVL 删除与逐层修复</strong><small>修好下面一处，上面还会失衡吗？</small></div></a></li>
+      <li data-terms="平衡搜索树 AVL 顺序统计量"><a href="algorithms/reference/balanced-search-trees.html#selectKey"><span>08B</span><div><strong>子树大小与名次查询</strong><small>扩展一次节点信息，直接找第 k 小</small></div></a></li>
+      <li data-terms="amortized 扩容"><a href="algorithms/lessons/0009-union-find.html#experiment"><span>09</span><div><strong>动态数组的摊还分析</strong><small>一次搬了八格，为什么还说摊还常数？</small></div></a></li>
+      <li data-terms="贪心 interval partition"><a href="algorithms/lessons/0010-interval-scheduling.html#experiment"><span>10</span><div><strong>区间划分与重叠峰值</strong><small>改一下目标，最少需要几间房？</small></div></a></li>
+      <li data-terms="贪心 霍夫曼 哈夫曼编码"><a href="algorithms/lessons/0011-greedy-counterexample.html#experiment"><span>11</span><div><strong>Huffman 最优前缀码</strong><small>什么时候真能每次取最小？</small></div></a></li>
+      <li data-terms="动态规划 DP 台阶"><a href="algorithms/lessons/0012-dynamic-programming.html#experiment"><span>12</span><div><strong>最优解的计数</strong><small>最省的走法一共有几种？</small></div></a></li>
+      <li data-terms="动态规划 DP weighted interval scheduling"><a href="algorithms/lessons/0013-weighted-intervals.html#experiment"><span>13</span><div><strong>加权区间的二分预处理</strong><small>给每场活动找一个前缀</small></div></a></li>
+      <li data-terms="动态规划 DP edit distance"><a href="algorithms/lessons/0014-string-dp.html#experiment"><span>14</span><div><strong>编辑距离的代价</strong><small>替换太贵，能绕开它吗？</small></div></a></li>
+      <li data-terms="动态规划 DP matrix chain"><a href="algorithms/lessons/0014-string-dp.html#chain"><span>14</span><div><strong>矩阵链的最优括号</strong><small>矩阵乘法也能填表</small></div></a></li>
+      <li data-terms="广度优先搜索 图"><a href="algorithms/lessons/0015-dfs-order.html#experiment"><span>15</span><div><strong>BFS 与无权最短路</strong><small>最少走几条边，为什么用队列？</small></div></a></li>
+      <li data-terms="SCC 图"><a href="algorithms/lessons/0016-strongly-connected-components.html#experiment"><span>16</span><div><strong>双向可达与强连通分量</strong><small>添一条回边，会合并哪几个分量？</small></div></a></li>
+      <li data-terms="单源最短路 图 松弛"><a href="algorithms/lessons/0017-dijkstra-shortest-paths.html#experiment"><span>17</span><div><strong>Bellman–Ford 与负环</strong><small>有负边，先给路线限制步数</small></div></a></li>
+      <li data-terms="图 多源最短路 动态规划 DP"><a href="algorithms/lessons/0017-dijkstra-shortest-paths.html#floyd"><span>17</span><div><strong>Floyd–Warshall 与中转</strong><small>多源最短路，一次开放一个中转点</small></div></a></li>
+      <li data-terms="图 MST 最小生成树"><a href="algorithms/lessons/0018-mst-cut-property.html#experiment"><span>18</span><div><strong>Kruskal 的环与并查集</strong><small>同权的边，先拿哪一条？</small></div></a></li>
+      <li data-terms="网络流 flow cut"><a href="algorithms/lessons/0019-network-flow.html#experiment"><span>19</span><div><strong>最大流与最小割</strong><small>把上界和一份可行流放在一起</small></div></a></li>
+      <li data-terms="quicksort 随机化"><a href="algorithms/lessons/0020-randomized-quicksort.html#experiment"><span>20</span><div><strong>随机快排的条件期望</strong><small>不抽样，也能算出平均比较次数</small></div></a></li>
+      <li data-terms="图 归约 NP"><a href="algorithms/lessons/0021-np-completeness.html#experiment"><span>21</span><div><strong>独立集和顶点覆盖</strong><small>换一面看同一条违规边</small></div></a></li>
+      <li data-terms="图 顶点覆盖 approximation"><a href="algorithms/lessons/0022-approximation.html#experiment"><span>22</span><div><strong>极大匹配的近似界</strong><small>两倍保证什么时候刚好取到？</small></div></a></li>
+      <li data-terms="LP 最优化"><a href="algorithms/lessons/0023-linear-programming.html#experiment"><span>23</span><div><strong>线性规划的上界证书</strong><small>把利润线推到最后一个接触点</small></div></a></li>
+      <li data-terms="交替路 图"><a href="algorithms/lessons/0024-capstone.html#experiment"><span>24</span><div><strong>二分图匹配与增广路</strong><small>给丙找一条连续改派的路</small></div></a></li>
+      <li data-terms="Gale Shapley stable matching 匹配"><a href="algorithms/lessons/0024-capstone.html#stable"><span>24</span><div><strong>延迟接受与阻挡对</strong><small>人数相同，配对就一定稳定吗？</small></div></a></li>
+    </ul>
+    <a class="back" href="#top">回到索引 ↑</a>
+  </section>
+  <section id="linear" aria-labelledby="linear-title">
+    <div class="head">
+      <h2 id="linear-title">线性代数</h2>
+      <a href="linear-algebra/index.html">课程首页 →</a>
+    </div>
+    <p>00–11 与 04T 属于核心路线。12、13 为工程选学，最后可回到综合复习。</p>
+    <ul>
+      <li data-terms="交点"><a href="linear-algebra/lessons/00-systems-of-linear-equations.html#experiment"><span>00</span><div><strong>方程组中的竖直线</strong><small>没有斜率的直线还能求交点吗？</small></div></a></li>
+      <li data-terms="起点"><a href="linear-algebra/lessons/01-vectors-and-transformations.html#experiment"><span>01</span><div><strong>位移和向量分量</strong><small>箭头从别处出发，分量还怎么看？</small></div></a></li>
+      <li data-terms="线性变换 反例"><a href="linear-algebra/lessons/02-vector-spaces.html#experiment"><span>02</span><div><strong>检验加法规则</strong><small>经过原点，为什么还不够线性？</small></div></a></li>
+      <li data-terms="基 线性相关"><a href="linear-algebra/lessons/03-basis-of-vector-space.html#experiment"><span>03</span><div><strong>冗余向量与非唯一表示</strong><small>多给一个方向，会多出什么？</small></div></a></li>
+      <li data-terms="矩阵乘法 维数"><a href="linear-algebra/lessons/04-matrix-operations.html#experiment"><span>04</span><div><strong>矩形矩阵与列向量</strong><small>三项输入如何变成两项输出？</small></div></a></li>
+      <li data-terms="trace 对角线"><a href="linear-algebra/lessons/04t-trace.html#experiment"><span>04T</span><div><strong>迹的循环性质</strong><small>两个乘积尺寸不同，迹还能一样吗？</small></div></a></li>
+      <li data-terms="相似矩阵 坐标"><a href="linear-algebra/lessons/05-matrices-and-linear-transformations.html#experiment"><span>05</span><div><strong>换基前后的同一变换</strong><small>换了尺子，同一变换怎样认出来？</small></div></a></li>
+      <li data-terms="矩形矩阵 秩"><a href="linear-algebra/lessons/06-inverse-rank-nullspace.html#experiment"><span>06</span><div><strong>沿零空间移动</strong><small>三个输入，两个输出，少了哪条信息？</small></div></a></li>
+      <li data-terms="行列式 determinant"><a href="linear-algebra/lessons/07-determinants.html#experiment"><span>07</span><div><strong>复合变换的有向面积</strong><small>翻两次，面积符号会回来吗？</small></div></a></li>
+      <li data-terms="内积 Gram Schmidt"><a href="linear-algebra/lessons/08-euclidean-inner-product.html#experiment"><span>08</span><div><strong>投影与正交化</strong><small>从第二支箭头里减掉重合的方向</small></div></a></li>
+      <li data-terms="最小二乘 误差"><a href="linear-algebra/lessons/09-general-inner-products.html#experiment"><span>09</span><div><strong>带权内积与最佳常数</strong><small>两次测量只报一个数，听谁的？</small></div></a></li>
+      <li data-terms="特征值 幂法"><a href="linear-algebra/lessons/10-eigenvalues-and-eigendecomposition.html#experiment"><span>10</span><div><strong>矩阵幂与特征方向</strong><small>反复作用，最后会只剩一条方向吗？</small></div></a></li>
+      <li data-terms="半正定 鞍面"><a href="linear-algebra/lessons/11-definiteness.html#experiment"><span>11</span><div><strong>二次型配方与正定性</strong><small>只看一条截线，怎样找到反例？</small></div></a></li>
+      <li data-terms="SVD 噪声 秩"><a href="linear-algebra/lessons/12-svd-least-squares-pseudoinverse.html#experiment"><span>12</span><div><strong>伪逆与奇异值截断</strong><small>小奇异值把测量误差放大多少？</small></div></a></li>
+      <li data-terms="动力系统 Euler 显式欧拉法"><a href="linear-algebra/lessons/13-jordan-matrix-exponential-dynamics.html#experiment"><span>13</span><div><strong>离散步长与数值稳定性</strong><small>系统在衰减，模拟为什么会发散？</small></div></a></li>
+      <li data-terms="最小范数 最小二乘 投影 零空间"><a href="linear-algebra/reference/core-review.html#experiment"><span>复习</span><div><strong>列空间与最短输入</strong><small>同一张矩阵，为什么有两个“最近”？</small></div></a></li>
+    </ul>
+    <a class="back" href="#top">回到索引 ↑</a>
+  </section>
+  <section id="knots" aria-labelledby="knots-title">
+    <div class="head">
+      <h2 id="knots-title">纽结理论</h2>
+      <a href="knot-theory/index.html">课程首页 →</a>
+    </div>
+    <p>从交叉的正负号开始。试着说清哪一步换了投影，哪一步改变了链环。</p>
+    <ul>
+      <li data-terms="linking number Reidemeister 缠绕数 纽结"><a href="knot-theory/index.html#studio-knots"><span>02</span><div><strong>推移和换叉</strong><small>多了两个交叉，缠绕数就变了吗？</small></div></a></li>
+      <li data-terms="导数 三叶结 纽结"><a href="knot-theory/index.html#studio-jet"><span>03</span><div><strong>多项式与镜像</strong><small>同为 −24，镜像差别真的消失了吗？</small></div></a></li>
+      <li data-terms="圈数 交叉 纽结"><a href="knot-theory/index.html#studio-smooth"><span>04</span><div><strong>定向平滑与分量</strong><small>换上下与改接线，哪一步改变圈数？</small></div></a></li>
+      <li data-terms="缠绕数 不变量 纽结"><a href="knot-theory/index.html#studio-mixed"><span>04</span><div><strong>混合换叉的校正项</strong><small>走几次换叉，校正项还能抵消吗？</small></div></a></li>
+    </ul>
+    <a class="back" href="#top">回到索引 ↑</a>
+  </section>
+  <section id="monad" aria-labelledby="monad-title">
+    <div class="head">
+      <h2 id="monad-title">从结合律进入单子</h2>
+      <a href="monad/index.html">课程首页 →</a>
+    </div>
+    <p>先写每条箭头的起点与终点，再比较两条路线的中间值和最终值。</p>
+    <ul>
+      <li data-terms="函子 自然变换 图 不交换"><a href="monad/index.html#studio-natural"><span>二幕</span><div><strong>自然性的反例</strong><small>同样能接起来，两条路一定相等吗？</small></div></a></li>
+      <li data-terms="whiskering 列表 空组 空词"><a href="monad/index.html#studio-seams"><span>二幕</span><div><strong>左右加边的中间层</strong><small>先猜中间行会留下几个词</small></div></a></li>
+      <li data-terms="Kleisli 必要性 复合"><a href="monad/index.html#studio-probe"><span>四幕</span><div><strong>恒等测试和消去律</strong><small>一个共同的 K 能遮住什么？</small></div></a></li>
+      <li data-terms="Kleisli 路径 幂集单子"><a href="monad/index.html#studio-relations"><span>习题</span><div><strong>关系复合与幂集</strong><small>两条路径到同一点，终点算几次？</small></div></a></li>
+    </ul>
+    <a class="back" href="#top">回到索引 ↑</a>
+  </section>
+  <footer>实验可以自由进入和重试。核对手算题不会改变课程的完成记录。</footer>
+</main>
+</body>
+</html>

@@ -1,7 +1,10 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><script defer src="../assets/learning-modes.js?v=20261224a"></script><script defer src="../assets/transfer-practice.js?v=20261224a"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="拖动向量、调节投影系数，理解点积、长度、夹角、正交与最近点。"><title>第 08 课 · 内积：欧几里得空间</title><link rel="stylesheet" href="../assets/course.css?v=20261224a"><script defer src="../assets/course.js?v=20261224a"></script><script defer src="../assets/inner-product-lab.js?v=20261224a"></script></head><body>
+<html lang="zh-CN"><head><script defer src="../assets/learning-modes.js?v=20261229a"></script><script defer src="../assets/transfer-practice.js?v=20261229a"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="拖动向量、调节投影系数，理解点积、长度、夹角、正交与最近点。"><title>第 08 课 · 内积：欧几里得空间</title><link rel="stylesheet" href="../assets/course.css?v=20261229a"><script defer src="../assets/course.js?v=20261229a"></script><script defer src="../assets/inner-product-lab.js?v=20261229a"></script>  <link rel="stylesheet" href="../../algorithms/assets/visual.css?v=20261229a">
+  <script defer src="../../algorithms/assets/visual.js?v=20261229a"></script>
+  <script defer src="../assets/transfer-visuals.js?v=20261229a"></script>
+</head><body>
 <nav class="course-nav" aria-label="课程导航"><a href="../index.html">← 线性代数</a><span class="crumb">第 08 课 · 欧几里得内积</span> <a class="jump-link" href="#lesson-map">本课目录</a><a class="course-ask" href="../../ask/index.html?from=l08">课程问答</a></nav><main>
-<header class="hero"><p class="eyebrow">Lesson 08 · Euclidean Inner Product</p><h1>一支箭头，沿另一方向走了多远？</h1><p class="lede">前面学的是箭头怎样变换。这次添加一把量长度、夹角和距离的尺子。先观察投影，再用“对应相乘、全部相加”理解点积。</p><div class="meta"><span>约 40 分钟</span><span>拖动向量与投影</span><span>亲手寻找最近点</span></div><nav class="lesson-map" id="lesson-map" aria-label="本课目录"><a href="#guide-1">最近点</a><a href="#guide-2">点积</a><a href="#guide-4">投影</a><a href="#guide-6">自己算</a></nav></header>
+<header class="hero"><p class="eyebrow">Lesson 08 · Euclidean Inner Product</p><h1>一支箭头，沿另一方向走了多远？</h1><p class="lede">前面学的是箭头怎样变换。这次添加一把量长度、夹角和距离的尺子。先观察投影，再用“对应相乘、全部相加”理解点积。</p><div class="meta"><span>约 40 分钟</span><span>拖动向量与投影</span><span>亲手寻找最近点</span></div><nav class="lesson-map" id="lesson-map" aria-label="本课目录"><a href="#guide-1">最近点</a><a href="#guide-2">点积</a><a href="#guide-4">投影</a><a href="#guide-6">自己算</a><a href="#experiment">动手迁移</a></nav></header>
 <section class="win"><strong>学完应当能：</strong>算点积和长度；判断正交及夹角类型；把投影写成正确的列向量；解释投影为什么给出直线上离目标最近的点。需要：向量加减与数乘；计算中会用平方根。不要求先会三角函数。</section>
 
 <section><p class="eyebrow">01 · Find a Nearest Point</p><h2 id="guide-1">先提出问题：直线上的哪个点离目标最近？</h2><p>一台装置只能沿方向 v=(1,1) 运动，目标却在 u=(2,1)。它到不了目标，应该停在哪？允许的位置是 q=t v，t 可以是任意实数。先比较 t=1 与 t=2，再试两者之间的点。距离平方就是横向误差的平方加纵向误差的平方，越小越近；不需要三角函数。输入是 u、v 和你试的 t，输出是候选位置与误差。先改 t 让误差尽量小，再点“核对我的 t”得到方向提示。想直接看投影时可以随时揭晓。点积和角度会在后面解释。</p><p>图中青色是目标 u，珊瑚色是参考方向 v；金色虚线是 v 所在的整条直线。<strong>投影 p</strong>是这条直线上离 u 的端点最近的点，用从原点到该点的箭头表示。紫色虚线连接 p 与 u，表示<strong>残差 r=u−p</strong>，即投影还差多少。紫色圆是长度为 1 的单位圆。</p>
@@ -29,6 +32,22 @@
 <div class="checkpoint" data-quiz><h3>把非零 v 换成 2v，投影向量 p 会怎样？</h3><button type="button" data-answer="incorrect" data-message="参考箭头变长了，但它所在的直线没变。系数变为原来一半，乘上 2v 后 p 不变。">变成 2p</button><button type="button" data-answer="correct" data-message="正确。新系数为 2(u·v)/[4(v·v)]=α/2；新投影 (α/2)(2v)=p。">不变，系数变成一半</button><p class="feedback" data-feedback-output aria-live="polite"></p></div>
 <div class="exercise"><h3>解释题：点积为负，投影还存在吗？</h3><p>对 u=(2,1)、v=(−2,−1)，说出 α、p，并解释负号。</p><button type="button" data-reveal-target="#explain08" aria-expanded="false">查看参考解释</button><div class="answer" id="explain08"><p>u·v=−5，v·v=5，α=−1，p=−v=(2,1)=u。负系数说明投影与 v 反向；它仍在同一直线上，而且误差为 0。投影不要求系数为正。</p></div></div></section>
 
+
+<div id="experiment" data-studio="l08">
+  <div class="vs-over">换一个问题 · 08</div>
+  <h2 class="vs-heading">从第二支箭头里减掉重合的方向</h2>
+  <p class="vs-intro">固定 u = (1,1)。点击格点或拖动滑块，改变 v。先沿 u 投影，再从垂足看向 v 的终点。试试让 v 与 u 平行或垂直。图中点的位置只取横纵坐标在 −3 到 3 内的整数。</p>
+  <div data-stage></div>
+  <p class="vs-why"><strong>为什么</strong>令 r = v − tu。要让 r 与 u 正交，就让 u·r = u·v − t(u·u) = 0。因为 u 非零，故 t = (u·v)/(u·u) = (x + y)/2。且 v = tu + r，换成 u 和 r 后仍能生成原有向量。</p>
+  <p class="vs-cost"><strong>再想一步</strong>这一步叫 Gram–Schmidt 正交化。若 r 非零，可以再把每支都除以自身长度得到标准正交基。若 r 为零，v 没给出新方向，不能除以零。若 v 垂直于 u，投影就在原点。</p>
+  <div class="vs-try" data-verify="-1" data-hint="先算 t = (u·v)/(u·u)。要减去的是 t 份 u。" data-success="投影系数是数，投影和余量都是向量。">
+    <p class="vs-question"><strong>换题算一遍</strong>改用 u = (1,2)、v = (4,3)。从 v 中减去它在 u 上的投影，余量的第二项是多少？</p>
+    <div class="vs-help">
+      <details><summary>给我第一步</summary><p>先算 t = (u·v)/(u·u)。要减去的是 t 份 u。</p></details>
+      <details><summary>逐步核对</summary><p>t = (4 + 6)/(1 + 4) = 2。投影是 (2,4)，余量为 (2,−1)。点积 2 − 2 = 0，核对无误。</p></details>
+    </div>
+  </div>
+</div>
 <details class="beyond"><summary>Beyond the Course · 从一条线走向最小二乘（不参与自测）</summary><h3>一次去掉一个重复方向</h3><p id="read-35" data-ask="正交化的步骤">一组基向量两两正交，就叫正交基。若每支还长 1，就叫标准正交基。对独立的非零 u、v，可以先从 u 减去它在 v 上的投影，得到与 v 正交的残差，再除以各自长度，得到它们所张成的平面的一组<strong>标准正交基</strong>。把一组向量逐个这样处理，叫 Gram–Schmidt 正交化；数值计算里还需注意误差。</p><h3>最小二乘是什么？</h3><p id="read-36" data-ask="最小二乘与投影">“二乘”就是平方。方程 Mx=b 可能没有精确解，于是改问哪个 Mx 离 b 最近，即最小化 ‖Mx−b‖²。这是把 b 投影到 M 的所有可能输出组成的子空间。此时最近输出唯一，但产生它的 x 是否唯一还取决于矩阵的零空间；后续工程课再完整展开。</p></details>
 <section class="sources"><h2>延伸参考</h2><p>投影主题可进一步参考 <a href="https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/pages/least-squares-determinants-and-eigenvalues/projections-onto-subspaces/">MIT OCW · Projections onto Subspaces</a>。本站中文解释、示例与互动独立编写。</p></section>
 <section class="win"><h3>把本课放进完整主线</h3><p><a href="../reference/core-review.html#review-08">到 Core Linear Algebra Review 做本课迁移题 →</a>。可反复作答，不要求先完成本课，也不改变进度数量。</p></section>

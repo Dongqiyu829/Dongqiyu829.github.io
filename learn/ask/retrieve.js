@@ -101,6 +101,23 @@
   // Preserve conditions a bag of words loses, e.g. N²=0 vs N²≠0, or a strict bound.
   // Each branch points to reviewed HTML, including an optional second step.
   function contrast(q) {
+    // Secondary labs have a different setup from the parent lesson. Never
+    // substitute a heap, Dijkstra, or a DP string example for a named method.
+    for (const [term, ref] of [
+      [/avl|平衡(?:二叉)?(?:搜索|查找)?树|二叉搜索树/, "a08/experiment-note"],
+      [/自底向上建堆/, "a08/heapify-note"],
+      [/插入排序|insertionsort/, "a06/experiment-note"],
+      [/计数排序|countingsort/, "a02/countsort-note"],
+      [/中位数的中位数|五元分组|medianofmedians/, "a07/experiment-note"],
+      [/动态数组|扩容|^摊还分析$/, "a09/experiment-note"],
+      [/huffman|哈夫曼|霍夫曼/, "a11/experiment-note"],
+      [/矩阵链|matrixchain/, "a14/chain-note"],
+      [/广度优先|^bfs|breadthfirst/, "a15/experiment-note"],
+      [/bellman-?ford|贝尔曼/, "a17/experiment-note"],
+      [/floyd|弗洛伊德/, "a17/floyd-note"],
+      [/稳定匹配|阻挡对|延迟接受/, "a24/stable-note"],
+    ]) if (term.test(q)) return [ref];
+    if (/归并排序|归并/.test(q) && /稳定/.test(q) && !/逆序对/.test(q)) return ["a04/57"];
     if (/零空间/.test(q) && /列空间|值域/.test(q)) return ["l06/11","l06/kernel"];
     if (/零空间/.test(q) && /可逆|唯一|一一|单射/.test(q)) return ["l06/15","l06/kernel"];
     if (/零空间/.test(q) && !/维数|维度|列数|零度/.test(q) && /求出|怎么求|如何求|计算|怎么算/.test(q)) return ["l06/13","l06/kernel"];
@@ -411,7 +428,7 @@
         if (!active || !active.startsWith("a")) return refuse("请补上算法名，例如「归并排序的空间复杂度是多少？」");
         q = pages.get(active).terms[0] + q;
       }
-      if (/树状数组|(?:插入|冒泡|选择|希尔|基数|桶)排序|稀疏矩阵|伴随矩阵|卷积神经|哈希表|红黑树|线段树|斐波那契堆|背包问题|bellman.?ford|floyd.?warshall|a星算法|正交补/.test(q))
+      if (/树状数组|(?:冒泡|选择|希尔|基数|桶)排序|稀疏矩阵|伴随矩阵|卷积神经|哈希表|红黑树|线段树|斐波那契堆|背包问题|a星算法|正交补/.test(q))
         return refuse("现有讲义没有收录这个方法。可直接问课程中相近的概念，例如「怎样用归并排序数逆序对？」");
       const context = carry(q, previous);
       let refs, example, suggestion = false;

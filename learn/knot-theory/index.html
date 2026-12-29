@@ -5,8 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="中文互动自学课：从结与链环、Laurent 多项式负幂求导，逐步走到局部系三叶结的二阶排除法。">
   <title>局部系三叶结的二阶排除法 · 互动自学课</title>
-  <link rel="stylesheet" href="assets/course.css?v=20261224a">
-  <script defer src="assets/course.js?v=20261224a"></script>
+  <link rel="stylesheet" href="assets/course.css?v=20261229a">
+  <script defer src="assets/course.js?v=20261229a"></script>
+  <link rel="stylesheet" href="../algorithms/assets/visual.css?v=20261229a">
+  <script defer src="../algorithms/assets/visual.js?v=20261229a"></script>
+  <script defer src="assets/invariant-labs.js?v=20261229a"></script>
 </head>
 <body>
   <nav class="course-nav" aria-label="课程导航">
@@ -30,6 +33,11 @@
         <a href="#worked"><span>05</span>完整例题</a>
         <a href="#practice"><span>06</span>独立练习</a>
         <a href="#research"><span>07</span>结论边界</a>
+        <a href="#studio-knots"><span>实验</span>推移与换叉</a>
+        <a href="#studio-jet"><span>实验</span>求导与镜像</a>
+        <a href="#studio-smooth"><span>实验</span>平滑与圈数</a>
+        <a href="#studio-mixed"><span>实验</span>沿途追踪校正项</a>
+        <a href="../experiments.html#knots"><span>索引</span>动手实验</a>
       </nav>
     </header>
 
@@ -163,6 +171,21 @@
         <ul><li id="read-15" data-ask="split 与 unlink 的区别"><strong>split link（分离链环）</strong>是存在一个球面把两个分量隔在两侧；<strong>unlink</strong> 还要求分离后的每个分量都是平凡结。</li><li><span class="math">lk=0</span> 不等于 split，更不等于 unlink。</li><li>两个分量各自都是平凡结，也不等于整个链环是 unlink。</li><li id="read-18" data-ask="局部系结对缠绕数的影响">给平凡分量局部系上三叶结，会改变该分量自身的结型。linking number 描述两个分量之间的代数缠绕，二者不是同一件事。</li></ul>
       </div>
 
+      <div id="studio-knots" data-studio="knots">
+  <div class="vs-over">实验 · 投影中的计数</div>
+  <h3 class="vs-heading">多了两个交叉，缠绕数就变了吗？</h3>
+  <p class="vs-intro">框里的两段来自不同的圈，框外固定。让弯段从直段下方的投影区域移到上方，再退回。两段在空间中分处不同高度。先猜交叉数和缠绕数各会怎样变。选“换右侧一叉”对照。</p>
+  <div data-stage></div>
+  <p class="vs-why"><strong>为什么</strong>在上下关系不变的推移中，两个混合交叉成对出现。按上方箭头转向下方箭头的约定，一处是正，另一处是负。局部的符号和为 0，所以 lk 不变。这是第二类 Reidemeister 变形的一种情形。</p>
+  <p class="vs-cost"><strong>再想一步</strong>把其中一个交叉的上下调换，会使它的符号反过来，令符号和改变 2 或 −2。这一步是换叉。图中间的相切帧只为说明过渡，计数只用前后普通投影。若反转 B 的整体定向，框外同属 B 的方向也要一起反转。</p>
+  <div class="vs-try" data-verify="-1" data-hint="先算引入一对交叉时的净变化，再把 −1 改成 +1。" data-success="需要区分平面图上多了几个交叉与带符号的总和。">
+    <p class="vs-question"><strong>换题算一遍</strong>一张图中原有 lk = −2。在空白处引入一对正负混合交叉，又把新出现的负交叉改成正交叉。新 lk 为多少？</p>
+    <div class="vs-help">
+      <details><summary>给我第一步</summary><p>先算引入一对交叉时的净变化，再把 −1 改成 +1。</p></details>
+      <details><summary>逐步核对</summary><p>一正一负贡献为 0。后一步符号和多了 2，所以 lk 增加 1。最后是 −2 + 1 = −1。</p></details>
+    </div>
+  </div>
+</div>
       <div class="checkpoint" id="terms-check" data-quiz data-progress-key="terms">
         <h3>轮到你 1 · 条件辨析</h3>
         <noscript><details><summary>纸笔核对</summary><p>不能确定。Whitehead 链环和两个分开的圆都符合给定条件。</p></details></noscript>
@@ -237,6 +260,21 @@
       <p id="read-38" data-ask="二阶检测能否证明多项式相等">若两个 Laurent 多项式相等，则它们在 1 处的二阶导数必相等。因此二阶值不同足以排除相等。反方向不成立。比如给一个多项式加上 (x−1)³，得到不同的多项式，但它们在 x=1 处的值、一阶导数和二阶导数全都相同。</p>
       <div class="comparison-table"><div><strong>P(x)=1</strong><span>P″(1)=0</span></div><div><strong>Q₂(x)=1+(x−1)²</strong><span>Q₂″(1)=2</span><small>不同，所以 P≠Q₂</small></div><div><strong>Q₃(x)=1+(x−1)³</strong><span>Q₃″(1)=0</span><small>相同，但 P≠Q₃</small></div></div>
       <p class="note">这里的 <span class="math">P,Q₂,Q₃</span> 只是一般多项式教学例子，<strong>不声称</strong>它们都是某个结或链环的 Jones 多项式。</p>
+      <div id="studio-jet" data-studio="jet">
+  <div class="vs-over">实验 · 二阶展开</div>
+  <h3 class="vs-heading">同为 −24，镜像差别真的消失了吗？</h3>
+  <p class="vs-intro">沿用上面的两个实际多项式 f₊ = x² + x⁶ − x⁸ 与 f₋ = x⁻² + x⁻⁶ − x⁻⁸。每走一步多求一次导，统一在 x = 1 处取值。先猜两者从第几阶开始给出不同的数。</p>
+  <div data-stage></div>
+  <p class="vs-why"><strong>为什么</strong>对一项 cxⁿ，连续求三次导数再代入 1，得到 cn(n − 1)(n − 2)。因此 f₊ 的三阶值为 0 + 120 − 336 = −216，f₋ 的三阶值为 −24 − 336 + 720 = 360。两条式子的二阶值相同，三阶值却不同。</p>
+  <p class="vs-cost"><strong>再想一步</strong>这里用三阶只为补充一个确切的反例。一个导数不同就足以排除多项式相等。若前几阶都一样，仍不能由这些有限数据断定两个任意 Laurent 多项式相等。</p>
+  <div class="vs-try" data-verify="120" data-hint="一次次把负指数再减去 1，别漏掉最前面的系数 −2。" data-success="幂的次数是负数时也要连续减一。">
+    <p class="vs-question"><strong>换题算一遍</strong>换成 g(x) = −2x⁻³ + x²。在 x = 1 处，三阶导数是多少？</p>
+    <div class="vs-help">
+      <details><summary>给我第一步</summary><p>一次次把负指数再减去 1，别漏掉最前面的系数 −2。</p></details>
+      <details><summary>逐步核对</summary><p>第一项贡献 (−2)(−3)(−4)(−5) = 120。第二项第三次求导变成 0。合计 120。</p></details>
+    </div>
+  </div>
+</div>
       <div class="checkpoint" id="detector-check" data-quiz data-progress-key="detector">
         <h3>轮到你 3 · 这个检测器能说什么？</h3>
         <noscript><details><summary>纸笔核对</summary><p>二阶值不同可以排除相等。P 与 Q₃ 展示了反向推理为什么不成立。</p></details></noscript>
@@ -276,6 +314,21 @@
         </figure>
       </div>
       <p>试着用手指从左下角出发追踪。在 M₊ 和 M₋ 中都从右上角离开，在 M₀ 中却从左上角离开。若原来两支各属一个圈，平滑后从一圈进入另一圈，绕完才回到起点，两个圈合成一个。若原来是一个结的两支，平滑就把一圈拆成两圈。</p>
+      <div id="studio-smooth" data-studio="smooth">
+  <div class="vs-over">动手推演</div>
+  <h3 class="vs-heading">换上下与改接线，哪一步改变圈数？</h3>
+  <p class="vs-intro">从下方入口 a、b 出发，上方出口叫 c、d。框外只记录接回哪个入口，不对框外交叉数作假设。先保持框外接法，改变框内的操作。再改框外，猜平滑会把一圈拆成两圈，还是相反。</p>
+  <div data-stage></div>
+  <p class="vs-why"><strong>为什么</strong>换叉只改上下关系，a 仍通 d、b 仍通 c。定向平滑改成 a 通 c、b 通 d。把每个入口先按框内规则送到出口，再按框外规则送回入口。追到原点就找到一整个分量。</p>
+  <p class="vs-cost"><strong>再想一步</strong>图中的两种颜色区分从 a 和 b 进入的绳段，同一个圈可以包含两段。只有这两个入口，所以返回的规则只能是各自回原位或交换，两种情形分别有两个圈和一个圈。若另有不进框的圈，数目不受本处影响。</p>
+  <div class="vs-try" data-verify="1" data-hint="先从 a 出发，顺着 a 到 c，再查框外接法。" data-success="数分量要沿绳子走，不能在交叉处擅自转弯。">
+    <p class="vs-question"><strong>换题算一遍</strong>框外 c 回 b，d 回 a。框内做定向平滑，没有别的圈。合起来共有几个分量？</p>
+    <div class="vs-help">
+      <details><summary>给我第一步</summary><p>先从 a 出发，顺着 a 到 c，再查框外接法。</p></details>
+      <details><summary>逐步核对</summary><p>a → c → b → d → a 一次用完所有入口和出口，故只有一圈。若框内保持交叉则会分别回到自己，共两圈。</p></details>
+    </div>
+  </div>
+</div>
       <div class="fact-box">
         <p class="mini-label">本课采用的已知事实与假设</p>
         <ol>
@@ -365,6 +418,21 @@
       <div class="formula"><span class="math">Q<sub>corr</sub>(M)=f″<sub>M</sub>(1)+24lk(M)²−6lk(M)</span></div>
 
       <p id="telescoping" data-ask="为什么两端缠绕数相同还要加校正量">即使起点和分离端的 lk 都为 0，中间也可能经过非零的 k。例如路径上出现 0→1 时，f″ 减少 18，回到 1→0 时必须按反向计算，f″ 增加 18。一般地，每一步的 f″ 变化都是校正项 C 的反向变化，中途的 C 会前后抵消，只留下起点和终点的差。因此只要知道两端的 lk，就不用逐个追踪换叉。</p>
+      <div id="studio-mixed" data-studio="mixed">
+  <div class="vs-over">实验 · 交叉变化</div>
+  <h3 class="vs-heading">走几次换叉，校正项还能抵消吗？</h3>
+  <p class="vs-intro">纵向是 k = lk，横向是混合换叉的步数。起点给定 k = 0 的 f″(1)。每次走到下一个点时，先在纸上写出两项的变化。选两条不同路径到 −1，比一比最后三格。</p>
+  <div data-stage></div>
+  <p class="vs-why"><strong>为什么</strong>从 k 到 k + 1，Δf″ = −48k − 18，而 C(k) = 24k² − 6k 给出 ΔC = 48k + 18。反向走时，先认准相邻两数中较小的那个 k，再对整个差取负。于是 f″(1) + C(lk) 每一步都不变。</p>
+  <p class="vs-cost"><strong>再想一步</strong>这里演算的是满足本课换叉公式的数据。每个中途的 C 值在相邻两步一加一减，最后只留下端点之差。两条路径得到同一个二阶值，仍不足以认定端点链环同痕。</p>
+  <div class="vs-try" data-verify="-110" data-hint="可以直接用 C(−2) − C(0)，再把校正项的变化反号。" data-success="端点差能消掉中间步骤，要求每一步都符合这条混合换叉公式。">
+    <p class="vs-question"><strong>换题算一遍</strong>只改混合交叉，k 从 0 经过 −1 到 −2。若起点 f″(1) = −2，终点 f″(1) 等于几？</p>
+    <div class="vs-help">
+      <details><summary>给我第一步</summary><p>可以直接用 C(−2) − C(0)，再把校正项的变化反号。</p></details>
+      <details><summary>逐步核对</summary><p>C(−2) = 24×4 + 12 = 108。总和一直为 −2，所以末值为 −110。逐步算也能得到 −2 → −32 → −110。</p></details>
+    </div>
+  </div>
+</div>
       <h3>学习循环 C · 到分离端后怎样求二阶？</h3>
       <p>设 <span class="math">a=f″<sub>K₁</sub>(1)</span>、<span class="math">b=f″<sub>K₂</sub>(1)</span>，并记 <span class="math">p=f<sub>K₁</sub>f<sub>K₂</sub></span>。两个结都满足 <span class="math">f(1)=1,f′(1)=0</span>，因此：</p>
       <div class="formula"><span class="math">p(1)=1，p′(1)=0，p″(1)=a+b</span></div>

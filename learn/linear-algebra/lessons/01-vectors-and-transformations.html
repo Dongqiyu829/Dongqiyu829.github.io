@@ -1,7 +1,10 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><script defer src="../assets/learning-modes.js?v=20261224a"></script><script defer src="../assets/transfer-practice.js?v=20261224a"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="线性代数第01课：向量、线性组合与Ax=b"><title>第 01 课 · 向量与变换</title><link rel="stylesheet" href="../assets/course.css?v=20261224a"><script defer src="../assets/course.js?v=20261224a"></script><script defer src="../assets/vector-lab.js?v=20261224a"></script></head>
+<html lang="zh-CN"><head><script defer src="../assets/learning-modes.js?v=20261229a"></script><script defer src="../assets/transfer-practice.js?v=20261229a"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="线性代数第01课：向量、线性组合与Ax=b"><title>第 01 课 · 向量与变换</title><link rel="stylesheet" href="../assets/course.css?v=20261229a"><script defer src="../assets/course.js?v=20261229a"></script><script defer src="../assets/vector-lab.js?v=20261229a"></script>  <link rel="stylesheet" href="../../algorithms/assets/visual.css?v=20261229a">
+  <script defer src="../../algorithms/assets/visual.js?v=20261229a"></script>
+  <script defer src="../assets/transfer-visuals.js?v=20261229a"></script>
+</head>
 <body><nav class="course-nav" aria-label="课程导航"><a href="../index.html">← 线性代数</a><span class="crumb">第 01 课 · 向量与变换</span> <a class="jump-link" href="#lesson-map">本课目录</a><a class="course-ask" href="../../ask/index.html?from=l01">课程问答</a></nav><main>
-<header class="hero"><p class="eyebrow">Lesson 01 · Vectors &amp; Transformations</p><h1>把两条方程，写成一个矩阵等式</h1><p class="lede">先弄清向量怎样写、怎样相加，再把上一课的两个未知数装成列向量。最后逐项算出矩阵乘法到底做了什么。</p><div class="meta"><span>约 30 分钟</span><span>互动向量加法</span><span>计算训练</span></div><nav class="lesson-map" id="lesson-map" aria-label="本课目录"><a href="#guide-1">向量</a><a href="#guide-2">线性组合</a><a href="#guide-3">矩阵</a><a href="#guide-4">变换</a></nav></header>
+<header class="hero"><p class="eyebrow">Lesson 01 · Vectors &amp; Transformations</p><h1>把两条方程，写成一个矩阵等式</h1><p class="lede">先弄清向量怎样写、怎样相加，再把上一课的两个未知数装成列向量。最后逐项算出矩阵乘法到底做了什么。</p><div class="meta"><span>约 30 分钟</span><span>互动向量加法</span><span>计算训练</span></div><nav class="lesson-map" id="lesson-map" aria-label="本课目录"><a href="#guide-1">向量</a><a href="#guide-2">线性组合</a><a href="#guide-3">矩阵</a><a href="#guide-4">变换</a><a href="#experiment">动手迁移</a></nav></header>
 <section class="win"><strong>本课胜利条件：</strong>你能把二维向量画出来并做加法与数乘；能把 Lesson 00 的方程组逐项写成 A<span class="vector-name">x</span> = <span class="vector-name">b</span>，说清每个符号和矩阵乘法的结果。</section>
 
 <section><p class="eyebrow">01 · An Arrow and a List</p><h2 id="guide-1">向量是“带方向的量”，也是“有顺序的数据”</h2>
@@ -48,9 +51,25 @@
 <div class="exercise" data-quiz><h3>纠错：相加可以只接端点吗？</h3><p>有人把 v 的尾巴留在原点，只连接 u、v 的两个端点，称这条连线为 u+v。对吗？</p><button type="button" data-answer="incorrect" data-message="两端点之间的位移是 v−u 或 u−v，取决于方向，不是 u+v。">对，都是连箭头</button><button type="button" data-answer="correct" data-message="应把 v 平移到 u 的头部，保持长度和方向不变，再从原点连向最终终点。">不对，要首尾相接</button><p class="feedback" data-feedback-output aria-live="polite"></p></div>
 </section>
 
+
+<div id="experiment" data-studio="l01">
+  <div class="vs-over">换一个问题 · 01</div>
+  <h2 class="vs-heading">箭头从别处出发，分量还怎么看？</h2>
+  <p class="vs-intro">起点 P 已经偏离原点。点图或调滑块移动终点 Q，先猜水平和竖直各走多少。再把起点改为原点，看看哪两支箭头会重合。坐标括号按横、纵次序记两个分量。</p>
+  <div data-stage></div>
+  <p class="vs-why"><strong>为什么</strong>位移 v 必须满足 P + v = Q。逐分量移项，v = Q − P。若同时把起点、终点都加上同一位移 w，相减后两个 w 抵消。所以箭头可以平行搬动而不改变分量。</p>
+  <p class="vs-cost"><strong>再想一步</strong>把 Q − P 写成 P − Q 会得到反向箭头。若起点与终点相同，位移为零，不能再谈唯一的朝向。</p>
+  <div class="vs-try" data-verify="-5" data-hint="用终点的横坐标减去起点的横坐标。" data-success="负水平分量表示向左。">
+    <p class="vs-question"><strong>换题算一遍</strong>P = (4, −2)，Q = (−1, 3)。从 P 到 Q 的水平分量是多少？</p>
+    <div class="vs-help">
+      <details><summary>给我第一步</summary><p>用终点的横坐标减去起点的横坐标。</p></details>
+      <details><summary>逐步核对</summary><p>−1 − 4 = −5。竖直分量是 3 − (−2) = 5。把 (−5, 5) 加回 P，正好到 Q。</p></details>
+    </div>
+  </div>
+</div>
 <details class="beyond"><summary>Beyond the Course · 折叠的进阶视角</summary><h3>向量不必是箭头</h3><p id="read-32" data-ask="像素能构成向量空间吗">若把多项式、函数或固定尺寸的像素数组看成对象，也能定义“相加”和“乘一个数”。像素数组若允许任意实数值、逐格运算且不截断，就仍是同尺寸数组。实际图片若限制每格只能在 0–255 之间，负数数乘可能超出范围，就不能直接说它们构成向量空间。箭头只是我们最容易画出的模型；Lesson 02 会说明怎样检查这些运算。</p><h3>两个矩阵相乘会怎样？</h3><p>本课只用“矩阵乘列向量”。若以后连续使用两个矩阵 B、A，先算 B<span class="vector-name">x</span>、再算 A(B<span class="vector-name">x</span>)，可把连续动作记为 <code>AB</code>。改变动作先后，输出可能改变，因而一般 <code>AB≠BA</code>。Lesson 04 才会正式定义两个矩阵相乘。</p></details>
 <section class="win"><h3>把本课放进完整主线</h3><p><a href="../reference/core-review.html#review-01">到 Core Linear Algebra Review 做本课迁移题 →</a>。可反复作答，不要求先完成本课，也不改变进度数量。</p></section>
 <section class="complete-row"><button type="button" data-complete-lesson="linear-01" aria-pressed="false">标记本课已完成</button><p data-completion-status>可选：只记录本设备，不影响其他课程。</p></section>
 <nav class="lesson-nav" aria-label="课程顺序"><a href="00-systems-of-linear-equations.html">← 第 00 课</a><a href="../index.html">课程目录</a><a class="button-link primary" href="02-vector-spaces.html">下一课：向量空间 →</a></nav>
 <section class="win"><h2>把这一课放回整条学习路线</h2><p>上一课问数对能否同时满足方程；本课把同一问题改写成列向量的组合。下一课问允许选择哪些对象，以及运算后是否还在同一集合里。</p></section>
-<script defer src="../assets/beginner-labs.js?v=20261224a"></script></main></body></html>
+<script defer src="../assets/beginner-labs.js?v=20261229a"></script></main></body></html>

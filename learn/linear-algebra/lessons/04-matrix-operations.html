@@ -1,5 +1,8 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><script defer src="../assets/learning-modes.js?v=20261224a"></script><script defer src="../assets/transfer-practice.js?v=20261224a"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="线性代数第04课：动手学习矩阵加法、数乘、转置、单位矩阵和矩阵乘法"><title>第 04 课 · 矩阵操作</title><link rel="stylesheet" href="../assets/course.css?v=20261224a"><script defer src="../assets/course.js?v=20261224a"></script><script defer src="../assets/vector-lab.js?v=20261224a"></script><script defer src="../assets/matrix-labs.js?v=20261224a"></script></head><body>
+<html lang="zh-CN"><head><script defer src="../assets/learning-modes.js?v=20261229a"></script><script defer src="../assets/transfer-practice.js?v=20261229a"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="线性代数第04课：动手学习矩阵加法、数乘、转置、单位矩阵和矩阵乘法"><title>第 04 课 · 矩阵操作</title><link rel="stylesheet" href="../assets/course.css?v=20261229a"><script defer src="../assets/course.js?v=20261229a"></script><script defer src="../assets/vector-lab.js?v=20261229a"></script><script defer src="../assets/matrix-labs.js?v=20261229a"></script>  <link rel="stylesheet" href="../../algorithms/assets/visual.css?v=20261229a">
+  <script defer src="../../algorithms/assets/visual.js?v=20261229a"></script>
+  <script defer src="../assets/transfer-visuals.js?v=20261229a"></script>
+</head><body>
 
 <nav class="course-nav" aria-label="课程导航"><a href="../index.html">← 线性代数</a><span class="crumb">第 04 课 · 矩阵操作</span> <a class="jump-link" href="#lesson-map">本课目录</a><a class="course-ask" href="../../ask/index.html?from=l04">课程问答</a></nav><main>
 
@@ -12,7 +15,7 @@
 </p>
 <div class="meta"><span>约 35 分钟</span><span>可编辑矩阵板</span><span>变换顺序实验</span>
 </div>
-<nav class="lesson-map" id="lesson-map" aria-label="本课目录"><a href="#guide-2">操作板</a><a href="#guide-3">乘法</a><a href="#guide-4">单位阵</a><a href="#guide-5">非方阵</a></nav></header>
+<nav class="lesson-map" id="lesson-map" aria-label="本课目录"><a href="#guide-2">操作板</a><a href="#guide-3">乘法</a><a href="#guide-4">单位阵</a><a href="#guide-5">非方阵</a><a href="#experiment">动手迁移</a></nav></header>
 
 <section class="win"><strong>学完你应当能：</strong>按位置计算加法、数乘和转置；用“右边先作用”解释矩阵乘法；手算 2×2 乘法并检查大小；认识单位矩阵。迹在这里仅是对角线的和，不需要特征值。
 </section>
@@ -156,6 +159,22 @@
 </section>
 
 <section><h2 id="guide-5">不必是方阵：三格输入，两格输出</h2><p id="read-29" data-ask="非方阵从三维到二维">N = <span class="matrix" data-columns="3"><span>1</span><span>0</span><span>2</span><span>0</span><span>1</span><span>−1</span></span> 是 2×3 矩阵。它把 ℝ³ 中的输入送到 ℝ² 中的输出：(x,y,z) ↦ (x+2z,y−z)。例如输入 (2,3,1)，输出是 (4,2)。<strong>三列对应三格输入，两行对应两格输出。</strong>每列仍是一支输出向量；按输入用量组合三列就得到输出，并不要求列数等于行数。</p><p>复合也要检查接口：若右边机器输出三格，才可接到 N 的三格输入。三格压成两格后，能否倒推出唯一的输入？第 06 课会回来回答这个问题。二维图只是便于观察的例子，不是矩阵概念的限制。</p></section>
+
+<div id="experiment" data-studio="l04">
+  <div class="vs-over">换一个问题 · 04</div>
+  <h2 class="vs-heading">三项输入如何变成两项输出？</h2>
+  <p class="vs-intro">输入列从上到下写 1、2、z。选一行，先把它和输入列对应的三对数字在纸上圈出来。再逐步看乘积怎样加进同一格。点号表示暂不计算的格子。</p>
+  <div data-stage></div>
+  <p class="vs-why"><strong>为什么</strong>第 i 项输出是左矩阵第 i 行与输入列的对应乘积之和。行有三个数，输入也有三个数，才能逐一配对。两行各产生一项，得到两行一列的结果。</p>
+  <p class="vs-cost"><strong>再想一步</strong>只改 z 时，只有第三列乘上的系数改变。因此 z 每增加 1，输出的第一项增加 3，第二项减少 2。也可以把这一列看成第三个单位方向的像。</p>
+  <div class="vs-try" data-verify="-6" data-hint="先分别写出三项乘积，负数带上括号。" data-success="每一整行给出一个输出分量。">
+    <p class="vs-question"><strong>换题算一遍</strong>新矩阵的一行是 [−2, 3, 1]。输入列从上到下为 4、−1、5。这一行对应的输出是多少？</p>
+    <div class="vs-help">
+      <details><summary>给我第一步</summary><p>先分别写出三项乘积，负数带上括号。</p></details>
+      <details><summary>逐步核对</summary><p>(−2)×4 + 3×(−1) + 1×5 = −8 − 3 + 5 = −6。这只是一个分量，别把三项乘积当成三维输出。</p></details>
+    </div>
+  </div>
+</div>
 <details class="beyond">
 <summary>Beyond the Course · 进阶视角（不参与自测）
 </summary>
@@ -184,4 +203,4 @@
 <nav class="lesson-nav" aria-label="课程顺序"><a href="03-basis-of-vector-space.html">← 第 03 课</a><a href="../index.html">课程目录</a><a href="04t-trace.html">04T · Trace 短课 →</a>
 </nav>
 <section class="win"><h2>把这一课放回整条学习路线</h2><p>矩阵加法叠加输出，矩阵乘法复合机器，右边先作用。先完成 04T 的 Trace 短课，再在 05 区分真正移动箭头与只改它的坐标表示。</p></section>
-<script defer src="../assets/beginner-labs.js?v=20261224a"></script></main></body></html>
+<script defer src="../assets/beginner-labs.js?v=20261229a"></script></main></body></html>

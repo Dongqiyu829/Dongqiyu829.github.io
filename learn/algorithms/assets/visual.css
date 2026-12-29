@@ -1,0 +1,109 @@
+/* A small work surface inside the existing reading column. No global element styles. */
+[data-studio] {
+  --vs-accent:var(--teal,var(--accent,#086c72));
+  --vs-line:#cbd8d5; --vs-ink:#193845; --vs-slate:#455d65;
+  --vs-font:system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
+  container-type:inline-size;
+  margin:2rem 0; min-width:0; max-width:100%;
+  color:var(--ink,#193845); overflow-wrap:anywhere;
+}
+[data-studio] *,[data-studio] *::before,[data-studio] *::after { box-sizing:border-box; min-width:0; }
+[data-studio] [hidden], [data-studio] .vs-static { display:none!important; }
+/* Withhold the worked explanation only for a pending forecast. A directly
+   linked reading passage and the independent pencil exercise stay reachable. */
+[data-studio].vs-pending > :is(.vs-why,.vs-cost,details,[data-ask]):not(:target) { display:none; }
+[data-studio] .vs-over { display:flex; flex-wrap:wrap; gap:.5em; align-items:center; color:var(--vs-accent); font:700 .86rem/1.6 var(--vs-font); letter-spacing:.09em; }
+[data-studio] .vs-over::before { content:""; display:inline-block; width:1.7em; height:3px; background:currentColor; }
+[data-studio] .vs-over a.vs-skip { display:inline-flex; align-items:center; min-height:44px; margin-left:auto; color:var(--vs-accent); font:550 .89rem/1.5 var(--vs-font); letter-spacing:normal; text-decoration:underline; text-underline-offset:.25em; }
+[data-studio] [data-stage]:empty::before { content:"本页也可以纸笔练习。读下方题目，算完再点“逐步核对”。"; display:block; margin:1rem 0; border-left:3px solid var(--vs-accent); padding:.4rem .8rem; background:#eef4f2; color:var(--vs-ink); font:500 .98rem/1.7 var(--vs-font); }
+[data-studio] h2.vs-heading,[data-studio] h3.vs-heading { font-size:clamp(1.3rem,4.1cqi,1.65rem); margin:.36rem 0 .64rem; color:inherit; line-height:1.48; letter-spacing:0; }
+[data-studio] .vs-intro { margin:.42rem 0 1.12rem; font-size:1.04rem; line-height:1.92; }
+[data-studio] [data-stage]:not(:empty) { border-radius:15px; border:1px solid var(--vs-line); background:#fffefa; overflow:clip; }
+[data-studio] :is([data-stage],.vs-check) { font:500 1rem/1.65 var(--vs-font); color:var(--vs-ink); font-variant-numeric:tabular-nums; }
+[data-studio] :is(button,input[type=text],select) {
+  display:inline-flex; align-items:center; justify-content:center; vertical-align:middle;
+  width:auto; max-width:100%; height:auto; min-height:44px; border:1px solid #95aead;
+  border-radius:9px; color:var(--vs-ink); background:white; margin:0; padding:.45rem .78rem;
+  line-height:1.4; letter-spacing:normal; font:600 .95rem/1.5 var(--vs-font);
+  white-space:normal; box-shadow:none; transform:none;
+}
+[data-studio] button,[data-studio] select { cursor:pointer; }
+[data-studio] button:hover:enabled { border-color:var(--vs-accent); text-decoration:underline; transform:none; }
+[data-studio] button:disabled { cursor:default; border-color:#d5ddda; background:#f6f7f4; color:#607474; opacity:1; }
+[data-studio] button:is([aria-pressed=true],[data-vs="next"]:enabled,[type=submit]) { color:white; background:var(--vs-accent); border-color:var(--vs-accent); }
+[data-studio] :is(button,input,summary,select,a):focus-visible { outline:3px solid #ac531c; outline-offset:3px; }
+[data-studio] .vs-knobs { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem 1.15rem; background:#f4f7f3; border-bottom:1px solid var(--vs-line); padding:.78rem 1rem; }
+[data-studio] .vs-knobs :is(label,.vs-options) { display:flex; flex-wrap:wrap; align-items:center; gap:.33rem; color:var(--vs-slate); font:600 .92rem/1.5 var(--vs-font); margin:0; padding:0; max-width:100%; }
+[data-studio] .vs-options span { margin-right:.28rem; }
+[data-studio] .vs-knobs select { max-width:100%; padding-right:1rem; font-size:1rem; }
+[data-studio] .vs-modes { display:flex; flex-wrap:wrap; align-items:center; gap:.32rem; padding:.65rem 1rem .1rem; background:#f4f7f3; }
+[data-studio] .vs-modes button { padding:.36rem .62rem; font-size:.92rem; border-color:transparent; }
+[data-studio] .vs-modes button:not([aria-pressed=true]) { background:transparent; color:var(--vs-accent); }
+[data-studio] .vs-modes button[data-vs="reset"] { margin-left:auto; }
+[data-studio] form.vs-forecast { margin:0; padding:1rem; background:#fffefa; border:0; box-shadow:none; border-radius:0; }
+[data-studio] .vs-forecast label { display:block; margin:0; font:600 1rem/1.8 var(--vs-font); white-space:pre-line; color:var(--vs-ink); }
+[data-studio] .vs-entry { display:flex; gap:.4rem; flex-wrap:wrap; margin-top:.75rem; }
+[data-studio] .vs-entry input { flex:1 1 10rem; max-width:20rem; font-size:1rem; font-weight:500; }
+[data-studio] .vs-forecast [role=status]:not(:empty) { margin-top:.7rem; padding:.6rem .8rem; font-size:.96rem; border-radius:8px; }
+[data-studio] .vs-forecast [data-result=worked] { color:var(--vs-ink); background:#edf3f7; }
+[data-studio] .vs-knobs label.vs-slider { flex:1 1 15rem; max-width:26rem; }
+[data-studio] input[type=range] { display:block; min-width:4rem; max-width:100%; width:6rem; flex:1 1 5rem; height:38px; padding:0; margin:0; background:none; accent-color:var(--vs-accent); border:0; cursor:pointer; }
+[data-studio] .vs-slider .vs-value { min-width:2.6em; padding:.12rem .3rem; border:1px solid var(--vs-line); border-radius:6px; color:var(--vs-accent); background:white; text-align:center; font:700 1rem/1.5 var(--vs-font); }
+[data-studio] .vs-view { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(0,1fr); align-items:stretch; }
+[data-studio] .vs-paper { display:flex; flex-direction:column; justify-content:center; padding:.8rem .65rem; background:#fffefa; }
+[data-studio] .vs-diagram { display:grid; place-items:center; flex:1; }
+[data-studio] .vs-diagram svg { display:block; height:auto; width:100%; max-width:455px; max-height:none; margin:0 auto; padding:0; border:0; background:transparent; box-shadow:none; overflow:visible; }
+[data-studio] .vs-diagram text { font-family:var(--vs-font); letter-spacing:0; }
+[data-studio] .vs-diagram.vs-pick { cursor:crosshair; touch-action:pan-y pinch-zoom; user-select:none; }
+[data-studio] .vs-steps { padding:.3rem .42rem 0; }
+[data-studio] .vs-steps label { display:flex; align-items:center; gap:.7rem; color:var(--vs-slate); font:600 .86rem/1.45 var(--vs-font); margin:0; }
+[data-studio] .vs-steps>div { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.4rem; }
+[data-studio] .vs-steps button { padding-inline:.22rem; width:100%; }
+[data-studio] .vs-caption { padding:1.25rem; display:flex; flex-direction:column; justify-content:center; gap:.74rem; background:#f1f6f3; border-left:1px solid var(--vs-line); }
+[data-studio] .vs-caption strong { color:var(--vs-accent); font:720 1.07rem/1.55 var(--vs-font); }
+[data-studio] .vs-calc { white-space:pre-line; font:600 1.065rem/1.68 "Cambria Math",Cambria,Georgia,"Microsoft YaHei",serif; color:var(--vs-ink); }
+[data-studio] .vs-note { color:var(--vs-slate); font:500 .96rem/1.8 var(--vs-font); }
+[data-studio] :is(.vs-why,.vs-cost,.vs-question,.vs-link) { margin:.92rem 0 .48rem; font-size:1rem; line-height:1.9; }
+[data-studio] :is(.vs-why,.vs-cost,.vs-question) strong { margin-right:.6em; color:var(--vs-accent); }
+[data-studio] .vs-cost { margin-top:.46rem; }
+[data-studio]>details>summary { min-height:44px; display:list-item; padding-block:.6rem; line-height:1.65; cursor:pointer; }
+[data-studio] .vs-try { margin:1rem 0; border-top:1px dashed #b6c6c3; }
+[data-studio] .vs-check { display:flex; flex-wrap:wrap; align-items:center; gap:.48rem; margin:.6rem 0; padding:0; background:none; box-shadow:none; border:0; }
+[data-studio] .vs-check input { flex:1 1 10rem; max-width:20rem; font-size:1rem; font-weight:500; }
+[data-studio] .vs-check [role=status]:empty { display:none; }
+[data-studio] .vs-check [role=status] { flex:0 0 100%; padding:.64rem .88rem; border-radius:8px; font-size:.96rem; }
+[data-studio] [data-result=right] { color:#19553f; background:#e0f1e8; }
+[data-studio] [data-result=retry] { color:#884319; background:#fcf0de; }
+[data-studio] .vs-help { display:flex; flex-wrap:wrap; gap:.25rem 1.25rem; align-items:flex-start; }
+[data-studio] .vs-help details { margin:0; padding:0; border:0; background:none; box-shadow:none; }
+[data-studio] .vs-help details[open] { flex:0 0 100%; }
+[data-studio] .vs-help summary { color:var(--vs-accent); cursor:pointer; padding:.62rem .18rem; min-height:44px; line-height:1.55; font:600 .96rem/1.65 var(--vs-font); }
+[data-studio] .vs-help details p { margin:.2rem 0 .6rem; font-size:1rem; line-height:1.85; }
+@container (max-width:620px) {
+  [data-studio] .vs-view { grid-template-columns:minmax(0,1fr); }
+  [data-studio] .vs-caption { padding:1rem; gap:.48rem; border-left:0; border-top:1px solid var(--vs-line); }
+  [data-studio] .vs-knobs { padding:.7rem; gap:.44rem; }
+  [data-studio] .vs-knobs label.vs-slider { max-width:none; flex:1 1 100%; flex-wrap:nowrap; }
+  [data-studio] .vs-modes { padding:.55rem .7rem .08rem; }
+  [data-studio] .vs-slider>span:first-child { max-width:52%; }
+  [data-studio] .vs-paper { padding:.5rem .3rem .78rem; }
+}
+@container (max-width:380px) {
+  [data-studio] .vs-knobs :is(button,select) { padding-inline:.52rem; }
+  [data-studio] .vs-check input { flex-basis:100%; max-width:none; }
+  [data-studio] .vs-check button { flex:1; }
+  [data-studio] .vs-knobs .vs-options span { flex-basis:100%; }
+  [data-studio] form.vs-forecast { padding:.75rem; }
+  [data-studio] .vs-modes { padding-inline:.45rem; gap:.2rem; }
+  [data-studio] .vs-modes button { padding-inline:.4rem; }
+  [data-studio] .vs-entry input { flex-basis:100%; max-width:none; }
+  [data-studio] .vs-entry button { flex:1 1 auto; padding-inline:.4rem; }
+  [data-studio] .vs-slider>span { flex-shrink:1; }
+  [data-studio] .vs-slider input[type=range] { min-width:3rem; flex-basis:3.4rem; }
+  [data-studio] .vs-steps button { font-size:.88rem; }
+}
+@media print {
+  [data-studio] :is(.vs-modes,.vs-forecast,.vs-knobs,.vs-steps,.vs-check,.vs-skip) { display:none!important; }
+  [data-studio] .vs-view { break-inside:avoid; grid-template-columns:1.2fr 1fr; }
+  [data-studio] .vs-caption { border:0; }
+}

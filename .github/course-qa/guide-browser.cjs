@@ -256,7 +256,13 @@ async function plain(browser) {
     assert.equal(await p.locator("#guide-form").isVisible(), false);
     assert.equal(await p.locator(".starters a").count(), 3);
     assert.equal(await p.locator(".nav-ask").getAttribute("href"), "learn/ask/index.html");
-    assert.equal(await p.locator("#projects article").count(), 4);
+    // The homepage also lists LianChat. Check destinations, not the number of
+    // projects, so an unrelated new project cannot mask a missing old one.
+    for (const link of ["3d-container-loading-optimization", "projects/assistant/index.html",
+      "projects/lianchat/", "Calculator-of-Knots-and-Links", "SVD-DNN"]) {
+      assert.ok(await p.locator('#projects article a[href$="' + link + '"]').count(), link);
+    }
+    assert.equal(await p.locator('#learning a[href="learn/experiments.html"]').count(), 1);
     assert.equal(await p.locator("#hybrid-ai a[href='chat/index.html']").count(), 1);
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.deepEqual(errors, []);

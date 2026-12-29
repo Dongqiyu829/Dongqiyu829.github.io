@@ -8,6 +8,9 @@
   <link rel="stylesheet" href="assets/lesson.css?v=20261224b">
   <script defer src="assets/math.js?v=20261224b"></script>
   <script defer src="assets/lesson.js?v=20261224b"></script>
+  <link rel="stylesheet" href="../algorithms/assets/visual.css?v=20261229a">
+  <script defer src="../algorithms/assets/visual.js?v=20261229a"></script>
+  <script defer src="assets/composition-labs.js?v=20261229a"></script>
 </head>
 <body id="top">
 <a class="skip" href="#act1">直接进入第一幕</a>
@@ -57,7 +60,7 @@
         <li>把“集合的乘法”换成“函子的乘法”时，两个乘数放在哪里？</li>
         <li>如果少了单子的结合律，究竟哪三条映射会无法安心地省掉括号？</li>
       </ol>
-      <p>只需熟悉集合、映射与二元运算。第二幕先用五分钟回顾范畴和函子。备一张纸，遇到箭头先写起点、终点。随时可跳读、重试或查看证明。</p>
+      <p>只需熟悉集合、映射与二元运算。第二幕先用五分钟回顾范畴和函子。备一张纸，遇到箭头先写起点、终点。随时可跳读、重试或查看证明。复习时也可<a href="../experiments.html#monad">直接选做四个小实验</a>。</p>
       <nav class="route" aria-label="课堂时间分配">
         <a href="#act1"><b>01</b>擦掉元素<small>15 分钟</small></a>
         <a href="#act2"><b>02</b>读懂加边<small>18 分钟</small></a>
@@ -329,6 +332,8 @@
       <h2 id="h2">同一个 T，写在左右有什么不同？</h2>
       <nav class="section-links" aria-label="第二幕分段">
         <a href="#naturality">读交换图</a><a href="#whisker">左右加边</a><a href="#paths">三层列表</a><a href="#path-lab">拼接实验</a><a href="#middle-practice">自己算</a><a href="#units">单位律</a>
+      <a href="#studio-natural">交换反例</a>
+      <a href="#studio-seams">追踪空词</a>
       </nav>
       <p>一个列表里的每个字母都换成大写，和把一列短词接成长词，是两种操作。前者要你提供“怎样改字母”，后者连字母是什么都不关心。先用它们区分函子和自然变换。</p>
       <h3>五分钟回顾 · 三种箭头</h3>
@@ -366,6 +371,23 @@
         </div>
       </div>
     </div>
+    <div class="sheet studio-addition">
+<div id="studio-natural" data-studio="natural">
+  <div class="vs-over">换一张图 · 自然性</div>
+  <h3 class="vs-heading">同样能接起来，两条路一定相等吗？</h3>
+  <p class="vs-intro">令 T 是列表函子。暂取 X = Y = {0,1}，f 可以交换两数、把两数都送到 0，或原样保留。设想给列表做倒序或按 0 在前整理。对给定输入，先猜两条路线是否会合，再分别走完方块。</p>
+  <div data-stage></div>
+  <p class="vs-why"><strong>为什么</strong>对长度为 n 的列表，倒序后再改名和改名后再倒序，在位置 i 都给出 f(x<sub>n+1−i</sub>)。空表也一致。这个推理适用于任意集合和映射，所以倒序给出了自然变换 T ⇒ T。</p>
+  <p class="vs-cost"><strong>再想一步</strong>“升序”在一般集合上甚至没有指定次序。即使只看这一对象，规定 0 在 1 前，它也不与交换 0、1 的映射相容。只要有一张方块不交换，就不可能是整个 Set 上某个自然变换在这里的分量。</p>
+  <div class="vs-try" data-verify="4" data-hint="第一条路先得到 [0,0,1,1]。第二条路最后一定让 0 排在前面。" data-success="同一张方块、同一个输入就足以给出反例。">
+    <p class="vs-question"><strong>换题算一遍</strong>输入 [0,1,1,0]，令 f 交换两数。先升序后改名，与先改名后升序相比，共有多少个位置不同？</p>
+    <div class="vs-help">
+      <details><summary>给我第一步</summary><p>第一条路先得到 [0,0,1,1]。第二条路最后一定让 0 排在前面。</p></details>
+      <details><summary>逐步核对</summary><p>先整理再改名得 [1,1,0,0]，另一条路得 [0,0,1,1]。四个位置全不同。</p></details>
+    </div>
+  </div>
+</div>
+    </div>
     <div class="sheet" id="whisker">
       <h3>先造出两族映射，再谈公理</h3>
       <p>引入两个希腊字母，<span class="m">η</span>（eta）和 <span class="m">μ</span>（mu）。在列表例子中，让 <span class="m">η<sub>X</sub>:X→TX</span> 把一个字母写成单项列表，让 <span class="m">μ<sub>X</sub>:T²X→TX</span> 按顺序拼接一列列表。空的子列表不贡献字母。我们把一张字母列表也称为一个词，空列表称为空词。</p>
@@ -399,6 +421,23 @@
         <div class="eq">T²(f) ∘ μ<sub>TX</sub> = μ<sub>TY</sub> ∘ T³(f)</div>
         <p>各自自然不要求两支箭头彼此相等。下面的中间结果就不相同。</p>
       </details>
+    </div>
+    <div class="sheet studio-addition">
+<div id="studio-seams" data-studio="seams">
+  <div class="vs-over">可选实验 · 加边与分组</div>
+  <h3 class="vs-heading">先猜中间行会留下几个词</h3>
+  <p class="vs-intro">每个大框是一组词，方括号中的一个列表算一个词。空组一个词也没有，空词 [] 则占一个位置。组内拼词对应 T(μ<sub>X</sub>)，去掉组界对应 μ<sub>T(X)</sub>。选一条路线，先猜第二行有几个词，再切换对照。</p>
+  <div data-stage></div>
+  <p class="vs-why"><strong>为什么</strong>左加边 (Tμ) 在 X 的分量是 T(μ<sub>X</sub>)。对每一组内部做拼接，所以留下的词数恰等于组数。右加边 (μT) 在 X 的分量是 μ<sub>TX</sub>，把每个词当作一个整体，只去掉组间边界，所以词数是各组词数之和。</p>
+  <p class="vs-cost"><strong>再想一步</strong>三层中间有两种分界。第一步去掉不同的分界，第二步都用 μ<sub>X</sub> 拼成一个词。先后不同，最终按组、按词、按字母读出的顺序不变。两支第一步的箭头类型相同，值却可能不同。</p>
+  <div class="vs-try" data-verify="5" data-hint="把一个词当一个整体。不要把没有任何词的组误读成含一个空词。" data-success="右加边后的下标是 TX，原来的每个词都是此处的一个元素。">
+    <p class="vs-question"><strong>换题算一遍</strong>四组中依次有 0、2、0、3 个词。走 μ<sub>TX</sub> 这条路，中间得到几个词？</p>
+    <div class="vs-help">
+      <details><summary>给我第一步</summary><p>把一个词当一个整体。不要把没有任何词的组误读成含一个空词。</p></details>
+      <details><summary>逐步核对</summary><p>去掉组间边界，保留原有词，合计 0 + 2 + 0 + 3 = 5 个。若走 T(μ<sub>X</sub>)，会得到 4 个词，其中第一组、第三组各贡献一个空词。</p></details>
+    </div>
+  </div>
+</div>
     </div>
     <div class="sheet" id="paths">
       <h3>同样从三层变两层，保留的是哪一层？</h3>
@@ -601,6 +640,7 @@
       <h2 id="h4">我们究竟想保住<span class="no-break">哪一个结合律？</span></h2>
       <nav class="section-links" aria-label="第四幕分段">
         <a href="#theorem">定理</a><a href="#two-routes">三次替换</a><a href="#forward">展开复合</a><a href="#sufficient">充分性</a><a href="#reverse">必要性</a><a href="#counterexample">反例</a>
+      <a href="#studio-probe">检验 K</a>
       </nav>
       <p>设字母 <span class="m">x</span> 能展开成一个词 <span class="list">[p,q,p]</span>，而 <span class="m">p</span> 又展开成 <span class="list">[a,b]</span>，<span class="m">q</span> 展开成 <span class="list">[c]</span>。想把这两条替换规则合成一条，得到 <span class="list">[a,b,c,a,b]</span>。哪里需要乘法 <span class="m">μ</span>？</p>
       <h3>普通复合卡在哪里？</h3>
@@ -877,6 +917,23 @@
       </div>
       <p>任取 <span class="m">Y</span> 都成立，故两条单位律也被迫成立。充要性证毕。<span class="qed">□</span></p>
     </div>
+    <div class="sheet studio-addition">
+<div id="studio-probe" data-studio="probe">
+  <div class="vs-over">可选实验 · 检验前置箭头</div>
+  <h3 class="vs-heading">一个共同的 K 能遮住什么？</h3>
+  <p class="vs-intro">在集合 {0,1} 上，p 是恒等函数，q 可选常值 0 或恒等。前置映射 K 的终点也是 {0,1}。先让 K 只从一个点 ∗ 出发。若两条复合相同，能断定 p = q 吗？</p>
+  <div data-stage></div>
+  <p class="vs-why"><strong>为什么</strong>只到 0 时，p ∘ K 与 q ∘ K 都在唯一输入上给 0，却没有检查 p(1) 与 q(1)。当 K 换成恒等映射，原来的两支函数原封不动地出现。这里在集合上解释为什么不能随意约去 K。</p>
+  <p class="vs-cost"><strong>再想一步</strong>上面必要性证明真正用到的，是结合律对所有可接的三支箭头成立，所以允许专门选出 K = id。一般范畴里无需假定有集合元素，也无需另加一个能约去 K 的公理。</p>
+  <div class="vs-try" data-verify="3" data-hint="先写出 q(0)、q(2) 被迫取的值，再看 q(1) 有几种选择。" data-success="复合相等只约束 K 真正到达的输入。">
+    <p class="vs-question"><strong>换题算一遍</strong>现把目标集合换成 {0,1,2}。K 的像只有 0、2，p 是恒等。若 q 也是这个三元集合到自身的函数，且 q ∘ K = p ∘ K，有几种 q？</p>
+    <div class="vs-help">
+      <details><summary>给我第一步</summary><p>先写出 q(0)、q(2) 被迫取的值，再看 q(1) 有几种选择。</p></details>
+      <details><summary>逐步核对</summary><p>必须有 q(0) = 0、q(2) = 2。q(1) 仍可任选 0、1、2，故共有 3 种。</p></details>
+    </div>
+  </div>
+</div>
+    </div>
     <div class="sheet" id="counterexample">
       <h3>只拿掉结合律，能亲眼看到什么？</h3>
       <p>在集合上取 <span class="m">M={e,a,b}</span>，用下面的表 A 定义运算 <span class="m">⋆</span>。行是左输入，列是右输入。例如 <span class="m">a ⋆ a=b</span>。首行首列表明 <span class="m">e</span> 是双侧单位。</p>
@@ -1038,6 +1095,7 @@
       </article>
       <article class="exercise" id="ex5">
         <h3>05　迁移 · 把列表换成子集</h3>
+        <p><a href="#studio-relations">先用三层关系图试算一遍，再回来写证明</a></p>
         <p>记 <span class="m">PX</span> 为 <span class="m">X</span> 的所有子集组成的集合。若 <span class="m">f:X→Y</span>，则 <span class="m">P(f):PX→PY</span> 把子集 <span class="m">S</span> 送到正向像 <span class="m">f[S]={f(x) | x∈S}</span>。令 <span class="m">η<sub>X</sub>(x)={x}</span>，<span class="m">μ<sub>X</sub>:P²X→PX</span> 取并集。证明它们给出单子，并证明广义箭头的复合恰好是关系的复合。</p>
         <p>这里从 <span class="m">X</span> 到 <span class="m">Y</span> 的关系是子集 <span class="m">R ⊆ X×Y</span>，写 <span class="m">xRy</span> 表示 <span class="m">(x,y)∈R</span>。复合关系 <span class="m">S ∘ R</span> 用存在某个 <span class="m">y</span> 使 <span class="m">xRy</span> 且 <span class="m">ySz</span> 来定义。</p>
         <div class="check screen" data-question="relation"></div>
@@ -1050,6 +1108,24 @@
           <p>单点集映射对应相等关系，复合时中间点只能是原点或终点，所以它是双侧单位。给第三个关系 <span class="m">U</span>，两种括号都要求存在 <span class="m">y,z</span> 同时满足 <span class="m">xRy, ySz, zUw</span>。由第四幕的必要性得到三条单子公理，所得 Kleisli 范畴与以集合为对象、关系为箭头的范畴 <span class="m">Rel</span> 在上述对应下同构，即对象和箭头一一对应且保持复合和恒等。</p>
         </details>
       </article>
+    </div>
+    <div class="sheet studio-addition">
+<div id="studio-relations" data-studio="relations">
+  <div class="vs-over">迁移 · 幂集单子</div>
+  <h3 class="vs-heading">两条路径到同一点，终点算几次？</h3>
+  <p class="vs-intro">作为第 5 题的延伸，P 是幂集函子。X = {x}，Y = {a,b}，Z = {u,v}。每个中间点给出一个子集。先选 f(x) 和 g(b)，固定 g(a) = {u}。试着分别数到达的路径条数、不同的终点数。</p>
+  <div data-stage></div>
+  <p class="vs-why"><strong>为什么</strong>先算 P(g)(f(x))，得到一族子集。再用 μ<sub>Z</sub> 取并集。若两条路线都到 u，它只在答案中出现一次。若 g(a) 和 g(b) 恰好相等，这两份子集在第一步取正向像时就已经合为一个。</p>
+  <p class="vs-cost"><strong>再想一步</strong>列表会记录经过每个位置的结果，集合只保留成员资格。因此同样写成 μ ∘ T(g) ∘ f，选用不同的单子就规定了不同的合并方式。空集没有成员，{∅} 有一个成员，取并集后它们都给空集。</p>
+  <div class="vs-try" data-verify="3" data-hint="先把重复的子集只写一次，再取并集。" data-success="关系复合记录是否存在路径，路径重数不会保留。">
+    <p class="vs-question"><strong>换题算一遍</strong>另取三个中间点 a、b、c，全部可达。它们分别通向 {1,2}、{2,3}、{2,3}。Kleisli 复合后有多少个不同终点？</p>
+    <div class="vs-help">
+      <details><summary>给我第一步</summary><p>先把重复的子集只写一次，再取并集。</p></details>
+      <details><summary>逐步核对</summary><p>中间是 {{1,2},{2,3}}。并集为 {1,2,3}，共有 3 个终点。若按中间点分开数，原图有 6 条路径。</p></details>
+    </div>
+  </div>
+</div>
+      <p><a href="#ex5">回到第 5 题的定义与证明 →</a></p>
     </div>
     <div class="sheet" id="recall">
       <div class="closing">

@@ -1,8 +1,11 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="从拖动箭头发现特征方向，逐步手算特征值与零空间，再看懂换基、对角化和反例。"><title>第 10 课 · 特征值与特征分解</title><link rel="stylesheet" href="../assets/course.css?v=20261224a"><script defer src="../assets/learning-modes.js?v=20261224a"></script><script defer src="../assets/course.js?v=20261224a"></script><script defer src="../assets/plane-tools.js?v=20261224a"></script><script defer src="../assets/eigen-labs.js?v=20261224a"></script><script defer src="../assets/eigen-practice.js?v=20261224a"></script></head><body class="eigen-lesson">
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="从拖动箭头发现特征方向，逐步手算特征值与零空间，再看懂换基、对角化和反例。"><title>第 10 课 · 特征值与特征分解</title><link rel="stylesheet" href="../assets/course.css?v=20261229a"><script defer src="../assets/learning-modes.js?v=20261229a"></script><script defer src="../assets/course.js?v=20261229a"></script><script defer src="../assets/plane-tools.js?v=20261229a"></script><script defer src="../assets/eigen-labs.js?v=20261229a"></script><script defer src="../assets/eigen-practice.js?v=20261229a"></script>  <link rel="stylesheet" href="../../algorithms/assets/visual.css?v=20261229a">
+  <script defer src="../../algorithms/assets/visual.js?v=20261229a"></script>
+  <script defer src="../assets/transfer-visuals.js?v=20261229a"></script>
+</head><body class="eigen-lesson">
 <nav class="course-nav" aria-label="课程导航"><a href="../index.html">← 线性代数</a><span class="crumb">第 10 课 · 特征值与特征分解</span> <a class="jump-link" href="#lesson-map">本课目录</a><a class="course-ask" href="../../ask/index.html?from=l10">课程问答</a></nav><main>
 <header class="hero"><p class="eyebrow">Lesson 10 · Eigenvalues and Eigendecomposition</p><h1>找一套方向，让变换只剩缩放</h1><p class="lede">有没有一些箭头，经过矩阵变换后仍留在原来的直线上？如果能找够一整组这样的方向，就能把“分量混在一起变化”拆成各走各的缩放。</p><div class="meta"><span>约 65–85 分钟，可分三次</span><span>发现 → 手算 → 换基 → 反例</span><span>4 个互动实验</span></div></header>
-<nav id="lesson-map" class="study-stages" aria-label="本课三阶段学习导航"><a href="#discover">① 发现特征方向</a><a href="#calculate">② 计算特征值与零空间</a><a href="#diagonalize">③ 理解对角化和反例</a><a href="#transfer">独立练习</a><p>可自由跳转，每阶段末有一个简短检查，不设解锁门槛。</p></nav>
+<nav id="lesson-map" class="study-stages" aria-label="本课三阶段学习导航"><a href="#discover">① 发现特征方向</a><a href="#calculate">② 计算特征值与零空间</a><a href="#diagonalize">③ 理解对角化和反例</a><a href="#transfer">独立练习</a><p>可自由跳转，每阶段末有一个简短检查，不设解锁门槛。</p><a href="#experiment">动手迁移</a></nav>
 <section class="win"><h2>这一课怎样学？</h2><p><strong>需要：</strong>会矩阵乘列向量（01、04）、基与坐标（03、05）、零空间（06）、2×2 行列式（07）。会把简单二次式分解为两个一次因子的乘积即可，不要求微积分。08 的正交只用于后面的对称矩阵小节。</p><p><strong>三段路线：</strong>先做 A 实验找方向；再用 B 算出方向；最后用 C 看懂为什么能分解，并用 D 找到失效边界。互动与完成记录始终自愿，可以先在纸上算再回来核对。本文 (x,y) 是坐标速记；乘法式中的向量都按列书写。</p></section>
 
 
@@ -63,6 +66,22 @@
 <section class="exercise" data-number-check data-hint="此题 M 与上一题不同。特征多项式为 λ²−λ−2；λ=−1 时解 x+2y=0，题目固定 y=1。" data-success="正确。M(−2,1)=(2,−1)=−1(−2,1)：输出与输入反向，但仍在原直线上。"><h3>再迁移：有负特征值的非对角矩阵</h3><div class="formula">M=<span class="matrix"><span>0</span><span>2</span><span>1</span><span>1</span></span></div><p>独立求两个特征值。对较小特征值，固定特征向量的 y=1，求 x；再计算其输出，解释负号。</p><div class="number-fields"><label>较大 λ<input type="text" data-expected="2" data-why="看 λ²−λ−2=0。两根之和是 1、乘积是 −2，较大的根是正数。" aria-label="负根迁移 较大lambda"></label><label>较小 λ<input type="text" data-expected="-1" data-why="两根的乘积为负，较小的根必须带负号。" aria-label="负根迁移 较小lambda"></label><label>y=1 时 x<input type="text" data-expected="-2" data-why="把负根代入时是 M 加上 I，第一行给 x+2y=0。" aria-label="负根迁移 x"></label></div><button type="button" data-check-values>核对负根迁移</button><p class="feedback" data-check-output aria-live="polite"></p><details><summary>逐步解析</summary><ol><li>det(M−λI)=(−λ)(1−λ)−2=λ²−λ−2=(λ−2)(λ+1)。根为 2、−1。</li><li>λ=2 时，−2x+2y=0，取 (1,1)，M(1,1)=(2,2)。</li><li>λ=−1 时，x+2y=0，取 (−2,1)，M(−2,1)=(2,−1)。</li><li>两个方向独立但不正交，负根表示反向，不能误说成转 90°。</li></ol></details></section>
 <section class="win"><h2>离开本课前，用自己的话说清楚</h2><p><strong>最重要的直觉：</strong>特征方向让变换只剩一个倍数；有足够多独立特征方向，才可把整个变换拆成独立缩放。</p><p><strong>必须会算：</strong>2×2 特征方程、每个根的零空间、代回验算；能解释 P、D、P⁻¹ 的顺序，并用新矩阵完成一次。</p><p><strong>易错：</strong>零向量排除、零特征值保留；负值会反向；重根不保证方向够；实特征方向可能不存在；独立不等于正交；换坐标没有随意移动实际箭头。</p><p><strong>通向下一课：</strong>下一课用对称矩阵的特征值解释二次型的碗、谷与鞍点；也可继续自由复习本课，无需先标记完成。</p></section>
 
+
+<div id="experiment" data-studio="l10">
+  <div class="vs-over">换一个问题 · 10</div>
+  <h2 class="vs-heading">反复作用，最后会只剩一条方向吗？</h2>
+  <p class="vs-intro">用 u = (1,1)、v = (1,−1) 作特征基，从 cu + v 出发。默认两个特征值为 3、1，就是本课的 A。每帧把结果除以长度后再画，实际长度另列。先猜 c = 0 时会怎样。</p>
+  <div data-stage></div>
+  <p class="vs-why"><strong>为什么</strong>若 Au = λu、Av = μv，利用线性，每作用一次，两项的系数各乘一次自己的特征值。做 n 次后得到 cλⁿu + μⁿv。当 c ≠ 0 且 |λ| &gt; |μ|，第二项与第一项的系数之比按几何倍数趋向零。</p>
+  <p class="vs-cost"><strong>再想一步</strong>靠近一条直线不等于射线方向固定。负的主导特征值会使方向交替。若 c = 0，初始缺失的分量永远为零。若两个特征值绝对值相同，也不能指望其中一个分量越来越占优势。</p>
+  <div class="vs-try" data-verify="-54" data-hint="只追踪 u 项，每步都要带上符号。" data-success="两支特征向量独立，彼此的系数互不混入。">
+    <p class="vs-question"><strong>换题算一遍</strong>新变换的特征值依次为 −3、2。起点是 2u − v，作用三次后 u 的系数是多少？</p>
+    <div class="vs-help">
+      <details><summary>给我第一步</summary><p>只追踪 u 项，每步都要带上符号。</p></details>
+      <details><summary>逐步核对</summary><p>初始为 2，三步依次变成 −6、18、−54。v 的系数另乘 2³ 成为 −8，不会加到 u 项里。</p></details>
+    </div>
+  </div>
+</div>
 <details class="beyond"><summary>Beyond the Course · Jordan、矩阵幂、动力系统与主方向（独立选学）</summary><h3>没有实方向，不代表没有更大的数系</h3><p>在复数中可引入 i，满足 i²=−1。旋转 R 的根为 i、−i，所以和为 0、积为 1，仍对应迹与行列式。复特征向量不直接是一支实平面箭头；实数范围不能对角化与复数范围的结论需分开。</p><h3>缺方向时：Jordan 形</h3><p>J 的特征值已经找到了，却凑不齐普通特征向量。Jordan 形保留对角线旁必要的耦合；它不会魔法般把缺失的方向变成第二支普通特征向量。<a href="13-jordan-matrix-exponential-dynamics.html#jordan">第 13A 节</a>会让你动手补齐这组基。</p><h3>反复作用：为什么分解有用？</h3><p>若 A=PDP⁻¹，则 A²=PD(P⁻¹P)DP⁻¹=PD²P⁻¹；一般 Aⁿ=PDⁿP⁻¹。Dⁿ 只要把对角格分别取 n 次幂。对本课 A 就是 3ⁿ 和 1。离散动力系统 vₖ₊₁=Avₖ 因而可分方向分析增长、衰减和翻向；是否出现某个方向还取决于初始配方是否为零。</p><h3>机器学习中的主方向</h3><p>数据的协方差矩阵是实对称、半正定的，特征向量可选为互相正交的主方向，特征值描述沿各方向的变化量。这连接主成分分析（PCA）。并非任意数据表都直接如此特征分解；一般非方阵可以用<a href="12-svd-least-squares-pseudoinverse.html#svd">第 12A 节的奇异值分解</a>。</p></details>
 <section class="sources"><h2>继续阅读</h2><p>本课中文讲解、例题与互动独立编写。概念核对参考 <a href="https://www.ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/pages/least-squares-determinants-and-eigenvalues/eigenvalues-and-eigenvectors/">MIT OCW · Eigenvalues and Eigenvectors</a> 与 <a href="https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/pages/least-squares-determinants-and-eigenvalues/diagonalization-and-powers-of-a/">Diagonalization and Powers of A</a>。</p></section>
 <section class="win"><h3>把本课放进完整主线</h3><p><a href="../reference/core-review.html#review-10">到 Core Linear Algebra Review 做本课迁移题 →</a>。可反复作答，不要求先完成本课，也不改变进度数量。</p></section>

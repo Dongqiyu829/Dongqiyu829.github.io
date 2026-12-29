@@ -1,5 +1,8 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><script defer src="../assets/learning-modes.js?v=20261224a"></script><script defer src="../assets/transfer-practice.js?v=20261224a"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="线性代数第05课：拖动矩阵的两列，理解线性变换怎样改变整个平面"><title>第 05 课 · 矩阵与线性变换</title><link rel="stylesheet" href="../assets/course.css?v=20261224a"><script defer src="../assets/course.js?v=20261224a"></script><script defer src="../assets/matrix-labs.js?v=20261224a"></script></head><body>
+<html lang="zh-CN"><head><script defer src="../assets/learning-modes.js?v=20261229a"></script><script defer src="../assets/transfer-practice.js?v=20261229a"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="线性代数第05课：拖动矩阵的两列，理解线性变换怎样改变整个平面"><title>第 05 课 · 矩阵与线性变换</title><link rel="stylesheet" href="../assets/course.css?v=20261229a"><script defer src="../assets/course.js?v=20261229a"></script><script defer src="../assets/matrix-labs.js?v=20261229a"></script>  <link rel="stylesheet" href="../../algorithms/assets/visual.css?v=20261229a">
+  <script defer src="../../algorithms/assets/visual.js?v=20261229a"></script>
+  <script defer src="../assets/transfer-visuals.js?v=20261229a"></script>
+</head><body>
 
 <nav class="course-nav" aria-label="课程导航"><a href="../index.html">← 线性代数</a><span class="crumb">第 05 课 · 矩阵与线性变换</span> <a class="jump-link" href="#lesson-map">本课目录</a><a class="course-ask" href="../../ask/index.html?from=l05">课程问答</a></nav><main>
 
@@ -12,7 +15,7 @@
 </p>
 <div class="meta"><span>约 35 分钟</span><span>双网格互动</span><span>列向量规则</span>
 </div>
-<nav class="lesson-map" id="lesson-map" aria-label="本课目录"><a href="#guide-1">读列</a><a href="#guide-2">换坐标</a><a href="#guide-3">自己算</a><a href="#guide-4">看维数</a></nav></header>
+<nav class="lesson-map" id="lesson-map" aria-label="本课目录"><a href="#guide-1">读列</a><a href="#guide-2">换坐标</a><a href="#guide-3">自己算</a><a href="#guide-4">看维数</a><a href="#experiment">动手迁移</a></nav></header>
 
 <section class="win"><strong>学完你应当能：</strong>从两支标准方向的像写出 2×2 变换矩阵；算出任意输入的像；判断给定规则是否线性；分清同一箭头、它的坐标和改变箭头的变换。互动图可拖动金色、紫色箭头的端点，也可用滑块精确调整。
 </section>
@@ -133,6 +136,22 @@
 </section>
 
 <section><h2 id="guide-4">输入维数与输出维数可以不同</h2><p>二维箭头实验不能画出所有形状。比如规则 T(x,y,z)=(x+z,2y−z) 使用三个输入数，产生两个输出数，它的矩阵有两行三列，即 ℝ³→ℝ²。下方独立练习会让你算一次。它仍保持加法与数乘：把表达式逐项展开就能核对，不需要靠二维截图证明。</p><p>这里说“输出空间 ℝ²”是允许输出所在的空间；真正能到达的集合叫列空间，未必等于整个输出空间。例如 T(x,y,z)=(x,0) 也映到 ℝ²，却只到达横轴。列空间有几个独立方向，要用下一课的秩描述。</p></section>
+
+<div id="experiment" data-studio="l05">
+  <div class="vs-over">换一个问题 · 05</div>
+  <h2 class="vs-heading">换了尺子，同一变换怎样认出来？</h2>
+  <p class="vs-intro">实际变换 A 只把横坐标翻倍，纵坐标保持。新基 B 取 (1,0)、(k,1)，P 把这两支列向量并排放好。每步先猜端点是否移动。括号仅记录读数，矩阵乘法使用列向量。</p>
+  <div data-stage></div>
+  <p class="vs-why"><strong>为什么</strong>若新读数为 (u,v)，原来的端点就是 (u + kv,v)。应用 A 得到 (2u + 2kv,v)，再减去第二支带来的水平量 kv，得到新读数 (2u + kv,v)。这正是先用 P、再用 A、最后用 P⁻¹，合成 P⁻¹AP。</p>
+  <p class="vs-cost"><strong>再想一步</strong>选择斜坐标只影响读数。改变 k，固定同一输入，最后的物理端点仍然相同。输入在竖轴上时 A 还会碰巧固定它，所以端点没动也不能断言没有施加变换。</p>
+  <div class="vs-try" data-verify="11" data-hint="先把 (1,2) 读回标准坐标，做变换后，再扣掉第二支带来的横向贡献。" data-success="同一几何输入和输出各有两种读数。">
+    <p class="vs-question"><strong>换题算一遍</strong>新基取 (1,0)、(2,1)，变换改为把横坐标乘 3。若输入在新基的读数是 (1,2)，输出在新基的第一项是多少？</p>
+    <div class="vs-help">
+      <details><summary>给我第一步</summary><p>先把 (1,2) 读回标准坐标，做变换后，再扣掉第二支带来的横向贡献。</p></details>
+      <details><summary>逐步核对</summary><p>标准坐标是 (1 + 2×2, 2) = (5,2)。变换得到 (15,2)。第二支要用 2 份，所以第一项是 15 − 4 = 11。</p></details>
+    </div>
+  </div>
+</div>
 <details class="beyond">
 <summary>Beyond the Course · 进阶视角（不参与自测）
 </summary>
@@ -162,4 +181,4 @@
 <nav class="lesson-nav" aria-label="课程顺序"><a href="04t-trace.html">← 04T · Trace 短课</a><a href="../index.html">课程目录</a><a href="06-inverse-rank-nullspace.html">第 06 课 →</a>
 </nav>
 <section class="win"><h2>把这一课放回整条学习路线</h2><p>03 学过同一箭头的不同配方；本课把“换表示”和“改对象”放在同一图里比较。下一课问变换丢失了哪些信息，还能不能倒推输入。</p></section>
-<script defer src="../assets/beginner-labs.js?v=20261224a"></script></main></body></html>
+<script defer src="../assets/beginner-labs.js?v=20261229a"></script></main></body></html>

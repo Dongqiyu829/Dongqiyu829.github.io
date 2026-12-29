@@ -5,17 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>第 22 课：Approximation：不求最优，怎么保证不会差太远？ · COMP3711H 预习</title>
   <meta name="description" content="“我没找到更好的答案”不是保证。要知道算法最多多付多少，先给最优值找一个下界。">
-  <link rel="stylesheet" href="../assets/course.css?v=20261224a">
-  <link rel="stylesheet" href="../assets/short-lesson.css?v=20261224a">
-  <link rel="stylesheet" href="../assets/study-path.css?v=20261224a">
-  <script defer src="../assets/quiz.js?v=20261224a"></script>
-  <script defer src="../assets/reflection.js?v=20261224a"></script>
-  <script defer src="../assets/walk-figures.js?v=20261224a"></script>
-  <script defer src="../assets/study-path.js?v=20261224a"></script>
-  <script defer src="../assets/quick-check.js?v=20261224a"></script>
+  <link rel="stylesheet" href="../assets/course.css?v=20261229a">
+  <link rel="stylesheet" href="../assets/short-lesson.css?v=20261229a">
+  <link rel="stylesheet" href="../assets/study-path.css?v=20261229a">
+  <script defer src="../assets/quiz.js?v=20261229a"></script>
+  <script defer src="../assets/reflection.js?v=20261229a"></script>
+  <script defer src="../assets/walk-figures.js?v=20261229a"></script>
+  <script defer src="../assets/study-path.js?v=20261229a"></script>
+  <script defer src="../assets/quick-check.js?v=20261229a"></script>
 <!-- course-data:start -->
-<script type="application/json" data-course-manifest>{"schemaVersion":1,"release":"20261224a","planning":{"topicCount":24,"route":"reference/course-route.html"},"lessons":[{"id":"lesson-0001","topicId":"binary-search-invariant","path":"lessons/0001-binary-search-loop-invariant.html","title":"二分搜索：为什么这半边可以丢？","published":true},{"id":"lesson-0002","topicId":"quadratic-tight-bound","path":"lessons/0002-asymptotic-analysis.html","title":"数清工作量，再写 Θ(n²)","published":true},{"id":"lesson-0003","topicId":"geometric-sum","path":"lessons/0003-doubling-work-sum.html","title":"两层循环，为什么只有 Θ(n)？","published":true},{"id":"lesson-0004","topicId":"merge-sort-recursion-tree","path":"lessons/0004-merge-sort-recursion-tree.html","title":"Merge Sort：递归树怎样算出总工作量？","published":true},{"id":"lesson-0005","topicId":"master-theorem","path":"lessons/0005-master-theorem.html","title":"递归树为什么有时由根决定，有时由叶子决定？","published":true},{"id":"lesson-0006","topicId":"counting-inversions","path":"lessons/0006-counting-inversions.html","title":"Counting Inversions：怎样跳过逐对枚举？","published":true},{"id":"lesson-0007","topicId":"quickselect","path":"lessons/0007-quickselect.html","title":"Quickselect：找第 k 小，为什么只走一边？","published":true},{"id":"lesson-0008","topicId":"heap-priority-queue","path":"lessons/0008-heap-priority-queue.html","title":"Heap：队首走了，谁来补位？","published":true},{"id":"lesson-0009","topicId":"union-find","path":"lessons/0009-union-find.html","title":"Union–Find：接上这条线，会成环吗？","published":true},{"id":"lesson-0010","topicId":"interval-scheduling","path":"lessons/0010-interval-scheduling.html","title":"Interval Scheduling：先结束的为什么能放心选？","published":true},{"id":"lesson-0011","topicId":"greedy-counterexample","path":"lessons/0011-greedy-counterexample.html","title":"Greedy：怎样亲手造出一个反例？","published":true},{"id":"lesson-0012","topicId":"dynamic-programming","path":"lessons/0012-dynamic-programming.html","title":"Dynamic Programming：到同一级台阶，只记一个数够吗？","published":true},{"id":"lesson-0013","topicId":"weighted-intervals","path":"lessons/0013-weighted-intervals.html","title":"Weighted Interval Scheduling：这一场接还是不接？","published":true},{"id":"lesson-0014","topicId":"string-dp","path":"lessons/0014-string-dp.html","title":"字符串动态规划：同一张表，为什么一个取大、一个取小？","published":true},{"id":"lesson-0015","topicId":"dfs-order","path":"lessons/0015-dfs-order.html","title":"DFS 与拓扑排序：为什么要把退出顺序倒过来？","published":true},{"id":"lesson-0016","topicId":"strongly-connected-components","path":"lessons/0016-strongly-connected-components.html","title":"强连通分量（SCC）：为什么第二遍 DFS 必须反着走？","published":true},{"id":"lesson-0017","topicId":"dijkstra-shortest-paths","path":"lessons/0017-dijkstra-shortest-paths.html","title":"Dijkstra 最短路：见过一个点，为什么还不能定案？","published":true},{"id":"lesson-0018","topicId":"mst-cut-property","path":"lessons/0018-mst-cut-property.html","title":"最小生成树（MST）：Prim 和 Kruskal 怎么会都选对？","published":true},{"id":"lesson-0019","topicId":"network-flow","path":"lessons/0019-network-flow.html","title":"网络流（Network Flow）：为什么要允许把流量退回去？","published":true},{"id":"lesson-0020","topicId":"randomized-quicksort","path":"lessons/0020-randomized-quicksort.html","title":"Randomized Quicksort：两个数什么时候会直接比较？","published":true},{"id":"lesson-0021","topicId":"np-completeness","path":"lessons/0021-np-completeness.html","title":"NP-completeness：为什么归约箭头要从已知难题出发？","published":true},{"id":"lesson-0022","topicId":"approximation","path":"lessons/0022-approximation.html","title":"Approximation：不求最优，怎么保证不会差太远？","published":true},{"id":"lesson-0023","topicId":"linear-programming","path":"lessons/0023-linear-programming.html","title":"Linear Programming：怎么把“最多赚多少”变成模型？","published":true},{"id":"lesson-0024","topicId":"capstone","path":"lessons/0024-capstone.html","title":"Capstone：用四件套写完一道匹配算法题","published":true}]}</script>
+<script type="application/json" data-course-manifest>{"schemaVersion":1,"release":"20261229a","planning":{"topicCount":24,"route":"reference/course-route.html"},"lessons":[{"id":"lesson-0001","topicId":"binary-search-invariant","path":"lessons/0001-binary-search-loop-invariant.html","title":"二分搜索：为什么这半边可以丢？","published":true},{"id":"lesson-0002","topicId":"quadratic-tight-bound","path":"lessons/0002-asymptotic-analysis.html","title":"数清工作量，再写 Θ(n²)","published":true},{"id":"lesson-0003","topicId":"geometric-sum","path":"lessons/0003-doubling-work-sum.html","title":"两层循环，为什么只有 Θ(n)？","published":true},{"id":"lesson-0004","topicId":"merge-sort-recursion-tree","path":"lessons/0004-merge-sort-recursion-tree.html","title":"Merge Sort：递归树怎样算出总工作量？","published":true},{"id":"lesson-0005","topicId":"master-theorem","path":"lessons/0005-master-theorem.html","title":"递归树为什么有时由根决定，有时由叶子决定？","published":true},{"id":"lesson-0006","topicId":"counting-inversions","path":"lessons/0006-counting-inversions.html","title":"Counting Inversions：怎样跳过逐对枚举？","published":true},{"id":"lesson-0007","topicId":"quickselect","path":"lessons/0007-quickselect.html","title":"Quickselect：找第 k 小，为什么只走一边？","published":true},{"id":"lesson-0008","topicId":"heap-priority-queue","path":"lessons/0008-heap-priority-queue.html","title":"Heap：队首走了，谁来补位？","published":true},{"id":"lesson-0009","topicId":"union-find","path":"lessons/0009-union-find.html","title":"Union–Find：接上这条线，会成环吗？","published":true},{"id":"lesson-0010","topicId":"interval-scheduling","path":"lessons/0010-interval-scheduling.html","title":"Interval Scheduling：先结束的为什么能放心选？","published":true},{"id":"lesson-0011","topicId":"greedy-counterexample","path":"lessons/0011-greedy-counterexample.html","title":"Greedy：怎样亲手造出一个反例？","published":true},{"id":"lesson-0012","topicId":"dynamic-programming","path":"lessons/0012-dynamic-programming.html","title":"Dynamic Programming：到同一级台阶，只记一个数够吗？","published":true},{"id":"lesson-0013","topicId":"weighted-intervals","path":"lessons/0013-weighted-intervals.html","title":"Weighted Interval Scheduling：这一场接还是不接？","published":true},{"id":"lesson-0014","topicId":"string-dp","path":"lessons/0014-string-dp.html","title":"字符串动态规划：同一张表，为什么一个取大、一个取小？","published":true},{"id":"lesson-0015","topicId":"dfs-order","path":"lessons/0015-dfs-order.html","title":"DFS 与拓扑排序：为什么要把退出顺序倒过来？","published":true},{"id":"lesson-0016","topicId":"strongly-connected-components","path":"lessons/0016-strongly-connected-components.html","title":"强连通分量（SCC）：为什么第二遍 DFS 必须反着走？","published":true},{"id":"lesson-0017","topicId":"dijkstra-shortest-paths","path":"lessons/0017-dijkstra-shortest-paths.html","title":"Dijkstra 最短路：见过一个点，为什么还不能定案？","published":true},{"id":"lesson-0018","topicId":"mst-cut-property","path":"lessons/0018-mst-cut-property.html","title":"最小生成树（MST）：Prim 和 Kruskal 怎么会都选对？","published":true},{"id":"lesson-0019","topicId":"network-flow","path":"lessons/0019-network-flow.html","title":"网络流（Network Flow）：为什么要允许把流量退回去？","published":true},{"id":"lesson-0020","topicId":"randomized-quicksort","path":"lessons/0020-randomized-quicksort.html","title":"Randomized Quicksort：两个数什么时候会直接比较？","published":true},{"id":"lesson-0021","topicId":"np-completeness","path":"lessons/0021-np-completeness.html","title":"NP-completeness：为什么归约箭头要从已知难题出发？","published":true},{"id":"lesson-0022","topicId":"approximation","path":"lessons/0022-approximation.html","title":"Approximation：不求最优，怎么保证不会差太远？","published":true},{"id":"lesson-0023","topicId":"linear-programming","path":"lessons/0023-linear-programming.html","title":"Linear Programming：怎么把“最多赚多少”变成模型？","published":true},{"id":"lesson-0024","topicId":"capstone","path":"lessons/0024-capstone.html","title":"Capstone：用四件套写完一道匹配算法题","published":true}]}</script>
 <!-- course-data:end -->
+  <link rel="stylesheet" href="../assets/visual.css?v=20261229a">
+  <script defer src="../assets/visual.js?v=20261229a"></script>
+  <script defer src="../assets/decision-labs.js?v=20261229a"></script>
 </head>
 <body>
 <nav class="course-nav" aria-label="课程导航">
@@ -27,7 +30,7 @@
     <p class="eyebrow">COMP3711H Prep · Lesson 22</p>
     <h1>Approximation：不求最优，怎么保证不会差太远？</h1>
     <p class="lede">“我没找到更好的答案”不是保证。要知道算法最多多付多少，先给最优值找一个下界。</p>
-    <nav class="study-map" id="lesson-map" aria-label="跳到本课部分"><a href="#example">试一题</a><a href="#trace">逐步推演</a><a href="#method">算法与证明</a><a href="#transfer">自己试</a></nav>
+    <nav class="study-map" id="lesson-map" aria-label="跳到本课部分"><a href="#example">试一题</a><a href="#trace">逐步推演</a><a href="#method">算法与证明</a><a href="#transfer">自己试</a><a href="#experiment">选做实验</a></nav>
   </header>
   <section id="recall" data-recall>
     <h2>先想一分钟</h2>
@@ -116,8 +119,25 @@
     <button type="button" data-complete-lesson="lesson-0022" aria-pressed="false">标记本课已完成</button>
     <p class="editor-note" data-completion-status aria-live="polite">标记只存在本浏览器。</p>
   </section>
+  <div id="experiment" data-studio="a22">
+  <div class="vs-over">选做实验 · 22<a class="vs-skip" href="#course-next">跳到课末导航 ↓</a></div>
+  <h2 class="vs-heading">两倍保证什么时候刚好取到？</h2>
+  <p class="vs-intro">扫描边，遇到还没有端点入选的边就选它的两端。切换扫边次序。橙边记录促成选择的边，虚线是没被覆盖的边。最后再看一组最优解。</p>
+  <div data-stage></div>
+  <div id="experiment-note" data-ask="顶点覆盖近似比与匹配下界">
+    <p class="vs-why"><strong>依据　</strong>促成选择的边两两不共享端点，称为一组匹配。若有 m 条这样的边，任何覆盖都至少得挑 m 个顶点。扫描完毕没有漏边，算法一共挑 2m 个，所以代价不超过最优值的两倍。</p>
+    <p class="vs-cost"><strong>代价　</strong>顶点打标记后，每条边只需常数次检查，时间 O(V + E)，额外标记 O(V)。最优覆盖只用于这些小图的独立核对，运行近似算法不要求事先知道它。</p>
+  </div>
+  <div class="vs-try" data-verify="1" data-hint="先看选 B、C 是否已经覆盖所有边。再用 AB 与 CD 给出下界。" data-success="两倍是保证上限，不要求每次都付出两倍。">
+    <p class="vs-question"><strong>换题算一遍</strong>一条链有 4 个顶点，边依次为 AB、BC、CD。若先扫 BC，算法与最优覆盖的大小之比是多少？</p>
+    <div class="vs-help">
+      <details><summary>给我第一步</summary><p>先看选 B、C 是否已经覆盖所有边。再用 AB 与 CD 给出下界。</p></details>
+      <details><summary>逐步核对</summary><p>选 B、C 已经覆盖全部。AB 与 CD 没有公共端点，至少要选两个点。比值为 2/2 = 1。若先选 AB 再选 CD，比值会变成 2。</p></details>
+    </div>
+  </div>
+</div>
   <p class="sources">个人预习短课，非校方讲义。<a href="../reference/course-route.html#sources">课程依据</a> · <a href="../reference/algorithm-answer-template.html">算法设计题答题卡</a></p>
-  <nav class="lesson-nav" aria-label="课程切换">
+  <nav id="course-next" class="lesson-nav" aria-label="课程切换">
     <a href="0021-np-completeness.html">← 第 21 课 · 问题归约</a>
     <a href="../index.html">课程目录</a>
     <a class="lesson-nav-next" href="0023-linear-programming.html">第 23 课 · 线性规划 →</a>

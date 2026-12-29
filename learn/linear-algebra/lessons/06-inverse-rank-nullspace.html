@@ -1,5 +1,8 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><script defer src="../assets/learning-modes.js?v=20261224a"></script><script defer src="../assets/transfer-practice.js?v=20261224a"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="线性代数第06课：可逆矩阵、秩、零空间与逐步行消元"><title>第 06 课 · 可逆矩阵、秩与零空间</title><link rel="stylesheet" href="../assets/course.css?v=20261224a"><script defer src="../assets/course.js?v=20261224a"></script><script defer src="../assets/matrix-labs.js?v=20261224a"></script></head><body>
+<html lang="zh-CN"><head><script defer src="../assets/learning-modes.js?v=20261229a"></script><script defer src="../assets/transfer-practice.js?v=20261229a"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="线性代数第06课：可逆矩阵、秩、零空间与逐步行消元"><title>第 06 课 · 可逆矩阵、秩与零空间</title><link rel="stylesheet" href="../assets/course.css?v=20261229a"><script defer src="../assets/course.js?v=20261229a"></script><script defer src="../assets/matrix-labs.js?v=20261229a"></script>  <link rel="stylesheet" href="../../algorithms/assets/visual.css?v=20261229a">
+  <script defer src="../../algorithms/assets/visual.js?v=20261229a"></script>
+  <script defer src="../assets/transfer-visuals.js?v=20261229a"></script>
+</head><body>
 
 <nav class="course-nav" aria-label="课程导航"><a href="../index.html">← 线性代数</a><span class="crumb">第 06 课 · 可逆矩阵、秩与零空间</span> <a class="jump-link" href="#lesson-map">本课目录</a><a class="course-ask" href="../../ask/index.html?from=l06">课程问答</a></nav><main>
 
@@ -12,7 +15,7 @@
 </p>
 <div class="meta"><span>约 40 分钟</span><span>秩与零空间实验</span><span>逐步消元</span>
 </div>
-<nav class="lesson-map" id="lesson-map" aria-label="本课目录"><a href="#guide-1">可逆</a><a href="#guide-2">秩</a><a href="#guide-3">行消元</a><a href="#guide-5">求逆</a></nav></header>
+<nav class="lesson-map" id="lesson-map" aria-label="本课目录"><a href="#guide-1">可逆</a><a href="#guide-2">秩</a><a href="#guide-3">行消元</a><a href="#guide-5">求逆</a><a href="#experiment">动手迁移</a></nav></header>
 
 <section class="win"><strong>学完你应当能：</strong>用“能否唯一倒推”解释可逆；在 2×2 情况下识别秩 0、1、2 与零空间；对增广矩阵做合法行变换；把唯一解、无解、无穷多解与图像联系起来。互动图可拖动两列箭头端点，也可用滑块精确调整。
 </section>
@@ -149,6 +152,22 @@
 </div>
 </section>
 
+
+<div id="experiment" data-studio="l06">
+  <div class="vs-over">换一个问题 · 06</div>
+  <h2 class="vs-heading">三个输入，两个输出，少了哪条信息？</h2>
+  <p class="vs-intro">矩阵把 (x,y,z) 送到 (x + z, y + z)。输出列先固定，横条只表示三个输入分量的大小，向左为负。把第三项增加 1，先猜另外两项怎么改。再把目标改成零。</p>
+  <div data-stage></div>
+  <p class="vs-why"><strong>为什么</strong>对任意输出 (u,v)，取 (u − z, v − z, z) 都能送到它。取 z = 0 就能到达每个二维输出，因此秩为 2。当输出是零，输入恰好是 (−1,−1,1) 的倍数，零空间维数为 1。</p>
+  <p class="vs-cost"><strong>再想一步</strong>输入维数 3 = 秩 2 + 零空间维数 1。即使每个输出都能达到，也不保证输入唯一。滑块只截取了无限长解直线上的一段。</p>
+  <div class="vs-try" data-verify="5" data-hint="只看第一项，先代入 2z。" data-success="沿零空间移动，输出不动。">
+    <p class="vs-question"><strong>换题算一遍</strong>另一张矩阵把 (x,y,z) 送到 (x + 2z, y − z)。要得到 (1,4)，固定 z = −2，x 必须是多少？</p>
+    <div class="vs-help">
+      <details><summary>给我第一步</summary><p>只看第一项，先代入 2z。</p></details>
+      <details><summary>逐步核对</summary><p>第一项为 x − 4 = 1，故 x = 5。第二项 y + 2 = 4，故 y = 2。代回得到 (1,4)。</p></details>
+    </div>
+  </div>
+</div>
 <details class="beyond">
 <summary>Beyond the Course · 进阶视角（不参与自测）
 </summary>
@@ -177,4 +196,4 @@
 <nav class="lesson-nav" aria-label="课程顺序"><a href="05-matrices-and-linear-transformations.html">← 第 05 课</a><a href="../index.html">课程目录</a><a href="07-determinants.html">第 07 课 · 行列式 →</a>
 </nav>
 <section class="win"><h2>把这一课放回整条学习路线</h2><p>秩数输出方向，零空间收集消失的输入，可逆要求每个输出唯一倒推。下一课用单位方块的有向面积给二维压扁一个数值信号。</p></section>
-<script defer src="../assets/beginner-labs.js?v=20261224a"></script></main></body></html>
+<script defer src="../assets/beginner-labs.js?v=20261229a"></script></main></body></html>
