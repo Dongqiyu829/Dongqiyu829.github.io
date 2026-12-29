@@ -7,7 +7,7 @@ const assert=require("node:assert/strict");
 module.exports=async (t,{post,admin,desk},site)=>{
   const base=new URL(site);
   assert.ok(["localhost","127.0.0.1"].includes(base.hostname));
-  const relay="https://ai.dongqiyu.cn/v1/";
+  const relay="https://qa-sg.dongqiyu.cn:10443/v1/";
   const origin="https://dongqiyu829.github.io";
   const webkit=process.env.DEVICE_WEBKIT==="1";
   const browser=webkit ? await require("playwright").webkit.launch({headless:true}) : await launch();
@@ -32,6 +32,10 @@ module.exports=async (t,{post,admin,desk},site)=>{
     await ctx.route("**/*",async r=>{
       const q=r.request(),url=q.url();
       if(url.startsWith(base.origin+"/"))return r.continue();
+      if(url==="https://ai.dongqiyu.cn/v1/device" && fault.unreachable){
+        if(q.method()==="POST"){assert.deepEqual(q.postDataJSON(),{action:"probe"});assert.equal(q.headers()["x-site-device"],"probe");}
+        return r.abort("failed");
+      }
       if(!url.startsWith(relay)){errors.push("extra origin");return r.abort();}
       const method=q.method(),name=url.slice(relay.length);
       const cors={"Access-Control-Allow-Origin":base.origin,"Access-Control-Allow-Methods":"POST",
@@ -119,7 +123,14 @@ module.exports=async (t,{post,admin,desk},site)=>{
   await a.$("#guide-input").press("Enter");
   await online;
   assert.equal(calls.at(-1).left,298);
-  assert.ok(calls.every(c=>c.signed));
+  assert.ok(calls.some(c=>c.action==="probe"));
+  for(const c of calls) {
+    if(c.action==="probe") {
+      assert.equal(c.name,"device");assert.equal(c.signed,false);assert.equal(c.state,"reachable");
+    } else {
+      assert.equal(c.signed,true,"every non-probe action on the trusted browser must be signed");
+    }
+  }
   await a.go("chat/index.html#device");
   await a.remaining(298,48);
 

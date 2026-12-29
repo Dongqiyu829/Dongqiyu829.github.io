@@ -19,6 +19,7 @@ async function setup(browser,width,locale,fault) {
   if(fault==="denied") await ctx.addInitScript(()=>Object.defineProperty(window,"localStorage",{get(){throw Error("disabled");}}));
   if(fault==="quota") await ctx.addInitScript(()=>{Storage.prototype.setItem=()=>{throw Error("quota");};});
   await ctx.route("**/*",async route=>{
+    if(await require("./probe-stub.cjs").handle(route,base.origin))return;
     const req=route.request();
     if (req.method()==="GET" && req.url().startsWith(base.origin+"/")) {
       if(fault==="missing" && new URL(req.url()).pathname.endsWith("history.js"))return route.abort();

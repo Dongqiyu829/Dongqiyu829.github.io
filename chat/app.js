@@ -3,7 +3,7 @@ import { choose, contextFor, newTopic, modelRequest, toolReceipt, textReply, pac
 
 const $ = id => document.getElementById(id);
 const input = $("question"), feed = $("messages"), thread = $("thread");
-const api = "https://ai.dongqiyu.cn/v1/chat";
+const api = "https://qa-sg.dongqiyu.cn:10443/v1/chat";
 let zh = /^zh/i.test(navigator.language), local = false, pending, library, previous, turns = [];
 let left, reset, packingPrevious, profile, archive, direct=false, seeded="";
 const device=window.siteDevice;
@@ -490,8 +490,9 @@ $("compose").addEventListener("submit", async event=>{
       }
       catch { reason="proof";return; }
       if(ac.signal.aborted)return;
-      const res=await fetch(api,{method:"POST",headers,
-        body:JSON.stringify(payload),credentials:"omit",cache:"no-store",redirect:"error",referrerPolicy:"no-referrer",signal:ac.signal});
+      const init={method:"POST",headers,
+        body:JSON.stringify(payload),credentials:"omit",cache:"no-store",redirect:"error",referrerPolicy:"no-referrer",signal:ac.signal};
+      const res=await (device?.post ? device.post("/v1/chat",init) : fetch(api,init));
       if(res.ok) {
         data=await res.json();
         if(data?.state==="untrusted")device?.rejected();

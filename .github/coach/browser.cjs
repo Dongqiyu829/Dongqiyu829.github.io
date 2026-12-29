@@ -7,7 +7,7 @@ const path = require("node:path");
 const base = new URL(process.argv[2]);
 const live = process.argv.includes("--live"),
   real = "https://dongqiyu829.github.io";
-const api = "https://ai.dongqiyu.cn/v1/explain";
+const api = "https://qa-sg.dongqiyu.cn:10443/v1/explain";
 assert.ok(live ? base.origin === real : ["127.0.0.1", "localhost"].includes(base.hostname));
 const example = "3个3*2*5，5个9*3*8，两个2*2*2的箱子能不能放进10*9*15的箱子";
 const expected = "a06/read-12";
@@ -20,6 +20,7 @@ async function test(browser, width, home) {
     hasTouch: mobile,
   });
   const page = await context.newPage();
+  if (!live) await require("./probe-stub.cjs").install(context,base.origin);
   page.setDefaultTimeout(16000);
   const errors = [],
     requests = [],
@@ -27,7 +28,7 @@ async function test(browser, width, home) {
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("request", (r) => {
     const url = new URL(r.url());
-    if (url.origin === base.origin) return;
+    if (url.origin === base.origin || url.href === require("./probe-stub.cjs").url) return;
     requests.push({ url: r.url(), method: r.method(), body: r.postDataJSON(), headers: r.headers() });
   });
   page.on("response", async (r) => {

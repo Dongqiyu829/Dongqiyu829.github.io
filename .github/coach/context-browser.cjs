@@ -26,9 +26,10 @@ async function flow(browser,width,locale){
   const calls=[],errors=[],seen=[];
   let text=onTopic,cloud=false,unavailable=false;
   await ctx.route("**/*",async route=>{
+    if(await require("./probe-stub.cjs").handle(route,base.origin))return;
     const request=route.request(),url=new URL(request.url());
     if(request.method()==="GET" && url.origin===base.origin)return route.continue();
-    if(url.origin!=="https://ai.dongqiyu.cn" || url.pathname!=="/v1/chat"){
+    if(url.origin!=="https://qa-sg.dongqiyu.cn:10443" || url.pathname!=="/v1/chat"){
       errors.push("unexpected "+request.method()+" "+url.pathname);return route.abort();
     }
     const headers={"Access-Control-Allow-Origin":base.origin,"Access-Control-Allow-Headers":"Content-Type","Access-Control-Allow-Methods":"POST"};

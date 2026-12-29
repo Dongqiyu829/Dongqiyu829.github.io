@@ -2,7 +2,9 @@
    Web Crypto private keys stay non-exportable in the site's IndexedDB. */
 (() => {
   "use strict";
-  const host="https://ai.dongqiyu.cn";
+  const host="https://qa-sg.dongqiyu.cn:10443", previous="https://ai.dongqiyu.cn";
+  // Only successful anonymous probes are remembered, in this page's memory.
+  let current="", until=0, probing;
   const marker="qiyu-browser-v1", enc=new TextEncoder();
   const hex=bytes=>Array.from(new Uint8Array(bytes),n=>n.toString(16).padStart(2,"0")).join("");
   const base64=buffer=>btoa(String.fromCharCode(...new Uint8Array(buffer)))
@@ -116,16 +118,50 @@
     if(response.status===403)throw Error(signature==="probe"?"forbidden":"clock");
     throw Error(response.status>=500?"service":"reply");
   }
-  async function probe(){
+  async function reach(endpoint,ms){
     const start=Date.now();
-    const result=await request(host,{action:"probe"},"probe",12000);
+    const result=await request(endpoint,{action:"probe"},"probe",ms);
     if(result?.state!=="reachable" || !Number.isSafeInteger(result.time))throw Error("reply");
     if(result.time<start-120000 || result.time>Date.now()+120000)throw Error("clock");
-    return host;
+    return endpoint;
+  }
+  function probe(){
+    if(!probing)probing=(async()=>{
+      current=""; until=0;
+      try { current=await reach(host,5000); }
+      catch(err) {
+        // Only anonymous reachability can fail over. A rejection, bad proof,
+        // clock skew or quota never authorizes another route.
+        if(!["network","timeout","service"].includes(err.message))throw err;
+        current=await reach(previous,7000);
+      }
+      until=Date.now()+75000;
+      return current;
+    })().finally(()=>{probing=undefined;});
+    return probing;
+  }
+  function destination(){
+    const now=Date.now();
+    return current && now<until && now>=until-75000 ? current : probe();
+  }
+  async function post(path,init){
+    if(!["/v1/chat","/v1/explain"].includes(path)||init.method!=="POST")throw Error("route");
+    if(init.signal?.aborted)throw Error("cancelled");
+    const endpoint=await destination();
+    if(init.signal?.aborted)throw Error("cancelled");
+    try {
+      const response=await fetch(endpoint+path,{...init,credentials:"omit",redirect:"error",cache:"no-store",referrerPolicy:"no-referrer"});
+      if(response.status>=500&&endpoint===current)until=0;
+      return response;
+    }catch(err) {
+      // Delivery may already be committed. Recheck only on the next action.
+      if(endpoint===current)until=0;
+      throw err;
+    }
   }
   async function check(code,onSend){
     const entry=await browserKey(!!code);
-    const endpoint=code?await probe():host;
+    const endpoint=await (code?probe():destination());
     const data=code?{action:"activate",code}:{action:"check"};
     const signature=await sign(entry,"/v1/device",data);
     onSend?.();
@@ -156,5 +192,5 @@
   }
   window.siteDevice=Object.freeze({active:()=>state()==="active",pending:()=>state()==="pending",
     isInvite:q=>invitePattern.test(q),
-    check,probe,headers,forget,rejected,publicId:async()=>(await browserKey(true)).id});
+    check,probe,post,isRelay:()=>current===host,headers,forget,rejected,publicId:async()=>(await browserKey(true)).id});
 })();

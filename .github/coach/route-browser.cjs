@@ -19,6 +19,7 @@ async function flow(browser,width,locale,extra) {
   let mode="station";
   const errors=[],calls=[];
   await ctx.route("**/*",async r=>{
+    if(await require("./probe-stub.cjs").handle(r,base.origin))return;
     const req=r.request(),u=new URL(req.url());
     if (req.method()==="GET" && u.origin===base.origin) return r.continue();
     if (u.pathname!=="/v1/chat") {errors.push(req.method()+" "+u.pathname);return r.abort();}

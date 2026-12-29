@@ -13,9 +13,10 @@ async function check(browser,width,english=false) {
   const page=await ctx.newPage(),calls=[],errors=[];
   page.setDefaultTimeout(mock ? 9500 : 30000);
   page.on("pageerror",e=>errors.push(e.message));
-  page.on("request",req=>{if(req.method()==="POST")calls.push(req.postDataJSON());});
+  page.on("request",req=>{if(req.method()==="POST"&&req.url()!==require("./probe-stub.cjs").url)calls.push(req.postDataJSON());});
   let mode="";
   await ctx.route("**/*",async r=>{
+    if(await require("./probe-stub.cjs").handle(r,base.origin))return;
     const req=r.request();
     if(req.method()==="GET" && req.url().startsWith(base.origin+"/"))return r.continue();
     if(!mock || !mode || !req.url().endsWith("/v1/chat"))return r.abort();

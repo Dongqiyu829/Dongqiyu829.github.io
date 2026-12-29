@@ -3,7 +3,7 @@ const {launch,path,fs}=require("../../learn/algorithms/scripts/test-utils.cjs");
 const assert=require("node:assert/strict");
 const base=new URL(process.argv[2]||"http://127.0.0.1:8194/");
 if(!["127.0.0.1","localhost","dongqiyu829.github.io"].includes(base.hostname))throw Error("Unexpected host");
-const api="https://ai.dongqiyu.cn/v1/chat";
+const api="https://qa-sg.dongqiyu.cn:10443/v1/chat";
 const url=p=>new URL(p,base).href;
 async function check(browser,width,locale){
   const ctx=await browser.newContext({locale,viewport:{width,height:width<380?660:845},isMobile:width<600,hasTouch:width<600});
@@ -13,6 +13,7 @@ async function check(browser,width,locale){
   page.on("response",r=>{if(r.url().startsWith(base.origin)&&r.status()>=400)errors.push(r.url()+" "+r.status());});
   let mode="station";
   await ctx.route("**/*",async route=>{
+    if(await require("./probe-stub.cjs").handle(route,base.origin))return;
     const rq=route.request();
     if (rq.url().startsWith(base.origin+"/")) return route.continue();
     if (rq.url()!==api){external.push(rq.url());return route.abort();}

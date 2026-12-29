@@ -15,15 +15,15 @@ const stock="15 x 20 x 23的集装箱，然后有10个边长3的正方体，10�
 const braid="求 3 股辫 [1,-2,1,-2] 的 Jones 多项式";
 const theory="为什么 3 股辫 [1,-2,1,-2] 的闭包是一个分支？";
 const route=(q,options)=>choose(q,{helpers,parse,...options});
-test("All three browser entry points allow the same single AI origin as the client scripts",()=>{
+test("All three browser entry points share the two fixed AI origins and never override via user input",()=>{
   const read=file=>readFileSync(resolve(__dirname,"../..",file),"utf8");
-  const origin="https://ai.dongqiyu.cn";
+  const origin="https://qa-sg.dongqiyu.cn:10443";
   for(const file of ["index.html","chat/index.html","learn/ask/index.html"]){
     const html=read(file);
     const policies=[...html.matchAll(/http-equiv="Content-Security-Policy"\s+content="([^"]+)"/gi)];
     assert.equal(policies.length,1,file);
     const connect=policies[0][1].split(";").map(s=>s.trim()).filter(s=>s.startsWith("connect-src "));
-    assert.deepEqual(connect,["connect-src 'self' "+origin],file);
+    assert.deepEqual(connect,["connect-src 'self' "+origin+" https://ai.dongqiyu.cn"],file);
   }
   for(const [file,path] of [["assets/site-device.js",""],["chat/app.js","/v1/chat"],["assets/guide-plus.js","/v1/explain"]]){
     const js=read(file);

@@ -2,7 +2,7 @@
    opt-in AI mode. Public explain/quiz buttons never send query text. */
 (() => {
   "use strict";
-  const endpoint = "https://ai.dongqiyu.cn/v1/explain";
+  const endpoint = "https://qa-sg.dongqiyu.cn:10443/v1/explain";
   const device = window.siteDevice;
   const chatRoute=new URL("../chat/route.js",document.currentScript.src);
   chatRoute.search=new URL(document.currentScript.src).search;
@@ -228,11 +228,12 @@
         }
         const headers = needsProof() ? await device.headers("/v1/chat", payload) : {"Content-Type":"application/json"};
         if(active!==ac || ac.signal.aborted || !enabled || !main.isConnected) return;
-        const res = await fetch(endpoint.replace(/\/explain$/, "/chat"), {
+        const init = {
           method: "POST", mode: "cors", credentials: "omit", referrerPolicy: "no-referrer",
           redirect: "error", cache: "no-store", headers,
           signal: ac.signal, body: JSON.stringify(payload)
-        });
+        };
+        const res = await (device?.post ? device.post("/v1/chat",init) : fetch(endpoint.replace(/\/explain$/, "/chat"),init));
         if (!res.ok) throw Error("unavailable");
         const data = await res.json();
         if (active !== ac || !enabled || !main.isConnected) return;
@@ -456,7 +457,7 @@
       try {
         const payload = { edition, key, lang, mode, ...(isAsk ? { question } : {}) };
         const headers = needsProof() ? await device.headers("/v1/explain", payload) : { "Content-Type": "application/json" };
-        const res = await fetch(endpoint, {
+        const init = {
           method: "POST",
           mode: "cors",
           credentials: "omit",
@@ -466,7 +467,8 @@
           headers,
           signal: ac.signal,
           body: JSON.stringify(payload),
-        });
+        };
+        const res = await (device?.post ? device.post("/v1/explain",init) : fetch(endpoint,init));
         if (!res.ok) throw Error("offline");
         const data = await res.json();
         if (active !== ac || !group.isConnected) return;

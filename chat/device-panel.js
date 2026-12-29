@@ -98,9 +98,11 @@
   });
   $("device-probe").onclick=()=>run(async()=>{
     await site.probe();
-    say(site.active()?tr("问答接口已连通，可刷新余额。","Connected. Refresh your quota.")
+    const route=site.isRelay?.()?tr("新加坡中转","Singapore relay"):tr("原有入口","Original endpoint");
+    say(route+" · "+(site.active()?tr("问答接口已连通，可刷新余额。","Connected. Refresh your quota.")
       :site.pending()?tr("问答接口已连通。先检查授权，尚未授权再输入原码。","Connected. Check access before re-entering your code.")
-      :tr("问答接口已连通，可以输入邀请码。","Connected. You can enter your code."));
+      :tr("问答接口已连通，可以输入邀请码。","Connected. You can enter your code."))+
+      tr(" 实际模型见每条回复下方。"," See each reply for the model used."));
   },"probe");
   $("device-check").onclick=()=>run(()=>refresh());
   $("device-form").addEventListener("submit",e=>{
