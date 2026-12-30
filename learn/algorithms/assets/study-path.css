@@ -45,3 +45,88 @@ main { overflow-wrap: anywhere; }
 [data-change] output { display: inline-block; padding: 3px 10px; background: var(--accent-soft); color: var(--accent); border-radius: 8px; }
 [data-change] input { display: block; width: 100%; min-height: 44px; accent-color: var(--accent); margin: 0; }
 [data-change] p { margin: 8px 0; }
+
+/* A figure belongs to one worked step. Text and table annotations remain available
+   even when colour differences are not perceptible. */
+.walk-plate {
+  margin: 12px 0;
+  padding: 16px clamp(8px, 2.3vw, 22px) 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  font: 500 1rem/1.55 system-ui, "Microsoft YaHei", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+.walk-plate svg { width: min(100%, 410px); display: block; margin: 0 auto; }
+.walk-plate svg text {
+  fill: var(--ink); font: 650 20px/1 system-ui, sans-serif;
+  text-anchor: middle; dominant-baseline: central;
+}
+.walk-plate svg .note { fill: #4b5f65; font-size: 17px; }
+.walk-plate svg line { stroke: #74868c; stroke-width: 2; }
+.walk-plate svg .grid { stroke: #dbe3e3; stroke-width: 1.1; }
+.walk-plate svg .edge path { fill: #74868c; }
+.walk-plate svg :is(.edge.used line, line.used) { stroke: var(--accent); stroke-width: 4; }
+.walk-plate svg .edge.used path { fill: var(--accent); }
+.walk-plate svg :is(.edge.back line, line.back) { stroke: var(--warm); stroke-width: 3.5; stroke-dasharray: 7 4; }
+.walk-plate svg .edge.back path, .walk-plate svg .weight.back { fill: var(--warm); }
+.walk-plate svg .weight { paint-order: stroke fill; stroke: white; stroke-width: 6; font-size: 18px; }
+.walk-plate svg .weight.used { fill: var(--accent); }
+.walk-plate .dot circle { fill: #fff; stroke: #637980; stroke-width: 2; }
+.walk-plate .dot.used circle { fill: var(--accent); stroke: var(--accent); }
+.walk-plate .dot.used text:not(.note) { fill: white; }
+.walk-plate .dot.try circle { fill: #fbe6cb; stroke: var(--warm); stroke-width: 3; }
+.walk-plate .bar { fill: #eef1f3; stroke: #62767d; stroke-width: 1.75; }
+.walk-plate .bar.used { fill: var(--accent); stroke: var(--accent); }
+.walk-plate .bar.try { fill: var(--warm-soft); stroke: var(--warm); }
+.walk-plate .bar.try rect { stroke-dasharray: 5 3; }
+.walk-plate .bar .end { fill: #fff; }
+.walk-plate .bar:not(.used) circle:not(.end) { fill: #526068; }
+.walk-plate .region { fill: var(--accent-soft); }
+.walk-plate .focus-point { fill: var(--warm); stroke: #fff; stroke-width: 2; }
+.walk-plate figcaption {
+  border-top: 1px solid #e4e5de; padding-top: 10px; color: #354e54;
+  font-size: .94rem; margin-top: 12px; line-height: 1.65;
+}
+.walk-plate table { margin: auto; max-width: 520px; table-layout: fixed; }
+.walk-plate td, .walk-plate th {
+  text-align: center; padding: 5px 1px; line-height: 1.55;
+  border: 1px solid #cdd9d9; font-size: .95rem;
+}
+.walk-plate table tr > :first-child { width: 20%; }
+.walk-plate th { color: #3f555c; background: #f2f5f3; }
+.walk-tables { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.walk-tables th:first-child { color: var(--accent); }
+.walk-tables th { font-family: system-ui, sans-serif; }
+.walk-plate td.used, .walk-ribbon .used { background: var(--accent); color: #fff; }
+.walk-plate td.try, .walk-ribbon .try { background: #fff1d9; color: #713606; box-shadow: inset 0 0 0 2px #b15c22; font-weight: 750; }
+.walk-ribbon { display: flex; align-items: center; max-width: 512px; margin: 7px auto; gap: 8px; }
+.walk-ribbon > span { font-size: .92rem; flex: none; min-width: 4em; color: #41555a; }
+.walk-ribbon > div { display: flex; gap: 4px; flex: 1; min-width: 0; }
+.walk-ribbon b {
+  color: var(--ink); min-width: 0; flex: 0 1 64px; text-align: center; font-size: 1rem;
+  padding-block: 7px; background: #edf2f2; border-radius: 5px;
+}
+[data-controls] button { min-height: 44px; }
+@media (max-width: 660px) {
+  .walk-tables { grid-template-columns: 1fr; gap: 10px; }
+  .walk-plate { padding-top: 10px; }
+  .walk-plate figcaption { font-size: .9rem; margin-top: 8px; padding-top: 8px; }
+  [data-walk] li .walk-plate { margin: 12px -5px 0; }
+  [data-walk] ol { margin-top: 10px; }
+  [data-walk] li { margin-top: 8px; }
+  [data-controls]:not([hidden]) { display: grid; grid-template-columns: 1fr 1fr 1fr; }
+  [data-controls] button { font-size: .91rem; padding-inline: 4px; }
+  [data-controls] [data-restart-walk] { grid-column: span 2; }
+  [data-controls] [data-position] { margin: 0; text-align: center; }
+}
+@media (max-width: 365px) {
+  .walk-ribbon { gap: 4px; }
+  .walk-ribbon > span { font-size: .86rem; min-width: 3em; }
+  .walk-plate td, .walk-plate th { font-size: .91rem; }
+}
+@media print {
+  .walk-plate { break-inside: avoid; }
+  [data-walk] > .walk-plate { display: none; }
+  [data-walk] li .walk-plate[hidden] { display: none; }
+}

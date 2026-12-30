@@ -54,6 +54,16 @@
     const determinant=left[0]*10n**BigInt(left[1]-exponent)-right[0]*10n**BigInt(right[1]-exponent);
     return determinant!==0n?2:A.flat().some(x=>x!==0)?1:0;
   }
+  // The four 2D presets have known column spaces. In the near preset,
+  // discarding the small singular value leaves precisely the x-axis.
+  // Membership does not follow from a fixed absolute bound on the SSE.
+  function targetInDemoRange(preset,rank,[x,y]) {
+    if (preset==='zero') return x===0 && y===0;
+    if (preset==='full') return true;
+    if (preset==='rank1') return y===2*x;
+    if (preset==='near') return rank===2 || y===0;
+    throw new RangeError('未知的伪逆预设');
+  }
   function shapeModels(A,info=svd(A)){const exactRank=exactRank2(A);return {exactRank,numericalRank:info.rank,threshold:info.threshold,answer:exactRank+'/'+info.rank};}
   function svdCoordinates(A,x,info=svd(A)){const inputBasis=apply(transpose(info.V),x),outputBasis=apply(info.Sigma,inputBasis);return {input:x.slice(),inputBasis,outputBasis,output:apply(info.U,outputBasis),directOutput:apply(A,x)};}
   function reconstruct(info,k=info.values.length){if(!Number.isInteger(k)||k<0||k>info.values.length)throw new Error('k 超出奇异值数量。');const S=zeros(info.rows,info.cols);for(let i=0;i<k;i++)S[i][i]=info.values[i];return multiply(multiply(info.U,S),transpose(info.V));}
@@ -62,6 +72,6 @@
   function fitLine(points,options){if(points.length<2||points.some(p=>p.length!==2||p.some(x=>!Number.isFinite(x))))throw new Error('至少需要两个有限二维观测点。');const X=points.map(([x])=>[1,x]),y=points.map(p=>p[1]);return {...leastSquares(X,y,options),X,y,normal:multiply(transpose(X),X),rhs:apply(transpose(X),y)};}
   function toyImage(kind='toy',n=16){return Array.from({length:n},(_,i)=>Array.from({length:n},(_,j)=>kind==='zero'?0:kind==='rank1'?(.15+.7*i/(n-1))*(.25+.75*j/(n-1)):.1+.18*i/(n-1)+.15*j/(n-1)+(Math.hypot(i-n*.48,j-n*.5)<n*.28?.38:0)+(i>n*.65&&j<n*.42?.16:0)));}
   const presets={shear:{A:[[1,2],[0,1]],name:'剪切：不能对角化'},identity:{A:[[1,0],[0,1]],name:'单位矩阵：重奇异值'},stretch:{A:[[2,0],[0,1]],name:'沿轴伸缩'},rotation:{A:[[0,-1],[1,0]],name:'旋转 90°'},reflection:{A:[[1,0],[0,-1]],name:'反射'},rank1:{A:[[1,1],[2,2]],name:'秩一：圆压成线段'},zero:{A:[[0,0],[0,0]],name:'零矩阵：压成原点'},near:{A:[[1,0],[0,1e-11]],name:'近奇异：小方向仍非零'}};
-  const api={zeros,identity,shape,transpose,dot,norm,multiply,apply,frobenius,subtract,svd,exactRank2,shapeModels,svdCoordinates,reconstruct,pseudoinverse,leastSquares,fitLine,toyImage,presets};
+  const api={zeros,identity,shape,transpose,dot,norm,multiply,apply,frobenius,subtract,svd,exactRank2,targetInDemoRange,shapeModels,svdCoordinates,reconstruct,pseudoinverse,leastSquares,fitLine,toyImage,presets};
   if(typeof module!=='undefined')module.exports=api;if(typeof window!=='undefined')window.LASVD=api;
 })();

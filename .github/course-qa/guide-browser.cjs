@@ -196,12 +196,15 @@ async function pageTest(browser, width) {
   assert.equal(await state(), initial, "Conversation changed storage or query string");
   const fetched = new Set();
   const ui = new URL(await p.locator('script[data-guide-version]').getAttribute("src"),base).search;
+  const transport = new URL(await p.locator('script[src*="site-device.js?"]').getAttribute("src"),base).search;
+  assert.match(transport,/^\?v=[\w.-]+$/);
   for (const [method, raw] of requests) {
     assert.equal(method, "GET");
     const url = new URL(raw);
     assert.equal(url.origin, origin);
     const file = url.pathname.split("/").at(-1);
-    if (["guide.js","guide-core.js","guide-plus.js","site-device.js","guide-tools.js","packing.css"].includes(file)) assert.equal(url.search,ui);
+    if (["site-device.js","guide-plus.js"].includes(file)) assert.equal(url.search,transport);
+    else if (["guide.js","guide-core.js","guide-tools.js","packing.css"].includes(file)) assert.equal(url.search,ui);
     else if (/guide.*\.(css|js|json)$/.test(file)) assert.equal(url.search, "?v=" + guide.edition);
     else if (file === "retrieve.js" || file === "passages.json") assert.equal(url.search, "?v=" + course.edition + "&ui=" + guide.edition);
     else if (url.pathname.includes("/learn/ask/")) assert.equal(url.search, "?v=" + course.edition);
@@ -256,7 +259,13 @@ async function plain(browser) {
     assert.equal(await p.locator("#guide-form").isVisible(), false);
     assert.equal(await p.locator(".starters a").count(), 3);
     assert.equal(await p.locator(".nav-ask").getAttribute("href"), "learn/ask/index.html");
-    assert.equal(await p.locator("#projects article").count(), 4);
+    // The homepage also lists LianChat. Check destinations, not the number of
+    // projects, so an unrelated new project cannot mask a missing old one.
+    for (const link of ["3d-container-loading-optimization", "projects/assistant/index.html",
+      "projects/lianchat/", "Calculator-of-Knots-and-Links", "SVD-DNN"]) {
+      assert.ok(await p.locator('#projects article a[href$="' + link + '"]').count(), link);
+    }
+    assert.equal(await p.locator('#learning a[href="learn/experiments.html"]').count(), 1);
     assert.equal(await p.locator("#hybrid-ai a[href='chat/index.html']").count(), 1);
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     assert.deepEqual(errors, []);

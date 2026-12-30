@@ -116,6 +116,7 @@
         lab.querySelectorAll("[data-system-preset]").forEach(el=>el.setAttribute("aria-pressed",String(el===button)));render();
       }));
       lab.querySelector("[data-fit-intersection]").addEventListener("click",()=>{fit=!fit;render();});
+      window.LAStudy.allowPlotScroll(canvas,()=>dragged!==null);
       canvas.addEventListener("pointerdown",event=>{
         const rect=canvas.getBoundingClientRect(),x=event.clientX-rect.left,y=event.clientY-rect.top;
         const distances=["h1","h2"].map(name=>{const p=view.point([0,get(name)]);return Math.hypot(x-p.x,y-p.y);});

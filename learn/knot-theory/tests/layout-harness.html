@@ -8,7 +8,9 @@
     document.getElementById("mobile").addEventListener("load", function () {
       const lesson = this.contentDocument;
       const doc = lesson.documentElement;
-      lesson.querySelector("[data-reset-progress]").click();
+      // Run in a clean browser context. Never ask a reader to clear their saved work.
+      const persisted = lesson.querySelector("[data-study-progress]").textContent;
+      const fresh = persisted === "0 / 6";
 
       function retryQuiz(selector) {
         const quiz = lesson.querySelector(selector);
@@ -46,11 +48,18 @@
       }
       const correctionPass = totals.every((value) => value === "0") && lesson.querySelector("[data-correction-coverage]").textContent.includes("3 / 3");
 
+      const correctionDoesNotGradeOnScroll = !fresh || lesson.querySelector("[data-study-progress]").textContent === "3 / 6";
+      const change = lesson.querySelector('[data-knot-case="correction"]');
+      change.querySelector('[data-change-raw]').value = "−258";
+      change.querySelector('[data-change-offset]').value = "258";
+      change.querySelector('[type="submit"]').click();
+      const correctionGraded = change.querySelector('[role="status"]').dataset.result === "correct";
       const next = lesson.querySelector("[data-step-next]");
       for (let i = 0; i < 10; i += 1) next.click();
       const stepEndPass = lesson.querySelector("[data-step-count]").textContent.includes("6 / 6");
       lesson.querySelector("[data-step-reset]").click();
       const stepResetPass = lesson.querySelector("[data-step-count]").textContent.includes("1 / 6");
+      const productDoesNotGradeOnScroll = !fresh || lesson.querySelector("[data-study-progress]").textContent === "4 / 6";
       const productRetryPass = retryQuiz('[data-progress-key="product"]');
 
       lesson.querySelector('[data-components="-24,0"]').click();
@@ -89,6 +98,9 @@
         derivativeResetPass,
         polynomialPass,
         correctionPass,
+        correctionDoesNotGradeOnScroll,
+        correctionGraded,
+        productDoesNotGradeOnScroll,
         stepEndPass,
         stepResetPass,
         productRetryPass,

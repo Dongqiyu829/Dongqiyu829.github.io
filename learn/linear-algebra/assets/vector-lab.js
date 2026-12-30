@@ -106,6 +106,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     lab.querySelectorAll("input").forEach((input) => input.addEventListener("input",()=>{animation++;draw();}));
     if(mode==='sum'){
+      window.LAStudy.allowPlotScroll(canvas,()=>dragged!==null);
       canvas.addEventListener('pointerdown',e=>{const r=canvas.getBoundingClientRect(),points=[[val(lab,'x'),val(lab,'y')],[val(lab,'vx'),val(lab,'vy')]],ds=points.map(p=>{const q=pointerView.point(p);return Math.hypot(q.x-e.clientX+r.left,q.y-e.clientY+r.top);});if(Math.min(...ds)<27){dragged=ds[0]<=ds[1]?0:1;canvas.setPointerCapture(e.pointerId);}});
       canvas.addEventListener('pointermove',e=>{if(dragged===null)return;const r=canvas.getBoundingClientRect(),snap=n=>Math.max(-3,Math.min(3,Math.round(n))),values=[snap((e.clientX-r.left-pointerView.origin.x)/pointerView.scale),snap((pointerView.origin.y-e.clientY+r.top)/pointerView.scale)];(dragged===0?['x','y']:['vx','vy']).forEach((name,i)=>lab.querySelector(`[data-value="${name}"]`).value=values[i]);draw();});
       ['pointerup','pointercancel','lostpointercapture'].forEach(event=>canvas.addEventListener(event,()=>{dragged=null;}));

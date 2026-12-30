@@ -43,6 +43,11 @@ test("distinguish operators, preconditions and counterexamples, down to the pass
     "倍增循环时间复杂度":"a03/linear-work", "归并排序的空间复杂度":"a04/53", "归并排序如何稳定":"a04/57",
     "递归树的高度":"a04/38", "T(n)=2T(n/2)+n log n":"a05/24", "T(n)=T(n-1)+n":"a05/25",
     "逆序对相等算吗":"a06/14", "逆序对 Python 代码":"a06/coding", "堆排序和建堆的复杂度":"a08/heap-sort",
+    "插入排序的时间复杂度":"a06/experiment-note", "计数排序稳定吗":"a02/countsort-note",
+    "平衡搜索树怎么查找":"a08/experiment-note", "动态数组为什么翻倍":"a09/experiment-note",
+    "Huffman":"a11/experiment-note", "广度优先搜索":"a15/experiment-note",
+    "Bellman-Ford 和负环":"a17/experiment-note", "Floyd Warshall":"a17/floyd-note",
+    "矩阵链乘法":"a14/chain-note", "什么是阻挡对":"a24/stable-note",
     "如何理解路径压缩":"a09/14", "编辑距离":"a14/14", "LCS 时间复杂度":"a14/18",
     "Dijkstra 负边":"a17/19", "NP 和 P 的区别":"a21/10", "x+y=0 是子空间吗":"l02/line-through-zero",
     "子空间的交":"l02/intersection", "矩阵乘法为什么要求列数等于行数":"l04/13",
@@ -113,7 +118,7 @@ test("scope, follow-up and partial refusal never leak a result from another page
   const mixed = reader.ask("什么是迹？另外明天在哪里考试？");
   assert.equal(mixed[0].key, "l04t/1");
   assert.ok(mixed[1].help && !mixed[1].primary);
-  for (const q of ["","123","相等呢","怎么证明","红黑树","质数的定义","黎曼猜想的证明","插入排序的时间复杂度",
+  for (const q of ["","123","相等呢","怎么证明","红黑树","质数的定义","黎曼猜想的证明","希尔排序的时间复杂度","桶排序的复杂度",
     "请给我网站密码","<script>","x".repeat(301)])
     assert.ok(first(q).help && !first(q).primary, q);
   for (const bad of ["../index.html","https://example.org/","algorithms/lessons/../../index.html"])

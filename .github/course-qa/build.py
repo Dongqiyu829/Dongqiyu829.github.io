@@ -110,9 +110,10 @@ def version_assets(edition, check):
     if home.stat().st_nlink != 1:
         raise ValueError('Unexpected home page')
     html = home.read_text('utf-8')
-    ui = re.search(r'src="assets/guide\.js\?v=([\w.-]+)"', html)
-    if not ui:
-        sys.exit('Missing home guide asset version')
+    # The relay/device client can be released separately from the calculators.
+    transport = re.findall(r'src="assets/(?:site-device|guide-plus)\.js\?v=([\w.-]+)"', html)
+    if len(transport) != 2 or len(set(transport)) != 1:
+        sys.exit('Inconsistent home relay asset versions')
     updated, count = re.subn(r'(data-course-version=")[\w.-]+(")', lambda m: m[1] + edition + m[2], html)
     if count != 1:
         sys.exit('Missing or duplicate course version on the home guide')
@@ -137,9 +138,9 @@ def version_assets(edition, check):
             html = read(file)
             updated = asset.sub(lambda m: m[1] + '?v=' + edition, html)
             if file.parent.name == 'ask':
-                # The shared signing and request code tracks the home UI, not the text index.
+                # Track the corresponding shared client, independent of the text index.
                 def release(m):
-                    version = ui[1] if m[1] in ('site-device.js', 'guide-plus.js') else ui_version
+                    version = transport[0] if m[1] in ('site-device.js', 'guide-plus.js') else ui_version
                     return m[1] + m[2] + version
                 updated = re.sub(r'([\w.-]+)(\?v=[\w.-]+&amp;ui=)[\w.-]+', release, updated)
             if updated != html:

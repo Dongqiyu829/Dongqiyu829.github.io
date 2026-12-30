@@ -1,5 +1,8 @@
 <!DOCTYPE html>
-<html lang="zh-CN"><head><script defer src="../assets/learning-modes.js?v=20261215b"></script><script defer src="../assets/transfer-practice.js?v=20261215b"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="线性代数第04课：动手学习矩阵加法、数乘、转置、单位矩阵和矩阵乘法"><title>第 04 课 · 矩阵操作</title><link rel="stylesheet" href="../assets/course.css?v=20261215b"><script defer src="../assets/course.js?v=20261215b"></script><script defer src="../assets/vector-lab.js?v=20261215b"></script><script defer src="../assets/matrix-labs.js?v=20261215b"></script></head><body>
+<html lang="zh-CN"><head><script defer src="../assets/learning-modes.js?v=20261229a"></script><script defer src="../assets/transfer-practice.js?v=20261229a"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="线性代数第04课：动手学习矩阵加法、数乘、转置、单位矩阵和矩阵乘法"><title>第 04 课 · 矩阵操作</title><link rel="stylesheet" href="../assets/course.css?v=20261229a"><script defer src="../assets/course.js?v=20261229a"></script><script defer src="../assets/vector-lab.js?v=20261229a"></script><script defer src="../assets/matrix-labs.js?v=20261229a"></script>  <link rel="stylesheet" href="../../algorithms/assets/visual.css?v=20261229a">
+  <script defer src="../../algorithms/assets/visual.js?v=20261229a"></script>
+  <script defer src="../assets/transfer-visuals.js?v=20261229a"></script>
+</head><body>
 
 <nav class="course-nav" aria-label="课程导航"><a href="../index.html">← 线性代数</a><span class="crumb">第 04 课 · 矩阵操作</span> <a class="jump-link" href="#lesson-map">本课目录</a><a class="course-ask" href="../../ask/index.html?from=l04">课程问答</a></nav><main>
 
@@ -12,7 +15,7 @@
 </p>
 <div class="meta"><span>约 35 分钟</span><span>可编辑矩阵板</span><span>变换顺序实验</span>
 </div>
-<nav class="lesson-map" id="lesson-map" aria-label="本课目录"><a href="#guide-2">操作板</a><a href="#guide-3">乘法</a><a href="#guide-4">单位阵</a><a href="#guide-5">非方阵</a></nav></header>
+<nav class="lesson-map" id="lesson-map" aria-label="本课目录"><a href="#guide-2">操作板</a><a href="#guide-3">乘法</a><a href="#guide-4">单位阵</a><a href="#guide-5">非方阵</a><a href="#experiment">动手迁移</a></nav></header>
 
 <section class="win"><strong>学完你应当能：</strong>按位置计算加法、数乘和转置；用“右边先作用”解释矩阵乘法；手算 2×2 乘法并检查大小；认识单位矩阵。迹在这里仅是对角线的和，不需要特征值。
 </section>
@@ -35,9 +38,9 @@
 </p>
 <h2 id="guide-2">改四格数字，看看每种操作
 </h2>
-<p id="read-4" data-ask="加法数乘和转置">两个矩阵做<strong>加法</strong>，行数和列数要分别相同，再把同位置的数相加。<strong>数乘</strong>是每一格乘同一个数。<strong>转置</strong>（右上角记 T）是行与列互换。先预测一下，若只把 B 的右上格从 1 改为 2，A+B 的哪一格会变？Bᵀ 又是哪一格跟着变？然后在下面改数字检验。
+<p id="read-4" data-ask="加法数乘和转置">两个矩阵做<strong>加法</strong>，行数和列数要分别相同，再把同位置的数相加。<strong>数乘</strong>是每一格乘同一个数。<strong>转置</strong>是行与列互换。Bᵀ 右上角的 T 读作“转置”，和前面单写一个 T 表示变换的用法不同。先预测一下，若只把 B 的右上格从 1 改为 2，A+B 的哪一格会变？Bᵀ 又是哪一格跟着变？然后在下面改数字检验。
 </p>
-<p class="term-note">操作板还提供后面要学的乘法 AB、BA；单位矩阵 I = <span class="matrix"><span>1</span><span>0</span><span>0</span><span>1</span></span>，表示“不改变输入”；tr 表示主对角线数字之和。先试 A+B、2B、Bᵀ，学到下一节再比较乘法。</p>
+<p class="term-note">操作板还提供后面要学的乘法 AB、BA；单位矩阵 I = <span class="matrix"><span>1</span><span>0</span><span>0</span><span>1</span></span>，表示“不改变输入”；行数等于列数的矩阵叫方阵。对这里的二阶方阵，tr 取左上、右下两格相加。这两格从左上排向右下，称为主对角线。先试 A+B、2B、Bᵀ，学到下一节再比较乘法。</p>
 <div class="lab" data-matrix-board>
 <div class="lab-head">
 <h3>矩阵操作板：A 固定，B 可以编辑
@@ -82,7 +85,7 @@
 </p>
 <div class="formula"><span class="math-line">A · <span class="column-vector"><span>1</span><span>0</span></span> = <span class="column-vector"><span>2</span><span>1</span></span>， A · <span class="column-vector"><span>1</span><span>1</span></span> = <span class="column-vector"><span>3</span><span>3</span></span></span><span class="math-line">AB = <span class="matrix"><span>2</span><span>3</span><span>1</span><span>3</span></span></span>
 </div>
-<p id="read-13" data-ask="矩阵乘法尺寸和行乘列">这也给出手算规则：<strong>结果第 i 行第 j 列 = 左矩阵第 i 行与右矩阵第 j 列对应相乘再相加。</strong>例如 AB 右上格是 <code>2×1+1×1=3</code>。BA 则是另一顺序：<span class="matrix"><span>3</span><span>3</span><span>1</span><span>2</span></span>，通常不等于 AB。只有“左矩阵的列数 = 右矩阵的行数”才能相乘；2×3 乘 3×4 得到 2×4。为什么中间的两个数必须对上？用一个 4 格输入试一遍：右边的矩阵先把它变成 3 格，左边恰好接收 3 格，再输出 2 格。若倒过来，左边输出 2 格，右边却要吃进 4 格，连相乘都做不到。
+<p id="read-13" data-ask="矩阵乘法尺寸和行乘列">用 i 表示从上往下数的行号，用 j 表示从左往右数的列号。手算时，<strong>结果第 i 行第 j 列 = 左矩阵第 i 行与右矩阵第 j 列对应相乘再相加。</strong>例如 AB 右上格是 <code>2×1+1×1=3</code>。BA 则是另一顺序：<span class="matrix"><span>3</span><span>3</span><span>1</span><span>2</span></span>，通常不等于 AB。只有“左矩阵的列数 = 右矩阵的行数”才能相乘；2×3 乘 3×4 得到 2×4。为什么中间的两个数必须对上？用一个 4 格输入试一遍：右边的矩阵先把它变成 3 格，左边恰好接收 3 格，再输出 2 格。若倒过来，左边输出 2 格，右边却要吃进 4 格，连相乘都做不到。
 </p>
 <p class="term-note"><strong>乘法不是对应位置相乘。</strong>AB 的右上格取 A 的第一行和 B 的第二列，算出 3；若只算两个右上格相乘，会错误地得到 1。后者是另一种运算。</p>
 <p id="read-15" data-ask="AB 和 BA 不可交换的例子">想看矩阵乘法为什么通常不能交换？只试 e₁=(1,0) 就够了。先 B 后 A，e₁ 先不动，再变成 (2,1)。先 A 后 B，先得到 (2,1)，再变成 (3,1)。同一个输入得到两个输出，这就证明本例 AB≠BA。</p>
@@ -93,7 +96,7 @@
 <div class="cell-selectors" role="group" aria-label="乘法示意结果位置"><button type="button" data-output-cell="0">第1行第1列</button><button type="button" data-output-cell="1">第1行第2列</button><button type="button" data-output-cell="2">第2行第1列</button><button type="button" data-output-cell="3">第2行第2列</button></div>
 <div data-arrow-picture></div><p class="lab-readout" data-arrow-note aria-live="polite"></p>
 </div>
-<div class="exercise" data-number-check data-hint="每格取左矩阵对应的一行与右矩阵对应的一列，相乘再相加。" data-success="四格都对：CD 的两行分别是 (4,6)、(1,3)。左上是 1×2+2×1=4；右上是 1×0+2×3=6；下行分别为 0×2+1×1=1、0×0+1×3=3。">
+<div class="exercise" data-number-check data-check-method="product" data-hint="每格取左矩阵对应的一行与右矩阵对应的一列，相乘再相加。" data-success="四格都对：CD 的两行分别是 (4,6)、(1,3)。左上是 1×2+2×1=4；右上是 1×0+2×3=6；下行分别为 0×2+1×1=1、0×0+1×3=3。">
 <h3 id="practice">亲手填写：换一对矩阵还能算吗？</h3>
 <div class="formula"><span class="mini-equation">C = <span class="matrix"><span>1</span><span>2</span><span>0</span><span>1</span></span></span>， <span class="mini-equation">D = <span class="matrix"><span>2</span><span>0</span><span>1</span><span>3</span></span></span></div>
 <p>先在纸上算 CD，再填四格；反馈会指出需要复查的位置。</p>
@@ -155,7 +158,23 @@
 </div>
 </section>
 
-<section><h2 id="guide-5">不必是方阵：三格输入，两格输出</h2><p id="read-29" data-ask="非方阵从三维到二维">N = <span class="matrix" data-columns="3"><span>1</span><span>0</span><span>2</span><span>0</span><span>1</span><span>−1</span></span> 是 2×3 矩阵。它把 ℝ³ 中的输入送到 ℝ² 中的输出：(x,y,z) ↦ (x+2z,y−z)。例如输入 (2,3,1)，输出是 (4,2)。<strong>三列对应三格输入，两行对应两格输出。</strong>每列仍是一支输出向量；按输入用量组合三列就得到输出，并不要求列数等于行数。</p><p>复合也要检查接口：若右边机器输出三格，才可接到 N 的三格输入。方阵的双侧逆不能直接套到这种形状。二维图只是便于观察的例子，不是矩阵概念的限制。</p></section>
+<section><h2 id="guide-5">不必是方阵：三格输入，两格输出</h2><p id="read-29" data-ask="非方阵从三维到二维">N = <span class="matrix" data-columns="3"><span>1</span><span>0</span><span>2</span><span>0</span><span>1</span><span>−1</span></span> 是 2×3 矩阵。它把 ℝ³ 中的输入送到 ℝ² 中的输出：(x,y,z) ↦ (x+2z,y−z)。例如输入 (2,3,1)，输出是 (4,2)。<strong>三列对应三格输入，两行对应两格输出。</strong>每列仍是一支输出向量；按输入用量组合三列就得到输出，并不要求列数等于行数。</p><p>复合也要检查接口：若右边机器输出三格，才可接到 N 的三格输入。三格压成两格后，能否倒推出唯一的输入？第 06 课会回来回答这个问题。二维图只是便于观察的例子，不是矩阵概念的限制。</p></section>
+
+<div id="experiment" data-studio="l04">
+  <div class="vs-over">换一个问题 · 04</div>
+  <h2 class="vs-heading">三项输入如何变成两项输出？</h2>
+  <p class="vs-intro">输入列从上到下写 1、2、z。选一行，先把它和输入列对应的三对数字在纸上圈出来。再逐步看乘积怎样加进同一格。点号表示暂不计算的格子。</p>
+  <div data-stage></div>
+  <p class="vs-why"><strong>为什么</strong>第 i 项输出是左矩阵第 i 行与输入列的对应乘积之和。行有三个数，输入也有三个数，才能逐一配对。两行各产生一项，得到两行一列的结果。</p>
+  <p class="vs-cost"><strong>再想一步</strong>只改 z 时，只有第三列乘上的系数改变。因此 z 每增加 1，输出的第一项增加 3，第二项减少 2。也可以把这一列看成第三个单位方向的像。</p>
+  <div class="vs-try" data-verify="-6" data-hint="先分别写出三项乘积，负数带上括号。" data-success="每一整行给出一个输出分量。">
+    <p class="vs-question"><strong>换题算一遍</strong>新矩阵的一行是 [−2, 3, 1]。输入列从上到下为 4、−1、5。这一行对应的输出是多少？</p>
+    <div class="vs-help">
+      <details><summary>给我第一步</summary><p>先分别写出三项乘积，负数带上括号。</p></details>
+      <details><summary>逐步核对</summary><p>(−2)×4 + 3×(−1) + 1×5 = −8 − 3 + 5 = −6。这只是一个分量，别把三项乘积当成三维输出。</p></details>
+    </div>
+  </div>
+</div>
 <details class="beyond">
 <summary>Beyond the Course · 进阶视角（不参与自测）
 </summary>
@@ -184,4 +203,4 @@
 <nav class="lesson-nav" aria-label="课程顺序"><a href="03-basis-of-vector-space.html">← 第 03 课</a><a href="../index.html">课程目录</a><a href="04t-trace.html">04T · Trace 短课 →</a>
 </nav>
 <section class="win"><h2>把这一课放回整条学习路线</h2><p>矩阵加法叠加输出，矩阵乘法复合机器，右边先作用。先完成 04T 的 Trace 短课，再在 05 区分真正移动箭头与只改它的坐标表示。</p></section>
-<script defer src="../assets/beginner-labs.js?v=20261215b"></script></main></body></html>
+<script defer src="../assets/beginner-labs.js?v=20261229a"></script></main></body></html>

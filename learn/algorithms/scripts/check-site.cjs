@@ -19,7 +19,8 @@ const errors=[];
   const ids={};
   for(const page of pages){const html=fs.readFileSync(path.join(root,page),'utf8');ids[page]=new Set([...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]));}
   for(const page of pages){
-    const html=fs.readFileSync(path.join(root,page),'utf8');
+    // HTML parsers normalize CRLF in <pre>; a Windows checkout must check the same source as LF.
+    const html=fs.readFileSync(path.join(root,page),'utf8').replace(/\r\n/g,'\n');
     const report=await validator.validateString(html,page);
     for(const item of report.results)for(const message of item.messages)result.htmlErrors.push({page,line:message.line,rule:message.ruleId,message:message.message});
     const data=html.match(/<script type="application\/json" data-course-manifest>([\s\S]*?)<\/script>/);
