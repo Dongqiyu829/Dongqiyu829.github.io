@@ -56,7 +56,11 @@ document.addEventListener("DOMContentLoaded", () => {
       ctx.strokeStyle = colors.axis; ctx.lineWidth = 1.5;
       let p = point([-extent,0]), q = point([extent,0]); ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y); ctx.stroke();
       p = point([0,-extent]); q = point([0,extent]); ctx.beginPath(); ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y); ctx.stroke();
-      ctx.fillStyle=colors.axis;ctx.font='12px sans-serif';ctx.fillText('0',origin.x-12,origin.y+16);ctx.fillText('1',origin.x+scale-3,origin.y+16);ctx.fillText('x',point([extent,0]).x+5,origin.y-8);ctx.fillText('y',origin.x+8,Math.max(14,point([0,extent]).y+12));
+      const axisX=Math.min(w-14,point([extent,0]).x+5);
+      const axisY=Math.max(14,point([0,extent]).y+12);
+      ctx.fillStyle=colors.axis;ctx.font='12px sans-serif';
+      ctx.fillText('0',origin.x-12,origin.y+16);ctx.fillText('1',origin.x+scale-3,origin.y+16);
+      ctx.fillText('x',axisX,origin.y-8);ctx.fillText('y',origin.x+8,axisY);
 
       const x = val(lab,"x",1), y = val(lab,"y",1);
       if (mode === "sum") {
@@ -65,7 +69,17 @@ document.addEventListener("DOMContentLoaded", () => {
         ctx.setLineDash([4,4]);arrow(ctx,point([0,0]),point(v),colors.basis,1.5);ctx.setLineDash([]);
         arrow(ctx, point(u), point(s), colors.basis, 2.5);
         arrow(ctx, point([0,0]), point(s), colors.output);
-        [[u,'u',colors.input,-15],[v,'v（可拖）',colors.basis,20],[s,'u+v',colors.output,-15]].forEach(([a,text,color,offset])=>{const p=point(a);ctx.fillStyle=color;ctx.beginPath();ctx.arc(p.x,p.y,6,0,Math.PI*2);ctx.fill();ctx.font='bold 13px sans-serif';ctx.fillText(text,Math.max(3,Math.min(w-85,p.x+8)),Math.max(18,Math.min(h-12,p.y+offset)));});
+        const ends=[[point(u),'u',colors.input,-15],[point(v),'v',colors.basis,24],[point(s),'u+v',colors.output,-15]];
+        const {x:ox,y:oy}=origin;
+        const name=window.LAPlane.plotLabels(ctx,w,h,[
+          [ox-14,oy+3,ox-3,oy+19],[ox+scale-5,oy+3,ox+scale+6,oy+19],
+          [axisX-2,oy-21,axisX+9,oy-4],[ox+6,axisY-12,ox+17,axisY+4],
+          ...ends.map(([p])=>[p.x-6,p.y-6,p.x+6,p.y+6])
+        ]);
+        ends.forEach(([p,text,color,offset])=>{
+          ctx.fillStyle=color;ctx.beginPath();ctx.arc(p.x,p.y,6,0,Math.PI*2);ctx.fill();
+          name(p.x,p.y,text,offset);
+        });
         readout.textContent = `u=(${label(u[0])}, ${label(u[1])}), v=(${label(v[0])}, ${label(v[1])}) → u+v=(${label(s[0])}, ${label(s[1])})`;
       } else if(mode==='scalar'){
         const k=val(lab,'k',1),out=[k*x,k*y];arrow(ctx,point([0,0]),point([x,y]),colors.input,5);arrow(ctx,point([0,0]),point(out),colors.output,2.5);
