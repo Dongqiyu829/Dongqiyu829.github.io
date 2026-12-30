@@ -268,13 +268,21 @@
           }
           refresh();
         };
-        // A vertical swipe over the graphic remains a page scroll on touch screens.
+        // Touch waits for a click so vertical swipes still scroll. WebKit can label
+        // that click as "mouse": remember whether pointerdown already picked.
+        let pickedOnPress=false;
         diagram.addEventListener('pointerdown',e=>{
-          if (def.clickOnly||!e.isPrimary||e.button!==0||e.pointerType==='touch') return;
+          if (!e.isPrimary||e.button!==0) return;
+          pickedOnPress=!def.clickOnly&&e.pointerType!=='touch';
+          if (!pickedOnPress) return;
           diagram.setPointerCapture(e.pointerId);pick(e);
         });
         diagram.addEventListener('pointermove',e=>{if (diagram.hasPointerCapture(e.pointerId)&&e.pointerType!=='touch')pick(e);});
-        diagram.addEventListener('click',e=>{if (def.clickOnly||!e.pointerType||e.pointerType==='touch')pick(e);});
+        diagram.addEventListener('pointercancel',()=>{pickedOnPress=false;});
+        diagram.addEventListener('click',e=>{
+          if (!pickedOnPress) pick(e);
+          pickedOnPress=false;
+        });
       }
       refresh();trial(host);
       host.dataset.ready='true';

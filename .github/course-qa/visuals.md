@@ -32,3 +32,4 @@ node .github/course-qa/visual-navigation.cjs http://127.0.0.1:4289/
 - `visual-browser.cjs` 无地址时直接读取 HTML 文件，在浏览器中核对控件、坐标点选、触屏滚动、帧内容、键盘、预测、重试与讲解。默认四门课各有一个定时播放检查，其余多帧实验检查播放与暂停。设置环境变量 `STUDIO_TIMERS=all` 可以等待每个多帧演示实际推进。也可设置 `STUDIO_KEY=^erase$` 或 `STUDIO_WIDTHS=390,320` 定位问题。
 - `visual-navigation.cjs` 从首页开始，点击所有目录入口，核对实验锚点、固定导航遮挡、核心进度和无脚本纸笔版。两项浏览器脚本均可在 URL 后加 JSON 输出路径。浏览器自动化使用独立上下文，触屏为模拟输入。
 - 发布前再检查 `learn/algorithms/scripts/check-site.cjs`、原课程测试、`browser.cjs`、`reading-browser.cjs` 和首页的 `guide-browser.cjs`。涉及本地网络测试时显式指定本地 URL。
+- 安装 Playwright 的 WebKit 后，设置 `STUDIO_ENGINE=webkit` 重跑 `visual-browser.cjs`，核对轻触后坐标确实变化。页面滑动测试通过 Chromium 的触控协议执行，滑过图形时参数应保持原值。另用 `node .github/course-qa/progress-browser.cjs http://127.0.0.1:4289/` 在本地延迟脚本，检查完成按钮从不可用到可用的过程。

@@ -34,7 +34,9 @@ for (const relative of pages) {
     if (/^(?:https?:|data:|\/\/)/.test(url) || !/\.(?:css|js|json)(?:[?#]|$)/.test(url)) return whole;
     const [base, fragment] = url.split('#');
     const clean = base.split('?')[0];
-    return before + clean + '?v=' + manifest.release + (fragment ? '#' + fragment : '') + after;
+    // A client-only fix can ship independently of the course text edition.
+    const ui = base.match(/&amp;ui=[\w.-]+$/)?.[0] || '';
+    return before + clean + '?v=' + manifest.release + ui + (fragment ? '#' + fragment : '') + after;
   });
   if (html !== original) {
     changed++;

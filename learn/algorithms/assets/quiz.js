@@ -50,6 +50,8 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     document.querySelectorAll("button[data-complete-lesson]").forEach(button => {
       const done = completed.includes(button.dataset.completeLesson);
+      // Marking is available only after the click handler and saved state are ready.
+      button.disabled = false;
       button.textContent = done ? "取消完成标记" : "标记本课已完成";
       button.setAttribute("aria-pressed", String(done));
       const label = document.querySelector("[data-completion-status]");

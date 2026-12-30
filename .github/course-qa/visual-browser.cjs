@@ -7,6 +7,7 @@ const assert=require('node:assert/strict');
 const {pathToFileURL}=require('node:url');
 const {launch,fs,path}=require('../../learn/algorithms/scripts/test-utils.cjs');
 const {pages,models,run,root}=require('./experiments.cjs');
+const webkit=process.env.STUDIO_ENGINE==='webkit';
 const base=new URL(process.argv[2]||pathToFileURL(path.dirname(root)+path.sep));
 const widths=String(process.env.STUDIO_WIDTHS||'1280,390,320').split(',').map(Number);
 const progress={
@@ -87,7 +88,13 @@ async function checkLab(page,mobile,session,lab,realTimer){
     const start=model.knobs.map(k=>k.start);
     const [u,v]=picks[key],changed=model.locate(u,v,start,first);
     assert.ok(changed,key);
-    if(mobile)await swipe(session,page,plot);
+    // The CDP swipe is Chromium-only. Keep real touch taps on both engines:
+    // WebKit can deliver a "mouse" click after a touch pointerdown.
+    if(session){
+      await swipe(session,page,plot);
+      await compare(first);
+      for(const i of Object.keys(changed))assert.equal(+(await sel('[data-knob="'+i+'"]').inputValue()),start[i],key+' swipe changed input');
+    }
     await center(plot);
     const box=await plot.boundingBox(),x=box.x+box.width*u/336,y=box.y+box.height*v/first.height;
     if(mobile)await plot.tap({position:{x:x-box.x,y:y-box.y}});
@@ -267,9 +274,10 @@ async function checkWidth(browser,width){
     if(window.top!==window)return;
     for(const [k,v] of Object.entries(data))if(!localStorage.getItem(k))localStorage.setItem(k,v);
   },progress);
-  const page=await ctx.newPage(),session=mobile?await ctx.newCDPSession(page):null;
+  const page=await ctx.newPage(),session=mobile&&!webkit?await ctx.newCDPSession(page):null;
   const errors=[],checks=[];
   page.setDefaultTimeout(5200);
+  page.setDefaultNavigationTimeout(45000);
   page.on('pageerror',err=>errors.push(page.url()+' '+err.message));
   page.on('requestfailed',req=>{
     if(new URL(req.url()).origin===base.origin&&['script','stylesheet','document'].includes(req.resourceType())){
@@ -307,7 +315,7 @@ async function checkWidth(browser,width){
   return {width,checks,errors};
 }
 (async()=>{
-  const browser=await launch();
+  const browser=webkit?await require('playwright').webkit.launch():await launch();
   try {
     const version=browser.version(),report=await Promise.all(widths.map(w=>checkWidth(browser,w)));
     if(process.argv[3])fs.writeFileSync(process.argv[3],JSON.stringify({version,base:String(base),report},null,2));

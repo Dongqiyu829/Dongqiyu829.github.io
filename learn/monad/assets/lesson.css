@@ -321,6 +321,7 @@ details[open] {padding-bottom:16px}
   #merge-lab .block-key {gap:4px}
   .merge-player {gap:6px;padding:7px}
   #merge-play,#merge-speed {font-size:.9rem;padding-inline:5px}
+  #merge-speed {font-size:1rem}
   #merge-play {gap:5px;min-width:calc(4rem + 22px)}
   .merge-labels {padding-inline:9px}
 }
